@@ -56,7 +56,7 @@ Decided under OD-009. These lists are the single source of truth for the CI chec
 | Component | Added by | Protecting permission | Why it is allowed |
 |---|---|---|---|
 | `MainActivity` (launcher) | NetMeter | none (launcher entry point) | Required to start the app. |
-| `androidx.profileinstaller.ProfileInstallerReceiver` | AndroidX ProfileInstaller (via Compose) | `android.permission.DUMP` | Only the system and shell can hold `DUMP`, so normal apps cannot invoke it. It installs baseline performance profiles. |
+| `androidx.profileinstaller.ProfileInstallReceiver` | AndroidX ProfileInstaller (via Compose) | `android.permission.DUMP` | Only the system and shell can hold `DUMP`, so normal apps cannot invoke it. It installs baseline performance profiles. |
 
 ## Security review triggers
 

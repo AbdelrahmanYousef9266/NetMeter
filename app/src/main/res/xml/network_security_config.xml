@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SEC-CTRL-003: no cleartext traffic, and only system certificate authorities are trusted
+  (user-added CAs are not). V0.1 has no INTERNET permission at all; this is defence in depth.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

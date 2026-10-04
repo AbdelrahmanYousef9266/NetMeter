@@ -48,6 +48,20 @@ Versions are the latest stable releases verified on 2026-10-04 and recorded in t
 | ~~hilt-navigation-compose~~ | — | — | — | — | — | **Replaced** by hilt-lifecycle-viewmodel-compose (2026-10-04) |
 | ~~material-icons-extended~~ | — | — | — | — | — | **Not used.** Material Symbols vector drawables chosen (2026-10-04). |
 
+### V0.1 transitive runtime components
+
+Pulled in by the dependencies above and bundled in the APK. Verified on the release runtime classpath on 2026-10-04. All are Apache-2.0 and are covered by the in-app license list. None is on the denylist.
+
+| Component | Pulled in by | License |
+|---|---|---|
+| Other AndroidX libraries (for example startup, profileinstaller, emoji2, savedstate, collection, annotation) | Compose, Activity, Lifecycle, Navigation | Apache-2.0 |
+| com.google.guava:listenablefuture | AndroidX | Apache-2.0 |
+| org.jspecify:jspecify | AndroidX, Dagger | Apache-2.0 |
+| org.jetbrains:annotations | Kotlin, AndroidX | Apache-2.0 |
+| jakarta.inject:jakarta.inject-api | Dagger | Apache-2.0 |
+| com.google.code.findbugs:jsr305 | Dagger | Apache-2.0 |
+| kotlinx-serialization-core | navigation-compose | Apache-2.0 |
+
 ### V0.1 test
 
 | Dependency | Version | Purpose | License | Scope | Status |

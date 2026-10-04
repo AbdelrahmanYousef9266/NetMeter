@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI-SCR-002 Settings and UI-SCR-003 About & Privacy. Copy must match docs/05-design/ui-ux-specification.md exactly. -->
+<resources>
+    <!-- UI-SCR-002 Settings -->
+    <string name="feature_settings_title">Settings</string>
+    <string name="feature_settings_about_privacy">About &amp; Privacy</string>
+    <string name="feature_settings_about_privacy_supporting">Version, privacy, and open-source licenses</string>
+    <string name="feature_settings_theme_note">Theme follows your system setting.</string>
+
+    <!-- UI-SCR-003 About & Privacy -->
+    <string name="feature_settings_about_privacy_title">About &amp; Privacy</string>
+    <string name="feature_settings_app_name">NetMeter</string>
+    <!-- %1$s versionName, %2$d versionCode. -->
+    <string name="feature_settings_version">Version %1$s (%2$d)</string>
+
+    <string name="feature_settings_privacy_header">Privacy</string>
+    <string name="feature_settings_privacy_local_first">NetMeter is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else.</string>
+    <!-- Must stay accurate for the installed version (PRIV-CTRL-008). -->
+    <string name="feature_settings_privacy_this_version">This version: NetMeter collects nothing and has no network access.</string>
+    <string name="feature_settings_privacy_backup">Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.</string>
+
+    <string name="feature_settings_licenses_header">Open-source licenses</string>
+    <string name="feature_settings_license_show">Show license text</string>
+    <string name="feature_settings_license_hide">Hide license text</string>
+</resources>

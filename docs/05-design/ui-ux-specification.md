@@ -40,16 +40,16 @@ Layout, top to bottom:
 3. **Section header:** "Product areas"
 4. **Product area cards**, one per area, in this order:
 
-| Area | Icon (suggested) | Description | Chip |
+| Area | Icon (Material Symbols) | Description | Chip |
 |---|---|---|---|
-| Network | Wi-Fi | "Connection type, IP and DNS details, and Wi-Fi signal." | Planned for V0.2 |
-| Traffic | Swap vertical arrows | "Live data rates and per-app data usage." | Planned for V0.3 |
-| App Security | Shield with app | "Review apps' permissions and special access." | Planned for V0.5 |
-| Network Security | Router | "Check Wi-Fi security, DNS, and devices on your network." | Planned for V0.6 |
-| Privacy Monitor | Eye with shield | "See which apps can use your microphone, camera, and other sensitive capabilities." | Planned for V0.5 |
-| Security Alerts | Bell | "Explained findings from NetMeter's on-device checks." | Planned for V0.7 |
+| Network | `wifi` | "Connection type, IP and DNS details, and Wi-Fi signal." | Planned for V0.2 |
+| Traffic | `swap_vert` | "Live data rates and per-app data usage." | Planned for V0.3 |
+| App Security | `apps` | "Review apps' permissions and special access." | Planned for V0.5 |
+| Network Security | `router` | "Check Wi-Fi security, DNS, and devices on your network." | Planned for V0.6 |
+| Privacy Monitor | `privacy_tip` | "See which apps can use your microphone, camera, and other sensitive capabilities." | Planned for V0.5 |
+| Security Alerts | `notifications` (outlined bell, no badge or dot) | "Explained findings from NetMeter's on-device checks." | Planned for V0.7 |
 
-Card anatomy: leading icon, title (area name), description (up to 3 lines, wraps at large font), and an assist chip "Planned for V0.x" with a schedule icon. Planned cards use the default surface colour. The chip is not interactive. TalkBack reads each card as one item: "Network. Connection type, IP and DNS details, and Wi-Fi signal. Planned for version 0.2."
+Icons identify the area and never indicate status ([Design Principles](design-principles.md#principles), principle 11). Card anatomy: leading icon, title (area name), description (up to 3 lines, wraps at large font), and an assist chip "Planned for V0.x" with a schedule icon. Planned cards use the default surface colour. The chip is not interactive. TalkBack reads each card as one item: "Network. Connection type, IP and DNS details, and Wi-Fi signal. Planned for version 0.2."
 
 States:
 

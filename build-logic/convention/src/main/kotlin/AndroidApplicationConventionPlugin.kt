@@ -8,17 +8,21 @@ import org.gradle.kotlin.dsl.dependencies
 
 /**
  * `netmeter.android.application`: the `:app` module.
- * Android application + Hilt (KSP). Compose is added in build-order step 9.
+ * Android application + Compose + Hilt (KSP, Hilt Gradle plugin).
  */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.application")
+            pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
             pluginManager.apply("com.google.devtools.ksp")
             pluginManager.apply("com.google.dagger.hilt.android")
 
             extensions.configure<ApplicationExtension> {
                 configureAndroidApplication(this)
+                buildFeatures {
+                    compose = true
+                }
             }
 
             dependencies {

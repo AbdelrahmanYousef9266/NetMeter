@@ -3,6 +3,7 @@ package com.teckflame.netmeter.core.testing.repository
 import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.repository.DashboardRepository
 import com.teckflame.netmeter.core.domain.result.DomainResult
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,5 +23,11 @@ class FakeDashboardRepository : DashboardRepository {
     /** Sends [result] to current and future collectors. */
     fun emit(result: DomainResult<List<ProductArea>>) {
         results.tryEmit(result)
+    }
+
+    /** Forgets the last emitted result, so new collectors wait for the next [emit]. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun reset() {
+        results.resetReplayCache()
     }
 }

@@ -16,6 +16,7 @@ These principles guide every screen and every line of user-facing text. Screen-l
 8. **Accessible by default.** TalkBack, 200% font scale, contrast, and 48 dp touch targets are part of every screen's definition of done.
 9. **Material 3, consistently.** Use Material 3 components and tokens from `:core:designsystem`. Do not invent custom components when a Material one fits.
 10. **No dark patterns.** No nagging, no fake urgency, no confirm-shaming, and no pre-ticked consent.
+11. **Icons identify, never judge.** An icon identifies a product area or an action. It never indicates a status. Planned modules never show checkmarks, warning triangles, badges, or red tints. Icons that imply surveillance (such as an eye) are not used, in line with the language rules.
 
 ## Language rules
 

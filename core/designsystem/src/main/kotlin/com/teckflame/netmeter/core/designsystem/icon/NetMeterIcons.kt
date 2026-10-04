@@ -6,6 +6,8 @@ import com.teckflame.netmeter.core.designsystem.R
 /**
  * Icons used by the V0.1 screens. Material Symbols Outlined (Apache-2.0), copied as vector drawables.
  * Use with `painterResource`. Attribution: core/designsystem/THIRD_PARTY_NOTICES.md.
+ *
+ * Icons identify a product area. They never express a status (Design Principles).
  */
 object NetMeterIcons {
     // Navigation and app bar
@@ -22,11 +24,11 @@ object NetMeterIcons {
 
     @DrawableRes val Traffic: Int = R.drawable.core_designsystem_ic_swap_vert
 
-    @DrawableRes val AppSecurity: Int = R.drawable.core_designsystem_ic_security
+    @DrawableRes val AppSecurity: Int = R.drawable.core_designsystem_ic_apps
 
     @DrawableRes val NetworkSecurity: Int = R.drawable.core_designsystem_ic_router
 
-    @DrawableRes val PrivacyMonitor: Int = R.drawable.core_designsystem_ic_visibility
+    @DrawableRes val PrivacyMonitor: Int = R.drawable.core_designsystem_ic_privacy_tip
 
     @DrawableRes val SecurityAlerts: Int = R.drawable.core_designsystem_ic_notifications
 

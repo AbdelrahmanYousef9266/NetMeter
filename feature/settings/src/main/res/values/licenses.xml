@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bundled open-source components (FR-APP-003). Keep in sync with the dependency register and
+     the release runtime classpath. Proper names are not translated. -->
+<resources>
+    <string name="feature_settings_license_name_apache_2_0" translatable="false">Apache License 2.0</string>
+
+    <string name="feature_settings_oss_androidx_name" translatable="false">AndroidX libraries</string>
+    <string name="feature_settings_oss_androidx_detail" translatable="false">The Android Open Source Project. Jetpack Compose, Material 3, Activity, Core, Lifecycle, Navigation, Hilt integration, and their AndroidX dependencies.</string>
+
+    <string name="feature_settings_oss_dagger_name" translatable="false">Dagger and Hilt</string>
+    <string name="feature_settings_oss_dagger_detail" translatable="false">The Dagger Authors (Google).</string>
+
+    <string name="feature_settings_oss_kotlin_name" translatable="false">Kotlin standard library</string>
+    <string name="feature_settings_oss_kotlin_detail" translatable="false">JetBrains s.r.o. and Kotlin Programming Language contributors.</string>
+
+    <string name="feature_settings_oss_coroutines_name" translatable="false">kotlinx.coroutines</string>
+    <string name="feature_settings_oss_coroutines_detail" translatable="false">JetBrains s.r.o. and contributors.</string>
+
+    <string name="feature_settings_oss_serialization_name" translatable="false">kotlinx.serialization</string>
+    <string name="feature_settings_oss_serialization_detail" translatable="false">JetBrains s.r.o. and contributors.</string>
+
+    <string name="feature_settings_oss_javax_inject_name" translatable="false">javax.inject</string>
+    <string name="feature_settings_oss_javax_inject_detail" translatable="false">The JSR-330 Expert Group.</string>
+
+    <string name="feature_settings_oss_guava_name" translatable="false">Guava ListenableFuture</string>
+    <string name="feature_settings_oss_guava_detail" translatable="false">The Guava Authors (Google).</string>
+
+    <string name="feature_settings_oss_annotations_name" translatable="false">Annotation libraries</string>
+    <string name="feature_settings_oss_annotations_detail" translatable="false">JSpecify, JetBrains Java Annotations, Jakarta Dependency Injection API, and JSR-305 annotations.</string>
+
+    <string name="feature_settings_oss_material_symbols_name" translatable="false">Material Symbols</string>
+    <string name="feature_settings_oss_material_symbols_detail" translatable="false">Google. Icons.</string>
+</resources>

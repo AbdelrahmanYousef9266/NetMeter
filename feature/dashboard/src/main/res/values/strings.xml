@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI-SCR-001 Dashboard. Copy must match docs/05-design/ui-ux-specification.md exactly. -->
+<resources>
+    <string name="feature_dashboard_title">NetMeter</string>
+    <string name="feature_dashboard_action_settings">Settings</string>
+
+    <string name="feature_dashboard_loading">Loading</string>
+    <string name="feature_dashboard_error_message">Couldn\'t load the dashboard.</string>
+    <string name="feature_dashboard_error_retry">Try again</string>
+
+    <string name="feature_dashboard_privacy_banner_title">All data stays on this device</string>
+    <string name="feature_dashboard_privacy_banner_body">This version of NetMeter has no network access and collects nothing.</string>
+
+    <string name="feature_dashboard_section_product_areas">Product areas</string>
+
+    <string name="feature_dashboard_area_network_name">Network</string>
+    <string name="feature_dashboard_area_network_description">Connection type, IP and DNS details, and Wi-Fi signal.</string>
+    <string name="feature_dashboard_area_traffic_name">Traffic</string>
+    <string name="feature_dashboard_area_traffic_description">Live data rates and per-app data usage.</string>
+    <string name="feature_dashboard_area_app_security_name">App Security</string>
+    <string name="feature_dashboard_area_app_security_description">Review apps\' permissions and special access.</string>
+    <string name="feature_dashboard_area_network_security_name">Network Security</string>
+    <string name="feature_dashboard_area_network_security_description">Check Wi-Fi security, DNS, and devices on your network.</string>
+    <string name="feature_dashboard_area_privacy_monitor_name">Privacy Monitor</string>
+    <string name="feature_dashboard_area_privacy_monitor_description">See which apps can use your microphone, camera, and other sensitive capabilities.</string>
+    <string name="feature_dashboard_area_security_alerts_name">Security Alerts</string>
+    <string name="feature_dashboard_area_security_alerts_description">Explained findings from NetMeter\'s on-device checks.</string>
+
+    <!-- %1$s is a roadmap version such as 0.2. -->
+    <string name="feature_dashboard_planned_chip">Planned for V%1$s</string>
+    <!-- TalkBack reads a card as one item. %1$s area name, %2$s description, %3$s version such as 0.2. -->
+    <string name="feature_dashboard_card_planned_a11y">%1$s. %2$s. Planned for version %3$s.</string>
+    <!-- TalkBack description for an available area (not used in V0.1). %1$s area name, %2$s description. -->
+    <string name="feature_dashboard_card_available_a11y">%1$s. %2$s.</string>
+</resources>

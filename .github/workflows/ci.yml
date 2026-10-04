@@ -83,6 +83,11 @@ jobs:
         # API 36 on every pull request and push to main. API 29 and 33 only on the weekly schedule and
         # manual runs, to stay within the CI-minutes budget (OD-012). Testing Strategy §4.
         api-level: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[29, 33]' || '[36]') }}
+    env:
+      # Automated Test Device image where Google publishes one (API 30 and later, so 33 and 36): no launcher,
+      # SystemUI or preinstalled apps, so it boots faster and uses less CPU and RAM. aosp_atd rather than
+      # google_atd because NetMeter uses no Google Play services. API 29 has no ATD image: google_apis.
+      EMULATOR_TARGET: ${{ matrix.api-level >= 30 && 'aosp_atd' || 'google_apis' }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,17 +109,98 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Google APIs x86_64 image (no Play Store image).
+      # Fail fast: without KVM the emulator cannot boot within the timeout. Stop here with a clear reason
+      # instead of spending the boot timeout polling for a device that never appears.
+      - name: Check hardware acceleration (KVM)
+        run: |
+          echo "Runner: $(nproc) vCPUs, $(free -m | awk '/^Mem:/ {print $2}') MB RAM"
+          echo "CPU and virtualization (lscpu):"
+          lscpu | grep -Ei '^(model name|virtualization|hypervisor vendor|virtualization type)' || true
+          echo "CPU virtualization flags (vmx = Intel VT-x, svm = AMD-V): $(grep -Eow 'vmx|svm' /proc/cpuinfo | sort -u | tr '\n' ' ')"
+          echo "Loaded KVM kernel modules:"
+          lsmod | grep -E '^kvm' || echo "  (none)"
+          ls -l /dev/kvm || true
+
+          if [ ! -e /dev/kvm ]; then
+            echo "::error title=KVM unavailable::/dev/kvm does not exist on this runner. The runner VM does not expose hardware virtualization, so the Android emulator cannot be accelerated and will not boot in time. This is a runner limitation, not a NetMeter failure (see OD-012)."
+            exit 1
+          fi
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo "::error title=KVM not accessible::/dev/kvm exists but is not readable and writable by $(id -un). The 'Enable KVM for the emulator' udev rule did not take effect."
+            exit 1
+          fi
+          # Open /dev/kvm and ask the kernel for the KVM API version (ioctl KVM_GET_API_VERSION = 0xAE00).
+          # A working KVM answers 12. This proves the device is usable, not only present.
+          if ! version=$(python3 -c 'import fcntl, os; print(fcntl.ioctl(os.open("/dev/kvm", os.O_RDWR), 0xAE00))'); then
+            echo "::error title=KVM not usable::/dev/kvm could not be opened or did not answer KVM_GET_API_VERSION."
+            exit 1
+          fi
+          echo "KVM is usable: API version $version"
+
+      # Build the app and test APKs before the emulator starts. The private-repository runner has 2 vCPUs, so
+      # compiling while the emulator boots slows both. A compile error also fails here, before emulator time.
+      - name: Build app and test APKs
+        run: ./gradlew assembleDebug assembleDebugAndroidTest --stacktrace
+
       - name: Run instrumented tests on the emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api-level }}
-          target: google_apis
+          target: ${{ env.EMULATOR_TARGET }}
           arch: x86_64
           profile: pixel_6
+          # The private-repository runner has 2 vCPUs and 8 GB RAM. Use both cores, and give the emulator 3 GB
+          # so the emulator and Gradle together stay well below 8 GB.
+          cores: 2
+          ram-size: 3072M
+          # Data partition: far more than the app and test APKs need, and bounded so it cannot fill the 14 GB
+          # runner SSD that also holds the SDK, the system image and the Gradle caches.
+          disk-size: 4096M
+          # Default 600 s. A cold boot of a fresh AVD on 2 vCPUs can take several minutes; 900 s leaves margin
+          # without hiding a real hang (the job timeout is 60 minutes).
+          emulator-boot-timeout: 900
+          # Never fall back silently to software emulation. With the default "auto", a missing KVM makes the
+          # runner add "-accel off", and the boot then simply times out.
+          disable-linux-hw-accel: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # -accel on: the emulator stops at once with an error if KVM is not usable.
+          # -no-snapshot: fresh AVD every run, so never load or save a Quick Boot snapshot. It includes
+          #   -no-snapshot-save and also skips the snapshot load.
+          # -verbose: print emulator start-up messages into this step's log, so a start-up failure explains itself.
+          # -no-window, -gpu swiftshader_indirect, -noaudio, -no-boot-anim, -camera-back none: headless CI.
+          emulator-options: -no-window -accel on -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -verbose
           script: ./gradlew connectedDebugAndroidTest --stacktrace
+
+      # Runs only when an earlier step failed. Every command may fail without stopping the others.
+      - name: Emulator diagnostics
+        if: failure()
+        run: |
+          adb="$ANDROID_HOME/platform-tools/adb"
+          emulator="$ANDROID_HOME/emulator/emulator"
+          section() { echo; echo "=== $1"; }
+
+          section "Emulator version"
+          "$emulator" -version 2>&1 | head -n 3 || echo "emulator binary not found at $emulator"
+          section "Emulator accel-check (expected: KVM (version 12) is installed and usable.)"
+          "$emulator" -accel-check 2>&1 || true
+          section "adb devices (expected: emulator-5554 device)"
+          "$adb" devices -l 2>&1 || true
+          section "Emulator processes still running (none = the emulator exited or crashed)"
+          pgrep -af 'qemu-system|emulator' || echo "(none)"
+          section "Host memory and disk"
+          free -m || true
+          df -h / || true
+          section "Kernel messages about KVM or the OOM killer"
+          sudo dmesg 2>/dev/null | grep -iE 'kvm|out of memory|oom-kill|killed process' | tail -n 50 || true
+          section "AVD configuration"
+          cat "$ANDROID_AVD_HOME/test.avd/config.ini" 2>/dev/null || echo "(no AVD at $ANDROID_AVD_HOME/test.avd)"
+          section "Installed system images for API ${{ matrix.api-level }}"
+          ls "$ANDROID_HOME/system-images/android-${{ matrix.api-level }}/" 2>/dev/null || echo "(none)"
+          section "Emulator crash reports and log files from the last 90 minutes (last 100 lines each)"
+          find /tmp "$HOME/.android" -maxdepth 4 -type f \( -name '*.dmp' -o -name '*.log' \) -mmin -90 2>/dev/null \
+            | grep -iE 'emu|qemu|crash|avd' | while read -r f; do echo "--- $f"; tail -n 100 "$f"; done || true
+          section "Device logcat, last 300 lines (only if a device is connected)"
+          timeout 30 "$adb" -s emulator-5554 logcat -d -t 300 2>&1 || echo "(no device to read logcat from)"
 
       - name: Upload instrumented test results
         if: always()

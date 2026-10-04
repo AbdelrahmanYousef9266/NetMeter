@@ -1,0 +1,147 @@
+# Development Roadmap
+
+> **Status:** Baseline · **Owner:** Project owner · **Last updated:** 2026-10-04
+
+Each version lists its objective, features (by requirement group), dependencies, risks (from the [Risk Register](risk-register.md)), testing requirements, and exit criteria. Every version must also meet the [Definition of Done](definition-of-done.md). Platform limits behind these plans are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
+
+| Version | Theme | New permissions |
+|---|---|---|
+| V0.1 | Android foundation and dashboard skeleton | None requested by NetMeter. Only the documented library allowlist. |
+| V0.2 | Network information | `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`; optional location for SSID |
+| V0.3 | Live device traffic and Android-permitted usage statistics | Usage Access (special) |
+| V0.4 | Traffic history and persistence | None |
+| V0.5 | App security scanner, shared Finding model, Privacy Monitor capability view | `QUERY_ALL_PACKAGES` (Play declaration) |
+| V0.6 | LAN and network security | `INTERNET`, local network access |
+| V0.7 | Detection engine, alert center, Privacy Monitor correlation | None |
+| V0.8 | Optional, experimental VpnService monitoring | VPN consent, foreground service, notifications |
+| V0.9 | Notifications and behavioral baseline | `POST_NOTIFICATIONS` |
+| V0.95 | Release candidate and production hardening | None |
+| V1.0 | Google Play production release | None |
+
+## Privacy Monitor placement
+
+The Privacy Monitor is delivered in stages because each stage depends on data that earlier versions produce:
+
+| Stage | Version | What it adds | Why here |
+|---|---|---|---|
+| Capability view | V0.5 | Which apps hold microphone, camera, accessibility, overlay, notification access, device admin, VPN, or Usage Access (FR-PRIVACY-001, -002, -007, -008). Evidence level 1 only. | Needs the app inventory and special-access detection built by the App Security scanner in the same version, and the shared Finding model. |
+| Correlation | V0.7 | Correlates capabilities with observed behaviour from usage statistics and stored history (V0.3/V0.4), and unattributed microphone or camera in-use signals while NetMeter runs (FR-PRIVACY-003, -004). Evidence level 3 at most. | Needs the Detection Engine for rules, deduplication, and explanations. |
+| Destinations | V0.8 | Unusual destinations and outbound volume per app when VPN monitoring is on (FR-PRIVACY-005). | Destinations are only observable through VpnService. Optional, like V0.8 itself. |
+| Baseline | V0.9 | "Unusual" measured against the app's own history (FR-PRIVACY-006). | Needs the behavioral baseline. |
+
+The dashboard card shows "Planned for V0.5", the version in which the Privacy Monitor first becomes usable.
+
+---
+
+### V0.1 — Android foundation and dashboard skeleton
+
+- **Objective:** A walking skeleton that proves the build, architecture, UI foundation, DI, navigation, tests, CI, and privacy restrictions, with one real data path. It provides no monitoring.
+- **Features:**
+  - Modules per [Component Architecture](../03-architecture/component-architecture.md#1-v01-modules), version catalog, convention plugins.
+  - Hilt wired end to end.
+  - Material 3 theme (light, dark, dynamic color) with edge-to-edge.
+  - Dashboard, Settings, and About & Privacy screens (UI-SCR-001..003).
+  - Data path: ViewModel → use case → repository → static product-area source.
+  - Manifest hardening: no permissions except an explicit, documented CI allowlist; backup off; cleartext off; only the launcher activity and allowlisted, permission-protected library components exported.
+  - README and GitHub Actions CI with all gates.
+  - Requirements: FR-DASH-001..004, FR-APP-001..003, and the V0.1 NFRs in the [RTM](../02-requirements/traceability-matrix.md#v01).
+- **Dependencies:** **Blocked by OD-001.** V0.1 cannot start until the application ID is decided, because Android project initialisation needs it.
+- **Risks:** RISK-014 (library manifest additions), RISK-016.
+- **Testing:** [V0.1 Test Plan](../06-testing/v0.1-test-plan.md).
+- **Exit criteria:**
+  - Builds from a clean clone with one command, and CI is green.
+  - Runs on API 29, 33, and 36 emulators without crashes, with correct edge-to-edge and predictive back.
+  - Release APK declares no permissions except the documented CI allowlist, contains no INTERNET, dangerous, special-access, or other sensitive permission, and makes no network connections.
+  - No business logic in composables. Every ViewModel exposes a `StateFlow` UI state.
+  - Every dependency is in the register. The dependency tree has no analytics, ads, or tracking SDKs.
+  - Main privacy criterion: **NetMeter V0.1 has no INTERNET permission and cannot transmit application data to an Internet service.**
+
+### V0.2 — Network information
+
+- **Objective:** Show accurate current network information, and establish the permission-rationale and unavailable-state patterns.
+- **Features:** FR-NET-001..006, FR-APP-004, FR-APP-006, FR-DASH-005 (Network card live). DataStore. `:feature:network`.
+- **Dependencies:** V0.1 architecture and design system. At V0.2 planning, revisit the pass-through use-case rule recorded in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md#walking-skeleton-exception-getdashboardmodulesusecase).
+- **Risks:** RISK-005, RISK-012 (SSID permission matrix), RISK-013 (OEM variance), VPN and Private DNS edge cases.
+- **Testing:** Fake ConnectivityManager sources. Permission granted, denied, and permanently denied paths. Transitions (Wi-Fi ↔ cellular ↔ airplane). Device matrix API 29/33/36 plus 31/34/35 and one OEM device.
+- **Exit criteria:** Correct values on Wi-Fi, cellular, and airplane mode, and across transitions. Fully usable with all optional permissions denied. Only the planned permissions are added to the allowlist.
+
+### V0.3 — Live device traffic and Android-permitted usage statistics
+
+- **Objective:** Live device-wide rates and per-app usage within Android's limits.
+- **Features:** FR-TRAFFIC-001..005. `Clock` abstraction. `:feature:traffic`.
+- **Dependencies:** V0.2 permission-rationale pattern (for Usage Access onboarding).
+- **Risks:** RISK-002 (Usage Access), RISK-006 (battery), bucket granularity.
+- **Testing:** Sampling-math unit tests. Lifecycle tests proving no background sampling. Accuracy against system values (NFR-PERF-003). Battery check.
+- **Exit criteria:** Live rates meet NFR-PERF-003. Zero background sampling. Clean degradation without Usage Access.
+
+### V0.4 — Traffic history and persistence
+
+- **Objective:** Local history with retention and user control over stored data.
+- **Features:** FR-TRAFFIC-006..008, FR-APP-005. Room in `:core:database` with exported schemas. WorkManager retention purge. CSV export via `FileProvider`. Keystore and database protection per OD-002.
+- **Dependencies:** V0.3 data sources. OD-002 and OD-014 decided.
+- **Risks:** RISK-018 (encryption decision), schema evolution, WorkManager scheduling limits.
+- **Testing:** DAO and migration tests. Retention purge with a fake clock. 90-day dataset performance (NFR-PERF-004). Delete-all test.
+- **Exit criteria:** Migrations tested. Retention enforced. Delete-all verified. Data inventory in the Privacy Architecture updated. Threat model revisited.
+
+### V0.5 — App security scanner and shared Finding model
+
+- **Objective:** Explained, evidence-graded findings about installed apps, and the first Privacy Monitor stage.
+- **Features:** FR-APPSEC-001..005. Finding model (FR-DETECT-001..003). Privacy Monitor capability view (FR-PRIVACY-001, -002, -007, -008). `:feature:appsecurity`, `:feature:privacy`.
+- **Dependencies:** V0.4 persistence for findings. Platform spike confirming the Verify rows of the observability matrix.
+- **Risks:** RISK-001 (`QUERY_ALL_PACKAGES`), RISK-007 (false positives), RISK-011 (stalkerware-policy perception), RISK-012.
+- **Testing:** Rule unit tests with fixtures. Finding invariant tests. False-positive review on common apps. Language-rule review of every explanation.
+- **Exit criteria:** Every finding is explained and classified. No Confirmed Threat without level-4 evidence. Play declaration draft for `QUERY_ALL_PACKAGES` ready.
+
+### V0.6 — LAN and network security
+
+- **Objective:** Wi-Fi and LAN security observations without unauthorised scanning.
+- **Features:** FR-NETSEC-001..004. INTERNET permission introduced by ADR, with network egress controls. `:feature:networksecurity`.
+- **Dependencies:** V0.5 Finding model. V0.2 network sources.
+- **Risks:** RISK-005 (local network permission), IDS triggering, scanning networks the user does not own.
+- **Testing:** Lab network with known devices. Rate-limit tests. Consent and denied paths. Egress check (no public hosts).
+- **Exit criteria:** Scanning only on user action, rate-limited, after a clear consent screen. Egress controls in CI. Threat model revisited.
+
+### V0.7 — Detection engine and alert center
+
+- **Objective:** One rule engine for all findings, an in-app alert center, and the Privacy Monitor correlation stage.
+- **Features:** `:core:detection` (pure JVM): rules → evidence → classification → explanation, deduplication, escalation (FR-DETECT-004..007). FR-ALERT-001..003. FR-PRIVACY-003, -004. Migrates V0.5/V0.6 rules into the engine. `:feature:alerts`.
+- **Dependencies:** V0.5 Finding model, V0.4 history, V0.6 network findings.
+- **Risks:** RISK-007 (classification drift and false positives), explanation quality.
+- **Testing:** Table-driven rule tests. Golden explanation tests. Escalation property tests.
+- **Exit criteria:** At least 90% unit coverage of the engine. Every alert traceable to evidence.
+
+### V0.8 — Optional, experimental VpnService monitoring
+
+- **Objective:** Opt-in, metadata-only connection monitoring, behind a build flag. Must not block V1.0.
+- **Features:** FR-VPN-001..006, FR-PRIVACY-005. `:core:vpn`.
+- **Dependencies:** V0.7 engine. V0.4 storage. OD-003 governs release inclusion.
+- **Risks (high):** RISK-003 (Play VpnService policy), RISK-004 (technical: one VPN at a time, throughput, battery, IPv6, QUIC, DNS-over-HTTPS visibility, FGS type).
+- **Testing:** Throughput and battery benchmarks (NFR-PERF-005, NFR-BATTERY-004). Packet-parser fuzzing. Long-run stability. Always-on and lockdown modes. Conflict with another VPN.
+- **Exit criteria:** No browsing regression beyond NFR-PERF-005. Privacy review approves metadata-only capture. If not met, the flag stays off for release and OD-003 is closed as "excluded from V1.0".
+
+### V0.9 — Notifications and behavioral baseline
+
+- **Objective:** Detect deviations from each app's own normal behaviour, and notify only about what matters.
+- **Features:** FR-BASELINE-001..004, FR-ALERT-004, -005, FR-PRIVACY-006.
+- **Dependencies:** V0.4 history, V0.7 engine. Optionally V0.8 destination data.
+- **Risks:** RISK-007 (false positives and alert fatigue), RISK-006.
+- **Testing:** Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002). Rate limiting and quiet hours.
+- **Exit criteria:** NFR-TRUST-002 met. Notification limits verified. Battery budget NFR-BATTERY-003 met.
+
+### V0.95 — Release candidate and production hardening
+
+- **Objective:** Production quality and Play compliance.
+- **Features:** Accessibility audit. Performance budgets (NFR-PERF-001, -002). Data Safety declaration. Privacy policy. Restricted-permission and VPN declarations. Closed testing track.
+- **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided.
+- **Risks:** RISK-008, RISK-009, RISK-010.
+- **Testing:** Full regression on the device matrix. Release-build smoke tests. Accessibility audit. Macrobenchmarks.
+- **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met.
+
+### V1.0 — Google Play production release
+
+- **Objective:** Public release on Google Play.
+- **Features:** Play App Signing. Staged rollout. Release notes. Support channel (OD-011).
+- **Dependencies:** V0.95 exit. NFR-COMPLY-002 (target API requirement in force).
+- **Risks:** Play review rejection (RISK-001, -003, -010, -011).
+- **Testing:** Pre-launch report review. Smoke test of the production build from Play.
+- **Exit criteria:** Play review approved. Stability tracked through Play Console vitals only, with no in-app telemetry.

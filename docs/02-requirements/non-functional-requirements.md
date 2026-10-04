@@ -1,0 +1,122 @@
+# Non-Functional Requirements
+
+> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+
+Conventions are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Numeric targets marked **(proposed)** are not yet approved. They are tracked as OD-010 in the [Open Decisions log](../07-release/open-decisions.md).
+
+## NFR-PRIVACY
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-PRIVACY-001 | The following shall not leave the device by default: browsing history, raw network traffic, installed-app inventory, security events and findings, behavioral baselines, network history, app activity history. | Local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md)). | V0.1 | M | I, T |
+| NFR-PRIVACY-002 | The app shall contain no analytics, advertising, telemetry, attribution, remote-configuration, or crash-reporting SDK. | [ADR-0005](../08-decisions/0005-no-third-party-analytics-or-telemetry.md). | V0.1 | M | I, T |
+| NFR-PRIVACY-003 | V0.1 shall not declare the INTERNET permission and shall be unable to transmit application data to an Internet service. | [ADR-0006](../08-decisions/0006-no-internet-permission-in-v0.1.md). | V0.1 | M | T |
+| NFR-PRIVACY-004 | Android cloud backup and device-to-device transfer of app data shall be disabled. | Backup would upload local data to the user's cloud account ([ADR-0007](../08-decisions/0007-android-backup-disabled.md)). | V0.1 | M | I, T |
+| NFR-PRIVACY-005 | Any feature that transmits data off the device shall first pass the [external transmission gate](../04-security-privacy/privacy-architecture.md#external-transmission-gate): documented technical reason, privacy review, data classification, disclosure and consent where required, and an ADR. | Controlled exceptions only. | V0.1 | M | I |
+| NFR-PRIVACY-006 | Monitoring shall never run hidden. Monitoring that continues while the app is not visible shall show a persistent notification and be stoppable by the user. | No hidden monitoring. | V0.1 | M | I, D |
+| NFR-PRIVACY-007 | Each feature shall collect only the data its requirements need. VPN monitoring shall never store packet payloads. | Data minimisation. | V0.1 | M | I |
+| NFR-PRIVACY-008 | Stored activity data shall have a retention limit and shall be deletable by the user. | Data minimisation and user control. | V0.4 | M | T |
+| NFR-PRIVACY-009 | Every in-app and store privacy statement (About screen, dashboard banner, Play Data Safety, privacy policy) shall be accurate for the version it ships with. | Trust and policy compliance. | V0.1 | M | I |
+
+## NFR-SECURITY
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-SECURITY-001 | Cleartext network traffic shall be disabled in the manifest and network security configuration. | Defence in depth before any network use. | V0.1 | M | I, T |
+| NFR-SECURITY-002 | Only the launcher activity and allowlisted, permission-protected library components shall be exported. Each exported component shall be listed in the documented [exported-component allowlist](../04-security-privacy/security-architecture.md#v01-manifest-allowlists) with its reason and protecting permission. | Minimal attack surface. Libraries can add exported components. | V0.1 | M | T |
+| NFR-SECURITY-003 | Release builds shall be non-debuggable and shrunk and obfuscated with R8. | Hardening and size. | V0.1 | M | T |
+| NFR-SECURITY-004 | CI shall fail if the merged release manifest contains a `<uses-permission>` that is not in the documented [permission allowlist](../04-security-privacy/security-architecture.md#v01-manifest-allowlists) for the current version. | Libraries can add permissions silently. | V0.1 | M | T |
+| NFR-SECURITY-005 | Secrets and keys created by the app shall be generated and stored in the Android Keystore. | Platform-backed key protection. | V0.4 | M | I |
+| NFR-SECURITY-006 | Local databases shall be protected according to the encryption decision OD-002. | Protects DC-3/DC-4 data at rest. | V0.4 | M | I, T |
+| NFR-SECURITY-007 | All dependency and plugin versions shall be pinned in the version catalog, and the Gradle wrapper shall be validated in CI. | Supply-chain integrity. | V0.1 | M | I |
+| NFR-SECURITY-008 | The app shall not load code dynamically and shall not render untrusted web content. | Removes common Android attack classes. | V0.1 | M | I |
+| NFR-SECURITY-009 | Logs shall not contain DC-3 or DC-4 data, and verbose/debug logging shall be removed from release builds. | Logs are readable through bug reports. | V0.1 | M | I |
+| NFR-SECURITY-010 | Release signing keys shall never be stored in the repository. | Key protection. | V0.1 | M | I |
+
+## NFR-PERM
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-PERM-001 | Every permission and special access shall trace to a requirement, have an entry in the [Permissions Strategy](../04-security-privacy/permissions-strategy.md), and be introduced with an ADR. | Avoid unnecessary permissions. | V0.1 | M | I |
+| NFR-PERM-002 | V0.1 shall have no permissions except an explicit, documented CI allowlist. INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. | Walking skeleton scope. Library-added entries are allowed only when documented. | V0.1 | M | T |
+| NFR-PERM-003 | Permissions shall be requested in context, after a rationale, and denial shall leave the rest of the app working. | User trust and Play policy. | V0.2 | M | T |
+
+## NFR-PERF
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-PERF-001 | Cold start to first dashboard frame shall be at most 1.5 s on the reference mid-range device **(proposed)**. | Responsiveness. | V0.95 | S | A |
+| NFR-PERF-002 | Slow (janky) frames shall be under 5% while scrolling primary screens **(proposed)**. | Smooth UI. | V0.95 | S | A |
+| NFR-PERF-003 | Live traffic rates shall agree with Android's reported device totals within 5% over a 60-second window **(proposed)**. | Accuracy (G-01). | V0.3 | S | A |
+| NFR-PERF-004 | History screens shall load 90 days of per-app data in at most 500 ms on the reference device **(proposed)**. | Usability at scale. | V0.4 | S | A |
+| NFR-PERF-005 | VPN monitoring shall reduce download throughput by at most 10% versus no VPN on the reference device and network **(proposed)**. | Must not degrade browsing. | V0.8 | M | A |
+| NFR-PERF-006 | Blocking I/O and computation shall never run on the main thread. | ANR prevention. | V0.1 | M | I, T |
+
+## NFR-BATTERY
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-BATTERY-001 | Through V0.3 the app shall perform no background work. Live sampling shall stop when its screen is not visible. | Battery and no hidden monitoring. | V0.1 | M | T |
+| NFR-BATTERY-002 | Deferred background work (retention purge, baseline updates) shall use WorkManager with battery-friendly constraints. | Platform-sanctioned scheduling. | V0.4 | M | I |
+| NFR-BATTERY-003 | With VPN monitoring off, the app shall add no measurable battery drain beyond scheduled jobs. Daily battery attribution shall be at most 1% on the reference device **(proposed)**. | Battery budget. | V0.9 | S | A |
+| NFR-BATTERY-004 | With VPN monitoring on, additional battery use shall be at most 5% per day of typical use **(proposed)**. | Feasibility of the VPN feature. | V0.8 | S | A |
+
+## NFR-COMPAT
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-COMPAT-001 | The app shall support Android 10 (API 29) through Android 16 (API 36), with compileSdk and targetSdk 36. | [ADR-0004](../08-decisions/0004-minsdk-29-targetsdk-36.md). | V0.1 | M | T |
+| NFR-COMPAT-002 | The app shall display edge-to-edge with correct inset handling and support predictive back. | Enforced by targetSdk 36. | V0.1 | M | D |
+| NFR-COMPAT-003 | Each version shall be verified on at least API 29, 33, and 36. | Covers the minimum, a mid-range, and the target level. | V0.1 | M | T |
+| NFR-COMPAT-004 | When an API is unavailable or restricted on a device (API level, OEM change), the feature shall show an "unavailable on this device" state instead of failing. | OEM variance. | V0.2 | M | T |
+| NFR-COMPAT-005 | The app shall preserve UI state across configuration changes and process death. | Android lifecycle. | V0.1 | M | T |
+
+## NFR-A11Y
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-A11Y-001 | All interactive and informational elements shall have meaningful TalkBack descriptions. | Screen-reader users. | V0.1 | M | T, D |
+| NFR-A11Y-002 | Screens shall remain usable at 200% font scale without clipped or overlapping text. | Low-vision users. | V0.1 | M | D |
+| NFR-A11Y-003 | Text and essential graphics shall meet WCAG 2.1 AA contrast in light and dark themes. | Readability. | V0.1 | M | I |
+| NFR-A11Y-004 | Touch targets shall be at least 48×48 dp. | Motor accessibility. | V0.1 | M | T |
+| NFR-A11Y-005 | Status and classification shall never be conveyed by color alone. | Color-blind users. | V0.1 | M | I |
+
+## NFR-MAINT
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-MAINT-001 | Android Lint and detekt shall report no errors, and no new warnings without a recorded suppression reason. | Code quality. | V0.1 | M | T |
+| NFR-MAINT-002 | Line coverage shall be at least 80% for domain and ViewModel code and at least 90% for the detection engine. | Confidence in logic. | V0.1 | M | A |
+| NFR-MAINT-003 | Domain code shall live in pure Kotlin/JVM modules with no Android dependencies, and module dependencies shall follow the [dependency rules](../03-architecture/component-architecture.md#dependency-rules). | Testability and isolation. | V0.1 | M | T |
+| NFR-MAINT-004 | Composables shall contain no business logic. Each ViewModel shall expose a single `StateFlow` UI state, and asynchronous work shall use coroutines with injected dispatchers. | Separation of UI and logic. | V0.1 | M | I |
+| NFR-MAINT-005 | Dependencies shall be provided with Hilt; classes shall not construct their own collaborators except simple value objects. | Testability ([ADR-0003](../08-decisions/0003-hilt-dependency-injection.md)). | V0.1 | M | I, T |
+| NFR-MAINT-006 | No interface, module, or wrapper shall be added without a current or near-term purpose stated in code review or an ADR. | Practical architecture. | V0.1 | M | I |
+
+## NFR-BUILD
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-BUILD-001 | A clean clone shall build and run unit tests with a single Gradle command using the Gradle wrapper and a documented JDK. | Onboarding and CI. | V0.1 | M | T |
+| NFR-BUILD-002 | GitHub Actions CI shall run on every pull request and on main: lint, detekt, unit tests, debug build, R8 release build, merged-manifest permission and export checks, and dependency denylist check. | Enforced quality and privacy gates. | V0.1 | M | T |
+
+## NFR-L10N
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-L10N-001 | The app shall be English only through V1.0, and all user-facing strings shall be in Android string resources. | [ADR-0010](../08-decisions/0010-english-only-through-v1.md). | V0.1 | M | T |
+
+## NFR-TRUST
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-TRUST-001 | User-facing security and privacy text shall be evidence-based and shall follow the [language rules](../05-design/design-principles.md#language-rules). | False alarms damage trust and violate Play deceptive-behaviour policy. | V0.1 | M | I |
+| NFR-TRUST-002 | On the reference set of the 100 most-installed Play apps, no finding shall be High Risk or Confirmed Threat and at most 5% of apps shall have a Suspicious finding **(proposed)**. | False-positive budget. | V0.9 | M | A |
+| NFR-TRUST-003 | The app shall never display simulated, placeholder, or sample monitoring data as if real. | Honest availability. | V0.1 | M | I |
+
+## NFR-COMPLY
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| NFR-COMPLY-001 | Before production release the app shall have a published privacy policy, an accurate Data Safety declaration, and every Play permission declaration it needs. | Play requirement. | V0.95 | M | I |
+| NFR-COMPLY-002 | The released app shall meet Google Play's target API requirement in force on its release date (OD-007). | Play requirement. | V1.0 | M | I |
+| NFR-COMPLY-003 | Each third-party dependency shall have an entry in the [dependency register](../04-security-privacy/third-party-dependencies.md) and a compatible license. | Rules on third-party code. | V0.1 | M | I |

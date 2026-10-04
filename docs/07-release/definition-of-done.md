@@ -1,0 +1,33 @@
+# Definition of Done
+
+> **Status:** Baseline · **Owner:** Tech lead · **Last updated:** 2026-10-04
+
+## Change level (every pull request)
+
+- [ ] Change traces to a requirement ID, or is explicitly a refactor or chore.
+- [ ] Code reviewed and approved.
+- [ ] Android Lint and detekt clean (NFR-MAINT-001).
+- [ ] Unit tests added or updated and passing. UI tests for changed screens.
+- [ ] CI green, including the manifest, dependency, and module-rule gates.
+- [ ] No business logic in composables. ViewModel state exposed as `StateFlow` (NFR-MAINT-004).
+- [ ] No new interface, module, or wrapper without a stated purpose (NFR-MAINT-006).
+- [ ] User-facing strings in resources and compliant with the [language rules](../05-design/design-principles.md#language-rules).
+- [ ] Merged manifest contains no permission and no exported component outside the documented [CI allowlists](../04-security-privacy/security-architecture.md#v01-manifest-allowlists). INTERNET and dangerous, special-access, or sensitive permissions appear only in a version whose ADR introduces them. Any allowlist change is reviewed by the Privacy & security reviewer.
+- [ ] Any new permission or SDK has a register entry ([permissions](../04-security-privacy/permissions-strategy.md), [dependencies](../04-security-privacy/third-party-dependencies.md)) and an ADR.
+- [ ] [Privacy impact review checklist](../04-security-privacy/privacy-architecture.md#privacy-impact-review-checklist) completed when the change adds data, a permission, a dependency, or a component.
+- [ ] Security review completed when a [trigger](../04-security-privacy/security-architecture.md#security-review-triggers) applies.
+- [ ] Docs updated: requirements, traceability matrix, architecture, and data inventory as affected.
+
+## Version level (every roadmap version)
+
+- [ ] All Must requirements for the version are implemented, and each has a passing test or an inspection record in the [RTM](../02-requirements/traceability-matrix.md).
+- [ ] Version exit criteria in the [Roadmap](roadmap.md) met.
+- [ ] Version test plan executed. No open P0 or P1 defects.
+- [ ] Coverage targets met (NFR-MAINT-002).
+- [ ] Verified on the minimum (API 29) and target (API 36) levels, plus API 33 (NFR-COMPAT-003).
+- [ ] Manifest allowlists re-verified against the real merged release manifest (TC-V01-033 for V0.1, repeated after AndroidX upgrades).
+- [ ] Privacy statements (About screen, dashboard banner, Data Safety draft) accurate for this version (PRIV-CTRL-008).
+- [ ] Threat model revisited if the version is a review point.
+- [ ] Changelog updated.
+- [ ] Open decisions needed by the next version are listed with owners.
+- [ ] Merged to main and tagged with the version.

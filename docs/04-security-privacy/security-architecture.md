@@ -1,0 +1,68 @@
+# Security Architecture
+
+> **Status:** Draft · **Owner:** Privacy & security reviewer · **Last updated:** 2026-10-04
+
+This document lists NetMeter's security controls and the version that introduces each. The threats they address are in the [Threat Model](threat-model.md). Privacy-specific controls are in the [Privacy Architecture](privacy-architecture.md#privacy-controls).
+
+## Security controls
+
+| ID | Control | Version | Requirements | Threats |
+|---|---|---|---|---|
+| SEC-CTRL-001 | **Merged-manifest permission check.** CI extracts `<uses-permission>` entries from the release merged manifest and fails when any is not in the [permission allowlist](#v01-manifest-allowlists) for the current version. INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden in V0.1 even if someone adds them to the allowlist. | V0.1 | NFR-SECURITY-004, NFR-PRIVACY-003 | TM-005 |
+| SEC-CTRL-002 | **Exported-component allowlist.** CI fails if an exported activity, service, receiver, or provider is not in the allowlist. Each entry records its reason and protecting permission. V0.1 allows only the launcher activity and the allowlisted, permission-protected library components in the [exported-component allowlist](#v01-manifest-allowlists). | V0.1 | NFR-SECURITY-002 | TM-002 |
+| SEC-CTRL-003 | **Cleartext disabled.** `android:usesCleartextTraffic="false"` and a network security config with `cleartextTrafficPermitted="false"` and no user-added CAs trusted. | V0.1 | NFR-SECURITY-001 | TM-006 |
+| SEC-CTRL-004 | **Release hardening.** Release builds are non-debuggable, use R8 shrinking and obfuscation, and strip verbose and debug logging. | V0.1 | NFR-SECURITY-003, NFR-SECURITY-009 | TM-003 |
+| SEC-CTRL-005 | **Dependency denylist and register.** CI resolves the release runtime classpath and fails on denylisted groups (Firebase, Google Play services, analytics, ads, attribution, crash reporting, HTTP clients). Every dependency is listed in the [register](third-party-dependencies.md). | V0.1 | NFR-PRIVACY-002, NFR-COMPLY-003 | TM-007 |
+| SEC-CTRL-006 | **Build integrity.** Versions pinned in the version catalog. Gradle wrapper validated in CI. Third-party GitHub Actions pinned to a commit SHA. CI uses least-privilege tokens and needs no secrets in V0.1. | V0.1 | NFR-SECURITY-007 | TM-007 |
+| SEC-CTRL-007 | **No dynamic code and no WebView.** No `DexClassLoader`, no runtime-downloaded code, no WebView. | V0.1 | NFR-SECURITY-008 | TM-008 |
+| SEC-CTRL-008 | **Intent hygiene.** Only explicit intents internally. Intents to system settings use documented actions. Incoming data on exported entry points is validated. | V0.1 | NFR-SECURITY-002 | TM-002 |
+| SEC-CTRL-009 | **Signing key custody.** Google Play App Signing. The upload key is stored outside the repository with a backup. Custody is OD-016. | V0.95 | NFR-SECURITY-010 | TM-009 |
+| SEC-CTRL-010 | **Android Keystore.** Any key or secret NetMeter creates is generated in the Keystore and is non-exportable. A Keystore wrapper is introduced only when the first secret exists. | V0.4 | NFR-SECURITY-005 | TM-004 |
+| SEC-CTRL-011 | **Database protection.** Per OD-002: either Android file-based encryption only, or SQLCipher with a Keystore-wrapped key. | V0.4 | NFR-SECURITY-006 | TM-004 |
+| SEC-CTRL-012 | **Export via FileProvider.** CSV export uses a non-exported `FileProvider` with per-share URI grants, and the file is deleted after sharing. | V0.4 | FR-TRAFFIC-008 | TM-002 |
+| SEC-CTRL-013 | **VPN service protection.** The VpnService is protected by `BIND_VPN_SERVICE`, is not otherwise exported, and parses packets defensively with bounds checks and fuzz tests. | V0.8 | FR-VPN | TM-010 |
+| SEC-CTRL-014 | **LAN scan limits.** User-initiated only, ownership confirmation, rate limiting, private address ranges only. | V0.6 | FR-NETSEC-003 | TM-011 |
+| SEC-CTRL-015 | **StrictMode in debug builds** to detect main-thread I/O and leaked resources. | V0.1 | NFR-PERF-006 | — |
+
+## Manifest baseline for V0.1
+
+The V0.1 manifest must satisfy the following, checked by TC-V01-010..012 and TC-V01-033:
+
+| Item | Required value |
+|---|---|
+| `<uses-permission>` | No permissions except an explicit, documented CI allowlist. INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. |
+| `android:allowBackup` | `false` |
+| `android:dataExtractionRules` | Present; excludes all domains for `cloud-backup` and `device-transfer`. |
+| `android:fullBackupContent` | Present; excludes all (for API 29–30). |
+| `android:usesCleartextTraffic` | `false` |
+| `android:networkSecurityConfig` | Present; cleartext not permitted. |
+| `android:debuggable` (release) | Absent or `false`. |
+| Exported components | Only the launcher activity and allowlisted, permission-protected library components. |
+
+## V0.1 manifest allowlists
+
+Decided under OD-009. These lists are the single source of truth for the CI checks SEC-CTRL-001 and SEC-CTRL-002. The entries are **provisional**: they must be verified against the real merged release manifest during V0.1 (TC-V01-033). An entry that does not appear in the real manifest is removed. Anything in the merged manifest that is not listed here fails CI. Changing either list requires review by the Privacy & security reviewer and an update to this section in the same pull request.
+
+### Permission allowlist
+
+| Entry | Added by | Protection level | Why it is allowed |
+|---|---|---|---|
+| `<APPLICATION_ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | signature | NetMeter's own permission. AndroidX uses it to keep dynamically registered receivers private on older API levels. It gives NetMeter no access to device data and cannot be held by other apps. |
+
+**Always forbidden in V0.1, regardless of this list:** `INTERNET`, every dangerous (runtime) permission, every special-access permission, and any other sensitive permission.
+
+### Exported-component allowlist
+
+| Component | Added by | Protecting permission | Why it is allowed |
+|---|---|---|---|
+| `MainActivity` (launcher) | NetMeter | none (launcher entry point) | Required to start the app. |
+| `androidx.profileinstaller.ProfileInstallerReceiver` | AndroidX ProfileInstaller (via Compose) | `android.permission.DUMP` | Only the system and shell can hold `DUMP`, so normal apps cannot invoke it. It installs baseline performance profiles. |
+
+## Security review triggers
+
+A security review by the Privacy & security reviewer is required for any pull request that:
+
+- changes the manifest, the permission allowlist, or the exported-component allowlist;
+- adds or upgrades a dependency or Gradle plugin;
+- adds a component (service, receiver, provider);
+- touches storage, cryptography, VPN, or socket code.

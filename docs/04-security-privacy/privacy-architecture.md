@@ -1,0 +1,85 @@
+# Privacy Architecture
+
+> **Status:** Draft · **Owner:** Privacy & security reviewer · **Last updated:** 2026-10-04
+
+NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md)). This document defines how data is classified, where it may go, and the controls that enforce this. The requirements are NFR-PRIVACY-001..009 in [Non-Functional Requirements](../02-requirements/non-functional-requirements.md#nfr-privacy).
+
+## Data classification
+
+| Class | Name | Definition | Handling |
+|---|---|---|---|
+| DC-1 | Non-personal | App metadata, product-area metadata, build information. | No restrictions. |
+| DC-2 | Device configuration | Current network type, IP addresses, DNS servers, Wi-Fi signal. | Displayed, not stored unless a requirement needs it. Never leaves the device by default. |
+| DC-3 | Personal activity | Installed-app inventory, per-app usage and history, findings, alerts, baselines. | Stored only on the device with a retention limit and deletion. Encrypted at rest per OD-002. Never leaves the device by default. Never logged. |
+| DC-4 | Sensitive personal | Location-equivalent data (SSID, BSSID, LAN device names) and browsing-equivalent data (DNS query names, destinations from VPN monitoring). | As DC-3, plus the shortest retention, an explicit opt-in feature, and exclusion from export unless the user selects it. |
+
+## Data inventory
+
+| Data | Class | Source | First version | Stored? | Retention | Leaves device? |
+|---|---|---|---|---|---|---|
+| Product-area status | DC-1 | Static, in app | V0.1 | No | — | No |
+| Network state, IP, DNS | DC-2 | ConnectivityManager | V0.2 | No | — | No |
+| SSID, BSSID | DC-4 | Wi-Fi APIs, location permission | V0.2 | No | — | No |
+| Settings | DC-1 | User | V0.2 | Yes (DataStore) | Until deleted | No |
+| Live device rates | DC-2 | TrafficStats | V0.3 | No | — | No |
+| Per-app usage | DC-3 | NetworkStatsManager | V0.3 | From V0.4 | User-set (default decided in V0.4, OD-014) | Only by user export |
+| App inventory and capabilities | DC-3 | PackageManager and related APIs | V0.5 | Yes | While app installed | No |
+| Findings and alerts | DC-3 | Detection Engine | V0.5 | Yes | User-set | No |
+| LAN discovery results | DC-4 | NSD and sockets | V0.6 | Session only unless the user saves | — | No |
+| Mic/camera in-use events (unattributed) | DC-3 | AudioManager, CameraManager | V0.7 | Yes | Short (proposed 7 days) | No |
+| VPN connection metadata | DC-4 | VpnService | V0.8 | Yes | Short (proposed 7 days raw, aggregates longer) | No |
+| Behavioral baselines | DC-3 | Derived | V0.9 | Yes | Rolling window | No |
+
+## Privacy controls
+
+| ID | Control | Requirements | Verified by |
+|---|---|---|---|
+| PRIV-CTRL-001 | No INTERNET permission until an ADR introduces it (planned V0.6). | NFR-PRIVACY-003 | CI manifest check (SEC-CTRL-001). Instrumented socket test. |
+| PRIV-CTRL-002 | No analytics, ads, telemetry, attribution, remote config, or crash SDKs. | NFR-PRIVACY-002 | Dependency denylist in CI. [Dependency register](third-party-dependencies.md) review. |
+| PRIV-CTRL-003 | Backup and device transfer disabled: `allowBackup=false`, `dataExtractionRules` excluding all domains for cloud backup and device transfer (API 31+), `fullBackupContent` excluding all for API 29–30. | NFR-PRIVACY-004 | Merged-manifest inspection. `adb` backup test. |
+| PRIV-CTRL-004 | Data classification and retention applied to every stored data type. | NFR-PRIVACY-007/008 | Privacy review in DoD. Retention tests (V0.4). |
+| PRIV-CTRL-005 | Delete all data. | FR-APP-005 | Test (V0.4). |
+| PRIV-CTRL-006 | External transmission gate (below). | NFR-PRIVACY-005 | ADR review. |
+| PRIV-CTRL-007 | Visible monitoring: any monitoring outside a visible screen runs in a foreground service with a persistent notification and a stop action. | NFR-PRIVACY-006 | Demonstration (V0.8). |
+| PRIV-CTRL-008 | Privacy statement review: About screen, dashboard banner, Data Safety, and privacy policy are checked against this inventory every release. | NFR-PRIVACY-009 | Release checklist. |
+| PRIV-CTRL-009 | VPN monitoring records metadata only and never stores payloads. | FR-VPN-002 | Code inspection. Test (V0.8). |
+| PRIV-CTRL-010 | Permission rationale before every runtime or special permission. | FR-APP-006 | UI tests (V0.2+). |
+
+### Android backup
+
+`android:allowBackup="false"` alone does not stop device-to-device transfer for apps targeting API 31+. PRIV-CTRL-003 therefore requires both the backup flag and data-extraction rules that exclude everything from cloud backup and from device transfer.
+
+## External transmission gate
+
+Any feature that would send data off the device, including to a server operated by NetMeter, needs all of the following before implementation:
+
+1. A documented technical reason that on-device processing cannot meet.
+2. A privacy review by the Privacy & security reviewer.
+3. A data classification of every field transmitted, using the table above.
+4. In-app disclosure, and consent where required by law or Google Play policy. Consent is required for DC-3 and DC-4 data.
+5. An ADR recording the decision, the endpoint, the retention on the receiving side, and the update to the Data Safety declaration.
+
+User-initiated sharing (for example CSV export through the share sheet, FR-TRAFFIC-008) does not pass through this gate, because the user chooses the destination. It still requires an explicit confirmation that the data is leaving NetMeter.
+
+## Network egress controls from V0.6
+
+When the INTERNET permission is introduced for LAN features, these controls apply:
+
+- No HTTP client library (OkHttp, Retrofit, Ktor client) is added without an ADR. The dependency denylist enforces this.
+- Network code is confined to `:core:data` sources reviewed for destination. LAN discovery only addresses private or link-local ranges on the current network.
+- A test or lint rule checks that no source code contains public internet hostnames or URLs, except a documented allowlist (for example a privacy policy link opened in the user's browser).
+
+## Google Play Data Safety
+
+Data processed only on the device is not "collected" under Google Play's definition. As long as nothing passes the external transmission gate, the Data Safety declaration states that no data is collected or shared. This must be re-confirmed against current Play guidance at V0.95 (RISK-010).
+
+## Privacy impact review checklist
+
+Used by the [Definition of Done](../07-release/definition-of-done.md) for any change that adds data, a permission, a dependency, or a component:
+
+- Which data classes are read, stored, displayed, or exported?
+- Is the data inventory above updated?
+- Is retention defined and deletion covered?
+- Does anything leave the device? If yes, has it passed the external transmission gate?
+- Do the About screen, dashboard banner, and Data Safety draft still tell the truth?
+- Is any monitoring possible while the app is not visible? If yes, is it visible and stoppable?

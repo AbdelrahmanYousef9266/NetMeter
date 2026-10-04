@@ -1,0 +1,131 @@
+# Functional Requirements
+
+> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+
+Conventions (ID format, priority, verification codes) are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Priority: M/S/C/W. Verification: T/I/A/D.
+
+## FR-DASH — Dashboard
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-DASH-001 | The dashboard shall show one card for each product area (Network, Traffic, App Security, Network Security, Privacy Monitor, Security Alerts) with icon, name, one-line description, availability status, and target version. | Communicates the product's direction and current state honestly. | V0.1 | M | T |
+| FR-DASH-002 | A product area that is not yet available shall be shown as "Planned" with its target version, and the dashboard shall not display any monitoring result, score, count, or alert for it. | Prevents fake security results. | V0.1 | M | T, I |
+| FR-DASH-003 | The dashboard shall present distinct loading, content, and error states, and the error state shall offer a retry action. | Proves the UI state pattern used by all later screens. | V0.1 | M | T |
+| FR-DASH-004 | The dashboard shall display a privacy statement whose wording matches the data handling of the installed version. | Makes the local-first promise visible and keeps it accurate as features are added. | V0.1 | M | I |
+| FR-DASH-005 | When a product area becomes available, its card shall show a summary derived only from real data for that area and shall open the area's screen. | Dashboard evolves without placeholders. | V0.2 | M | T |
+
+## FR-APP — App shell
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-APP-001 | The app shall provide navigation from the Dashboard to Settings and from Settings to About & Privacy, and system back shall return to the previous screen. | Proves navigation architecture. | V0.1 | M | T |
+| FR-APP-002 | The app theme shall follow the system light/dark setting and use dynamic color on Android 12+ with a defined fallback palette below Android 12. | Material 3 foundation. | V0.1 | M | D |
+| FR-APP-003 | The About & Privacy screen shall show the app version, a local-first statement, a data-handling statement accurate for the installed version, and a list of open-source licenses for bundled libraries. | Transparency and license compliance without a Play services dependency. | V0.1 | M | T, I |
+| FR-APP-004 | Settings shall be persisted locally and survive app restart. | First persisted preferences arrive with network permissions. | V0.2 | M | T |
+| FR-APP-005 | The user shall be able to delete all NetMeter data stored on the device from Settings, with confirmation. | User control over local data. | V0.4 | M | T |
+| FR-APP-006 | The app shall show a reusable permission-rationale screen before requesting any runtime or special permission, and shall work in a reduced mode when the permission is denied. | Consistent, honest permission requests. | V0.2 | M | T |
+
+## FR-NET — Network information
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-NET-001 | The app shall display the active network's transport type (Wi-Fi, cellular, ethernet, VPN, none). | Core network information. | V0.2 | M | T |
+| FR-NET-002 | The app shall display whether the active network is metered, validated, and whether a VPN is active. | Explains data cost and connectivity issues. | V0.2 | M | T |
+| FR-NET-003 | The app shall display the active network's IP addresses, DNS servers, Private DNS mode, and link properties available to a normal app. | Diagnostics. | V0.2 | M | T |
+| FR-NET-004 | On Wi-Fi the app shall display signal strength, frequency band, and link speed, and on Android 12+ the security type. | Wi-Fi quality and security context. | V0.2 | S | T |
+| FR-NET-005 | The app shall display SSID and BSSID only after the user grants the permission Android requires, following FR-APP-006, and shall be fully usable without it. | SSID/BSSID are location-equivalent data. | V0.2 | S | T |
+| FR-NET-006 | Network information shall update when the network changes while the screen is visible, without background monitoring. | Accuracy without battery cost. | V0.2 | M | T |
+
+## FR-TRAFFIC — Traffic statistics and history
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-TRAFFIC-001 | The app shall show live device-wide download and upload rates while the traffic screen is visible. | Live view using the only live counters Android allows. | V0.3 | M | T, A |
+| FR-TRAFFIC-002 | The app shall show device-wide totals for the current viewing session. | Simple usage context. | V0.3 | S | T |
+| FR-TRAFFIC-003 | With Usage Access granted, the app shall show per-app data usage for today and the last 24 hours, split by Wi-Fi and cellular. | Per-app usage is only available from bucketed system statistics. | V0.3 | M | T |
+| FR-TRAFFIC-004 | Per-app usage shall distinguish foreground and background usage where Android reports it. | Background traffic is an input to the Privacy Monitor. | V0.3 | S | T |
+| FR-TRAFFIC-005 | The app shall explain Usage Access before sending the user to the system setting, and shall degrade to device-wide data when it is not granted. | Special access needs informed consent. | V0.3 | M | T |
+| FR-TRAFFIC-006 | The app shall store and show daily, weekly, and monthly usage history for the device and per app. | History is required for trends and baselines. | V0.4 | M | T |
+| FR-TRAFFIC-007 | The user shall be able to set a history retention period, and data older than it shall be deleted automatically. | Data minimisation. | V0.4 | M | T |
+| FR-TRAFFIC-008 | The user shall be able to export usage history as a CSV file through the Android share sheet. Export shall happen only on explicit user action. | User ownership of data. | V0.4 | C | T |
+
+## FR-APPSEC — App security scanner
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-APPSEC-001 | The app shall build an on-device inventory of installed apps with their requested and granted permissions, installer source, debuggable flag, and target SDK. | Basis for app security and privacy findings. | V0.5 | M | T |
+| FR-APPSEC-002 | The app shall identify apps holding special access: accessibility service, device admin, notification access, VPN service, Usage Access, and overlay, to the extent Android exposes it. | These capabilities are commonly abused by stalkerware and banking malware. | V0.5 | M | T |
+| FR-APPSEC-003 | The app shall evaluate the inventory with versioned detection rules (for example: sideloaded app with accessibility access, debuggable app, very old target SDK) and report results as findings. | Actionable output, not raw lists. | V0.5 | M | T |
+| FR-APPSEC-004 | Inventory and findings shall be computed and stored on the device only. | Installed-app inventory is DC-3 data. | V0.5 | M | I |
+| FR-APPSEC-005 | Each app finding shall link to the app's system settings page so the user can review or revoke access. | The user, not NetMeter, takes action. | V0.5 | S | T |
+
+## FR-PRIVACY — Privacy Monitor
+
+Placement rationale is in the [Roadmap](../07-release/roadmap.md#privacy-monitor-placement). Observable signals are limited by the [Privacy Monitor observability matrix](../03-architecture/android-platform-constraints.md#privacy-monitor-observability-matrix).
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-PRIVACY-001 | The Privacy Monitor shall list, for each sensitive capability (microphone, camera, accessibility, overlay, notification access, device admin, VPN, Usage Access), the apps that hold it, using the FR-APPSEC-001/002 inventory. | Capability view. | V0.5 | M | T |
+| FR-PRIVACY-002 | The capability view shall state that holding a capability does not mean the app is using it. | Prevents the "permission = spying" misconception. | V0.5 | M | I, T |
+| FR-PRIVACY-003 | While NetMeter is running, the app may record device-level indicators that the microphone or a camera is in use, unattributed to any app unless Android provides attribution to NetMeter. | Only unattributed signals are available to third-party apps. | V0.7 | C | T |
+| FR-PRIVACY-004 | The Detection Engine shall correlate capability data with observed behaviour (for example background data use from usage statistics) and shall classify such correlations at evidence level 3 at most. | Correlation is not proof. | V0.7 | S | T |
+| FR-PRIVACY-005 | When VPN monitoring is enabled, privacy correlation rules may use per-app destination metadata (unusual destinations, unusual outbound volume). | Destinations are only observable through VpnService. | V0.8 | C | T |
+| FR-PRIVACY-006 | Privacy correlation rules shall use the behavioral baseline to detect unusual background activity relative to the app's own history. | Reduces false positives. | V0.9 | S | T |
+| FR-PRIVACY-007 | Every privacy finding shall show its evidence level, list its evidence items, and state what the evidence does not prove. | Evidence transparency. | V0.5 | M | T |
+| FR-PRIVACY-008 | Privacy and security text shall follow the [language rules](../05-design/design-principles.md#language-rules) and shall never state that someone is listening, watching, or spying unless the finding is a Confirmed Threat whose evidence shows it. | No fear-based messaging. | V0.5 | M | I |
+
+## FR-NETSEC — Network security
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-NETSEC-001 | The app shall assess the connected Wi-Fi network's security type and report weak or open security as a finding. | Common real-world risk. | V0.6 | M | T |
+| FR-NETSEC-002 | The app shall report captive-portal state and Private DNS status. | Network trust context. | V0.6 | S | T |
+| FR-NETSEC-003 | The app shall offer LAN device discovery only when the user starts it, after the user confirms they control the network, with rate limiting. | Avoids scanning networks without authorisation. | V0.6 | S | T, I |
+| FR-NETSEC-004 | Network security results shall be expressed as findings. | One finding model. | V0.6 | M | T |
+
+## FR-DETECT — Detection engine and Finding model
+
+The classification ceilings and model invariants are defined once in the [Finding model](../03-architecture/component-architecture.md#finding-model). **Confirmed Threat is intentionally unreachable** until a real, admissible evidence source exists (FR-DETECT-008).
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-DETECT-001 | Every finding shall carry a classification, an evidence level, at least one evidence item, and an explanation giving the reason for the classification. | Explainability. | V0.5 | M | T |
+| FR-DETECT-002 | A finding's classification shall not exceed the ceiling for its evidence level. A finding based only on capability (permission) evidence or only on anomaly shall never be Confirmed Threat. | Prevents overstated findings. | V0.5 | M | T |
+| FR-DETECT-003 | Confirmed Threat shall require at least one evidence item at level 4 from a source on the documented admissible-source list. | Confirmed means confirmed. | V0.5 | M | T, I |
+| FR-DETECT-008 | The admissible-source list shall be empty until a real, admissible evidence source is approved (OD-004 for the source, OD-008 for what qualifies). Until then the engine shall never produce a Confirmed Threat finding, and no UI, notification, or store text shall imply that NetMeter confirms threats. | Confirmed Threat is intentionally unreachable without real evidence. | V0.5 | M | T, I |
+| FR-DETECT-004 | Detection rules shall be deterministic, versioned, and identified by a rule ID, and each rule shall document its rationale and known false-positive cases. | Reproducibility and review. | V0.7 | M | I, T |
+| FR-DETECT-005 | The engine shall deduplicate findings about the same subject from the same rule. | Avoids alert spam. | V0.7 | M | T |
+| FR-DETECT-006 | A finding's classification shall only escalate when new evidence is added, and the explanation shall record what changed. | Escalation must be explained. | V0.7 | M | T |
+| FR-DETECT-007 | Explanation text shall be generated from the finding's evidence items and rule, not written ad hoc in UI code. | Consistency and testability. | V0.7 | M | T |
+
+## FR-ALERT — Security alerts
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-ALERT-001 | The alert center shall list findings classified Suspicious or higher, filterable by classification. | Central place to review findings. | V0.7 | M | T |
+| FR-ALERT-002 | The alert detail shall show classification, evidence level, evidence items, explanation, what it does not prove, and recommended actions. | Evidence transparency. | V0.7 | M | T |
+| FR-ALERT-003 | The user shall be able to mark an alert as reviewed or dismissed. A dismissed alert shall reappear only if new evidence escalates it. | User control and less fatigue. | V0.7 | M | T |
+| FR-ALERT-004 | The app may post notifications for findings classified High Risk or higher, only after the user grants notification permission, with rate limiting and user-configurable quiet hours. | Timely, non-intrusive alerts. | V0.9 | S | T |
+| FR-ALERT-005 | The app shall not post notifications for Normal or Informational findings. | Alert fatigue. | V0.9 | M | T |
+
+## FR-VPN — Optional VPN-based monitoring
+
+This feature is experimental and opt-in. It must not block V1.0 (OD-003).
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-VPN-001 | VPN monitoring shall be off by default and shall start and stop only on explicit user action, after an explanation of what is recorded. | No hidden monitoring. | V0.8 | M | T |
+| FR-VPN-002 | VPN monitoring shall record only connection metadata (time, app UID, destination IP, port, protocol, DNS query name, byte counts) and shall never store packet payloads. | Data minimisation. | V0.8 | M | T, I |
+| FR-VPN-003 | While VPN monitoring runs, a persistent notification shall show that monitoring is active and offer a stop action. | Visibility. | V0.8 | M | D |
+| FR-VPN-004 | The app shall detect when another VPN is active or takes over, explain the conflict, and stop monitoring cleanly. | Only one VPN can be active. | V0.8 | M | T |
+| FR-VPN-005 | VPN monitoring shall forward traffic without blocking, modifying, or redirecting it. | Observation only. | V0.8 | M | T |
+| FR-VPN-006 | VPN monitoring shall be controlled by a build-time feature flag so it can be excluded from a release that does not meet its exit criteria. | Must not block V1.0. | V0.8 | M | I |
+
+## FR-BASELINE — Behavioral baseline
+
+| ID | Requirement | Rationale | Ver. | Pri. | Verif. |
+|---|---|---|---|---|---|
+| FR-BASELINE-001 | The app shall learn a per-app baseline of data volume and time-of-day activity from local history, and destinations when VPN data exists. | Detects deviation from an app's own normal. | V0.9 | S | T |
+| FR-BASELINE-002 | No deviation finding shall be produced for an app until its baseline has a minimum learning period. | Prevents early false positives. | V0.9 | M | T |
+| FR-BASELINE-003 | Deviation alone shall produce findings at evidence level 2 and classification Suspicious at most. | Anomaly is not a threat. | V0.9 | M | T |
+| FR-BASELINE-004 | The user shall be able to reset an app's baseline. | Recovers from legitimate behaviour changes. | V0.9 | C | T |

@@ -1,0 +1,70 @@
+# Testing Strategy
+
+> **Status:** Draft · **Owner:** QA owner · **Last updated:** 2026-10-04
+
+This strategy applies to every version. Each version has its own test plan; the first is the [V0.1 Test Plan](v0.1-test-plan.md). Test IDs follow `TC-V<ver>-nnn` (see the [SRS](../02-requirements/system-requirements-specification.md#3-requirement-identifiers)).
+
+## 1. Test levels
+
+| Level | Location | Runs on | Scope | Tools |
+|---|---|---|---|---|
+| Unit (JVM) | `src/test` | JVM in CI | Domain models, use cases, repositories with fake sources, ViewModels, detection rules, mappers | JUnit 4, kotlinx-coroutines-test, Turbine (optional) |
+| UI (instrumented) | `src/androidTest` | Emulator | Compose screens, navigation, accessibility semantics | Compose UI test, AndroidX Test, Hilt testing |
+| Integration (instrumented) | `src/androidTest` | Emulator / device | Room DAOs and migrations (V0.4+), Android-API data sources against the real platform | AndroidX Test |
+| Architecture | Gradle checks | CI | Module dependency rules, pure-JVM modules | Gradle build, custom check task |
+| Privacy and security | CI scripts + instrumented | CI / emulator | Merged manifest, exported components, dependency denylist, no-network behaviour | Scripts over merged manifest and dependency report |
+| Manual / exploratory | — | Device matrix | Edge-to-edge, predictive back, TalkBack, font scale, OEM behaviour | Checklists in each test plan |
+| Performance and battery | — | Reference device | NFR-PERF, NFR-BATTERY | Macrobenchmark (V0.95), Battery Historian / system battery stats |
+
+## 2. Principles
+
+- **Fakes over mocks.** Shared fakes of repository interfaces live in `:core:testing`. Mocking libraries are not added unless an ADR justifies one.
+- **Test through public behaviour.** ViewModel tests assert emitted `UiState`, not internal calls.
+- **Deterministic time and threads.** Injected dispatchers and, from V0.3, an injected `Clock`.
+- **Table-driven detection tests.** Each detection rule (V0.5+) has a table of evidence inputs and expected classification, evidence level, and explanation keys. The Finding model invariants have dedicated tests.
+- **Golden explanation tests.** Generated explanation text is compared against approved text (V0.7) and checked against the [language rules](../05-design/design-principles.md#language-rules).
+- **Every Must requirement has at least one test** in the [Traceability Matrix](../02-requirements/traceability-matrix.md) before its version is done.
+
+## 3. Coverage targets
+
+From NFR-MAINT-002: at least 80% line coverage for domain and ViewModel code, and at least 90% for `:core:detection`. Coverage is reported in CI. UI code has no line-coverage target and is covered by UI tests of each state.
+
+## 4. Device and API matrix
+
+| Tier | API levels | When |
+|---|---|---|
+| CI emulators | 29, 33, 36 (NFR-COMPAT-003) | Every version. Instrumented tests in CI if runtime allows, otherwise before each version exit. |
+| Extended emulators | 31, 34, 35 | From V0.2, when API-specific behaviour exists. |
+| Physical devices | At least one Pixel and one non-Pixel OEM device (Samsung preferred) | From V0.2. Availability is OD-018. |
+
+## 5. CI gates
+
+Every pull request and push to main (NFR-BUILD-002):
+
+1. Gradle wrapper validation.
+2. Build: `assembleDebug` and `assembleRelease` (R8 enabled).
+3. Android Lint and detekt.
+4. JVM unit tests with coverage report.
+5. Merged-manifest checks: permission allowlist (SEC-CTRL-001), exported-component allowlist (SEC-CTRL-002), backup and cleartext attributes.
+6. Dependency denylist check on the resolved release runtime classpath (SEC-CTRL-005).
+7. Module dependency rule check.
+
+Instrumented tests run on an emulator in CI where feasible. If CI emulator runtime or flakiness is a problem, they run locally before merge, and the decision is recorded in the test plan.
+
+## 6. Defect handling
+
+Severity definitions (P0–P3) are in the [Release Strategy](../07-release/release-strategy.md#bug-severity). Any privacy defect (unexpected permission, data egress, inaccurate privacy statement, or an overstated finding) is at least P1.
+
+## 7. Per-version test focus
+
+| Version | Additional focus |
+|---|---|
+| V0.2 | Fake ConnectivityManager sources. Permission granted, denied, and permanently denied paths. Network transitions. |
+| V0.3 | Sampling math. Lifecycle tests proving no background sampling. Accuracy versus system values. |
+| V0.4 | DAO and migration tests. Retention purge with a fake clock. Large dataset performance. Delete-all verification. |
+| V0.5 | Rule fixtures. Finding invariants. False-positive review on common apps. |
+| V0.6 | Lab network. Rate limiting. Consent and denied paths. |
+| V0.7 | Engine table tests. Golden explanations. Deduplication and escalation property tests. |
+| V0.8 | Packet parser fuzzing. Throughput and battery benchmarks. VPN conflict, always-on, and lockdown modes. Long-run stability. |
+| V0.9 | Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002). Notification rate limits and quiet hours. |
+| V0.95 | Full regression. Accessibility audit. Performance budgets. Release-build smoke on the full device matrix. |

@@ -1,0 +1,20 @@
+# Architecture Decision Records
+
+> **Status:** Living · **Owner:** Tech lead · **Last updated:** 2026-10-04
+
+An ADR records one decision that has actually been made. Undecided questions belong in the [Open Decisions log](../07-release/open-decisions.md), not here. New ADRs copy the [template](adr-template.md), take the next number, and are never deleted. A reversed decision is marked *Superseded* by the new ADR.
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [ADR-0001](0001-kotlin-compose-material3.md) | Kotlin, Jetpack Compose, and Material 3 | Accepted | 2026-10-04 |
+| [ADR-0002](0002-module-and-architecture-strategy.md) | Module and architecture strategy | Accepted | 2026-10-04 |
+| [ADR-0003](0003-hilt-dependency-injection.md) | Hilt for dependency injection | Accepted | 2026-10-04 |
+| [ADR-0004](0004-minsdk-29-targetsdk-36.md) | minSdk 29 and compileSdk/targetSdk 36 | Accepted | 2026-10-04 |
+| [ADR-0005](0005-no-third-party-analytics-or-telemetry.md) | No third-party analytics or telemetry | Accepted | 2026-10-04 |
+| [ADR-0006](0006-no-internet-permission-in-v0.1.md) | No INTERNET permission in V0.1 | Accepted | 2026-10-04 |
+| [ADR-0007](0007-android-backup-disabled.md) | Android backup disabled | Accepted | 2026-10-04 |
+| [ADR-0008](0008-room-deferred-until-persistence.md) | Room deferred until persistence is needed | Accepted | 2026-10-04 |
+| [ADR-0009](0009-local-first-privacy-architecture.md) | Local-first privacy architecture | Accepted | 2026-10-04 |
+| [ADR-0010](0010-english-only-through-v1.md) | English only through V1.0 | Accepted | 2026-10-04 |
+
+Not recorded as an ADR: the application ID and package namespace (OD-001). It is open.

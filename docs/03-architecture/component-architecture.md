@@ -1,0 +1,133 @@
+# Component Architecture
+
+> **Status:** Draft · **Owner:** Tech lead · **Last updated:** 2026-10-04
+
+This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The root package is undecided (OD-001) and is written as `<root.package>`.
+
+## 1. V0.1 modules
+
+| ID | Module | Type | Responsibility | Package |
+|---|---|---|---|---|
+| CMP-APP | `:app` | Android application | `@HiltAndroidApp` Application, `MainActivity`, navigation host and graph, manifest, Hilt bindings that span modules. | `<root.package>` |
+| CMP-DOMAIN | `:core:domain` | Pure Kotlin/JVM | Domain models, repository interfaces, use cases, domain result types. | `<root.package>.core.domain` (`model/`, `repository/`, `usecase/`) |
+| CMP-DATA | `:core:data` | Android library | Repository implementations, data sources, Hilt modules binding them. | `<root.package>.core.data` (`repository/`, `source/`, `di/`) |
+| CMP-DESIGNSYSTEM | `:core:designsystem` | Android library | Material 3 theme (light, dark, dynamic color), tokens, shared composables, icons. | `<root.package>.core.designsystem` (`theme/`, `component/`, `icon/`) |
+| CMP-TESTING | `:core:testing` | Pure Kotlin/JVM | Shared test fakes of repository interfaces, `MainDispatcherRule`, test dispatchers. Used only as a test dependency. | `<root.package>.core.testing` |
+| CMP-FEAT-DASHBOARD | `:feature:dashboard` | Android library | Dashboard route, screen, ViewModel, UI state, navigation entry. | `<root.package>.feature.dashboard` |
+| CMP-FEAT-SETTINGS | `:feature:settings` | Android library | Settings and About & Privacy screens, license list. | `<root.package>.feature.settings` |
+| CMP-BUILDLOGIC | `build-logic` | Included build | Convention plugins: Android application, Android library, Compose feature, JVM library. | — |
+| CMP-CI | `.github/workflows` | CI config | Quality and privacy gates (NFR-BUILD-002). | — |
+
+### V0.1 contents
+
+- **`:core:domain`**: `ProductArea` (id, availability, target version), `Availability` (`Planned`, `Available`), `DashboardRepository` interface, `GetDashboardModulesUseCase`. The use case is a pass-through, kept as a deliberate walking-skeleton exception ([ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md#walking-skeleton-exception-getdashboardmodulesusecase)).
+- **`:core:data`**: `DefaultDashboardRepository`, a static product-area source (plain class, no interface, see [rules](#3-interfaces-policy)), `DataModule` with `@Binds`.
+- **`:feature:dashboard`**: `DashboardRoute`, `DashboardScreen`, `DashboardViewModel`, `DashboardUiState` (`Loading`, `Content`, `Error`), navigation entry.
+- **`:feature:settings`**: `SettingsScreen`, `AboutPrivacyScreen`, a hand-maintained license list resource.
+
+Display strings (names, descriptions) for product areas live in `:feature:dashboard` string resources, keyed by `ProductArea` id. The domain holds no user-facing text.
+
+## 2. Planned modules
+
+Each is added only in the version that needs it.
+
+| ID | Module | Type | Version | Trigger |
+|---|---|---|---|---|
+| CMP-FEAT-NETWORK | `:feature:network` | Android library | V0.2 | Network information screen. |
+| CMP-FEAT-TRAFFIC | `:feature:traffic` | Android library | V0.3 | Traffic screens. |
+| CMP-DATABASE | `:core:database` | Android library | V0.4 | Room entities, DAOs, migrations. Kept separate so schema and migration tests have one home. |
+| CMP-FEAT-APPSECURITY | `:feature:appsecurity` | Android library | V0.5 | App Security screens. |
+| CMP-FEAT-PRIVACY | `:feature:privacy` | Android library | V0.5 | Privacy Monitor screens. |
+| CMP-FEAT-NETSECURITY | `:feature:networksecurity` | Android library | V0.6 | Network Security screens. |
+| CMP-DETECTION | `:core:detection` | Pure Kotlin/JVM | V0.7 | Rule engine, explanation generation, baseline (V0.9). |
+| CMP-FEAT-ALERTS | `:feature:alerts` | Android library | V0.7 | Alert center. |
+| CMP-VPN | `:core:vpn` | Android library | V0.8 | VpnService, packet parsing, metadata extraction. Isolated so it can be excluded by flag. |
+
+## Dependency rules
+
+| Module | May depend on | Must not depend on |
+|---|---|---|
+| `:app` | every module | — |
+| `:feature:*` | `:core:domain`, `:core:designsystem` (+ `:core:testing` for tests) | `:core:data`, `:core:database`, `:core:vpn`, other `:feature:*` |
+| `:core:data` | `:core:domain`, later `:core:database`, `:core:vpn` | `:feature:*`, `:core:designsystem` |
+| `:core:domain` | Kotlin stdlib, kotlinx-coroutines-core, `javax.inject` | any Android artifact |
+| `:core:detection` | `:core:domain` (or an extracted model module) | any Android artifact |
+| `:core:testing` | `:core:domain`, JUnit, kotlinx-coroutines-test | any Android artifact |
+
+Feature modules navigate to one another only through routes registered in `:app`. These rules are enforced in CI (TC-V01-017).
+
+## 3. Interfaces policy
+
+To apply NFR-MAINT-006:
+
+| Element | Interface? | Reason |
+|---|---|---|
+| Repository | Yes | Required for dependency inversion: the domain cannot see the data layer. Also lets ViewModel tests use fakes. |
+| Data source wrapping an Android API | Yes | Lets repository tests replace the platform with a fake. |
+| Data source with no platform dependency (for example V0.1 static product areas) | No | Can be used directly in tests. |
+| Use case | No | Tests use the real use case with fake repositories. |
+| ViewModel, mapper, formatter | No | Single implementation, no platform boundary. |
+| Detection rule | Yes (V0.7) | Many implementations by design. |
+
+## Finding model
+
+The Finding model is introduced in V0.5 in `:core:domain` and is shared by App Security, Privacy Monitor, Network Security, the Detection Engine, and Security Alerts. **Classification** (severity) and **evidence level** (strength of evidence) are separate fields. The evidence level caps the classification.
+
+### Structure
+
+```
+Finding
+  id               stable hash of (ruleId, subject)
+  ruleId, ruleVersion
+  subject          App(packageName) | Network(identifier) | Device
+  classification   NORMAL | INFORMATIONAL | SUSPICIOUS | HIGH_RISK | CONFIRMED_THREAT
+  evidenceLevel    CAPABILITY(1) | OBSERVED_BEHAVIOR(2) | SUSPICIOUS_CORRELATION(3) | MALICIOUS_EVIDENCE(4)
+  evidence         non-empty list of EvidenceItem
+  explanation      Explanation
+  firstSeen, lastSeen
+  status           ACTIVE | REVIEWED | DISMISSED | RESOLVED
+
+EvidenceItem
+  kind             e.g. PERMISSION_GRANTED, SPECIAL_ACCESS_ENABLED, BACKGROUND_TRAFFIC, MIC_IN_USE_UNATTRIBUTED
+  level            evidence level of this single item
+  source           the data source / Android API it came from
+  window           time or time range observed
+  detail           structured values (not free text)
+
+Explanation
+  summary              one sentence
+  whyClassified        why this classification and evidence level
+  whatThisDoesNotProve required when classification < CONFIRMED_THREAT
+  recommendedActions   list of user actions
+```
+
+### Evidence levels
+
+| Level | Name | Meaning | Example |
+|---|---|---|---|
+| 1 | Capability / Permission | The app is able to do something. | App holds microphone permission. |
+| 2 | Observed Behavior | Something was observed happening, possibly unattributed. | App transferred 40 MB in the background overnight. A microphone was in use (app unknown). |
+| 3 | Suspicious Correlation | Several indicators coincide in a way documented by a rule as suspicious. | App has microphone permission **and** unusual background upload at a time when the microphone was in use. |
+| 4 | Evidence of Malicious Behavior | An admissible source shows malicious behaviour. | **Intentionally unreachable.** The admissible-source list is empty until a real source exists (OD-004). OD-008 defines what will qualify. |
+
+### Classification ceilings
+
+| Evidence level (max of items) | Highest allowed classification |
+|---|---|
+| 1 Capability | Suspicious. Suspicious only for documented high-risk capability combinations, for example a sideloaded app holding accessibility and device-admin access. |
+| 2 Observed Behavior | Suspicious |
+| 3 Suspicious Correlation | High Risk |
+| 4 Malicious Evidence | Confirmed Threat (unreachable until an admissible source exists) |
+
+### Invariants
+
+Enforced in the model's factory function (construction fails otherwise) and covered by tests:
+
+1. `evidence` is non-empty.
+2. `evidenceLevel` equals the highest `level` among `evidence`.
+3. `classification` does not exceed the ceiling for `evidenceLevel`.
+4. `CONFIRMED_THREAT` requires an evidence item at level 4 whose source is on the admissible list. The list is empty by design (FR-DETECT-008), so `CONFIRMED_THREAT` cannot be constructed today. The enum value exists so the model does not change when a source is approved. A test asserts that the list is empty and that construction fails.
+5. `explanation.whyClassified` is non-empty, and `whatThisDoesNotProve` is non-empty unless the classification is `CONFIRMED_THREAT`.
+6. Escalation of an existing finding requires at least one new evidence item (FR-DETECT-006).
+
+The wording rules for explanations are in [Design Principles](../05-design/design-principles.md#language-rules).

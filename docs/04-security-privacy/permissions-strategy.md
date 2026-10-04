@@ -1,0 +1,44 @@
+# Permissions Strategy
+
+> **Status:** Living · **Owner:** Privacy & security reviewer · **Last updated:** 2026-10-04
+
+## Policy
+
+1. A permission is added only for a requirement that cannot be met without it (NFR-PERM-001).
+2. Each permission is introduced by an ADR and added to this register and to the CI permission allowlist (SEC-CTRL-001) in the same pull request. Entries added by libraries through manifest merging are allowed only if they are listed, with their reason, in the documented [CI allowlist](security-architecture.md#v01-manifest-allowlists).
+3. Runtime and special permissions are requested in context, after a rationale screen, and denial leaves the rest of the app working (NFR-PERM-003, FR-APP-006).
+4. NetMeter never uses an Android capability to *perform* the behaviour it warns about. It does not use an AccessibilityService, notification listener, device admin, or overlay.
+5. Play-restricted permissions are used only when a Play declaration is realistic. Each has a fallback if the declaration is rejected.
+
+## Permission register
+
+Platform behaviour is described in [Android Platform Constraints](../03-architecture/android-platform-constraints.md). "Play" means a Google Play declaration or review is needed.
+
+| Permission / access | Type | Version | Requirement | Play | Fallback if denied or rejected | Status |
+|---|---|---|---|---|---|---|
+| No app-requested permissions. Only library-added entries on the documented [CI allowlist](security-architecture.md#v01-manifest-allowlists), currently `<APPLICATION_ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (signature, AndroidX Core). INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. | Signature (allowlisted entry only) | V0.1 | NFR-PERM-002 | — | — | **Approved** ([ADR-0006](../08-decisions/0006-no-internet-permission-in-v0.1.md), OD-009). Allowlist entry provisional until verified (TC-V01-033). |
+| `ACCESS_NETWORK_STATE` | Normal | V0.2 | FR-NET-001..003 | No | — | Planned |
+| `ACCESS_WIFI_STATE` | Normal | V0.2 | FR-NET-004 | No | Hide Wi-Fi details | Planned |
+| `ACCESS_FINE_LOCATION` | Runtime (dangerous) | V0.2 | FR-NET-005 | Location policy disclosure; foreground use only | Hide SSID/BSSID | Planned. Whether `NEARBY_WIFI_DEVICES` can replace it on 13+ is to be verified. |
+| `NEARBY_WIFI_DEVICES` (API 33+) | Runtime | V0.2 | FR-NET-005 | No | As above | To verify in V0.2 |
+| `PACKAGE_USAGE_STATS` (Usage Access) | Special access | V0.3 | FR-TRAFFIC-003..005 | Policy review risk | Device-wide data only | Planned |
+| `QUERY_ALL_PACKAGES` | Normal, Play-restricted | V0.5 | FR-APPSEC-001 | **Declaration required** | `<queries>`-based partial inventory | Planned (RISK-001) |
+| `INTERNET` | Normal | V0.6 | FR-NETSEC-003 | No | LAN discovery unavailable | Planned. Needs ADR and egress controls. |
+| Local network access (API 36 opt-in, enforced at target 37) | Runtime | V0.6 | FR-NETSEC-003 | No | LAN discovery unavailable | To verify |
+| `CHANGE_NETWORK_STATE` | Normal | — | — | — | — | Not planned |
+| VpnService consent (`BIND_VPN_SERVICE` on the service) | System consent dialog | V0.8 | FR-VPN | **VpnService declaration required** | Feature unavailable | Planned, optional (OD-003) |
+| `FOREGROUND_SERVICE` + type permission | Normal | V0.8 | FR-VPN-003 | **FGS type declaration** | Feature unavailable | Planned. Type to verify (RISK-004). |
+| `POST_NOTIFICATIONS` (API 33+) | Runtime | V0.8 / V0.9 | FR-VPN-003, FR-ALERT-004 | No | In-app alerts only. On API 33+ the VPN notification is still shown in the task manager. | Planned |
+| `RECEIVE_BOOT_COMPLETED` | Normal | — | — | — | — | Not planned. Monitoring never auto-starts after reboot without user action. |
+
+## Capabilities NetMeter will never request
+
+| Capability | Reason |
+|---|---|
+| AccessibilityService | Play restricts it to accessibility tools. It would let NetMeter do what it warns about. |
+| Notification listener | Not needed. Would expose message content. |
+| Device admin | Not needed. Would make the app hard to uninstall. |
+| `SYSTEM_ALERT_WINDOW` (overlay) | Not needed. |
+| `READ_PHONE_STATE`, call log, SMS, contacts | Not needed. |
+| `RECORD_AUDIO`, `CAMERA` | Not needed. Detecting in-use state does not require them. |
+| Background location | Not needed. SSID is shown only while the app is visible. |

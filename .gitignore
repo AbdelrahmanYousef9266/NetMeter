@@ -1,8 +1,10 @@
 # Local AI instructions
 rules.md
+Rules.md
 
 # Claude local files
 .claude/
+Claude outputs/
 
 # Android / IntelliJ
 .gradle/

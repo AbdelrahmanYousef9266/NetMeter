@@ -33,7 +33,7 @@ From NFR-MAINT-002: at least 80% line coverage for domain and ViewModel code, an
 
 | Tier | API levels | When |
 |---|---|---|
-| CI emulators | 29, 33, 36 (NFR-COMPAT-003) | API 36 on every pull request. API 29 and 33 on every push to `main`. |
+| CI emulators | 29, 33, 36 (NFR-COMPAT-003) | API 36 on every pull request and every push to `main`. API 29 and 33 only on the weekly scheduled run (Mondays 06:17 UTC) and on manual runs (`workflow_dispatch`), to stay within the CI-minutes budget (OD-012). Google APIs x86_64 images (no Play Store image), Pixel 6 profile, KVM enabled. Defined in `.github/workflows/ci.yml`. |
 | Extended emulators | 31, 34, 35 | From V0.2, when API-specific behaviour exists. |
 | Physical devices | At least one Pixel and one non-Pixel OEM device (Samsung preferred). Available: Samsung Galaxy S22 Ultra (SM-S908U), Android 16 / One UI 8, used as the API 36 physical test device (One UI Auto Blocker must be disabled for USB testing). | From V0.1. A Pixel device is still open (OD-018). |
 
@@ -49,7 +49,7 @@ Every pull request and push to main (NFR-BUILD-002):
 6. Dependency denylist check on the resolved release runtime classpath (SEC-CTRL-005).
 7. Module dependency rule check.
 
-Instrumented tests run in CI on emulators: API 36 on every pull request, and API 29 and 33 on pushes to `main`, to limit CI minutes. A failure on `main` is fixed before the next merge.
+Instrumented tests run in CI on emulators: API 36 on every pull request and push to `main`; API 29 and 33 weekly and on manual runs. A weekly failure on API 29 or 33 is fixed before the next release tag. Concurrency cancels superseded runs only for pull requests, so every commit to `main` gets a result.
 
 ## 6. Defect handling
 

@@ -1,0 +1,128 @@
+# NetMeter CI (NFR-BUILD-002, Testing Strategy §5, V0.1 Implementation Plan §5).
+# No secrets, no signing, no deployment. Every action is pinned to a full commit SHA (version in the comment).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Weekly run on the default branch: adds the API 29 and 33 emulator jobs (Testing Strategy §4).
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  # Manual run from the Actions tab; also runs API 29 and 33.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Pull requests: a new push cancels the superseded run. Every other run (push to main, schedule, manual)
+# gets its own group, so it is never cancelled or replaced while queued and every main commit gets a result.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-{0}-{1}', github.event_name, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Checks (build, lint, detekt, unit tests, verification)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle (validates the Gradle wrapper)
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          validate-wrappers: true
+
+      # assemble (debug + R8 release) and check: Android Lint (warnings as errors), detekt, unit tests,
+      # JaCoCo thresholds, merged-manifest checks, dependency denylist, module graph, build-logic fixture tests.
+      - name: Build and run all checks
+        run: ./gradlew build --stacktrace
+
+      - name: Write release runtime dependency report
+        if: always()
+        run: |
+          mkdir -p app/build/reports
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath > app/build/reports/release-runtime-dependencies.txt
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: checks-reports
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+            app/build/reports/release-runtime-dependencies.txt
+            app/build/reports/verification/
+            build/reports/verification/
+            **/build/reports/tests/
+            **/build/test-results/
+            **/build/reports/lint-results-*.html
+            **/build/reports/detekt/
+            **/build/reports/jacoco/
+            **/build/reports/coverage/
+
+  instrumented:
+    name: Instrumented tests (API ${{ matrix.api-level }})
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # API 36 on every pull request and push to main. API 29 and 33 only on the weekly schedule and
+        # manual runs, to stay within the CI-minutes budget (OD-012). Testing Strategy §4.
+        api-level: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[29, 33]' || '[36]') }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle (validates the Gradle wrapper)
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          validate-wrappers: true
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Google APIs x86_64 image (no Play Store image).
+      - name: Run instrumented tests on the emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./gradlew connectedDebugAndroidTest --stacktrace
+
+      - name: Upload instrumented test results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: instrumented-api-${{ matrix.api-level }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            **/build/outputs/androidTest-results/
+            **/build/reports/androidTests/

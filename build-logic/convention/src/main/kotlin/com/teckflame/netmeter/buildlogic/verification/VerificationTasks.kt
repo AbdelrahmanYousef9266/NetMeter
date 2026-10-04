@@ -1,0 +1,107 @@
+package com.teckflame.netmeter.buildlogic.verification
+
+import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.provider.SetProperty
+import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+
+private fun failOrReport(report: RegularFileProperty, title: String, violations: List<String>) {
+    val file = report.get().asFile
+    file.parentFile.mkdirs()
+    if (violations.isEmpty()) {
+        file.writeText("$title: OK\n")
+        return
+    }
+    val message = buildString {
+        appendLine("$title: ${violations.size} violation(s)")
+        violations.forEach { appendLine(" - $it") }
+    }
+    file.writeText(message)
+    throw GradleException(message)
+}
+
+/** SEC-CTRL-001, SEC-CTRL-002, PRIV-CTRL-003, PRIV-CTRL-011: checks one variant's merged manifest. */
+@CacheableTask
+abstract class VerifyMergedManifestTask : DefaultTask() {
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val permissionAllowlist: RegularFileProperty
+
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val forbiddenPermissions: RegularFileProperty
+
+    /** Exported-component allowlist files. Release uses only the main file; debug adds the debug-only file. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val exportedAllowlists: ConfigurableFileCollection
+
+    @get:Input
+    abstract val applicationId: Property<String>
+
+    @get:Input
+    abstract val requireNonDebuggable: Property<Boolean>
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val policy = ManifestPolicy(
+            permissionAllowlist = parsePermissionAllowlist(permissionAllowlist.get().asFile.readText(), applicationId.get()),
+            forbiddenPermissions = policyLines(forbiddenPermissions.get().asFile.readText()).toSet(),
+            exportedAllowlist = exportedAllowlists.files.sortedBy { it.name }
+                .map { parseExportedAllowlist(it.readText()) }
+                .fold(emptyMap()) { all, next -> all + next },
+            requireNonDebuggable = requireNonDebuggable.get(),
+        )
+        val violations = mergedManifest.get().asFile.inputStream().use { verifyManifest(it, policy) }
+        failOrReport(report, "Merged manifest check (${mergedManifest.get().asFile.name})", violations)
+    }
+}
+
+/** SEC-CTRL-005: no denylisted group on the resolved runtime classpath. */
+@CacheableTask
+abstract class VerifyDependencyDenylistTask : DefaultTask() {
+    /** Resolved runtime modules as `group:module:version`. */
+    @get:Input
+    abstract val resolvedModules: SetProperty<String>
+
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val denylist: RegularFileProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val denied = findDeniedDependencies(resolvedModules.get(), policyLines(denylist.get().asFile.readText()))
+        failOrReport(report, "Dependency denylist check", denied.map { "Denylisted dependency: $it" })
+    }
+}
+
+/** NFR-MAINT-003: module dependency rules (Component Architecture). */
+@CacheableTask
+abstract class VerifyModuleGraphTask : DefaultTask() {
+    @get:Input
+    abstract val modules: ListProperty<ModuleInfo>
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        failOrReport(report, "Module dependency rules", verifyModuleGraph(modules.get()))
+    }
+}

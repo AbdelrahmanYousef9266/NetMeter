@@ -17,11 +17,7 @@ import com.teckflame.netmeter.feature.settings.navigation.settingsScreen
  * Features never navigate to each other directly; `:app` connects them here.
  */
 @Composable
-fun NetMeterNavHost(
-    versionName: String,
-    versionCode: Long,
-    modifier: Modifier = Modifier,
-) {
+fun NetMeterNavHost(versionName: String, versionCode: Long, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,

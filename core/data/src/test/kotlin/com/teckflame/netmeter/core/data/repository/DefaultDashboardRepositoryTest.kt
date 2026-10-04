@@ -47,6 +47,9 @@ class DefaultDashboardRepositoryTest {
     fun noProductAreaIsAvailableInV01() = testScope.runTest {
         val areas = (repository.observeProductAreas().toList().single() as DomainResult.Success).value
 
-        assertEquals(emptyList<ProductAreaId>(), areas.filter { it.availability == Availability.Available }.map { it.id })
+        assertEquals(
+            emptyList<ProductAreaId>(),
+            areas.filter { it.availability == Availability.Available }.map { it.id },
+        )
     }
 }

@@ -1,0 +1,38 @@
+# Dependency denylist (Third-Party Dependency Policy; SEC-CTRL-005; NFR-PRIVACY-002).
+# Matched against every module in the app's release runtime classpath, including transitive ones.
+# Format: <group>:<module>. "*" matches any characters.
+
+# Google Play services, Firebase, Play Core
+com.google.android.gms:*
+com.google.firebase:*
+com.google.android.play:*
+com.google.android.datatransport:*
+
+# HTTP clients (no network use; any exception needs an ADR from V0.6)
+com.squareup.okhttp3:*
+com.squareup.okhttp:*
+com.squareup.retrofit2:*
+io.ktor:ktor-client*
+com.android.volley:*
+
+# Crash reporting
+io.sentry:*
+com.bugsnag:*
+ch.acra:*
+com.crashlytics*:*
+com.instabug*:*
+
+# Analytics, attribution, ads, remote configuration
+com.mixpanel*:*
+com.amplitude*:*
+com.appsflyer*:*
+com.adjust.sdk:*
+com.facebook.android:*
+com.segment.analytics*:*
+io.branch.sdk*:*
+com.flurry*:*
+com.onesignal:*
+com.applovin*:*
+com.unity3d.ads:*
+com.newrelic.agent.android:*
+com.datadoghq:*

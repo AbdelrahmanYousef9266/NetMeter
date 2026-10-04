@@ -1,4 +1,6 @@
 import com.teckflame.netmeter.buildlogic.NETMETER_JAVA_VERSION
+import com.teckflame.netmeter.buildlogic.configureDetekt
+import com.teckflame.netmeter.buildlogic.configureJvmCoverage
 import com.teckflame.netmeter.buildlogic.configureKotlinCompilation
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -19,6 +21,8 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
                 targetCompatibility = NETMETER_JAVA_VERSION
             }
             configureKotlinCompilation()
+            configureDetekt()
+            configureJvmCoverage()
         }
     }
 }

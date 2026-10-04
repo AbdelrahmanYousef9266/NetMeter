@@ -13,6 +13,19 @@ android {
         testInstrumentationRunner = "com.teckflame.netmeter.HiltTestRunner"
     }
 
+    buildTypes {
+        release {
+            // SEC-CTRL-004 / NFR-SECURITY-003: shrink, optimize, and obfuscate release builds with R8.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            // Release signing is not configured until OD-016 is decided; CI builds an unsigned APK.
+        }
+    }
+
     buildFeatures {
         // VERSION_NAME and VERSION_CODE for About & Privacy (FR-APP-003).
         buildConfig = true
@@ -35,6 +48,9 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
+    // Declared directly because AndroidManifest.xml references InitializationProvider to remove the
+    // EmojiCompat initializer (PRIV-CTRL-011). Already on the runtime classpath transitively.
+    implementation(libs.androidx.startup.runtime)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

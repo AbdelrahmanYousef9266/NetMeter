@@ -16,8 +16,10 @@ internal fun Project.configureAndroidApplication(extension: ApplicationExtension
             sourceCompatibility = NETMETER_JAVA_VERSION
             targetCompatibility = NETMETER_JAVA_VERSION
         }
+        lint { configureLintAsErrors() }
     }
     configureKotlinCompilation()
+    configureDetekt()
 }
 
 /** SDK levels and Java level for Android library modules (ADR-0004). */
@@ -29,6 +31,7 @@ internal fun Project.configureAndroidLibrary(extension: LibraryExtension) {
         }
         lint {
             targetSdk = libs.intVersion("targetSdk")
+            configureLintAsErrors()
         }
         testOptions {
             targetSdk = libs.intVersion("targetSdk")
@@ -39,4 +42,6 @@ internal fun Project.configureAndroidLibrary(extension: LibraryExtension) {
         }
     }
     configureKotlinCompilation()
+    configureDetekt()
+    configureAndroidCoverage(extension)
 }

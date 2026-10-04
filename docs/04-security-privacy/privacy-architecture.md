@@ -44,6 +44,13 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | PRIV-CTRL-008 | Privacy statement review: About screen, dashboard banner, Data Safety, and privacy policy are checked against this inventory every release. | NFR-PRIVACY-009 | Release checklist. |
 | PRIV-CTRL-009 | VPN monitoring records metadata only and never stores payloads. | FR-VPN-002 | Code inspection. Test (V0.8). |
 | PRIV-CTRL-010 | Permission rationale before every runtime or special permission. | FR-APP-006 | UI tests (V0.2+). |
+| PRIV-CTRL-011 | No library may trigger a network fetch on NetMeter's behalf. The AndroidX EmojiCompat startup initializer is removed from the merged manifest (see below). | NFR-PRIVACY-001, NFR-PRIVACY-003 | Merged-manifest check (SEC-CTRL-001 task). |
+
+### Library initializers (PRIV-CTRL-011)
+
+AndroidX registers some components to start automatically through `androidx.startup.InitializationProvider`. **EmojiCompat** (`androidx.emoji2`, pulled in by Compose) is one of them. Its default configuration may ask the Google Play services font provider to download an emoji font. NetMeter has no INTERNET permission, so it cannot download anything itself. The request would be made by Play services in its own process, but it would still start because NetMeter was launched.
+
+**Decision (2026-10-04):** `androidx.emoji2.text.EmojiCompatInitializer` is removed from the merged manifest with `tools:node="remove"`. Emoji are rendered with the system font. NetMeter V0.1 shows no user-generated text, so nothing is lost. The merged-manifest check fails if this initializer reappears, for example after a library upgrade. The other startup initializers (`ProcessLifecycleInitializer`, `ProfileInstallerInitializer`) do no network access and are kept.
 
 ### Android backup
 

@@ -14,6 +14,8 @@ androidGradlePlugin = "9.4.1"
 kotlin = "2.4.20"
 ksp = "2.3.12"
 hilt = "2.60.1"
+# Pre-release exception, see the dependency register (build-time only).
+detekt = "2.0.0-alpha.6"
 
 # Libraries
 kotlinxCoroutines = "1.11.0"
@@ -23,6 +25,7 @@ androidxActivity = "1.13.0"
 androidxLifecycle = "2.11.0"
 androidxNavigation = "2.10.2"
 androidxHilt = "1.4.0"
+androidxStartup = "1.2.0"
 
 # Testing
 junit4 = "4.13.2"
@@ -49,6 +52,7 @@ androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-ru
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidxLifecycle" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "androidxNavigation" }
 androidx-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "androidxHilt" }
+androidx-startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "androidxStartup" }
 
 # Testing
 junit = { module = "junit:junit", version.ref = "junit4" }
@@ -61,6 +65,8 @@ hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", vers
 # Gradle plugins used as compileOnly dependencies of build-logic
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "androidGradlePlugin" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+detekt-gradlePlugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+detekt-rules-ktlint-wrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
@@ -70,6 +76,7 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
 
 # Convention plugins (build-logic, ADR-0002)
 netmeter-android-application = { id = "netmeter.android.application" }

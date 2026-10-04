@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  NetMeter V0.1 manifest (Security Architecture, "Manifest baseline for V0.1").
-  - No <uses-permission> here: V0.1 requests no permissions (ADR-0006, NFR-PERM-002). The merged
-    manifest may contain only the documented CI allowlist entries added by AndroidX.
-  - Backup and device transfer disabled (ADR-0007, PRIV-CTRL-003).
-  - Cleartext traffic disabled (SEC-CTRL-003).
-  - Only the launcher activity is exported here; library components are limited to the allowlist (SEC-CTRL-002).
+  NetMeter V0.1 manifest (Security Architecture, "Manifest baseline for V0.1" and "V0.1 manifest allowlists").
+  - Permissions: this file requests none. The merged manifest may contain only the documented CI
+    allowlist entries added by libraries. INTERNET and all dangerous, special-access, and other
+    sensitive permissions are forbidden (ADR-0006, NFR-PERM-002, SEC-CTRL-001).
+  - Exported components: the launcher activity, plus only allowlisted, permission-protected library
+    components (SEC-CTRL-002). Everything else must be exported="false".
+  - Backup and device transfer disabled (ADR-0007, PRIV-CTRL-003). Cleartext traffic disabled (SEC-CTRL-003).
+  - EmojiCompat's startup initializer is removed (PRIV-CTRL-011).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -31,6 +33,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          PRIV-CTRL-011: do not start EmojiCompat at app start. Its default configuration may ask the
+          Google Play services font provider to download an emoji font. NetMeter V0.1 shows no
+          user-generated text, so system emoji rendering is sufficient.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
     </application>
 
 </manifest>

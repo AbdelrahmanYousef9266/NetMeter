@@ -21,11 +21,7 @@ import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 
 /** Stateless Settings screen (UI-SCR-002). The theme follows the system in V0.1; nothing is persisted. */
 @Composable
-fun SettingsScreen(
-    onNavigateUp: () -> Unit,
-    onOpenAboutPrivacy: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SettingsScreen(onNavigateUp: () -> Unit, onOpenAboutPrivacy: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         topBar = {

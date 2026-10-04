@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.LibraryExtension
+import com.teckflame.netmeter.buildlogic.configureViewModelCoverage
 import com.teckflame.netmeter.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -25,6 +26,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                     compose = true
                 }
             }
+            configureViewModelCoverage()
 
             dependencies {
                 add("implementation", project(":core:domain"))

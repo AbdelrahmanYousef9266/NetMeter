@@ -1,0 +1,7 @@
+# Additional exported components allowed in DEBUG builds only (never shipped).
+# Format as exported-allowlist.txt. The release manifest is checked against exported-allowlist.txt alone.
+
+# Compose UI tooling (debugImplementation ui-tooling): hosts @Preview rendering from Android Studio.
+androidx.compose.ui.tooling.PreviewActivity | -
+# Compose UI test manifest (debugImplementation ui-test-manifest): host activity for createComposeRule.
+androidx.activity.ComponentActivity | -

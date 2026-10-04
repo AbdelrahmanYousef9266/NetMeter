@@ -30,14 +30,12 @@ fun NetMeterTheme(
 }
 
 /** Chooses the color scheme. Kept out of the composable so the theme contains no selection logic. */
-internal fun netMeterColorScheme(
-    context: Context,
-    darkTheme: Boolean,
-    dynamicColor: Boolean,
-): ColorScheme = when {
+internal fun netMeterColorScheme(context: Context, darkTheme: Boolean, dynamicColor: Boolean): ColorScheme = when {
     // Dynamic color requires Android 12 (API 31). The direct SDK_INT check also lets Lint verify the guard.
     dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+
     darkTheme -> NetMeterDarkColorScheme
+
     else -> NetMeterLightColorScheme
 }

@@ -58,6 +58,21 @@ Decided under OD-009. These lists are the single source of truth for the CI chec
 | `MainActivity` (launcher) | NetMeter | none (launcher entry point) | Required to start the app. |
 | `androidx.profileinstaller.ProfileInstallReceiver` | AndroidX ProfileInstaller (via Compose) | `android.permission.DUMP` | Only the system and shell can hold `DUMP`, so normal apps cannot invoke it. It installs baseline performance profiles. |
 
+### Debug-only exported components
+
+Debug builds also contain development tooling that is never shipped. The debug merged manifest is checked against `config/manifest/exported-allowlist.txt` **plus** `config/manifest/exported-allowlist-debug.txt`. The release manifest is checked against the first file only.
+
+| Component | Added by | Why it is allowed in debug only |
+|---|---|---|
+| `androidx.compose.ui.tooling.PreviewActivity` | `debugImplementation` ui-tooling | Renders Compose previews from Android Studio. |
+| `androidx.activity.ComponentActivity` | `debugImplementation` ui-test-manifest | Host activity for Compose UI tests (`createComposeRule`). |
+
+### Expected non-exported library components (verified 2026-10-04)
+
+| Component | Contents | Notes |
+|---|---|---|
+| `androidx.startup.InitializationProvider` (`exported="false"`) | `ProcessLifecycleInitializer`, `ProfileInstallerInitializer` | `EmojiCompatInitializer` is removed (PRIV-CTRL-011). The manifest check fails if it reappears. |
+
 ## Security review triggers
 
 A security review by the Privacy & security reviewer is required for any pull request that:

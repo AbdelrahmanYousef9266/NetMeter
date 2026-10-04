@@ -1,0 +1,6 @@
+# V0.1 exported-component allowlist (Security Architecture, "V0.1 manifest allowlists"; SEC-CTRL-002).
+# Format: <fully qualified component name> | <required android:permission, or - for none>
+# Every component with android:exported="true" in the merged manifest must be listed with exactly this permission.
+
+com.teckflame.netmeter.MainActivity | -
+androidx.profileinstaller.ProfileInstallReceiver | android.permission.DUMP

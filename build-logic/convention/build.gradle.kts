@@ -22,6 +22,10 @@ dependencies {
     // resolved from the root build's `apply false` declarations.
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
+    compileOnly(libs.detekt.gradlePlugin)
+
+    // Fixture tests of the verification rules (step 11).
+    testImplementation(libs.junit)
 }
 
 gradlePlugin {

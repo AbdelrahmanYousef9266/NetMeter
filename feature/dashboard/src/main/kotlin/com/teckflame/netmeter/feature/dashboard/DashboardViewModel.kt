@@ -19,9 +19,8 @@ import javax.inject.Inject
 
 /** Exposes the dashboard as a single [StateFlow] of [DashboardUiState] (NFR-MAINT-004). */
 @HiltViewModel
-class DashboardViewModel @Inject constructor(
-    private val getDashboardModules: GetDashboardModulesUseCase,
-) : ViewModel() {
+class DashboardViewModel @Inject constructor(private val getDashboardModules: GetDashboardModulesUseCase) :
+    ViewModel() {
     /** Incremented on every retry; each value restarts loading. */
     private val loadRequests = MutableStateFlow(0)
 
@@ -48,8 +47,7 @@ class DashboardViewModel @Inject constructor(
     }
 }
 
-private fun DomainResult<List<ProductArea>>.toUiState(): DashboardUiState =
-    when (this) {
-        is DomainResult.Success -> DashboardUiState.Content(value)
-        is DomainResult.Failure -> DashboardUiState.Error
-    }
+private fun DomainResult<List<ProductArea>>.toUiState(): DashboardUiState = when (this) {
+    is DomainResult.Success -> DashboardUiState.Content(value)
+    is DomainResult.Failure -> DashboardUiState.Error
+}

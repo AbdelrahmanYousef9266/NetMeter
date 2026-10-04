@@ -13,9 +13,7 @@ import javax.inject.Inject
  * Deliberate V0.1 walking-skeleton exception (ADR-0002): this use case keeps the required
  * UI → ViewModel → use case → repository path. Its only logic is enforcing display order.
  */
-class GetDashboardModulesUseCase @Inject constructor(
-    private val dashboardRepository: DashboardRepository,
-) {
+class GetDashboardModulesUseCase @Inject constructor(private val dashboardRepository: DashboardRepository) {
     operator fun invoke(): Flow<DomainResult<List<ProductArea>>> =
         dashboardRepository.observeProductAreas().map { result ->
             when (result) {

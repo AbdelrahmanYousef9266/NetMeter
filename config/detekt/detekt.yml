@@ -1,0 +1,14 @@
+# NetMeter detekt configuration (NFR-MAINT-001). Builds upon detekt's default configuration.
+# Every override below must state why. No baseline: all issues fail the build.
+
+naming:
+  FunctionNaming:
+    active: true
+    # Jetpack Compose convention: @Composable functions are named like types (PascalCase).
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    active: true
+    # @Preview functions build sample data (for example ReleaseVersion(0, 2)) for Android Studio previews only.
+    ignoreAnnotated: ['Preview']

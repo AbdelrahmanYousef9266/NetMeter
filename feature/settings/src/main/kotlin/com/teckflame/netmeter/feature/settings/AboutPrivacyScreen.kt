@@ -154,12 +154,13 @@ private fun LicenseItem(license: OpenSourceLicense) {
             },
             trailingContent = {
                 IconButton(onClick = { expanded = !expanded }) {
-                    Icon(
-                        painter = painterResource(if (expanded) NetMeterIcons.ExpandLess else NetMeterIcons.ExpandMore),
-                        contentDescription = stringResource(
-                            if (expanded) R.string.feature_settings_license_hide else R.string.feature_settings_license_show,
-                        ),
-                    )
+                    val icon = if (expanded) NetMeterIcons.ExpandLess else NetMeterIcons.ExpandMore
+                    val label = if (expanded) {
+                        R.string.feature_settings_license_hide
+                    } else {
+                        R.string.feature_settings_license_show
+                    }
+                    Icon(painter = painterResource(icon), contentDescription = stringResource(label))
                 }
             },
         )

@@ -73,14 +73,14 @@ The dashboard must not show scores, counts, status colours, "protected" or "safe
 
 **Requirements:** FR-APP-003, FR-DASH-004. **Component:** CMP-FEAT-SETTINGS.
 
-Sections:
+Content, top to bottom:
 
-1. **App.** "NetMeter", followed by "Version {versionName} ({versionCode})".
-2. **Privacy.**
+1. App identity, without a section heading: "NetMeter" as the title, followed by "Version {versionName} ({versionCode})". *(Approved 2026-10-04: no "App" heading.)*
+2. **Privacy** (section heading "Privacy").
    - "NetMeter is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else."
    - "This version: NetMeter collects nothing and has no network access."
    - "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup."
-3. **Open-source licenses.** A list of bundled libraries with name, license name, and an expandable license text. Built from a hand-maintained resource. Includes Material Symbols (Apache-2.0).
+3. **Open-source licenses** (section heading "Open-source licenses"). A list of bundled libraries with name, license name, and an expandable license text. Built from a hand-maintained resource. Includes Material Symbols (Apache-2.0).
 
 When later versions change data handling, the second Privacy line changes in the same pull request (PRIV-CTRL-008).
 

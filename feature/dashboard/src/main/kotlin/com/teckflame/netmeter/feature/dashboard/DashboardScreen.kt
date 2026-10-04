@@ -38,9 +38,6 @@ import com.teckflame.netmeter.core.domain.model.ReleaseVersion
 import com.teckflame.netmeter.feature.dashboard.component.PrivacyBanner
 import com.teckflame.netmeter.feature.dashboard.component.ProductAreaCard
 
-/** Test tag of the dashboard's scrollable list. */
-internal const val DASHBOARD_LIST_TAG = "dashboardList"
-
 /** Maximum content width on large screens (UI/UX Specification, window sizes). */
 private val MaxContentWidth = 840.dp
 
@@ -118,7 +115,7 @@ private fun DashboardContent(productAreas: List<ProductArea>) {
         modifier = Modifier
             .widthIn(max = MaxContentWidth)
             .fillMaxWidth()
-            .testTag(DASHBOARD_LIST_TAG),
+            .testTag(DashboardTestTags.LIST),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

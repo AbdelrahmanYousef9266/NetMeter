@@ -21,7 +21,7 @@ Decisions that have not been made. None of these may be decided silently in code
 | OD-015 | Optional app lock (biometric or device credential) | Mitigates TM-013 (inspection by someone with physical access). | Add in V0.9; defer; never. | V0.9 | Project owner | **Open** |
 | OD-016 | Upload-key custody and CI signing | SEC-CTRL-009. | Local only with offline backup; CI with encrypted secrets. | V0.3 (first Play upload) | Project owner | **Open** |
 | OD-017 | Monetisation model | Ads are excluded. Paid features would need Google Play Billing, which is a Google library and needs a policy review against the dependency denylist. | Free; paid app; in-app purchase; donations. | Before V0.95 | Project owner | **Open** |
-| OD-018 | Physical test devices | Testing strategy calls for a Pixel and a non-Pixel OEM device. | Owned devices; cloud device lab (data stays within test accounts). | V0.2 | QA owner | **Open** |
+| OD-018 | Physical test devices | Testing strategy calls for a Pixel and a non-Pixel OEM device. The non-Pixel OEM device is available: the project owner's Samsung Galaxy S22 Ultra (API 36), recorded 2026-10-04. A Pixel device is still undecided. | Owned devices; cloud device lab (data stays within test accounts). | V0.2 | QA owner | **Open** |
 
 ## Decided
 

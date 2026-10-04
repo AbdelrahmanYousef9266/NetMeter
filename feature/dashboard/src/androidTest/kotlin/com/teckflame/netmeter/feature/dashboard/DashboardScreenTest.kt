@@ -2,6 +2,7 @@ package com.teckflame.netmeter.feature.dashboard
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -17,7 +18,6 @@ import com.teckflame.netmeter.core.domain.model.Availability
 import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.model.ProductAreaId
 import com.teckflame.netmeter.core.domain.model.ReleaseVersion
-import com.teckflame.netmeter.feature.dashboard.component.productAreaCardTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -57,8 +57,13 @@ class DashboardScreenTest {
         }
     }
 
+    /**
+     * Scrolls the dashboard list to a card. Needed for correctness: the cards are list items, and the
+     * lower ones are below the visible area on any phone screen.
+     */
     private fun scrollTo(id: ProductAreaId) {
-        composeRule.onNodeWithTag(DASHBOARD_LIST_TAG).performScrollToNode(hasTestTag(productAreaCardTag(id)))
+        composeRule.onNodeWithTag(DashboardTestTags.LIST)
+            .performScrollToNode(hasTestTag(DashboardTestTags.productAreaCard(id)))
     }
 
     /** TC-V01-005: six cards with name, description, and "Planned for V0.x" chip. */
@@ -68,20 +73,43 @@ class DashboardScreenTest {
 
         expectedCards.forEach { (id, name, chip) ->
             scrollTo(id)
-            composeRule.onNode(hasTestTag(productAreaCardTag(id)) and hasText(name) and hasText(chip))
+            composeRule.onNode(hasTestTag(DashboardTestTags.productAreaCard(id)) and hasText(name) and hasText(chip))
                 .assertIsDisplayed()
         }
     }
 
-    /** TC-V01-005 (accessibility): each card is read as one item with its planned version. */
+    /**
+     * TC-V01-005 (accessibility): each card is read by TalkBack as one item whose description matches
+     * the UI/UX specification exactly (UI-SCR-001), using the real Android resources on the device.
+     * The same copy is also checked on the JVM by ProductAreaAccessibilityDescriptionTest.
+     */
     @Test
     fun cardIsReadAsOneItemByTalkBack() {
         setContent(DashboardUiState.Content(productAreas))
 
-        composeRule.onNodeWithContentDescription(
-            "Network. Connection type, IP and DNS details, and Wi-Fi signal. Planned for version 0.2.",
-        ).assertIsDisplayed()
+        expectedDescriptions.forEach { (id, description) ->
+            scrollTo(id)
+            composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(id))
+                .assertContentDescriptionEquals(description)
+                .assertIsDisplayed()
+        }
     }
+
+    /** Expected TalkBack text per card, from the UI/UX specification and roadmap versions. */
+    private val expectedDescriptions = listOf(
+        ProductAreaId.NETWORK to
+            "Network. Connection type, IP and DNS details, and Wi-Fi signal. Planned for version 0.2.",
+        ProductAreaId.TRAFFIC to "Traffic. Live data rates and per-app data usage. Planned for version 0.3.",
+        ProductAreaId.APP_SECURITY to
+            "App Security. Review apps' permissions and special access. Planned for version 0.5.",
+        ProductAreaId.NETWORK_SECURITY to
+            "Network Security. Check Wi-Fi security, DNS, and devices on your network. Planned for version 0.6.",
+        ProductAreaId.PRIVACY_MONITOR to
+            "Privacy Monitor. See which apps can use your microphone, camera, and other sensitive capabilities. " +
+            "Planned for version 0.5.",
+        ProductAreaId.SECURITY_ALERTS to
+            "Security Alerts. Explained findings from NetMeter's on-device checks. Planned for version 0.7.",
+    )
 
     /** TC-V01-006: no monitoring values, scores, counts, or reassurance wording. */
     @Test
@@ -91,7 +119,7 @@ class DashboardScreenTest {
         val texts = mutableListOf<String>()
         expectedCards.forEach { (id, _, _) ->
             scrollTo(id)
-            composeRule.onNodeWithTag(productAreaCardTag(id)).fetchSemanticsNode().config.let { config ->
+            composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(id)).fetchSemanticsNode().config.let { config ->
                 config.getOrNull(SemanticsProperties.Text)?.forEach { texts += it.text }
                 config.getOrNull(SemanticsProperties.ContentDescription)?.let { texts += it }
             }

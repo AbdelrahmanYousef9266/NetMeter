@@ -3,6 +3,8 @@ package com.teckflame.netmeter.feature.dashboard
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
+import com.teckflame.netmeter.core.domain.model.Availability
+import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.model.ProductAreaId
 
 /** Display resources for a product area (UI-SCR-001). Icons identify the area, never a status. */
@@ -44,4 +46,29 @@ internal fun ProductAreaId.presentation(): ProductAreaPresentation = when (this)
         description = R.string.feature_dashboard_area_security_alerts_description,
         icon = NetMeterIcons.SecurityAlerts,
     )
+}
+
+/** Resolves a string resource with optional format arguments, like `Resources.getString(id, args)`. */
+internal fun interface StringResolver {
+    fun get(@StringRes id: Int, vararg args: Any): String
+}
+
+/**
+ * The single TalkBack description of a product area card (UI-SCR-001), for example
+ * "Network. Connection type, IP and DNS details, and Wi-Fi signal. Planned for version 0.2."
+ * Area descriptions already end with a period, so the format strings do not add one after them.
+ */
+internal fun ProductArea.accessibilityDescription(strings: StringResolver): String {
+    val presentation = id.presentation()
+    val name = strings.get(presentation.name)
+    val description = strings.get(presentation.description)
+    return when (val availability = availability) {
+        is Availability.Planned -> strings.get(
+            R.string.feature_dashboard_card_planned_a11y,
+            name,
+            description,
+            availability.targetVersion.toString(),
+        )
+        Availability.Available -> strings.get(R.string.feature_dashboard_card_available_a11y, name, description)
+    }
 }

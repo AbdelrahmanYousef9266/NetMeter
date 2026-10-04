@@ -35,7 +35,7 @@ From NFR-MAINT-002: at least 80% line coverage for domain and ViewModel code, an
 |---|---|---|
 | CI emulators | 29, 33, 36 (NFR-COMPAT-003) | API 36 on every pull request. API 29 and 33 on every push to `main`. |
 | Extended emulators | 31, 34, 35 | From V0.2, when API-specific behaviour exists. |
-| Physical devices | At least one Pixel and one non-Pixel OEM device (Samsung preferred) | From V0.2. Availability is OD-018. |
+| Physical devices | At least one Pixel and one non-Pixel OEM device (Samsung preferred). Available: Samsung Galaxy S22 Ultra (SM-S908U), Android 16 / One UI 8, used as the API 36 physical test device (One UI Auto Blocker must be disabled for USB testing). | From V0.1. A Pixel device is still open (OD-018). |
 
 ## 5. CI gates
 

@@ -28,8 +28,10 @@
 
     <!-- %1$s is a roadmap version such as 0.2. -->
     <string name="feature_dashboard_planned_chip">Planned for V%1$s</string>
-    <!-- TalkBack reads a card as one item. %1$s area name, %2$s description, %3$s version such as 0.2. -->
-    <string name="feature_dashboard_card_planned_a11y">%1$s. %2$s. Planned for version %3$s.</string>
-    <!-- TalkBack description for an available area (not used in V0.1). %1$s area name, %2$s description. -->
-    <string name="feature_dashboard_card_available_a11y">%1$s. %2$s.</string>
+    <!-- TalkBack reads a card as one item. %1$s area name, %2$s description (already ends with a period),
+         %3$s version such as 0.2. Do not add a period after %2$s. -->
+    <string name="feature_dashboard_card_planned_a11y">%1$s. %2$s Planned for version %3$s.</string>
+    <!-- TalkBack description for an available area (not used in V0.1). %1$s area name, %2$s description
+         (already ends with a period). -->
+    <string name="feature_dashboard_card_available_a11y">%1$s. %2$s</string>
 </resources>

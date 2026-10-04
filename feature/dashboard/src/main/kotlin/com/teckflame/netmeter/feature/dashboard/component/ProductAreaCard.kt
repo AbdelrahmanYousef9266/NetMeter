@@ -13,8 +13,10 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,11 +30,10 @@ import com.teckflame.netmeter.core.domain.model.Availability
 import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.model.ProductAreaId
 import com.teckflame.netmeter.core.domain.model.ReleaseVersion
+import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import com.teckflame.netmeter.feature.dashboard.R
+import com.teckflame.netmeter.feature.dashboard.accessibilityDescription
 import com.teckflame.netmeter.feature.dashboard.presentation
-
-/** Test tag of the card for [id]. */
-internal fun productAreaCardTag(id: ProductAreaId): String = "productAreaCard:${id.name}"
 
 /**
  * One product area (UI-SCR-001). Shows identity and availability only: no results, scores, counts,
@@ -43,20 +44,15 @@ internal fun ProductAreaCard(productArea: ProductArea, modifier: Modifier = Modi
     val presentation = productArea.id.presentation()
     val name = stringResource(presentation.name)
     val description = stringResource(presentation.description)
-    val accessibilityDescription = when (val availability = productArea.availability) {
-        is Availability.Planned -> stringResource(
-            R.string.feature_dashboard_card_planned_a11y,
-            name,
-            description,
-            availability.targetVersion.toString(),
-        )
-        Availability.Available -> stringResource(R.string.feature_dashboard_card_available_a11y, name, description)
+    val resources = LocalResources.current
+    val accessibilityDescription = remember(productArea, resources) {
+        productArea.accessibilityDescription { id, args -> resources.getString(id, *args) }
     }
 
     OutlinedCard(
         modifier = modifier
             .fillMaxWidth()
-            .testTag(productAreaCardTag(productArea.id))
+            .testTag(DashboardTestTags.productAreaCard(productArea.id))
             .semantics(mergeDescendants = true) { contentDescription = accessibilityDescription },
     ) {
         Row(

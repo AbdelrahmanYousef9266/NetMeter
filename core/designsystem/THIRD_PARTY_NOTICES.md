@@ -1,0 +1,23 @@
+# Third-Party Notices: `:core:designsystem`
+
+## Material Symbols
+
+- **Source:** Material Symbols Outlined, by Google (https://fonts.google.com/icons). Downloaded 2026-10-04 and converted from SVG to Android vector drawables without changing the path data.
+- **License:** Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+- **Register entry:** "Material Symbols" in `docs/04-security-privacy/third-party-dependencies.md`.
+- **In-app attribution:** listed in the open-source licenses section of About & Privacy (UI-SCR-003, build-order step 8).
+
+| Drawable (`src/main/res/drawable`) | Material Symbols name | Used for |
+|---|---|---|
+| `core_designsystem_ic_arrow_back` | `arrow_back` | Up navigation |
+| `core_designsystem_ic_settings` | `settings` | Dashboard Settings action |
+| `core_designsystem_ic_lock` | `lock` | Dashboard privacy banner |
+| `core_designsystem_ic_schedule` | `schedule` | "Planned for V0.x" chip |
+| `core_designsystem_ic_wifi` | `wifi` | Network card |
+| `core_designsystem_ic_swap_vert` | `swap_vert` | Traffic card |
+| `core_designsystem_ic_security` | `security` | App Security card |
+| `core_designsystem_ic_router` | `router` | Network Security card |
+| `core_designsystem_ic_visibility` | `visibility` | Privacy Monitor card |
+| `core_designsystem_ic_notifications` | `notifications` | Security Alerts card |
+| `core_designsystem_ic_expand_more` | `expand_more` | Expand a license text |
+| `core_designsystem_ic_expand_less` | `expand_less` | Collapse a license text |

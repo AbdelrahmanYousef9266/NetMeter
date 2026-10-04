@@ -44,7 +44,7 @@ Versions are the latest stable releases verified on 2026-10-04 and recorded in t
 | Hilt: hilt-android, hilt-compiler (KSP) | 2.60.1 | Dependency injection | Apache-2.0 | runtime / build | None | Approved ([ADR-0003](../08-decisions/0003-hilt-dependency-injection.md)) |
 | androidx.hilt:hilt-lifecycle-viewmodel-compose | 1.4.0 | `hiltViewModel()` for Compose. Replaces hilt-navigation-compose, from which this API moved in androidx.hilt 1.3.0. | Apache-2.0 | runtime | None | Approved (2026-10-04) |
 | javax.inject | 1 | `@Inject` in pure JVM domain module | Apache-2.0 | runtime | None | Approved |
-| Material Symbols (vector drawables copied into `:core:designsystem`) | snapshot at copy time | Icons. Only the icons used are copied, as Android vector drawables. | Apache-2.0 | runtime (bundled asset) | None. Static files, no code. | Approved (2026-10-04). Must appear in the in-app open-source license list. |
+| Material Symbols (vector drawables copied into `:core:designsystem`) | downloaded 2026-10-04; 12 icons listed in `core/designsystem/THIRD_PARTY_NOTICES.md` | Icons. Only the icons used are copied, as Android vector drawables. | Apache-2.0 | runtime (bundled asset) | None. Static files, no code. | Approved (2026-10-04). Must appear in the in-app open-source license list. |
 | ~~hilt-navigation-compose~~ | — | — | — | — | — | **Replaced** by hilt-lifecycle-viewmodel-compose (2026-10-04) |
 | ~~material-icons-extended~~ | — | — | — | — | — | **Not used.** Material Symbols vector drawables chosen (2026-10-04). |
 

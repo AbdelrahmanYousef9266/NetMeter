@@ -1,0 +1,52 @@
+package com.teckflame.netmeter.core.data.repository
+
+import com.teckflame.netmeter.core.data.source.StaticProductAreaSource
+import com.teckflame.netmeter.core.domain.model.Availability
+import com.teckflame.netmeter.core.domain.model.ProductAreaId
+import com.teckflame.netmeter.core.domain.model.ReleaseVersion
+import com.teckflame.netmeter.core.domain.result.DomainResult
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** TC-V01-002: every product area is Planned with the correct target version. */
+class DefaultDashboardRepositoryTest {
+    private val testScope = TestScope()
+    private val repository = DefaultDashboardRepository(
+        staticProductAreaSource = StaticProductAreaSource(),
+        ioDispatcher = StandardTestDispatcher(testScope.testScheduler),
+    )
+
+    @Test
+    fun everyProductAreaIsPlannedWithRoadmapTargetVersion() = testScope.runTest {
+        val areas = (repository.observeProductAreas().toList().single() as DomainResult.Success).value
+
+        val expected = mapOf(
+            ProductAreaId.NETWORK to Availability.Planned(ReleaseVersion(0, 2)),
+            ProductAreaId.TRAFFIC to Availability.Planned(ReleaseVersion(0, 3)),
+            ProductAreaId.APP_SECURITY to Availability.Planned(ReleaseVersion(0, 5)),
+            ProductAreaId.NETWORK_SECURITY to Availability.Planned(ReleaseVersion(0, 6)),
+            ProductAreaId.PRIVACY_MONITOR to Availability.Planned(ReleaseVersion(0, 5)),
+            ProductAreaId.SECURITY_ALERTS to Availability.Planned(ReleaseVersion(0, 7)),
+        )
+        assertEquals(expected, areas.associate { it.id to it.availability })
+    }
+
+    @Test
+    fun containsEachProductAreaExactlyOnce() = testScope.runTest {
+        val areas = (repository.observeProductAreas().toList().single() as DomainResult.Success).value
+
+        assertEquals(ProductAreaId.entries.size, areas.size)
+        assertEquals(ProductAreaId.entries.toSet(), areas.map { it.id }.toSet())
+    }
+
+    @Test
+    fun noProductAreaIsAvailableInV01() = testScope.runTest {
+        val areas = (repository.observeProductAreas().toList().single() as DomainResult.Success).value
+
+        assertEquals(emptyList<ProductAreaId>(), areas.filter { it.availability == Availability.Available }.map { it.id })
+    }
+}

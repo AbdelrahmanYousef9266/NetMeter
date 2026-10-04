@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minimal manifest for build-order step 2. Application attributes, backup rules,
+     cleartext settings, and the launcher activity are added in step 9. -->
+<manifest />

@@ -1,0 +1,38 @@
+# NetMeter version catalog.
+# Every entry must have a matching row in docs/04-security-privacy/third-party-dependencies.md.
+# Only entries needed by the steps implemented so far are declared (see the V0.1 implementation plan).
+
+[versions]
+# SDK levels (ADR-0004)
+minSdk = "29"
+targetSdk = "36"
+compileSdk = "37"
+jvmTarget = "17"
+
+# Build tooling
+androidGradlePlugin = "9.4.1"
+kotlin = "2.4.20"
+ksp = "2.3.12"
+hilt = "2.60.1"
+
+[libraries]
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+
+# Gradle plugins used as compileOnly dependencies of build-logic
+android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "androidGradlePlugin" }
+kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
+android-library = { id = "com.android.library", version.ref = "androidGradlePlugin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+
+# Convention plugins (build-logic, ADR-0002)
+netmeter-android-application = { id = "netmeter.android.application" }
+netmeter-android-library = { id = "netmeter.android.library" }
+netmeter-android-feature = { id = "netmeter.android.feature" }
+netmeter-jvm-library = { id = "netmeter.jvm.library" }

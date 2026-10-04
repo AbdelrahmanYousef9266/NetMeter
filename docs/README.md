@@ -70,6 +70,7 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 | [Risk Register](07-release/risk-register.md) | Living | Project owner |
 | [Initial Release Strategy](07-release/release-strategy.md) | Draft | Project owner |
 | [Open Decisions Log](07-release/open-decisions.md) | Living | Project owner |
+| [V0.1 Implementation Plan](07-release/v0.1-implementation-plan.md) | Baseline | Tech lead |
 
 ## 08 · Decisions
 
@@ -80,7 +81,7 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 | [ADR-0001 Kotlin, Jetpack Compose, and Material 3](08-decisions/0001-kotlin-compose-material3.md) | Accepted | Tech lead |
 | [ADR-0002 Module and architecture strategy](08-decisions/0002-module-and-architecture-strategy.md) | Accepted | Tech lead |
 | [ADR-0003 Hilt for dependency injection](08-decisions/0003-hilt-dependency-injection.md) | Accepted | Tech lead |
-| [ADR-0004 minSdk 29 and compileSdk/targetSdk 36](08-decisions/0004-minsdk-29-targetsdk-36.md) | Accepted | Tech lead |
+| [ADR-0004 minSdk 29, targetSdk 36, compileSdk 37](08-decisions/0004-minsdk-29-targetsdk-36.md) | Accepted (amended) | Tech lead |
 | [ADR-0005 No third-party analytics or telemetry](08-decisions/0005-no-third-party-analytics-or-telemetry.md) | Accepted | Privacy & security reviewer |
 | [ADR-0006 No INTERNET permission in V0.1](08-decisions/0006-no-internet-permission-in-v0.1.md) | Accepted | Privacy & security reviewer |
 | [ADR-0007 Android backup disabled](08-decisions/0007-android-backup-disabled.md) | Accepted | Privacy & security reviewer |
@@ -113,4 +114,4 @@ Assumptions made while writing the initial documents. Each one should be confirm
 | AS-07 | Platform behaviours marked "Verify" in the Platform Constraints are believed correct but unconfirmed on devices. | Privacy Monitor, network features |
 | AS-08 | Dashboard area target versions follow the roadmap, with the Privacy Monitor card targeting V0.5. | UI-SCR-001 |
 | AS-09 | Settings and About & Privacy live in a new `:feature:settings` module rather than in `:app`. | ADR-0002 |
-| AS-10 | Instrumented tests run in CI on emulators if CI runtime allows. Otherwise they run locally before merge. | Testing strategy |
+| AS-10 | *(Resolved 2026-10-04)* Instrumented tests run in CI: API 36 on every pull request, API 29 and 33 on pushes to `main`. | Testing strategy |

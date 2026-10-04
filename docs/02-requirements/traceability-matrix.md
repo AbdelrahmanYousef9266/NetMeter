@@ -10,6 +10,8 @@ Chain: **Requirement → Design → Implementation → Test → Release.** ID fo
 - **Release** is the version tag in which the requirement was first verified. It is empty until release.
 - **Status:** Draft → Approved → Implemented → Verified.
 
+How the V0.1 implementation and tests will be produced is described in the [V0.1 Implementation Plan](../07-release/v0.1-implementation-plan.md).
+
 ## V0.1
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |

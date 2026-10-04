@@ -8,7 +8,7 @@ This strategy applies to every version. Each version has its own test plan; the 
 
 | Level | Location | Runs on | Scope | Tools |
 |---|---|---|---|---|
-| Unit (JVM) | `src/test` | JVM in CI | Domain models, use cases, repositories with fake sources, ViewModels, detection rules, mappers | JUnit 4, kotlinx-coroutines-test, Turbine (optional) |
+| Unit (JVM) | `src/test` | JVM in CI | Domain models, use cases, repositories with fake sources, ViewModels, detection rules, mappers | JUnit 4, kotlinx-coroutines-test, Turbine |
 | UI (instrumented) | `src/androidTest` | Emulator | Compose screens, navigation, accessibility semantics | Compose UI test, AndroidX Test, Hilt testing |
 | Integration (instrumented) | `src/androidTest` | Emulator / device | Room DAOs and migrations (V0.4+), Android-API data sources against the real platform | AndroidX Test |
 | Architecture | Gradle checks | CI | Module dependency rules, pure-JVM modules | Gradle build, custom check task |
@@ -33,7 +33,7 @@ From NFR-MAINT-002: at least 80% line coverage for domain and ViewModel code, an
 
 | Tier | API levels | When |
 |---|---|---|
-| CI emulators | 29, 33, 36 (NFR-COMPAT-003) | Every version. Instrumented tests in CI if runtime allows, otherwise before each version exit. |
+| CI emulators | 29, 33, 36 (NFR-COMPAT-003) | API 36 on every pull request. API 29 and 33 on every push to `main`. |
 | Extended emulators | 31, 34, 35 | From V0.2, when API-specific behaviour exists. |
 | Physical devices | At least one Pixel and one non-Pixel OEM device (Samsung preferred) | From V0.2. Availability is OD-018. |
 
@@ -49,7 +49,7 @@ Every pull request and push to main (NFR-BUILD-002):
 6. Dependency denylist check on the resolved release runtime classpath (SEC-CTRL-005).
 7. Module dependency rule check.
 
-Instrumented tests run on an emulator in CI where feasible. If CI emulator runtime or flakiness is a problem, they run locally before merge, and the decision is recorded in the test plan.
+Instrumented tests run in CI on emulators: API 36 on every pull request, and API 29 and 33 on pushes to `main`, to limit CI minutes. A failure on `main` is fixed before the next merge.
 
 ## 6. Defect handling
 

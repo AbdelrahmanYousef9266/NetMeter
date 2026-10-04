@@ -13,7 +13,7 @@ This specification defines the V0.1 screens in detail and lists later screens at
 | Navigation | Single activity, Compose Navigation. Top app bar with Up on non-root screens. System back and predictive back return to the previous screen. |
 | Window sizes | Phone portrait and landscape. Tablets use the same layout with a maximum content width (proposed 840 dp) in V0.1. |
 | Typography and tokens | Material 3 type scale and shape tokens from `:core:designsystem`. |
-| Icons | Material Symbols vectors (see the dependency register about icon packaging). |
+| Icons | Material Symbols, copied as Android vector drawables into `:core:designsystem`. Only the icons used are copied. Apache-2.0, listed in the dependency register and in the in-app license list (UI-SCR-003). |
 
 ## 2. Navigation graph (V0.1)
 
@@ -80,7 +80,7 @@ Sections:
    - "NetMeter is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else."
    - "This version: NetMeter collects nothing and has no network access."
    - "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup."
-3. **Open-source licenses.** A list of bundled libraries with name, license name, and an expandable license text. Built from a hand-maintained resource.
+3. **Open-source licenses.** A list of bundled libraries with name, license name, and an expandable license text. Built from a hand-maintained resource. Includes Material Symbols (Apache-2.0).
 
 When later versions change data handling, the second Privacy line changes in the same pull request (PRIV-CTRL-008).
 

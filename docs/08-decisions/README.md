@@ -9,7 +9,7 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0001](0001-kotlin-compose-material3.md) | Kotlin, Jetpack Compose, and Material 3 | Accepted | 2026-10-04 |
 | [ADR-0002](0002-module-and-architecture-strategy.md) | Module and architecture strategy | Accepted | 2026-10-04 |
 | [ADR-0003](0003-hilt-dependency-injection.md) | Hilt for dependency injection | Accepted | 2026-10-04 |
-| [ADR-0004](0004-minsdk-29-targetsdk-36.md) | minSdk 29 and compileSdk/targetSdk 36 | Accepted | 2026-10-04 |
+| [ADR-0004](0004-minsdk-29-targetsdk-36.md) | minSdk 29, targetSdk 36, compileSdk 37 | Accepted (amended) | 2026-10-04 |
 | [ADR-0005](0005-no-third-party-analytics-or-telemetry.md) | No third-party analytics or telemetry | Accepted | 2026-10-04 |
 | [ADR-0006](0006-no-internet-permission-in-v0.1.md) | No INTERNET permission in V0.1 | Accepted | 2026-10-04 |
 | [ADR-0007](0007-android-backup-disabled.md) | Android backup disabled | Accepted | 2026-10-04 |

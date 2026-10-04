@@ -26,46 +26,64 @@ OkHttp can arrive transitively. The denylist check covers the full resolved runt
 
 ## Register
 
-Version column: "latest stable at init" means the exact version is chosen and recorded when the Android project is created.
+Versions are the latest stable releases verified on 2026-10-04 and recorded in the [V0.1 Implementation Plan](../07-release/v0.1-implementation-plan.md#1-toolchain-and-versions). The version catalog `gradle/libs.versions.toml` is authoritative once it exists.
 
 ### V0.1 runtime
 
-| Dependency | Purpose | License | Scope | Data/network behaviour | Status |
-|---|---|---|---|---|---|
-| Kotlin stdlib | Language runtime | Apache-2.0 | runtime | None | Approved |
-| kotlinx-coroutines-core / -android | Async and Flow | Apache-2.0 | runtime | None | Approved |
-| kotlinx-serialization-json | Type-safe navigation routes only | Apache-2.0 | runtime | None | Approved |
-| androidx.core:core-ktx | Platform helpers | Apache-2.0 | runtime | None. May add a signature-level self-permission to the manifest, which is on the CI permission allowlist. | Approved |
-| androidx.activity:activity-compose | Compose host, edge-to-edge, back handling | Apache-2.0 | runtime | None | Approved |
-| Compose BOM: ui, foundation, material3, ui-tooling-preview | UI toolkit | Apache-2.0 | runtime | None. Pulls in ProfileInstaller, whose `DUMP`-protected receiver is on the CI exported-component allowlist. | Approved |
-| androidx.compose.ui:ui-tooling | Previews | Apache-2.0 | debug only | None | Approved |
-| material-icons-extended | Extra icons | Apache-2.0 | runtime | None | **Optional.** Decide at init. Importing only the needed vector icons is preferred because the artifact is large. |
-| lifecycle-viewmodel-compose, lifecycle-runtime-compose | ViewModel and lifecycle-aware collection | Apache-2.0 | runtime | None | Approved |
-| navigation-compose | Navigation | Apache-2.0 | runtime | None | Approved |
-| Hilt: hilt-android, hilt-compiler (KSP), hilt-navigation-compose | Dependency injection | Apache-2.0 | runtime / build | None | Approved ([ADR-0003](../08-decisions/0003-hilt-dependency-injection.md)) |
-| javax.inject | `@Inject` in pure JVM domain module | Apache-2.0 | runtime | None | Approved |
+| Dependency | Version | Purpose | License | Scope | Data/network behaviour | Status |
+|---|---|---|---|---|---|---|
+| Kotlin stdlib | 2.4.20 | Language runtime | Apache-2.0 | runtime | None | Approved |
+| kotlinx-coroutines-core / -android | 1.11.0 | Async and Flow | Apache-2.0 | runtime | None | Approved |
+| kotlinx-serialization-json | 1.11.0 | Type-safe navigation routes only | Apache-2.0 | runtime | None | Approved |
+| androidx.core:core-ktx | 1.19.1 | Platform helpers | Apache-2.0 | runtime | None. May add a signature-level self-permission to the manifest, which is on the CI permission allowlist. | Approved |
+| androidx.activity:activity-compose | 1.13.0 | Compose host, edge-to-edge, back handling | Apache-2.0 | runtime | None | Approved |
+| Compose BOM: ui, foundation, material3, ui-tooling-preview | BOM 2026.09.00 | UI toolkit | Apache-2.0 | runtime | None. Pulls in ProfileInstaller, whose `DUMP`-protected receiver is on the CI exported-component allowlist. | Approved |
+| androidx.compose.ui:ui-tooling | from BOM | Previews | Apache-2.0 | debug only | None | Approved |
+| lifecycle-viewmodel-compose, lifecycle-runtime-compose | 2.11.0 | ViewModel and lifecycle-aware collection | Apache-2.0 | runtime | None | Approved |
+| navigation-compose | 2.10.2 | Navigation | Apache-2.0 | runtime | None | Approved |
+| Hilt: hilt-android, hilt-compiler (KSP) | 2.60.1 | Dependency injection | Apache-2.0 | runtime / build | None | Approved ([ADR-0003](../08-decisions/0003-hilt-dependency-injection.md)) |
+| androidx.hilt:hilt-lifecycle-viewmodel-compose | 1.4.0 | `hiltViewModel()` for Compose. Replaces hilt-navigation-compose, from which this API moved in androidx.hilt 1.3.0. | Apache-2.0 | runtime | None | Approved (2026-10-04) |
+| javax.inject | 1 | `@Inject` in pure JVM domain module | Apache-2.0 | runtime | None | Approved |
+| Material Symbols (vector drawables copied into `:core:designsystem`) | snapshot at copy time | Icons. Only the icons used are copied, as Android vector drawables. | Apache-2.0 | runtime (bundled asset) | None. Static files, no code. | Approved (2026-10-04). Must appear in the in-app open-source license list. |
+| ~~hilt-navigation-compose~~ | — | — | — | — | — | **Replaced** by hilt-lifecycle-viewmodel-compose (2026-10-04) |
+| ~~material-icons-extended~~ | — | — | — | — | — | **Not used.** Material Symbols vector drawables chosen (2026-10-04). |
 
 ### V0.1 test
 
-| Dependency | Purpose | License | Scope | Status |
-|---|---|---|---|---|
-| JUnit 4 | Unit test framework | EPL-1.0 | test | Approved |
-| kotlinx-coroutines-test | Coroutine testing | Apache-2.0 | test | Approved |
-| androidx.test core, runner, ext-junit | Instrumented tests | Apache-2.0 | androidTest | Approved |
-| compose ui-test-junit4, ui-test-manifest | Compose UI tests | Apache-2.0 | androidTest / debug | Approved |
-| hilt-android-testing | Hilt in instrumented tests | Apache-2.0 | androidTest | Approved |
-| Turbine (app.cash.turbine) | Flow assertions | Apache-2.0 | test | **Optional.** Third-party, test only, no runtime footprint. Decide at init. |
+| Dependency | Version | Purpose | License | Scope | Status |
+|---|---|---|---|---|---|
+| JUnit 4 | 4.13.2 | Unit test framework | EPL-1.0 | test | Approved |
+| kotlinx-coroutines-test | 1.11.0 | Coroutine testing | Apache-2.0 | test | Approved |
+| androidx.test core, runner / ext-junit | 1.7.0 / 1.3.0 | Instrumented tests | Apache-2.0 | androidTest | Approved |
+| compose ui-test-junit4, ui-test-manifest | from BOM | Compose UI tests | Apache-2.0 | androidTest / debug | Approved |
+| hilt-android-testing | 2.60.1 | Hilt in instrumented tests | Apache-2.0 | androidTest | Approved |
+| Turbine (app.cash.turbine) | 1.2.1 | Flow assertions | Apache-2.0 | test | Approved (2026-10-04). Third-party, test only, no runtime footprint. |
 
 ### V0.1 build tooling
 
-| Tool | Purpose | License | Status |
-|---|---|---|---|
-| Android Gradle Plugin | Build | Apache-2.0 | Approved |
-| Kotlin Gradle plugin + Compose compiler plugin | Build | Apache-2.0 | Approved |
-| KSP | Annotation processing for Hilt | Apache-2.0 | Approved |
-| detekt (+ ktlint formatting rules) | Static analysis | Apache-2.0 | Approved |
-| Coverage tool (Kover or JaCoCo) | NFR-MAINT-002 | Apache-2.0 / EPL | Choose at init |
-| GitHub Actions: checkout, setup-java, Gradle setup, wrapper validation | CI | MIT / Apache-2.0 | Approved. Pinned by commit SHA. |
+| Tool | Version | Purpose | License | Status |
+|---|---|---|---|---|
+| Gradle (wrapper) | 9.8.0 | Build | Apache-2.0 | Approved |
+| Android Gradle Plugin | 9.4.1 | Build. Kotlin support is built in, so `org.jetbrains.kotlin.android` is not applied. | Apache-2.0 | Approved |
+| Kotlin Gradle plugin (JVM modules) + Compose compiler plugin | 2.4.20 | Build | Apache-2.0 | Approved |
+| kotlinx-serialization Gradle plugin | 2.4.20 | Generates serializers for type-safe navigation routes | Apache-2.0 | Approved (2026-10-04) |
+| KSP | 2.3.12 | Annotation processing for Hilt | Apache-2.0 | Approved |
+| Hilt Gradle plugin (`com.google.dagger.hilt.android`) | 2.60.1 | Hilt bytecode transform and aggregation | Apache-2.0 | Approved (2026-10-04) |
+| detekt (`dev.detekt`) with ktlint wrapper rules | **2.0.0-alpha.6** | Static analysis (NFR-MAINT-001) | Apache-2.0 | Approved as a **pre-release exception** (see below) |
+| JaCoCo | bundled with Gradle and AGP | Coverage reports and thresholds (NFR-MAINT-002) | EPL-2.0 | Approved (2026-10-04). Chosen over Kover. No extra plugin needed. |
+| GitHub Actions: checkout, setup-java, gradle/actions (setup-gradle, wrapper validation) | v7.0.1, v6.0.1, v6.4.0 | CI | MIT | Approved. Pinned by commit SHA. |
+| GitHub Action: actions/upload-artifact | v7.0.1 | Uploads merged manifest, dependency report, test reports | MIT | Approved (2026-10-04). Pinned by commit SHA. |
+| GitHub Action: reactivecircus/android-emulator-runner | v2.38.0 | Instrumented tests on emulators in CI | Apache-2.0 | Approved (2026-10-04). Pinned by commit SHA. |
+
+### Pre-release exception: detekt 2.0.0-alpha.6
+
+- **Why:** The stable detekt line (1.23.8) is certified only for Kotlin 2.0.21 and AGP 8.8. The 2.0 line is the only one built for Kotlin 2.4 and AGP 9. The project owner approved 2.0.0-alpha.6 on 2026-10-04.
+- **Scope:** Build-time only. It is not packaged in the app and has no runtime or data footprint.
+- **Conditions:**
+  - The version is pinned exactly.
+  - If detekt causes CI failures unrelated to NetMeter's code, work stops and the failure is reported to the project owner. Nobody works around it silently.
+  - Fallback, which needs project-owner approval: ktlint plus Android Lint, with an amendment to NFR-MAINT-001.
+- **Exit:** Move to the first stable detekt 2.x release.
 
 ### Deferred
 

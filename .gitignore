@@ -13,6 +13,13 @@ local.properties
 *.iml
 /build/
 /app/build/
+# Build outputs of every module and of build-logic
+build/
+# Kotlin compiler caches
+.kotlin/
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
 
 # OS
 .DS_Store

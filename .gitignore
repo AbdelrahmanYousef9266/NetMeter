@@ -1,0 +1,17 @@
+# Local AI instructions
+rules.md
+
+# Claude local files
+.claude/
+
+# Android / IntelliJ
+.gradle/
+.idea/
+local.properties
+*.iml
+/build/
+/app/build/
+
+# OS
+.DS_Store
+Thumbs.db

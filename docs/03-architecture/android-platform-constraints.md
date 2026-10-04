@@ -80,7 +80,7 @@ This matrix drives FR-PRIVACY. The column **Attribution** states whether NetMete
 
 ## 6. Manifest effects of libraries
 
-- AndroidX Core (1.9+) may add a signature-level permission named `<APPLICATION_ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` and a matching `<uses-permission>` to the merged manifest. It is NetMeter's own permission, grants no capability, and is invisible to users. **Verify** at project initialisation.
+- AndroidX Core (1.9+) may add a signature-level permission named `com.teckflame.netmeter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` and a matching `<uses-permission>` to the merged manifest. It is NetMeter's own permission, grants no capability, and is invisible to users. **Verify** at project initialisation.
 - AndroidX ProfileInstaller (pulled in by Compose) may add an exported receiver protected by the system-only `DUMP` permission. **Verify** at project initialisation.
 - Both entries are handled through the documented [CI allowlists](../04-security-privacy/security-architecture.md#v01-manifest-allowlists) (OD-009, decided).
 

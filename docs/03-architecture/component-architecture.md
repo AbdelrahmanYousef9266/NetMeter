@@ -2,19 +2,19 @@
 
 > **Status:** Draft · **Owner:** Tech lead · **Last updated:** 2026-10-04
 
-This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The root package is undecided (OD-001) and is written as `<root.package>`.
+This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The application ID and root package are `com.teckflame.netmeter` ([ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md)). Each module's Gradle namespace equals its root package in the table below.
 
 ## 1. V0.1 modules
 
 | ID | Module | Type | Responsibility | Package |
 |---|---|---|---|---|
-| CMP-APP | `:app` | Android application | `@HiltAndroidApp` Application, `MainActivity`, navigation host and graph, manifest, Hilt bindings that span modules. | `<root.package>` |
-| CMP-DOMAIN | `:core:domain` | Pure Kotlin/JVM | Domain models, repository interfaces, use cases, domain result types. | `<root.package>.core.domain` (`model/`, `repository/`, `usecase/`) |
-| CMP-DATA | `:core:data` | Android library | Repository implementations, data sources, Hilt modules binding them. | `<root.package>.core.data` (`repository/`, `source/`, `di/`) |
-| CMP-DESIGNSYSTEM | `:core:designsystem` | Android library | Material 3 theme (light, dark, dynamic color), tokens, shared composables, icons. | `<root.package>.core.designsystem` (`theme/`, `component/`, `icon/`) |
-| CMP-TESTING | `:core:testing` | Pure Kotlin/JVM | Shared test fakes of repository interfaces, `MainDispatcherRule`, test dispatchers. Used only as a test dependency. | `<root.package>.core.testing` |
-| CMP-FEAT-DASHBOARD | `:feature:dashboard` | Android library | Dashboard route, screen, ViewModel, UI state, navigation entry. | `<root.package>.feature.dashboard` |
-| CMP-FEAT-SETTINGS | `:feature:settings` | Android library | Settings and About & Privacy screens, license list. | `<root.package>.feature.settings` |
+| CMP-APP | `:app` | Android application | `@HiltAndroidApp` Application, `MainActivity`, navigation host and graph, manifest, Hilt bindings that span modules. | `com.teckflame.netmeter` |
+| CMP-DOMAIN | `:core:domain` | Pure Kotlin/JVM | Domain models, repository interfaces, use cases, domain result types. | `com.teckflame.netmeter.core.domain` (`model/`, `repository/`, `usecase/`) |
+| CMP-DATA | `:core:data` | Android library | Repository implementations, data sources, Hilt modules binding them. | `com.teckflame.netmeter.core.data` (`repository/`, `source/`, `di/`) |
+| CMP-DESIGNSYSTEM | `:core:designsystem` | Android library | Material 3 theme (light, dark, dynamic color), tokens, shared composables, icons. | `com.teckflame.netmeter.core.designsystem` (`theme/`, `component/`, `icon/`) |
+| CMP-TESTING | `:core:testing` | Pure Kotlin/JVM | Shared test fakes of repository interfaces, `MainDispatcherRule`, test dispatchers. Used only as a test dependency. | `com.teckflame.netmeter.core.testing` |
+| CMP-FEAT-DASHBOARD | `:feature:dashboard` | Android library | Dashboard route, screen, ViewModel, UI state, navigation entry. | `com.teckflame.netmeter.feature.dashboard` |
+| CMP-FEAT-SETTINGS | `:feature:settings` | Android library | Settings and About & Privacy screens, license list. | `com.teckflame.netmeter.feature.settings` |
 | CMP-BUILDLOGIC | `build-logic` | Included build | Convention plugins: Android application, Android library, Compose feature, JVM library. | — |
 | CMP-CI | `.github/workflows` | CI config | Quality and privacy gates (NFR-BUILD-002). | — |
 

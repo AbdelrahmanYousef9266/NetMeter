@@ -20,7 +20,7 @@
 | Phase | Versions | Channel | Notes |
 |---|---|---|---|
 | Development | V0.1 – V0.2 | Local builds and CI artifacts installed on the team's own devices | No public distribution. |
-| Play internal testing | From V0.3 (recommended) | Google Play internal testing track | Needs OD-001 and OD-006 decided. Uploading fixes the application ID permanently. Surfaces Play policy issues early, before the restricted permissions of V0.5. |
+| Play internal testing | From V0.3 (recommended) | Google Play internal testing track | Needs OD-006 decided. Uploading fixes the application ID (ADR-0011) permanently. Surfaces Play policy issues early, before the restricted permissions of V0.5. |
 | Closed testing | V0.95 | Google Play closed testing track | For personal developer accounts created after November 2023, Play currently requires at least 12 testers opted in for 14 continuous days before production access (RISK-009, OD-006). |
 | Production | V1.0 | Google Play production, staged rollout | See below. |
 

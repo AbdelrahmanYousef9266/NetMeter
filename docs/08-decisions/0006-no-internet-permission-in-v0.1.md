@@ -14,7 +14,7 @@ V0.1 is a walking skeleton with no feature that needs the network. On Android, a
 
 V0.1 has no permissions except an explicit, documented CI allowlist. INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. CI fails if the merged release manifest contains a permission that is not on the [permission allowlist](../04-security-privacy/security-architecture.md#v01-manifest-allowlists).
 
-The initial allowlist holds one entry, added by AndroidX Core: the signature-level permission `<APPLICATION_ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is NetMeter's own permission and grants no capability. The entry is provisional until it is verified against the real merged manifest during V0.1 (decided under OD-009).
+The initial allowlist holds one entry, added by AndroidX Core: the signature-level permission `com.teckflame.netmeter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is NetMeter's own permission and grants no capability. The entry is provisional until it is verified against the real merged manifest during V0.1 (decided under OD-009).
 
 V0.1 privacy acceptance criterion: **NetMeter V0.1 has no INTERNET permission and cannot transmit application data to an Internet service.**
 

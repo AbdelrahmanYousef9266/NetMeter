@@ -16,7 +16,7 @@ Platform behaviour is described in [Android Platform Constraints](../03-architec
 
 | Permission / access | Type | Version | Requirement | Play | Fallback if denied or rejected | Status |
 |---|---|---|---|---|---|---|
-| No app-requested permissions. Only library-added entries on the documented [CI allowlist](security-architecture.md#v01-manifest-allowlists), currently `<APPLICATION_ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (signature, AndroidX Core). INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. | Signature (allowlisted entry only) | V0.1 | NFR-PERM-002 | — | — | **Approved** ([ADR-0006](../08-decisions/0006-no-internet-permission-in-v0.1.md), OD-009). Allowlist entry provisional until verified (TC-V01-033). |
+| No app-requested permissions. Only library-added entries on the documented [CI allowlist](security-architecture.md#v01-manifest-allowlists), currently `com.teckflame.netmeter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (signature, AndroidX Core). INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. | Signature (allowlisted entry only) | V0.1 | NFR-PERM-002 | — | — | **Approved** ([ADR-0006](../08-decisions/0006-no-internet-permission-in-v0.1.md), OD-009). Allowlist entry provisional until verified (TC-V01-033). |
 | `ACCESS_NETWORK_STATE` | Normal | V0.2 | FR-NET-001..003 | No | — | Planned |
 | `ACCESS_WIFI_STATE` | Normal | V0.2 | FR-NET-004 | No | Hide Wi-Fi details | Planned |
 | `ACCESS_FINE_LOCATION` | Runtime (dangerous) | V0.2 | FR-NET-005 | Location policy disclosure; foreground use only | Hide SSID/BSSID | Planned. Whether `NEARBY_WIFI_DEVICES` can replace it on 13+ is to be verified. |

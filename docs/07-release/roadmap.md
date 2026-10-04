@@ -45,7 +45,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
   - Manifest hardening: no permissions except an explicit, documented CI allowlist; backup off; cleartext off; only the launcher activity and allowlisted, permission-protected library components exported.
   - README and GitHub Actions CI with all gates.
   - Requirements: FR-DASH-001..004, FR-APP-001..003, and the V0.1 NFRs in the [RTM](../02-requirements/traceability-matrix.md#v01).
-- **Dependencies:** **Blocked by OD-001.** V0.1 cannot start until the application ID is decided, because Android project initialisation needs it.
+- **Dependencies:** Application ID and namespaces from [ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md).
 - **Risks:** RISK-014 (library manifest additions), RISK-016.
 - **Testing:** [V0.1 Test Plan](../06-testing/v0.1-test-plan.md).
 - **Exit criteria:**

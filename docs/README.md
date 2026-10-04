@@ -2,7 +2,7 @@
 
 > **Status:** Living · **Owner:** Project owner · **Last updated:** 2026-10-04
 
-This is the index of NetMeter's SDLC documentation. The project is in the documentation phase. No Android code exists yet. Android project initialisation (V0.1) is **blocked by OD-001**, the application ID, in the [Open Decisions log](07-release/open-decisions.md).
+This is the index of NetMeter's SDLC documentation. The project is in the documentation phase. No Android code exists yet.
 
 **Status values.** *Draft*: initial version, open to change. *Baseline*: approved, changed only through review. *Living*: a register or log that changes continuously.
 
@@ -87,6 +87,7 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 | [ADR-0008 Room deferred until persistence is needed](08-decisions/0008-room-deferred-until-persistence.md) | Accepted | Tech lead |
 | [ADR-0009 Local-first privacy architecture](08-decisions/0009-local-first-privacy-architecture.md) | Accepted | Privacy & security reviewer |
 | [ADR-0010 English only through V1.0](08-decisions/0010-english-only-through-v1.md) | Accepted | Project owner |
+| [ADR-0011 Application ID and package namespace](08-decisions/0011-application-id-and-package-namespace.md) | Accepted | Project owner |
 
 ## How the documents connect
 

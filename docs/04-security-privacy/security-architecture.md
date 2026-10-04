@@ -47,7 +47,7 @@ Decided under OD-009. These lists are the single source of truth for the CI chec
 
 | Entry | Added by | Protection level | Why it is allowed |
 |---|---|---|---|
-| `<APPLICATION_ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | signature | NetMeter's own permission. AndroidX uses it to keep dynamically registered receivers private on older API levels. It gives NetMeter no access to device data and cannot be held by other apps. |
+| `com.teckflame.netmeter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | signature | NetMeter's own permission. AndroidX uses it to keep dynamically registered receivers private on older API levels. It gives NetMeter no access to device data and cannot be held by other apps. |
 
 **Always forbidden in V0.1, regardless of this list:** `INTERNET`, every dangerous (runtime) permission, every special-access permission, and any other sensitive permission.
 

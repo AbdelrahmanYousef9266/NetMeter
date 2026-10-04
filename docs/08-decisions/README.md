@@ -16,5 +16,4 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0008](0008-room-deferred-until-persistence.md) | Room deferred until persistence is needed | Accepted | 2026-10-04 |
 | [ADR-0009](0009-local-first-privacy-architecture.md) | Local-first privacy architecture | Accepted | 2026-10-04 |
 | [ADR-0010](0010-english-only-through-v1.md) | English only through V1.0 | Accepted | 2026-10-04 |
-
-Not recorded as an ADR: the application ID and package namespace (OD-001). It is open.
+| [ADR-0011](0011-application-id-and-package-namespace.md) | Application ID and package namespace | Accepted | 2026-10-04 |

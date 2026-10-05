@@ -1,6 +1,6 @@
 # Glossary
 
-> **Status:** Living · **Owner:** Tech lead · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 Terms are defined once here. Other documents link to this page instead of redefining them.
 

@@ -1,6 +1,6 @@
 # Functional Requirements
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 Conventions (ID format, priority, verification codes) are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Priority: M/S/C/W. Verification: T/I/A/D.
 

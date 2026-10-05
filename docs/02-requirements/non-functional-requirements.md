@@ -1,6 +1,6 @@
 # Non-Functional Requirements
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 Conventions are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Numeric targets marked **(proposed)** are not yet approved. They are tracked as OD-010 in the [Open Decisions log](../07-release/open-decisions.md).
 
@@ -90,7 +90,7 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 | NFR-MAINT-003 | Domain code shall live in pure Kotlin/JVM modules with no Android dependencies, and module dependencies shall follow the [dependency rules](../03-architecture/component-architecture.md#dependency-rules). | Testability and isolation. | V0.1 | M | T |
 | NFR-MAINT-004 | Composables shall contain no business logic. Each ViewModel shall expose a single `StateFlow` UI state, and asynchronous work shall use coroutines with injected dispatchers. | Separation of UI and logic. | V0.1 | M | I |
 | NFR-MAINT-005 | Dependencies shall be provided with Hilt; classes shall not construct their own collaborators except simple value objects. | Testability ([ADR-0003](../08-decisions/0003-hilt-dependency-injection.md)). | V0.1 | M | I, T |
-| NFR-MAINT-006 | No interface, module, or wrapper shall be added without a current or near-term purpose stated in code review or an ADR. | Practical architecture. | V0.1 | M | I |
+| NFR-MAINT-006 | No interface, module, or wrapper shall be added without a current or near-term purpose stated in the pull request description or an ADR. | Practical architecture. | V0.1 | M | I |
 
 ## NFR-BUILD
 

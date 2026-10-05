@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Project owner
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-L10N-001, TC-V01-029
 
 ## Context

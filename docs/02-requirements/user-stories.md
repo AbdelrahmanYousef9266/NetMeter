@@ -1,6 +1,6 @@
 # User Stories
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 Personas (P1–P4) are defined in [Stakeholders](../01-project-overview/stakeholders.md#target-users-personas). Acceptance criteria are the linked requirements; each story is done when they pass.
 

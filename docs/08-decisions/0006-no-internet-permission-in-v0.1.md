@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Project owner, Privacy & security reviewer
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-PRIVACY-003, NFR-PERM-002, PRIV-CTRL-001, SEC-CTRL-001, TC-V01-010, TC-V01-013, TC-V01-014, TC-V01-033, OD-009 (decided)
 - **Amended:** 2026-10-04: library-added permissions allowed only through the documented CI allowlist (OD-009).
 

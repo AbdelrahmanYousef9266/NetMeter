@@ -1,6 +1,6 @@
 # Third-Party Dependency Policy and Register
 
-> **Status:** Living · **Owner:** Privacy & security reviewer · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 ## Policy
 
@@ -26,7 +26,9 @@ OkHttp can arrive transitively. The denylist check covers the full resolved runt
 
 ## Register
 
-Versions are the latest stable releases verified on 2026-10-04 and recorded in the [V0.1 Implementation Plan](../07-release/v0.1-implementation-plan.md#1-toolchain-and-versions). The version catalog `gradle/libs.versions.toml` is authoritative once it exists.
+Versions are the latest stable releases verified on 2026-10-04 and recorded in the [V0.1 Implementation Plan](../07-release/v0.1-implementation-plan.md#1-toolchain-and-versions). The version catalog `gradle/libs.versions.toml` is authoritative.
+
+**V0.1 release check (2026-10-04, build-order step 15):** every version below is the version Gradle actually resolves, taken from `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` (the same report CI uploads as `release-runtime-dependencies.txt`) and from the test runtime classpaths. Two register rows were corrected by this check: `androidx.core:core-ktx` resolves to 1.18.0 and is only transitive (it is not declared directly), and `kotlinx-serialization-json` is not on the classpath at all (navigation uses `kotlinx-serialization-core` 1.7.3).
 
 ### V0.1 runtime
 
@@ -34,11 +36,12 @@ Versions are the latest stable releases verified on 2026-10-04 and recorded in t
 |---|---|---|---|---|---|---|
 | Kotlin stdlib | 2.4.20 | Language runtime | Apache-2.0 | runtime | None | Approved |
 | kotlinx-coroutines-core / -android | 1.11.0 | Async and Flow | Apache-2.0 | runtime | None | Approved |
-| kotlinx-serialization-json | 1.11.0 | Type-safe navigation routes only | Apache-2.0 | runtime | None | Approved |
-| androidx.core:core-ktx | 1.19.1 | Platform helpers | Apache-2.0 | runtime | None. May add a signature-level self-permission to the manifest, which is on the CI permission allowlist. | Approved |
+| kotlinx-serialization-core | 1.7.3 (resolved; transitive through navigation-compose, not declared directly) | Type-safe navigation routes only. The serialization Gradle plugin generates the route serializers. | Apache-2.0 | runtime | None | Approved |
+| ~~kotlinx-serialization-json~~ | — | Listed before implementation, never added. Not on the release runtime classpath (checked 2026-10-04). | — | — | — | **Not used** |
+| androidx.core:core, core-ktx | 1.18.0 (resolved; transitive through Activity, Lifecycle, and Compose, not declared directly) | Platform helpers | Apache-2.0 | runtime | None. Adds the signature-level self-permission `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which is on the CI permission allowlist. | Approved |
 | androidx.activity:activity-compose | 1.13.0 | Compose host, edge-to-edge, back handling | Apache-2.0 | runtime | None | Approved |
-| Compose BOM: ui, foundation, material3, ui-tooling-preview | BOM 2026.09.00 | UI toolkit | Apache-2.0 | runtime | None. Pulls in ProfileInstaller, whose `DUMP`-protected receiver is on the CI exported-component allowlist. | Approved |
-| androidx.compose.ui:ui-tooling | from BOM | Previews | Apache-2.0 | debug only | None | Approved |
+| Compose BOM: ui, foundation, material3, ui-tooling-preview | BOM 2026.09.00 → Compose UI, foundation, runtime, animation 1.12.1; material3 1.4.0 | UI toolkit | Apache-2.0 | runtime | None. Pulls in ProfileInstaller, whose `DUMP`-protected receiver is on the CI exported-component allowlist. | Approved |
+| androidx.compose.ui:ui-tooling | 1.12.1 (from BOM) | Previews | Apache-2.0 | debug only | None | Approved |
 | lifecycle-viewmodel-compose, lifecycle-runtime-compose | 2.11.0 | ViewModel and lifecycle-aware collection | Apache-2.0 | runtime | None | Approved |
 | navigation-compose | 2.10.2 | Navigation | Apache-2.0 | runtime | None | Approved |
 | Hilt: hilt-android, hilt-compiler (KSP) | 2.60.1 | Dependency injection | Apache-2.0 | runtime / build | None | Approved ([ADR-0003](../08-decisions/0003-hilt-dependency-injection.md)) |
@@ -51,7 +54,7 @@ Versions are the latest stable releases verified on 2026-10-04 and recorded in t
 
 ### V0.1 transitive runtime components
 
-Pulled in by the dependencies above and bundled in the APK. Verified on the release runtime classpath on 2026-10-04. All are Apache-2.0 and are covered by the in-app license list. None is on the denylist.
+Pulled in by the dependencies above and bundled in the APK. Verified on the release runtime classpath on 2026-10-04. All are Apache-2.0 (checked in each artifact's published POM, or the parent POM for `listenablefuture`) and are covered by the in-app license list. None is on the denylist.
 
 | Component | Pulled in by | License |
 |---|---|---|
@@ -63,16 +66,78 @@ Pulled in by the dependencies above and bundled in the APK. Verified on the rele
 | com.google.code.findbugs:jsr305 | Dagger | Apache-2.0 |
 | kotlinx-serialization-core | navigation-compose | Apache-2.0 |
 
+### V0.1 resolved release runtime classpath (exact versions, 2026-10-04)
+
+121 module coordinates, including platform BOMs that contribute no code. Kotlin Multiplatform `-android` / `-jvm` variants share the version of their parent artifact.
+
+| Group | Artifacts | Version |
+|---|---|---|
+| org.jetbrains.kotlin | kotlin-stdlib | 2.4.20 |
+| org.jetbrains.kotlinx | kotlinx-coroutines-core, -android (+ BOM) | 1.11.0 |
+| org.jetbrains.kotlinx | kotlinx-serialization-core (+ BOM) | 1.7.3 |
+| com.google.dagger | dagger, dagger-lint-aar, hilt-android, hilt-core | 2.60.1 |
+| javax.inject | javax.inject | 1 |
+| jakarta.inject | jakarta.inject-api | 2.0.1 |
+| com.google.code.findbugs | jsr305 | 3.0.2 |
+| com.google.guava | listenablefuture | 1.0 |
+| org.jspecify | jspecify | 1.0.0 |
+| org.jetbrains | annotations | 23.0.0 |
+| androidx.compose (BOM) | compose-bom | 2026.09.00 |
+| androidx.compose.ui / foundation / runtime / animation / material | ui, ui-geometry, ui-graphics, ui-text, ui-unit, ui-util, ui-tooling-preview, foundation, foundation-layout, runtime, runtime-annotation, runtime-retain, runtime-saveable, animation, animation-core, material-ripple | 1.12.1 |
+| androidx.compose.material3 | material3 | 1.4.0 |
+| androidx.activity | activity, activity-ktx, activity-compose | 1.13.0 |
+| androidx.lifecycle | lifecycle-common, -common-java8, -livedata, -livedata-core, -livedata-core-ktx, -process, -runtime, -runtime-ktx, -runtime-compose, -viewmodel, -viewmodel-ktx, -viewmodel-compose, -viewmodel-savedstate | 2.11.0 |
+| androidx.navigation | navigation-common, navigation-runtime, navigation-compose | 2.10.2 |
+| androidx.navigationevent | navigationevent, navigationevent-compose | 1.1.2 |
+| androidx.hilt | hilt-lifecycle-viewmodel, hilt-lifecycle-viewmodel-compose | 1.4.0 |
+| androidx.savedstate | savedstate, savedstate-ktx, savedstate-compose | 1.5.0 |
+| androidx.core | core, core-ktx | 1.18.0 |
+| androidx.core | core-viewtree | 1.0.0 |
+| androidx.startup | startup-runtime | 1.2.0 |
+| androidx.profileinstaller | profileinstaller | 1.4.0 |
+| androidx.emoji2 | emoji2 (its initializer is removed, PRIV-CTRL-011) | 1.4.0 |
+| androidx.window | window, window-core | 1.5.0 |
+| androidx.fragment | fragment | 1.5.1 |
+| androidx.collection | collection, collection-ktx | 1.5.0 |
+| androidx.annotation | annotation | 1.9.1 |
+| androidx.annotation | annotation-experimental | 1.4.1 |
+| androidx.arch.core | core-common, core-runtime | 2.2.0 |
+| androidx.tracing | tracing | 1.2.0 |
+| androidx.graphics | graphics-path | 1.0.1 |
+| androidx.concurrent | concurrent-futures | 1.1.0 |
+| androidx.versionedparcelable | versionedparcelable | 1.1.1 |
+| androidx.autofill, androidx.customview (customview, customview-poolingcontainer), androidx.interpolator, androidx.loader, androidx.viewpager | one artifact each | 1.0.0 |
+
+### In-app license list check (TC-V01-016, FR-APP-003, 2026-10-04)
+
+The hand-maintained list in `feature/settings/src/main/kotlin/com/teckflame/netmeter/feature/settings/license/OpenSourceLicense.kt` has 9 entries, all Apache-2.0. Every group on the release runtime classpath above maps to exactly one entry, and every entry maps to at least one bundled component:
+
+| In-app entry | Covers |
+|---|---|
+| AndroidX libraries | every `androidx.*` group above |
+| Dagger and Hilt | com.google.dagger |
+| Kotlin standard library | org.jetbrains.kotlin |
+| kotlinx.coroutines | org.jetbrains.kotlinx coroutines |
+| kotlinx.serialization | org.jetbrains.kotlinx serialization |
+| javax.inject | javax.inject |
+| Guava ListenableFuture | com.google.guava:listenablefuture |
+| Annotation libraries | org.jspecify, org.jetbrains:annotations, jakarta.inject, com.google.code.findbugs:jsr305 |
+| Material Symbols | icons bundled in `:core:designsystem` (not a Maven dependency) |
+
+**Result: no missing entry and no extra entry.** The list is grouped by project, not one line per artifact. The instrumented test `licenseListCoversEveryBundledComponent` (strengthened 2026-10-04) asserts these exact 9 names in this order, each under the Apache License 2.0. It cannot see the classpath, so this manual comparison must still be repeated after any dependency change, and the test updated with it.
+
 ### V0.1 test
 
 | Dependency | Version | Purpose | License | Scope | Status |
 |---|---|---|---|---|---|
 | JUnit 4 | 4.13.2 | Unit test framework | EPL-1.0 | test | Approved |
 | kotlinx-coroutines-test | 1.11.0 | Coroutine testing | Apache-2.0 | test | Approved |
-| androidx.test core, runner / ext-junit | 1.7.0 / 1.3.0 | Instrumented tests | Apache-2.0 | androidTest | Approved |
-| compose ui-test-junit4, ui-test-manifest | from BOM | Compose UI tests | Apache-2.0 | androidTest / debug | Approved |
+| androidx.test core, runner / ext-junit | 1.7.0, 1.7.0 / 1.3.0 (core is transitive) | Instrumented tests | Apache-2.0 | androidTest | Approved |
+| compose ui-test-junit4, ui-test-manifest | 1.12.1 (from BOM) | Compose UI tests | Apache-2.0 | androidTest / debug | Approved |
 | hilt-android-testing | 2.60.1 | Hilt in instrumented tests | Apache-2.0 | androidTest | Approved |
 | Turbine (app.cash.turbine) | 1.2.1 | Flow assertions | Apache-2.0 | test | Approved (2026-10-04). Third-party, test only, no runtime footprint. |
+
+Transitive test-only components (not in the APK): androidx.test:monitor 1.8.0, androidx.test:annotation 1.0.1, androidx.test.services:storage 1.6.0, Espresso core and idling-resource 3.5.0 (Apache-2.0); Hamcrest 1.3 (BSD-3-Clause), pulled in by JUnit 4.
 
 ### V0.1 build tooling
 
@@ -92,12 +157,12 @@ Pulled in by the dependencies above and bundled in the APK. Verified on the rele
 
 ### Pre-release exception: detekt 2.0.0-alpha.6
 
-- **Why:** The stable detekt line (1.23.8) is certified only for Kotlin 2.0.21 and AGP 8.8. The 2.0 line is the only one built for Kotlin 2.4 and AGP 9. The project owner approved 2.0.0-alpha.6 on 2026-10-04.
+- **Why:** The stable detekt line (1.23.8) is certified only for Kotlin 2.0.21 and AGP 8.8. The 2.0 line is the only one built for Kotlin 2.4 and AGP 9. Abdelrahman (sole developer) approved 2.0.0-alpha.6 on 2026-10-04.
 - **Scope:** Build-time only. It is not packaged in the app and has no runtime or data footprint.
 - **Conditions:**
   - The version is pinned exactly.
-  - If detekt causes CI failures unrelated to NetMeter's code, work stops and the failure is reported to the project owner. Nobody works around it silently.
-  - Fallback, which needs project-owner approval: ktlint plus Android Lint, with an amendment to NFR-MAINT-001.
+  - If detekt causes CI failures unrelated to NetMeter's code, work stops and the failure is reported to Abdelrahman (sole developer). Nobody works around it silently.
+  - Fallback, which needs approval by Abdelrahman (sole developer): ktlint plus Android Lint, with an amendment to NFR-MAINT-001.
 - **Exit:** Move to the first stable detekt 2.x release.
 
 ### Deferred

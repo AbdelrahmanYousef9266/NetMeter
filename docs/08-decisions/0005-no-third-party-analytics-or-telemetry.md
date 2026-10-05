@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Project owner, Privacy & security reviewer
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-PRIVACY-002, PRIV-CTRL-002, SEC-CTRL-005, [Dependency register](../04-security-privacy/third-party-dependencies.md)
 
 ## Context

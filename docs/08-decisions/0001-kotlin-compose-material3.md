@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Project owner, Tech lead
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-MAINT-004, NFR-A11Y, [Design Principles](../05-design/design-principles.md)
 
 ## Context

@@ -1,6 +1,6 @@
 # Initial Release Strategy
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 ## Versioning
 
@@ -10,8 +10,17 @@
 
 ## Branching and integration
 
-- Trunk-based: `main` is always releasable and protected. Changes arrive by pull request with CI green and review approved.
-- Short-lived feature branches. Squash merge.
+- Trunk-based: `main` is always releasable. Changes arrive by pull request from a short-lived branch and are merged only when CI is green. Squash merge.
+- NetMeter has one developer, Abdelrahman (sole developer). There is no second reviewer or approver. Before merging, Abdelrahman self-reviews the diff, and the CI checks are the independent gate.
+
+### Merge protection on `main` (recorded 2026-10-04)
+
+- A branch ruleset for `main` exists in GitHub but is **not enforced**. The repository is private on GitHub Free, which does not enforce rulesets or branch protection for private repositories. No plan upgrade is planned.
+- Protection therefore relies on process:
+  1. Every change goes on a branch and arrives by pull request. Nothing is pushed directly to `main`.
+  2. A pull request is merged only when every CI job on it is green (`checks` and the API 36 instrumented job). A red or still-running pull request is not merged.
+  3. A local Git `pre-push` hook on the development machine blocks direct pushes to `main`. Git hooks are not versioned, so the hook exists only on that machine and must be re-created on any new clone.
+- Residual risk: an accidental merge of a red pull request is still possible, because GitHub does not block it (RISK-019). If one happens, the fix is a revert pull request to `main`, CI green on the revert, and a note in the test plan's execution log. A release tag is created only on a commit whose CI run on `main` is green.
 - A version is complete when it meets the [Definition of Done](definition-of-done.md) and its tag is created on `main`.
 - `CHANGELOG.md` is created with V0.1 and updated in each version.
 
@@ -19,7 +28,7 @@
 
 | Phase | Versions | Channel | Notes |
 |---|---|---|---|
-| Development | V0.1 – V0.2 | Local builds and CI artifacts installed on the team's own devices | No public distribution. |
+| Development | V0.1 – V0.2 | Local builds and CI artifacts installed on the developer's own devices | No public distribution. |
 | Play internal testing | From V0.3 (recommended) | Google Play internal testing track | Needs OD-006 decided. Uploading fixes the application ID (ADR-0011) permanently. Surfaces Play policy issues early, before the restricted permissions of V0.5. |
 | Closed testing | V0.95 | Google Play closed testing track | For personal developer accounts created after November 2023, Play currently requires at least 12 testers opted in for 14 continuous days before production access (RISK-009, OD-006). |
 | Production | V1.0 | Google Play production, staged rollout | See below. |

@@ -24,3 +24,11 @@ replay_pid*.log
 # OS
 .DS_Store
 Thumbs.db
+
+# Signing material and packaged apps: never commit (NFR-SECURITY-010, SEC-CTRL-009)
+*.jks
+*.keystore
+*.p12
+keystore.properties
+*.apk
+*.aab

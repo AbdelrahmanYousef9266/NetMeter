@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (amended 2026-10-04)
 - **Date:** 2026-10-04
-- **Deciders:** Project owner, Tech lead
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-COMPAT-001..003, NFR-COMPLY-002, OD-007, [Platform Constraints](../03-architecture/android-platform-constraints.md), [V0.1 Implementation Plan](../07-release/v0.1-implementation-plan.md)
 
 ## Context
@@ -17,7 +17,18 @@ NetMeter depends heavily on network and app-visibility APIs whose behaviour chan
 
 ## Amendment (2026-10-04): compileSdk 37
 
-The original decision set compileSdk = targetSdk = 36. While planning V0.1, the current stable AndroidX releases (core 1.19, lifecycle 2.11, navigation 2.10, Compose UI 1.12, androidx.hilt 1.4) were found to declare a minimum compileSdk of 37 in their AAR metadata. The project owner approved compileSdk 37 with targetSdk 36.
+The original decision set compileSdk = targetSdk = 36. While planning V0.1, the current stable AndroidX releases were found to declare a minimum compileSdk of 37 in their AAR metadata (`minCompileSdk`). Abdelrahman (sole developer) approved compileSdk 37 with targetSdk 36.
+
+*Correction (2026-10-04, V0.1 step 15):* the list originally named "core 1.19". NetMeter does not declare `androidx.core` directly; it resolves transitively to **core and core-ktx 1.18.0**, which declare `minCompileSdk=36`. The justification is unchanged, because these resolved release dependencies declare `minCompileSdk=37` (checked in each AAR's `aar-metadata.properties`):
+
+| Library | Resolved version | minCompileSdk |
+|---|---|---|
+| androidx.compose.ui:ui, androidx.compose.foundation:foundation | 1.12.1 | 37 |
+| androidx.lifecycle:lifecycle-viewmodel-compose | 2.11.0 | 37 |
+| androidx.navigation:navigation-compose | 2.10.2 | 37 |
+| androidx.hilt:hilt-lifecycle-viewmodel-compose | 1.4.0 | 37 |
+
+For comparison, core 1.18.0 and activity 1.13.0 declare 36, and material3 1.4.0 declares 35.
 
 **compileSdk affects only compile-time API visibility.** It decides which Android SDK APIs the code can reference and which SDK the build compiles against. It does not change runtime behaviour. Runtime behaviour changes and Google Play's target API requirement both follow **targetSdk**, which stays 36. Any API 37 API used in code must still be guarded by a runtime API-level check, which Android Lint enforces.
 

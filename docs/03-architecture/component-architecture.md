@@ -1,6 +1,6 @@
 # Component Architecture
 
-> **Status:** Draft · **Owner:** Tech lead · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The application ID and root package are `com.teckflame.netmeter` ([ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md)). Each module's Gradle namespace equals its root package in the table below.
 

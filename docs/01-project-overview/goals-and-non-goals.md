@@ -1,6 +1,6 @@
 # Goals and Non-Goals
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 ## Goals
 
@@ -10,7 +10,7 @@
 | G-02 | Keep all user activity data on the device. | No INTERNET permission until V0.6. Afterwards, no transmission of the data categories in NFR-PRIVACY-001. Play Data Safety declares no data collected or shared. | NFR-PRIVACY |
 | G-03 | Produce findings users can trust. | Every finding carries a classification, evidence level, and explanation. The false-positive target (NFR-TRUST-002) is met. No Confirmed Threat exists without malicious-behaviour evidence. | FR-DETECT, NFR-TRUST |
 | G-04 | Be a well-behaved Android citizen. | Battery and performance budgets are met. No background work happens without visible, user-started monitoring. | NFR-BATTERY, NFR-PERF |
-| G-05 | Be maintainable by a small team. | Lint and detekt are clean, coverage targets are met, and every requirement traces to tests. | NFR-MAINT |
+| G-05 | Be maintainable by a single developer. | Lint and detekt are clean, coverage targets are met, and every requirement traces to tests. | NFR-MAINT |
 | G-06 | Publish on Google Play in compliance with its policies. | Play review approves V1.0 with all required declarations. | NFR-COMPLY |
 
 ## Non-goals

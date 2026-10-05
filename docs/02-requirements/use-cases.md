@@ -1,6 +1,6 @@
 # Use Cases
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 Use cases describe user–system interactions for flows with meaningful branches. The primary actor is always the device owner. Screens are specified in the [UI/UX Specification](../05-design/ui-ux-specification.md).
 

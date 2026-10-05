@@ -1,6 +1,6 @@
 # Testing Strategy
 
-> **Status:** Draft · **Owner:** QA owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 This strategy applies to every version. Each version has its own test plan; the first is the [V0.1 Test Plan](v0.1-test-plan.md). Test IDs follow `TC-V<ver>-nnn` (see the [SRS](../02-requirements/system-requirements-specification.md#3-requirement-identifiers)).
 
@@ -50,6 +50,8 @@ Every pull request and push to main (NFR-BUILD-002):
 7. Module dependency rule check.
 
 Instrumented tests run in CI on emulators: API 36 on every pull request and push to `main`; API 29 and 33 weekly and on manual runs. A weekly failure on API 29 or 33 is fixed before the next release tag. Concurrency cancels superseded runs only for pull requests, so every commit to `main` gets a result.
+
+**Measured CI duration (2026-10-04, first successful run on `main`):** Checks 1 min 42 s (billed 2 min), Instrumented tests API 36 5 min 44 s (billed 6 min), with the ATD image and KVM available on the private-repository runner. Monthly estimate: 46.3 × 2 + 50.6 × 6 ≈ **396 minutes a month**, well under the 2,000 included minutes. The assumptions and the formula are in OD-012.
 
 ## 6. Defect handling
 

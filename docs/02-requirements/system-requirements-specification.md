@@ -1,6 +1,6 @@
 # System Requirements Specification (SRS)
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 ## 1. Purpose
 

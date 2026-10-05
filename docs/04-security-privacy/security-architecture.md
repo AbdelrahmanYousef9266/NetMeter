@@ -1,6 +1,6 @@
 # Security Architecture
 
-> **Status:** Draft · **Owner:** Privacy & security reviewer · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 This document lists NetMeter's security controls and the version that introduces each. The threats they address are in the [Threat Model](threat-model.md). Privacy-specific controls are in the [Privacy Architecture](privacy-architecture.md#privacy-controls).
 
@@ -41,7 +41,7 @@ The V0.1 manifest must satisfy the following, checked by TC-V01-010..012 and TC-
 
 ## V0.1 manifest allowlists
 
-Decided under OD-009. These lists are the single source of truth for the CI checks SEC-CTRL-001 and SEC-CTRL-002. The entries are **provisional**: they must be verified against the real merged release manifest during V0.1 (TC-V01-033). An entry that does not appear in the real manifest is removed. Anything in the merged manifest that is not listed here fails CI. Changing either list requires review by the Privacy & security reviewer and an update to this section in the same pull request.
+Decided under OD-009. These lists are the single source of truth for the CI checks SEC-CTRL-001 and SEC-CTRL-002. The entries are **provisional**: they must be verified against the real merged release manifest during V0.1 (TC-V01-033). An entry that does not appear in the real manifest is removed. Anything in the merged manifest that is not listed here fails CI. Changing either list requires review by Abdelrahman (sole developer) and an update to this section in the same pull request.
 
 ### Permission allowlist
 
@@ -75,7 +75,7 @@ Debug builds also contain development tooling that is never shipped. The debug m
 
 ## Security review triggers
 
-A security review by the Privacy & security reviewer is required for any pull request that:
+A security review by Abdelrahman (sole developer), recorded in the pull request description, is required for any pull request that:
 
 - changes the manifest, the permission allowlist, or the exported-component allowlist;
 - adds or upgrades a dependency or Gradle plugin;

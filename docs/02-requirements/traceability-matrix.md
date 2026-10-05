@@ -98,12 +98,12 @@ Design references are initial. Tests are defined in each version's test plan.
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-DASH-005 | US-005 | UI-SCR-001 | TBD | TBD (V0.2) | | Draft |
-| FR-APP-004 | — | CMP-DATA (DataStore) | TBD | TBD (V0.2) | | Draft |
+| FR-DASH-005 | US-005 | UI-SCR-001 | TBD | TBD (V0.2) | | Approved |
+| FR-APP-004 | — | CMP-DATA (DataStore) | TBD | TBD (V0.4; moved from V0.2, OD-020) | | Draft |
 | FR-APP-005 | UC-09, US-010 | UI-SCR-023, PRIV-CTRL-005 | TBD | TBD (V0.4) | | Draft |
-| FR-APP-006 | UC-03, US-006 | UI-SCR-011, PRIV-CTRL-010 | TBD | TBD (V0.2) | | Draft |
-| FR-NET-001..004, -006 | US-005 | CMP-FEAT-NETWORK, CMP-DATA, UI-SCR-010 | TBD | TBD (V0.2) | | Draft |
-| FR-NET-005 | US-006, UC-03 | UI-SCR-010, UI-SCR-011 | TBD | TBD (V0.2) | | Draft |
+| FR-APP-006 | UC-03, US-006 | UI-SCR-011, PRIV-CTRL-010 | TBD | TBD (V0.3; moved from V0.2) | | Draft |
+| FR-NET-001..004, -006, -007 | US-005 | CMP-FEAT-NETWORK, CMP-DOMAIN, CMP-DATA, UI-SCR-010 | TBD | TBD (V0.2) | | Approved |
+| FR-NET-005 | US-006 | UI-SCR-010 (no SSID/BSSID; link to Android Wi-Fi settings), ADR-0012 | TBD | TBD (V0.2) | | Approved |
 | FR-TRAFFIC-001, -002 | US-007 | CMP-FEAT-TRAFFIC, UI-SCR-020 | TBD | TBD (V0.3) | | Draft |
 | FR-TRAFFIC-003..005 | US-008, UC-04 | CMP-FEAT-TRAFFIC, UI-SCR-021 | TBD | TBD (V0.3) | | Draft |
 | FR-TRAFFIC-006, -007 | US-009, US-010 | CMP-DATABASE, UI-SCR-022, UI-SCR-023 | TBD | TBD (V0.4) | | Draft |
@@ -123,14 +123,14 @@ Design references are initial. Tests are defined in each version's test plan.
 | FR-BASELINE-001..004 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | NFR-PRIVACY-008 | US-010 | PRIV-CTRL-004, -005 | TBD | TBD (V0.4) | | Draft |
 | NFR-SECURITY-005, -006 | — | SEC-CTRL-010, -011 | TBD | TBD (V0.4) | | Draft |
-| NFR-PERM-003 | US-006 | UI-SCR-011 | TBD | TBD (V0.2) | | Draft |
+| NFR-PERM-003 | US-006 | UI-SCR-011 | TBD | TBD (V0.3; moved from V0.2) | | Draft |
 | NFR-PERF-001, -002 | — | — | TBD | TBD (V0.95) | | Draft |
 | NFR-PERF-003 | — | CMP-FEAT-TRAFFIC | TBD | TBD (V0.3) | | Draft |
 | NFR-PERF-004 | — | CMP-DATABASE | TBD | TBD (V0.4) | | Draft |
 | NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (V0.8) | | Draft |
 | NFR-BATTERY-002 | — | WorkManager | TBD | TBD (V0.4) | | Draft |
 | NFR-BATTERY-003 | — | — | TBD | TBD (V0.9) | | Draft |
-| NFR-COMPAT-004 | — | Unavailable-state pattern | TBD | TBD (V0.2) | | Draft |
+| NFR-COMPAT-004 | — | Unavailable-state pattern (`Fact` model, UI-SCR-010) | TBD | TBD (V0.2) | | Approved |
 | NFR-TRUST-002 | — | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | NFR-COMPLY-001 | — | Release strategy | — | I (V0.95) | | Draft |
 | NFR-COMPLY-002 | — | OD-007 | — | I (V1.0) | | Draft |

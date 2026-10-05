@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Permissions used by :core:data's network data sources (ADR-0012). Both are normal (install-time)
+  permissions and are on the CI permission allowlist. No location permission: V0.2 does not read
+  SSID or BSSID (OD-019). INTERNET stays forbidden (ADR-0006).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Default-network callback, NetworkCapabilities, LinkProperties (FR-NET-001..003, -007). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- WifiManager.getConnectionInfo() on API 29-30 (FR-NET-004). -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+</manifest>

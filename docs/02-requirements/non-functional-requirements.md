@@ -39,7 +39,7 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 |---|---|---|---|---|---|
 | NFR-PERM-001 | Every permission and special access shall trace to a requirement, have an entry in the [Permissions Strategy](../04-security-privacy/permissions-strategy.md), and be introduced with an ADR. | Avoid unnecessary permissions. | V0.1 | M | I |
 | NFR-PERM-002 | V0.1 shall have no permissions except an explicit, documented CI allowlist. INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. | Walking skeleton scope. Library-added entries are allowed only when documented. | V0.1 | M | T |
-| NFR-PERM-003 | Permissions shall be requested in context, after a rationale, and denial shall leave the rest of the app working. | User trust and Play policy. | V0.2 | M | T |
+| NFR-PERM-003 | Permissions shall be requested in context, after a rationale, and denial shall leave the rest of the app working. *Moved from V0.2 to V0.3 on 2026-10-05: V0.2 requests no runtime permission.* | User trust and Play policy. | V0.3 | M | T |
 
 ## NFR-PERF
 
@@ -56,7 +56,7 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| NFR-BATTERY-001 | Through V0.3 the app shall perform no background work. Live sampling shall stop when its screen is not visible. | Battery and no hidden monitoring. | V0.1 | M | T |
+| NFR-BATTERY-001 | Through V0.3 the app shall perform no background work. Live sampling and network callbacks shall stop when their screen is not visible: from V0.2, no network callback registered by NetMeter remains 5 seconds after the screen stops being visible (checked with `dumpsys connectivity`). *(Refined 2026-10-05.)* | Battery and no hidden monitoring. | V0.1 | M | T |
 | NFR-BATTERY-002 | Deferred background work (retention purge, baseline updates) shall use WorkManager with battery-friendly constraints. | Platform-sanctioned scheduling. | V0.4 | M | I |
 | NFR-BATTERY-003 | With VPN monitoring off, the app shall add no measurable battery drain beyond scheduled jobs. Daily battery attribution shall be at most 1% on the reference device **(proposed)**. | Battery budget. | V0.9 | S | A |
 | NFR-BATTERY-004 | With VPN monitoring on, additional battery use shall be at most 5% per day of typical use **(proposed)**. | Feasibility of the VPN feature. | V0.8 | S | A |

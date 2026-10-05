@@ -18,9 +18,9 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | Data | Class | Source | First version | Stored? | Retention | Leaves device? |
 |---|---|---|---|---|---|---|
 | Product-area status | DC-1 | Static, in app | V0.1 | No | — | No |
-| Network state, IP, DNS | DC-2 | ConnectivityManager | V0.2 | No | — | No |
-| SSID, BSSID | DC-4 | Wi-Fi APIs, location permission | V0.2 | No | — | No |
-| Settings | DC-1 | User | V0.2 | Yes (DataStore) | Until deleted | No |
+| Network state, IP, DNS, Wi-Fi signal and link details | DC-2 | ConnectivityManager, WifiInfo | V0.2 | No (read only while the screen is visible; never logged) | — | No |
+| SSID, BSSID | DC-4 | Wi-Fi APIs, location permission | Not read in V0.2 (OD-019); revisit at V0.6 | No | — | No |
+| Settings | DC-1 | User | V0.4 (moved from V0.2, OD-020) | Yes (DataStore) | Until deleted | No |
 | Live device rates | DC-2 | TrafficStats | V0.3 | No | — | No |
 | Per-app usage | DC-3 | NetworkStatsManager | V0.3 | From V0.4 | User-set (default decided in V0.4, OD-014) | Only by user export |
 | App inventory and capabilities | DC-3 | PackageManager and related APIs | V0.5 | Yes | While app installed | No |

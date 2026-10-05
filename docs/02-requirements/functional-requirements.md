@@ -12,7 +12,7 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 | FR-DASH-002 | A product area that is not yet available shall be shown as "Planned" with its target version, and the dashboard shall not display any monitoring result, score, count, or alert for it. | Prevents fake security results. | V0.1 | M | T, I |
 | FR-DASH-003 | The dashboard shall present distinct loading, content, and error states, and the error state shall offer a retry action. | Proves the UI state pattern used by all later screens. | V0.1 | M | T |
 | FR-DASH-004 | The dashboard shall display a privacy statement whose wording matches the data handling of the installed version. | Makes the local-first promise visible and keeps it accurate as features are added. | V0.1 | M | I |
-| FR-DASH-005 | When a product area becomes available, its card shall show a summary derived only from real data for that area and shall open the area's screen. | Dashboard evolves without placeholders. | V0.2 | M | T |
+| FR-DASH-005 | When a product area becomes available, its card shall show a summary derived only from real data for that area and shall open the area's screen. V0.2 Network card: the connection type and one fact, for example "Wi-Fi · Internet access verified", "Mobile data · Metered", "No connection", or "Airplane mode". No score, status colour, or "safe"/"protected" wording. *(Refined 2026-10-05.)* | Dashboard evolves without placeholders. | V0.2 | M | T |
 
 ## FR-APP — App shell
 
@@ -21,20 +21,21 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 | FR-APP-001 | The app shall provide navigation from the Dashboard to Settings and from Settings to About & Privacy, and system back shall return to the previous screen. | Proves navigation architecture. | V0.1 | M | T |
 | FR-APP-002 | The app theme shall follow the system light/dark setting and use dynamic color on Android 12+ with a defined fallback palette below Android 12. | Material 3 foundation. | V0.1 | M | D |
 | FR-APP-003 | The About & Privacy screen shall show the app version, a local-first statement, a data-handling statement accurate for the installed version, and a list of open-source licenses for bundled libraries. | Transparency and license compliance without a Play services dependency. | V0.1 | M | T, I |
-| FR-APP-004 | Settings shall be persisted locally and survive app restart. | First persisted preferences arrive with network permissions. | V0.2 | M | T |
+| FR-APP-004 | Settings shall be persisted locally and survive app restart. | First persisted preferences arrive with the first real user setting. *Moved from V0.2 to V0.4 on 2026-10-05 (OD-020): V0.2 has no user setting, so DataStore is deferred.* | V0.4 | M | T |
 | FR-APP-005 | The user shall be able to delete all NetMeter data stored on the device from Settings, with confirmation. | User control over local data. | V0.4 | M | T |
-| FR-APP-006 | The app shall show a reusable permission-rationale screen before requesting any runtime or special permission, and shall work in a reduced mode when the permission is denied. | Consistent, honest permission requests. | V0.2 | M | T |
+| FR-APP-006 | The app shall show a reusable permission-rationale screen before requesting any runtime or special permission, and shall work in a reduced mode when the permission is denied. | Consistent, honest permission requests. *Moved from V0.2 to V0.3 on 2026-10-05: V0.2 requests no runtime permission (OD-019, ADR-0012); the first consumer is Usage Access in V0.3.* | V0.3 | M | T |
 
 ## FR-NET — Network information
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| FR-NET-001 | The app shall display the active network's transport type (Wi-Fi, cellular, ethernet, VPN, none). | Core network information. | V0.2 | M | T |
-| FR-NET-002 | The app shall display whether the active network is metered, validated, and whether a VPN is active. | Explains data cost and connectivity issues. | V0.2 | M | T |
-| FR-NET-003 | The app shall display the active network's IP addresses, DNS servers, Private DNS mode, and link properties available to a normal app. | Diagnostics. | V0.2 | M | T |
-| FR-NET-004 | On Wi-Fi the app shall display signal strength, frequency band, and link speed, and on Android 12+ the security type. | Wi-Fi quality and security context. | V0.2 | S | T |
-| FR-NET-005 | The app shall display SSID and BSSID only after the user grants the permission Android requires, following FR-APP-006, and shall be fully usable without it. | SSID/BSSID are location-equivalent data. | V0.2 | S | T |
+| FR-NET-001 | The app shall display the default network's transport type (Wi-Fi, mobile data, Ethernet, VPN, other) or that there is no connection, and shall say when airplane mode is on. *(Refined 2026-10-05.)* | Core network information. | V0.2 | M | T |
+| FR-NET-002 | The app shall display whether the default network is metered (and temporarily unmetered on Android 11+), whether Android has verified internet access on it (shown as "Internet access: verified by Android / not verified"), whether a VPN is active, and on mobile data whether it is roaming. Captive-portal state is V0.6 (FR-NETSEC-002). *(Refined 2026-10-05.)* | Explains data cost and connectivity issues. | V0.2 | M | T |
+| FR-NET-003 | The app shall display the default network's IP addresses (IPv4 and IPv6 with prefix length), DNS servers, Private DNS state (in use with a hostname, in use automatically, or not in use), interface name, MTU (Android 10+), and HTTP proxy. Routes, search domains, DHCP server, and NAT64 prefix are deferred. *(Refined 2026-10-05.)* | Diagnostics. | V0.2 | M | T |
+| FR-NET-004 | On Wi-Fi the app shall display signal strength (level and dBm), frequency and band, link speed (and transmit/receive link speed on Android 10+), the Wi-Fi standard on Android 11+, and the security type on Android 12+ as a fact without assessment. Where an item needs a newer Android version, the app shall say so (NFR-COMPAT-004). *(Refined 2026-10-05.)* | Wi-Fi quality and security context. | V0.2 | S | T |
+| FR-NET-005 | The app shall not display the Wi-Fi network name (SSID) or access-point ID (BSSID) in V0.2. The Wi-Fi section shall state plainly that showing the network name would require location access, which NetMeter does not request, and shall offer a button that opens Android's Wi-Fi settings. *(Changed 2026-10-05, OD-019 option A, ADR-0012. Revisit at V0.6, where BSSID helps spot look-alike access points.)* | SSID/BSSID are location-equivalent data. | V0.2 | S | T |
 | FR-NET-006 | Network information shall update when the network changes while the screen is visible, without background monitoring. | Accuracy without battery cost. | V0.2 | M | T |
+| FR-NET-007 | When a VPN is the default network, the app shall show that a VPN is active, label the addresses as the VPN connection's, and show the Wi-Fi details of the underlying Wi-Fi network where Android provides them, or say they are not available. *(Added 2026-10-05.)* | VPNs are common; the facts must not be misread. | V0.2 | M | T |
 
 ## FR-TRAFFIC — Traffic statistics and history
 

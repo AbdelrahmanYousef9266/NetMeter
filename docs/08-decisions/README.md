@@ -7,7 +7,7 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | ADR | Title | Status | Date |
 |---|---|---|---|
 | [ADR-0001](0001-kotlin-compose-material3.md) | Kotlin, Jetpack Compose, and Material 3 | Accepted | 2026-10-04 |
-| [ADR-0002](0002-module-and-architecture-strategy.md) | Module and architecture strategy | Accepted | 2026-10-04 |
+| [ADR-0002](0002-module-and-architecture-strategy.md) | Module and architecture strategy | Accepted (amended 2026-10-05) | 2026-10-04 |
 | [ADR-0003](0003-hilt-dependency-injection.md) | Hilt for dependency injection | Accepted | 2026-10-04 |
 | [ADR-0004](0004-minsdk-29-targetsdk-36.md) | minSdk 29, targetSdk 36, compileSdk 37 | Accepted (amended) | 2026-10-04 |
 | [ADR-0005](0005-no-third-party-analytics-or-telemetry.md) | No third-party analytics or telemetry | Accepted | 2026-10-04 |
@@ -17,3 +17,4 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0009](0009-local-first-privacy-architecture.md) | Local-first privacy architecture | Accepted | 2026-10-04 |
 | [ADR-0010](0010-english-only-through-v1.md) | English only through V1.0 | Accepted | 2026-10-04 |
 | [ADR-0011](0011-application-id-and-package-namespace.md) | Application ID and package namespace | Accepted | 2026-10-04 |
+| [ADR-0012](0012-v0.2-network-permissions.md) | V0.2 network permissions (no location) | Accepted | 2026-10-05 |

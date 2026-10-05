@@ -5,6 +5,11 @@ plugins {
 
 android {
     namespace = "com.teckflame.netmeter.core.data"
+
+    defaultConfig {
+        // Platform probe for the network data sources (V0.2 build step 4).
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 }
 
 dependencies {
@@ -16,4 +21,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }

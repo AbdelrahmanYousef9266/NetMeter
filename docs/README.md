@@ -72,7 +72,7 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 | [Open Decisions Log](07-release/open-decisions.md) | Living | Abdelrahman (sole developer) |
 | [V0.1 Implementation Plan](07-release/v0.1-implementation-plan.md) | Baseline | Abdelrahman (sole developer) |
 | [V0.1 Release Readiness](07-release/v0.1-release-readiness.md) | Living | Abdelrahman (sole developer) |
-| [V0.2 Plan](07-release/v0.2-plan.md) | Draft | Abdelrahman (sole developer) |
+| [V0.2 Plan](07-release/v0.2-plan.md) | Approved | Abdelrahman (sole developer) |
 
 ## 08 · Decisions
 
@@ -91,6 +91,7 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 | [ADR-0009 Local-first privacy architecture](08-decisions/0009-local-first-privacy-architecture.md) | Accepted | Abdelrahman (sole developer) |
 | [ADR-0010 English only through V1.0](08-decisions/0010-english-only-through-v1.md) | Accepted | Abdelrahman (sole developer) |
 | [ADR-0011 Application ID and package namespace](08-decisions/0011-application-id-and-package-namespace.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0012 V0.2 network permissions (no location)](08-decisions/0012-v0.2-network-permissions.md) | Accepted | Abdelrahman (sole developer) |
 
 ## How the documents connect
 

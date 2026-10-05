@@ -7,6 +7,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
 
 /**
  * Test double for [NetworkRepository]. Each flow emits nothing until a test sends a value, so tests can observe
@@ -21,7 +22,11 @@ class FakeNetworkRepository : NetworkRepository {
     /** Number of current collectors of [defaultNetwork]. */
     val defaultNetworkSubscribers: StateFlow<Int> = defaultNetwork.subscriptionCount
 
-    override fun defaultNetwork(): Flow<DefaultNetwork?> = defaultNetwork
+    /** When set, the next collection of [defaultNetwork] fails with it, the way a platform error would. */
+    var defaultNetworkFailure: Throwable? = null
+
+    override fun defaultNetwork(): Flow<DefaultNetwork?> =
+        defaultNetworkFailure?.let { failure -> flow { throw failure } } ?: defaultNetwork
 
     override fun wifiConnection(): Flow<WifiConnection?> = wifiConnection
 

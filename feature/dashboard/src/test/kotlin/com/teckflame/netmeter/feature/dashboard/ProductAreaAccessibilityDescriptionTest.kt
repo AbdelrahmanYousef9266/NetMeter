@@ -66,6 +66,21 @@ class ProductAreaAccessibilityDescriptionTest {
         )
     }
 
+    /** TC-V02-008: the Network card summary is read as sentences after the description, without "..". */
+    @Test
+    fun availableDescriptionEndsWithTheSummary() {
+        val network = ProductArea(ProductAreaId.NETWORK, Availability.Available)
+
+        assertEquals(
+            "Network. Connection type, IP and DNS details, and Wi-Fi signal. Wi-Fi. Internet access verified.",
+            network.accessibilityDescription(strings, listOf("Wi-Fi", "Internet access verified")),
+        )
+        assertEquals(
+            "Network. Connection type, IP and DNS details, and Wi-Fi signal. Airplane mode.",
+            network.accessibilityDescription(strings, listOf("Airplane mode")),
+        )
+    }
+
     private fun area(id: ProductAreaId, minor: Int) = ProductArea(id, Availability.Planned(ReleaseVersion(0, minor)))
 
     /** Resolves string resources from a `strings.xml` file, formatting arguments like `Resources.getString`. */

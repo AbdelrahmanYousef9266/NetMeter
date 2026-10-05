@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- UI-SCR-001 Dashboard. Copy must match docs/05-design/ui-ux-specification.md exactly. -->
+<!-- UI-SCR-001 Dashboard. Copy must match docs/05-design/ui-ux-specification.md (sections 3 and 3a) exactly. -->
 <resources>
     <string name="feature_dashboard_title">NetMeter</string>
     <string name="feature_dashboard_action_settings">Settings</string>
@@ -9,7 +9,7 @@
     <string name="feature_dashboard_error_retry">Try again</string>
 
     <string name="feature_dashboard_privacy_banner_title">All data stays on this device</string>
-    <string name="feature_dashboard_privacy_banner_body">This version of NetMeter has no network access and collects nothing.</string>
+    <string name="feature_dashboard_privacy_banner_body">NetMeter reads your current network details to show them to you. It stores nothing and has no internet access.</string>
 
     <string name="feature_dashboard_section_product_areas">Product areas</string>
 
@@ -31,7 +31,23 @@
     <!-- TalkBack reads a card as one item. %1$s area name, %2$s description (already ends with a period),
          %3$s version such as 0.2. Do not add a period after %2$s. -->
     <string name="feature_dashboard_card_planned_a11y">%1$s. %2$s Planned for version %3$s.</string>
-    <!-- TalkBack description for an available area (not used in V0.1). %1$s area name, %2$s description
-         (already ends with a period). -->
+    <!-- TalkBack description for an available area. %1$s area name, %2$s description (already ends with a
+         period). The card summary, if any, is appended as sentences. -->
     <string name="feature_dashboard_card_available_a11y">%1$s. %2$s</string>
+
+    <!-- Network card summary (FR-DASH-005, UI-SCR-001 V0.2). Facts only: no score, colour, or "safe". -->
+    <!-- %1$s connection, %2$s one fact about it. -->
+    <string name="feature_dashboard_network_summary_two">%1$s · %2$s</string>
+    <string name="feature_dashboard_network_wifi">Wi-Fi</string>
+    <string name="feature_dashboard_network_mobile">Mobile data</string>
+    <string name="feature_dashboard_network_ethernet">Ethernet</string>
+    <string name="feature_dashboard_network_other">Other network</string>
+    <string name="feature_dashboard_network_vpn_active">VPN active</string>
+    <string name="feature_dashboard_network_no_connection">No connection</string>
+    <string name="feature_dashboard_network_airplane_mode">Airplane mode</string>
+    <string name="feature_dashboard_network_internet_verified">Internet access verified</string>
+    <string name="feature_dashboard_network_internet_not_verified">Internet access not verified</string>
+    <string name="feature_dashboard_network_metered">Metered</string>
+    <string name="feature_dashboard_network_not_metered">Not metered</string>
+    <string name="feature_dashboard_network_not_metered_temporarily">Not metered (temporarily)</string>
 </resources>

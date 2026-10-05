@@ -60,10 +60,15 @@ internal fun interface StringResolver {
 
 /**
  * The single TalkBack description of a product area card (UI-SCR-001), for example
- * "Network. Connection type, IP and DNS details, and Wi-Fi signal. Planned for version 0.2."
+ * "Traffic. Live data rates and per-app data usage. Planned for version 0.3." or, for an available area with a
+ * summary, "Network. Connection type, IP and DNS details, and Wi-Fi signal. Wi-Fi. Internet access verified."
  * Area descriptions already end with a period, so the format strings do not add one after them.
+ * [summaryParts] are already resolved and have no trailing period.
  */
-internal fun ProductArea.accessibilityDescription(strings: StringResolver): String {
+internal fun ProductArea.accessibilityDescription(
+    strings: StringResolver,
+    summaryParts: List<String> = emptyList(),
+): String {
     val presentation = id.presentation()
     val name = strings.get(presentation.name)
     val description = strings.get(presentation.description)
@@ -75,6 +80,9 @@ internal fun ProductArea.accessibilityDescription(strings: StringResolver): Stri
             availability.targetVersion.toString(),
         )
 
-        Availability.Available -> strings.get(R.string.feature_dashboard_card_available_a11y, name, description)
+        Availability.Available -> (
+            listOf(strings.get(R.string.feature_dashboard_card_available_a11y, name, description)) +
+                summaryParts.map { "$it." }
+            ).joinToString(" ")
     }
 }

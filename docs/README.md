@@ -59,6 +59,7 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 | Document | Status | Owner |
 |---|---|---|
 | [Testing Strategy](06-testing/testing-strategy.md) | Draft | Abdelrahman (sole developer) |
+| [V0.2 Test Plan](06-testing/v0.2-test-plan.md) | In execution | Abdelrahman (sole developer) |
 | [V0.1 Test Plan](06-testing/v0.1-test-plan.md) | Draft | Abdelrahman (sole developer) |
 
 ## 07 · Release and management

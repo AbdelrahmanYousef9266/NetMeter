@@ -95,4 +95,25 @@ class DashboardTouchTargetTest {
     private companion object {
         val MIN_TOUCH_TARGET = 48.dp
     }
+
+    /** TC-V02-008: the available Network card is clickable and at least 48 dp tall and wide. */
+    @Test
+    fun availableNetworkCardIsAtLeast48dp() {
+        val areas = ProductAreaId.entries.map { id ->
+            if (id == ProductAreaId.NETWORK) {
+                ProductArea(id, Availability.Available)
+            } else {
+                ProductArea(id, Availability.Planned(ReleaseVersion(0, 3)))
+            }
+        }
+        setContent(
+            DashboardUiState.Content(
+                areas,
+                NetworkCardSummary(listOf(R.string.feature_dashboard_network_no_connection)),
+            ),
+        )
+
+        // The Settings action and the Network card.
+        assertEquals(2, assertClickableTouchTargets())
+    }
 }

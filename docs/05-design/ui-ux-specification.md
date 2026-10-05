@@ -36,7 +36,7 @@ Layout, top to bottom:
 1. **Top app bar.** Title "NetMeter". Trailing action: Settings icon, content description "Settings".
 2. **Privacy banner.** Tonal surface card with a lock icon.
    - Title: "All data stays on this device"
-   - Body: "This version of NetMeter has no network access and collects nothing."
+   - Body: "NetMeter reads your current network details to show them to you. It stores nothing and has no internet access." *(V0.2; V0.1 read "This version of NetMeter has no network access and collects nothing.")*
 3. **Section header:** "Product areas"
 4. **Product area cards**, one per area, in this order:
 
@@ -78,7 +78,7 @@ Content, top to bottom:
 1. App identity, without a section heading: "NetMeter" as the title, followed by "Version {versionName} ({versionCode})". *(Approved 2026-10-04: no "App" heading.)*
 2. **Privacy** (section heading "Privacy").
    - "NetMeter is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else."
-   - "This version: NetMeter collects nothing and has no network access."
+   - "This version: NetMeter reads your network connection details only while you view them. It stores nothing and has no internet access." *(V0.2; V0.1 read "This version: NetMeter collects nothing and has no network access.")*
    - "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup."
 3. **Open-source licenses** (section heading "Open-source licenses"). A list of bundled libraries with name, license name, and an expandable license text. Built from a hand-maintained resource. Includes Material Symbols (Apache-2.0).
 
@@ -92,7 +92,18 @@ Approved scope: [V0.2 Plan](../07-release/v0.2-plan.md). No runtime permission i
 
 **Requirements:** FR-DASH-005.
 
-- The **Network** card becomes available: clickable (role button, whole card at least 48 dp tall), opens UI-SCR-010. Its chip "Planned for V0.2" is replaced by a summary from real data, one line: "Wi-Fi · Internet access verified", "Wi-Fi · Internet access not verified", "Mobile data · Metered", "Ethernet", "VPN active", "No connection", or "Airplane mode".
+- The **Network** card becomes available: clickable (role button, whole card at least 48 dp tall), opens UI-SCR-010. Its chip "Planned for V0.2" is replaced by a summary from real data, one line (no summary until the first network status arrives):
+
+  | Situation | Summary |
+  |---|---|
+  | Wi-Fi | "Wi-Fi · Internet access verified" / "Wi-Fi · Internet access not verified" |
+  | Ethernet | "Ethernet · Internet access verified" / "Ethernet · Internet access not verified" |
+  | Other network | "Other network · Internet access verified" / "Other network · Internet access not verified" |
+  | Mobile data | "Mobile data · Metered" / "Mobile data · Not metered" / "Mobile data · Not metered (temporarily)" |
+  | VPN is the connection | "VPN active" |
+  | No default network | "No connection", or "Airplane mode" when airplane mode is on |
+
+- TalkBack reads the card as one item: the name, the description, then the summary as sentences, for example "Network. Connection type, IP and DNS details, and Wi-Fi signal. Wi-Fi. Internet access verified."
 - The other five cards are unchanged ("Planned for V0.x").
 - No score, count, status colour, "safe", or "protected".
 

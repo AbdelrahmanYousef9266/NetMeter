@@ -1,6 +1,6 @@
 package com.teckflame.netmeter
 
-import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -12,6 +12,7 @@ import com.teckflame.netmeter.core.domain.repository.DashboardRepository
 import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -55,14 +56,17 @@ class HiltGraphTest {
         val networkCardTag = DashboardTestTags.productAreaCard(ProductAreaId.NETWORK)
         composeRule.onNodeWithTag(DashboardTestTags.LIST).performScrollToNode(hasTestTag(networkCardTag))
 
-        composeRule.onNodeWithTag(networkCardTag)
-            .assertContentDescriptionEquals(NETWORK_CARD_DESCRIPTION)
-            .assertIsDisplayed()
+        composeRule.onNodeWithTag(networkCardTag).assertIsDisplayed()
+        // V0.2: the Network card is available. Its summary depends on the device's live network, so only the
+        // fixed part of the TalkBack text is checked, and that it is no longer Planned.
+        val description = composeRule.onNodeWithTag(networkCardTag).fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription].joinToString()
+        assertTrue(description, description.startsWith(NETWORK_CARD_DESCRIPTION_START))
+        assertFalse(description, description.contains("Planned"))
     }
 
     private companion object {
-        /** Exact TalkBack text from the UI/UX specification (UI-SCR-001). */
-        const val NETWORK_CARD_DESCRIPTION =
-            "Network. Connection type, IP and DNS details, and Wi-Fi signal. Planned for version 0.2."
+        /** Fixed start of the TalkBack text (UI/UX specification, UI-SCR-001 and section 3a). */
+        const val NETWORK_CARD_DESCRIPTION_START = "Network. Connection type, IP and DNS details, and Wi-Fi signal."
     }
 }

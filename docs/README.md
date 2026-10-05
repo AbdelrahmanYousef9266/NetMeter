@@ -73,6 +73,7 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 | [Open Decisions Log](07-release/open-decisions.md) | Living | Abdelrahman (sole developer) |
 | [V0.1 Implementation Plan](07-release/v0.1-implementation-plan.md) | Baseline | Abdelrahman (sole developer) |
 | [V0.1 Release Readiness](07-release/v0.1-release-readiness.md) | Living | Abdelrahman (sole developer) |
+| [V0.2 Release Readiness](07-release/v0.2-release-readiness.md) | Living | Abdelrahman (sole developer) |
 | [V0.2 Plan](07-release/v0.2-plan.md) | Approved | Abdelrahman (sole developer) |
 
 ## 08 · Decisions

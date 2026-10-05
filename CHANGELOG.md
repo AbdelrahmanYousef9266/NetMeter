@@ -2,6 +2,37 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
+## [0.2.0] - Unreleased
+
+V0.2 shows the device's current network information. It reads network state only while a screen that shows it is visible, stores nothing, and still has no internet access.
+
+The date is set when `v0.2.0` is tagged. Release readiness: [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md).
+
+### Added
+
+- **Network screen:** connection type (Wi-Fi, mobile data, Ethernet, VPN, other) or "No network connection" with "Airplane mode is on" when it applies; whether Android has verified internet access; metered; VPN; roaming on mobile data; IP addresses; DNS servers and Private DNS (in use with a hostname, automatic, or not in use); interface, MTU, and proxy.
+- **Wi-Fi details:** signal (quality and dBm), frequency and band, link speed (send and receive), Wi-Fi standard (Android 11+), and security type (Android 12+). Values that need a newer Android version or that the device does not provide say so.
+- When a VPN is active, the screen says so and labels the addresses as the VPN connection's.
+- **Dashboard:** the Network card is available and opens the Network screen. It shows a one-line summary from real data, for example "Wi-Fi · Internet access verified" or "Airplane mode". The other product areas stay planned.
+- Live updates while the screen is visible. The dashboard and the Network screen share one set of network callbacks, which Android releases 5 seconds after the last of them stops being visible.
+- Tests: domain, mapping, presentation, and ViewModel tests on the JVM; screen, touch-target, navigation, and lifecycle tests on the device; a platform probe; and emulator-only network transition tests in CI.
+
+### Security & Privacy
+
+- Two normal (install-time) permissions, `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE`, documented in [ADR-0012](docs/08-decisions/0012-v0.2-network-permissions.md) and added to the CI allowlist. No runtime permission is requested.
+- **No location permission.** The Wi-Fi network name (SSID) and access-point ID (BSSID) are not shown, because Android requires location access for them. The screen explains this and opens Android's Wi-Fi settings instead. Location and `NEARBY_WIFI_DEVICES` stay forbidden in CI.
+- INTERNET stays forbidden. No new dependencies: the release classpath is unchanged from 0.1.0.
+- Network values are shown only. They are not stored, not logged by the app, and never leave the device.
+- The dashboard banner and About & Privacy now say that NetMeter reads network details only while you view them.
+
+### Known limitations
+
+- **No Wi-Fi network name.** Revisited in V0.6 (Wi-Fi and LAN security), where the access-point ID has a security purpose.
+- **VPN behaviour is untested on a real VPN** (RISK-022). The VPN case is covered with simulated network states only.
+- No mobile network generation (4G/5G), carrier, or mobile signal: they need a phone-state permission that NetMeter does not request.
+- Captive-portal state, routes, search domains, DHCP server, and NAT64 are not shown (captive portal is planned for V0.6).
+- Every other product area is still planned. NetMeter does not monitor traffic or apps yet.
+
 ## [0.1.0] - 2026-10-05
 
 V0.1 is the Android foundation and dashboard skeleton. It is a walking skeleton that proves the build, architecture, UI foundation, tests, CI, and privacy restrictions. **It does not monitor anything.**
@@ -42,4 +73,5 @@ Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 
 - English only (ADR-0010).
 - Manual visual checks on API 29 and 33 (release smoke test, edge-to-edge, predictive back, theme) are deferred to V0.95 under waiver W-002 in the [V0.1 Test Plan](docs/06-testing/v0.1-test-plan.md#6-waivers): no device or local emulator is available for those levels. The automated instrumented tests do run on API 29 and 33 in CI.
 
+[0.2.0]: https://github.com/AbdelrahmanYousef9266/NetMeter/releases/tag/v0.2.0
 [0.1.0]: https://github.com/AbdelrahmanYousef9266/NetMeter/releases/tag/v0.1.0

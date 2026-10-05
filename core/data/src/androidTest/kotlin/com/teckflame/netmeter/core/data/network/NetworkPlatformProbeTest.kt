@@ -10,7 +10,9 @@ import com.teckflame.netmeter.core.data.source.network.AndroidDeviceStateDataSou
 import com.teckflame.netmeter.core.data.source.network.AndroidWifiDataSource
 import com.teckflame.netmeter.core.domain.model.network.NetworkStatus
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -35,6 +37,7 @@ class NetworkPlatformProbeTest {
         wifiDataSource = AndroidWifiDataSource(context),
         deviceStateDataSource = AndroidDeviceStateDataSource(context),
         ioDispatcher = Dispatchers.IO,
+        applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     )
 
     // Explicit Unit: JUnit 4 requires void test methods. Without it, the expression body takes the type of the

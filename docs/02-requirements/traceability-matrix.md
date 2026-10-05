@@ -92,18 +92,34 @@ Filled in at build-order step 15 (2026-10-04). Paths are module plus class or fi
 | `HiltGraphTest.repositoryBindingIsTheDataLayerImplementation` | Device, CI-emu | NFR-MAINT-005 (part of TC-V01-028) |
 | `build-logic` fixture tests: `ManifestVerificationTest` (10), `DependencyDenylistTest` (3), `ModuleGraphTest` (5) | JVM (root `check`) | TC-V01-010..012, -015, -017 negative cases |
 
-## V0.2 – V1.0
+## V0.2
+
+Filled in at the end of the V0.2 build order (2026-10-05). Test IDs and procedures: [V0.2 Test Plan](../06-testing/v0.2-test-plan.md). Marks as in the V0.1 section; **P** = platform probe on the phone. The Release column is set to `v0.2.0` on tag day.
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-NET-001 | US-005 | CMP-FEAT-NETWORK, CMP-DOMAIN, CMP-DATA, UI-SCR-010 | `:core:domain` `ObserveNetworkStatusUseCase`, `NetworkStatus`; `:core:data` `AndroidConnectivityDataSource`, `AndroidDeviceStateDataSource`, `NetworkMapper`, `DefaultNetworkRepository`; `:feature:network` `NetworkPresentation`, `NetworkScreen` | TC-V02-001 (JVM ✓), -002 (JVM ✓), -003 (P ✓: Wi-Fi, mobile, airplane), -004 (JVM ✓), -006 (Device ✓), -014 (M ✓) | | Verified |
+| FR-NET-002 | US-005 | UI-SCR-010 | `NetworkMapper` (metered, temporarily unmetered, validated, roaming); `NetworkPresentation` | TC-V02-002 (JVM ✓), -003 (P ✓), -004 (JVM ✓), -006 (Device ✓) | | Verified |
+| FR-NET-003 | US-005 | UI-SCR-010 | `NetworkMapper` (addresses, DNS, Private DNS strict/automatic/not in use, interface, MTU, proxy); `NetworkPresentation` | TC-V02-002 (JVM ✓), -003 (P ✓: Private DNS off/automatic/hostname), -004 (JVM ✓), -006 (Device ✓), -014 (M ✓ vs Android's Wi-Fi details) | | Verified |
+| FR-NET-004 | US-005 | UI-SCR-010 | `AndroidWifiDataSource` (API 31+ transport info, API 29–30 `getConnectionInfo`), `WifiInfoMapper`; `NetworkPresentation` | TC-V02-002 (JVM ✓), -003 (P ✓: 5 GHz, Wi-Fi 6, WPA/WPA2-Personal, signal), -004 (JVM ✓), -006 (Device ✓), -014 (M ✓) | | Verified |
+| FR-NET-005 | US-006 | UI-SCR-010, ADR-0012 | No SSID/BSSID in the model or data sources; `NetworkScreen` network-name explanation and "Open Wi-Fi settings" (`NetworkRoute`) | TC-V02-004 (JVM ✓), -006 (Device ✓: text and button), TC-V02-012 (CI ✓: no location permission) | | Verified |
+| FR-NET-006 | US-005 | CMP-FEAT-NETWORK | `callbackFlow` data sources; repository shared while collected; `NetworkViewModel` `WhileSubscribed(5_000)`, `collectAsStateWithLifecycle` | TC-V02-001 (JVM ✓: transitions), -005 (JVM ✓), -014 (M ✓: Wi-Fi off/on, airplane, rotation), -013 (CI emulator: compiled, first run pending) | | Implemented (TC-V02-013 pending) |
+| FR-NET-007 | US-005 | UI-SCR-010 | Use case (VPN as connection, underlying Wi-Fi), Wi-Fi-transport callback; `NetworkPresentation` VPN note and "not available while a VPN is active" | TC-V02-001 (JVM ✓), -004 (JVM ✓), -006 (Device ✓, simulated VPN state). **Real VPN not tested** (RISK-022) | | Verified with a simulated VPN; real-VPN check open (RISK-022) |
+| FR-DASH-005 | US-005 | UI-SCR-001 (V0.2) | `StaticProductAreaSource` (Network Available); `:feature:dashboard` `NetworkCardSummary`, `DashboardViewModel`, `ProductAreaCard` (clickable, summary, TalkBack) | TC-V02-008 (JVM ✓, Device ✓), -009 (Device ✓) | | Verified |
+| NFR-COMPAT-004 | — | `Fact` model, UI-SCR-010 | `Fact`/`UnavailableReason`; mappers; `NetworkValueText` ("Not available on Android 10", "Not provided by this device") | TC-V02-002 (JVM ✓), -004 (JVM ✓), -006 (Device ✓); real API 29/30 behaviour in the CI API 29 run (pending) | | Verified |
+| NFR-BATTERY-001 (V0.2 part) | — | System architecture §2 | Callbacks only while collected; one shared registration (`DefaultNetworkRepository` `shareIn`, `WhileSubscribed(0)`) under the ViewModels' 5 s window | `NetworkViewModelLifecycleTest`, `DefaultNetworkRepositoryTest`, `NetworkSharingLifecycleTest` (JVM ✓: one registration for two screens, released 5 s after the last); TC-V02-011 (Device ✓ before the sharing change; re-check pending) | | Implemented (device re-check pending) |
+| NFR-PERM-002 (V0.2) | — | ADR-0012 | `:core:data` manifest; `permission-allowlist.txt` | TC-V02-012 (CI ✓: exactly the allowlist; location, `NEARBY_WIFI_DEVICES`, INTERNET fixtures fail) | | Verified |
+| NFR-PRIVACY-009 (V0.2) | US-002 | PRIV-CTRL-008 | Banner and About & Privacy strings | TC-V02-010 (Device ✓) | | Verified |
+
+## V0.3 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-DASH-005 | US-005 | UI-SCR-001 | TBD | TBD (V0.2) | | Approved |
 | FR-APP-004 | — | CMP-DATA (DataStore) | TBD | TBD (V0.4; moved from V0.2, OD-020) | | Draft |
 | FR-APP-005 | UC-09, US-010 | UI-SCR-023, PRIV-CTRL-005 | TBD | TBD (V0.4) | | Draft |
 | FR-APP-006 | UC-03, US-006 | UI-SCR-011, PRIV-CTRL-010 | TBD | TBD (V0.3; moved from V0.2) | | Draft |
-| FR-NET-001..004, -006, -007 | US-005 | CMP-FEAT-NETWORK, CMP-DOMAIN, CMP-DATA, UI-SCR-010 | TBD | TBD (V0.2) | | Approved |
-| FR-NET-005 | US-006 | UI-SCR-010 (no SSID/BSSID; link to Android Wi-Fi settings), ADR-0012 | TBD | TBD (V0.2) | | Approved |
 | FR-TRAFFIC-001, -002 | US-007 | CMP-FEAT-TRAFFIC, UI-SCR-020 | TBD | TBD (V0.3) | | Draft |
 | FR-TRAFFIC-003..005 | US-008, UC-04 | CMP-FEAT-TRAFFIC, UI-SCR-021 | TBD | TBD (V0.3) | | Draft |
 | FR-TRAFFIC-006, -007 | US-009, US-010 | CMP-DATABASE, UI-SCR-022, UI-SCR-023 | TBD | TBD (V0.4) | | Draft |
@@ -130,7 +146,6 @@ Design references are initial. Tests are defined in each version's test plan.
 | NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (V0.8) | | Draft |
 | NFR-BATTERY-002 | — | WorkManager | TBD | TBD (V0.4) | | Draft |
 | NFR-BATTERY-003 | — | — | TBD | TBD (V0.9) | | Draft |
-| NFR-COMPAT-004 | — | Unavailable-state pattern (`Fact` model, UI-SCR-010) | TBD | TBD (V0.2) | | Approved |
 | NFR-TRUST-002 | — | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | NFR-COMPLY-001 | — | Release strategy | — | I (V0.95) | | Draft |
 | NFR-COMPLY-002 | — | OD-007 | — | I (V1.0) | | Draft |

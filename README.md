@@ -4,13 +4,13 @@ NetMeter is an Android app for understanding your device's network activity, dat
 
 ## Status
 
-**V0.1 (0.1.0): Android foundation and dashboard skeleton.** The app builds, runs, and shows a dashboard of the planned product areas, a Settings screen, and an About & Privacy screen. **It does not monitor anything yet**, and it has no network permission. See [CHANGELOG.md](CHANGELOG.md), the [Development Roadmap](docs/07-release/roadmap.md), and [V0.1 Release Readiness](docs/07-release/v0.1-release-readiness.md). Requirements, architecture, security and privacy design, and test strategy are in [docs/](docs/README.md).
+**V0.2 (0.2.0, in release checks): network information.** The dashboard's Network card opens a Network screen that shows the current connection: type, internet access verified by Android, metered, VPN, IP addresses, DNS and Private DNS, link details, and Wi-Fi signal, band, speed, standard, and security type. It updates live while the screen is visible and stops listening when it is not. The Wi-Fi network name is not shown, because Android requires location access for it and NetMeter does not ask for location. NetMeter still has **no internet access** and stores nothing. The other product areas are planned. See [CHANGELOG.md](CHANGELOG.md), the [Development Roadmap](docs/07-release/roadmap.md), and [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md). Requirements, architecture, security and privacy design, and test strategy are in [docs/](docs/README.md).
 
 ## Principles
 
 - **Local-first.** User activity data is processed on the device and is not uploaded.
 - **Evidence over alarm.** Every finding explains its evidence and what that evidence does not prove. A permission is a capability, not proof of misuse.
-- **No hidden monitoring, no tracking SDKs, minimal permissions.** V0.1 has no network permission at all.
+- **No hidden monitoring, no tracking SDKs, minimal permissions.** V0.2 has two normal permissions to read network state (`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`), no runtime permission, no location, and no internet access.
 
 ## Platform
 
@@ -54,12 +54,18 @@ The instrumented tests run on a phone connected over USB with USB debugging on. 
 
 ```powershell
 & $adb devices                                   # expect one line: <serial>  device
-./gradlew connectedDebugAndroidTest              # every instrumented test in :app, :feature:dashboard, :feature:settings
+./gradlew connectedDebugAndroidTest              # every instrumented test in :app, :core:data, and the feature modules
 # One test class only:
 ./gradlew :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.teckflame.netmeter.NoNetworkAccessTest"
 ```
 
-Reports: `app/build/reports/androidTests/connected/`, and the same path under each feature module.
+Reports: `app/build/reports/androidTests/connected/`, and the same path under each module.
+
+**Network transition tests are emulator-only.** `NetworkTransitionTest` (in `:core:data`) switches Wi-Fi, mobile data, and airplane mode. It runs only on an emulator **and** only with the instrumentation argument `runTransitionTests=true`, which the CI workflow sets on scheduled and manual runs. On a phone it is always skipped, so `connectedDebugAndroidTest` never touches the phone's radios.
+
+**Network platform probe.** `NetworkPlatformProbeTest` (in `:core:data`) logs what Android reports under the logcat tag `NetMeterProbe`, for comparison with Android's own settings screens. Procedure, including the settings check before each run: [V0.2 Test Plan, section 5a](docs/06-testing/v0.2-test-plan.md#5a-platform-probe-procedure-tc-v02-003).
+
+**Network callbacks stop when the screen is not visible.** Check with `dumpsys connectivity`, filtering out Android's timestamped history lines: [V0.2 Test Plan, section 5b](docs/06-testing/v0.2-test-plan.md#5b-callback-check-tc-v02-011).
 
 **Samsung Secure Folder:** a phone with Secure Folder has a second Android user (user 150), and adb commands that act on all users fail with "Shell does not have permission to access user 150". Pass `--user 0` (the main profile) to package commands such as `adb install` and `pm list packages`. If `./gradlew :app:installDebug` fails with that message, run `& $adb install -r --user 0 app\build\outputs\apk\debug\app-debug.apk` instead.
 

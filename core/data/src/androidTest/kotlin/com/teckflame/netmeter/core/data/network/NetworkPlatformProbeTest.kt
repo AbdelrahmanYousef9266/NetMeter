@@ -37,8 +37,10 @@ class NetworkPlatformProbeTest {
         ioDispatcher = Dispatchers.IO,
     )
 
+    // Explicit Unit: JUnit 4 requires void test methods. Without it, the expression body takes the type of the
+    // block's last expression (Log.i returns Int) and the runner rejects the class as invalid.
     @Test
-    fun reportsTheCurrentNetworkState() = runBlocking {
+    fun reportsTheCurrentNetworkState(): Unit = runBlocking {
         Log.i(TAG, "Device: ${Build.MANUFACTURER} ${Build.MODEL}")
         Log.i(TAG, "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
 

@@ -21,9 +21,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * TC-V01-025 (NFR-A11Y-004): every clickable element on the dashboard, in every UI state, has a touch
- * target of at least 48 × 48 dp. The product-area cards are not clickable in V0.1, so the only clickable
- * elements are the Settings action and, in the error state, the retry button.
+ * TC-V01-025 (NFR-A11Y-004): every clickable element on the dashboard, in every UI state, is laid out at
+ * least 48 × 48 dp. The product-area cards are not clickable in V0.1, so the only clickable elements are
+ * the Settings action and, in the error state, the retry button.
+ *
+ * The node's own laid-out size (`layoutInfo.width/height`, including the 48 dp that Material 3 reserves with
+ * `minimumInteractiveComponentSize`) is measured, not `touchBoundsInRoot`: touch bounds are clipped to the
+ * viewport and include Compose's automatic touch-target expansion, so a visible element laid out smaller
+ * than 48 dp would still pass. Same rule as `SettingsTouchTargetTest`.
  */
 @RunWith(AndroidJUnit4::class)
 class DashboardTouchTargetTest {
@@ -45,15 +50,15 @@ class DashboardTouchTargetTest {
         return clickables.size
     }
 
-    /** The touch bounds include the minimum interactive size that Material 3 adds around small components. */
     private fun assertTouchTargetIsAtLeastMinimum(node: SemanticsNode) {
-        val bounds = node.touchBoundsInRoot
-        val (width, height) = with(composeRule.density) { bounds.width.toDp() to bounds.height.toDp() }
+        val (width, height) = with(composeRule.density) {
+            node.layoutInfo.width.toDp() to node.layoutInfo.height.toDp()
+        }
         val label = node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
             ?: node.config.getOrNull(SemanticsProperties.Text)?.joinToString()
             ?: "node ${node.id}"
         assertTrue(
-            "Touch target of \"$label\" is $width x $height, expected at least $MIN_TOUCH_TARGET x $MIN_TOUCH_TARGET",
+            "\"$label\" is laid out $width x $height, expected at least $MIN_TOUCH_TARGET x $MIN_TOUCH_TARGET",
             width >= MIN_TOUCH_TARGET && height >= MIN_TOUCH_TARGET,
         )
     }

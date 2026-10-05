@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToLog
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -23,26 +24,29 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * TC-V01-025 (NFR-A11Y-004): every clickable element on Settings and About & Privacy that is laid out on
- * screen has a touch target of at least 48 × 48 dp.
+ * TC-V01-025 (NFR-A11Y-004): every clickable element on Settings and About & Privacy is laid out at least
+ * 48 × 48 dp.
  *
- * Lazy lists compose items ahead of time (prefetch) before measuring and placing them. Those items already
- * have semantics nodes, but no size and no position, so their touch bounds are 0 × 0. Compose exposes a node
- * to accessibility services only if it is placed and attached and its touch bounds are not empty
- * (`getAllUncoveredSemanticsNodesToIntObjectMap` in compose-ui), so TalkBack never sees them. This test
- * therefore checks every placed clickable node, including any placed node of zero size, and logs the
- * unplaced ones together with the merged and unmerged semantics trees (tag [LOG_TAG]).
+ * What is measured, and why:
+ * - The node's own laid-out size (`layoutInfo.width/height`): the outer size of its layout node, including
+ *   the 48 dp that Material 3 reserves with `minimumInteractiveComponentSize`. It does not depend on the
+ *   scroll position or the screen size.
+ * - Not `touchBoundsInRoot`. It is clipped to every clipping ancestor, so a placed list item scrolled out of
+ *   the viewport reads 0 × 0 (CI, PR #1). It also adds Compose's automatic minimum-touch-target expansion,
+ *   so a visible element laid out smaller than 48 dp would still read 48 dp and pass.
+ * - Nodes that are not placed are lazy-list items composed ahead of time (prefetch). They have no size yet,
+ *   and Compose does not expose them to accessibility services. They are logged, not measured.
+ *
+ * Diagnostics (tag [LOG_TAG]): merged and unmerged semantics trees, and every clickable node with its
+ * laid-out size, clipped touch bounds, and position.
  */
 @RunWith(AndroidJUnit4::class)
 class SettingsTouchTargetTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    /**
-     * Checks every placed clickable node and logs every clickable node. Returns the placed clickable nodes,
-     * which are the ones an accessibility service can receive.
-     */
-    private fun assertPlacedClickableTouchTargets(step: String): List<SemanticsNode> {
+    /** Checks every placed clickable node and logs every clickable node. Returns the placed ones. */
+    private fun assertPlacedClickableSizes(step: String): List<SemanticsNode> {
         Log.i(LOG_TAG, "=== $step: merged semantics tree")
         composeRule.onRoot().printToLog(LOG_TAG)
         Log.i(LOG_TAG, "=== $step: unmerged semantics tree")
@@ -52,21 +56,34 @@ class SettingsTouchTargetTest {
         notPlaced.forEach {
             Log.i(LOG_TAG, "$step: not placed, not exposed to accessibility: \"${it.label()}\" #${it.id}")
         }
-        placed.forEach(::assertTouchTargetIsAtLeastMinimum)
+        placed.forEach { node ->
+            Log.i(
+                LOG_TAG,
+                "$step: placed \"${node.label()}\" #${node.id} laid out ${node.widthDp()} x ${node.heightDp()}, " +
+                    "clipped touch bounds ${node.touchBoundsInRoot}, position ${node.positionInRoot}",
+            )
+            assertLaidOutAtLeastMinimum(node)
+        }
         return placed
     }
 
-    /** The touch bounds include the minimum interactive size that Material 3 adds around small components. */
-    private fun assertTouchTargetIsAtLeastMinimum(node: SemanticsNode) {
-        val bounds = node.touchBoundsInRoot
-        val (width, height) = with(composeRule.density) { bounds.width.toDp() to bounds.height.toDp() }
-        Log.i(LOG_TAG, "placed: \"${node.label()}\" #${node.id} touch target $width x $height")
+    private fun assertLaidOutAtLeastMinimum(node: SemanticsNode) {
+        val width = node.widthDp()
+        val height = node.heightDp()
         assertTrue(
-            "Touch target of \"${node.label()}\" #${node.id} is $width x $height, " +
+            "\"${node.label()}\" #${node.id} is laid out $width x $height, " +
                 "expected at least $MIN_TOUCH_TARGET x $MIN_TOUCH_TARGET",
             width >= MIN_TOUCH_TARGET && height >= MIN_TOUCH_TARGET,
         )
     }
+
+    private fun SemanticsNode.widthDp(): Dp = with(composeRule.density) { layoutInfo.width.toDp() }
+
+    private fun SemanticsNode.heightDp(): Dp = with(composeRule.density) { layoutInfo.height.toDp() }
+
+    /** Vertical range of the node in root coordinates, not clipped to the viewport. */
+    private fun SemanticsNode.verticalRange(): ClosedFloatingPointRange<Float> =
+        positionInRoot.y..(positionInRoot.y + layoutInfo.height)
 
     private fun SemanticsNode.label(): String = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
         ?: config.getOrNull(SemanticsProperties.Text)?.joinToString()
@@ -81,7 +98,7 @@ class SettingsTouchTargetTest {
         }
 
         // Navigate up and the About & Privacy entry.
-        assertEquals(2, assertPlacedClickableTouchTargets("settings").size)
+        assertEquals(2, assertPlacedClickableSizes("settings").size)
     }
 
     @Test
@@ -98,14 +115,24 @@ class SettingsTouchTargetTest {
         }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        // The license entries are lazy list items: scroll each one into view so its expand button is placed.
+        // Scroll each license into view. Its own expand button must then be placed, visible, and at least 48 dp.
         OpenSourceLicenses.map { context.getString(it.name) }.forEach { name ->
             composeRule.onNodeWithTag(ABOUT_PRIVACY_LIST_TAG).performScrollToNode(hasText(name))
-            val placed = assertPlacedClickableTouchTargets("license \"$name\"")
+            val placed = assertPlacedClickableSizes("license \"$name\"")
+
+            val nameRow = composeRule.onNode(hasText(name)).fetchSemanticsNode().verticalRange()
+            val expandButton = placed.singleOrNull { node ->
+                val row = node.verticalRange()
+                node.label() == "Show license text" &&
+                    row.start < nameRow.endInclusive &&
+                    nameRow.start < row.endInclusive
+            }
+            assertTrue("No single expand button in the row of \"$name\"", expandButton != null)
             assertTrue(
-                "No placed expand button while \"$name\" is in view",
-                placed.any { it.label() == "Show license text" },
+                "The expand button of \"$name\" is not visible after scrolling to it",
+                !expandButton!!.touchBoundsInRoot.isEmpty,
             )
+            assertLaidOutAtLeastMinimum(expandButton)
         }
     }
 

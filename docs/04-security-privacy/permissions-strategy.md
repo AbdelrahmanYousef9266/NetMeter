@@ -17,10 +17,10 @@ Platform behaviour is described in [Android Platform Constraints](../03-architec
 | Permission / access | Type | Version | Requirement | Play | Fallback if denied or rejected | Status |
 |---|---|---|---|---|---|---|
 | No app-requested permissions. Only library-added entries on the documented [CI allowlist](security-architecture.md#v01-manifest-allowlists), currently `com.teckflame.netmeter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (signature, AndroidX Core). INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. | Signature (allowlisted entry only) | V0.1 | NFR-PERM-002 | — | — | **Approved** ([ADR-0006](../08-decisions/0006-no-internet-permission-in-v0.1.md), OD-009). Allowlist entry provisional until verified (TC-V01-033). |
-| `ACCESS_NETWORK_STATE` | Normal | V0.2 | FR-NET-001..003 | No | — | Planned |
-| `ACCESS_WIFI_STATE` | Normal | V0.2 | FR-NET-004 | No | Hide Wi-Fi details | Planned |
-| `ACCESS_FINE_LOCATION` | Runtime (dangerous) | V0.2 | FR-NET-005 | Location policy disclosure; foreground use only | Hide SSID/BSSID | Planned. Whether `NEARBY_WIFI_DEVICES` can replace it on 13+ is to be verified. |
-| `NEARBY_WIFI_DEVICES` (API 33+) | Runtime | V0.2 | FR-NET-005 | No | As above | To verify in V0.2 |
+| `ACCESS_NETWORK_STATE` | Normal | V0.2 | FR-NET-001..003, -007 | No | — | **Approved** ([ADR-0012](../08-decisions/0012-v0.2-network-permissions.md)) |
+| `ACCESS_WIFI_STATE` | Normal | V0.2 | FR-NET-004 (API 29–30 `getConnectionInfo`) | No | Wi-Fi details shown as not available | **Approved** ([ADR-0012](../08-decisions/0012-v0.2-network-permissions.md)), no `maxSdkVersion` |
+| `ACCESS_FINE_LOCATION` (+ `ACCESS_COARSE_LOCATION`, requested together on API 31+) | Runtime (dangerous) | — | Would be needed for SSID/BSSID | Foreground use only | — | **Not requested in V0.2** (OD-019 option A, ADR-0012). Stays forbidden. Revisit at V0.6. |
+| `NEARBY_WIFI_DEVICES` (API 33+) | Runtime | — | — | — | — | **Not needed.** Verified 2026-10-05: it covers hotspot, Wi-Fi Aware, P2P, and RTT APIs only and does not unlock SSID/BSSID. Stays forbidden. |
 | `PACKAGE_USAGE_STATS` (Usage Access) | Special access | V0.3 | FR-TRAFFIC-003..005 | Policy review risk | Device-wide data only | Planned |
 | `QUERY_ALL_PACKAGES` | Normal, Play-restricted | V0.5 | FR-APPSEC-001 | **Declaration required** | `<queries>`-based partial inventory | Planned (RISK-001) |
 | `INTERNET` | Normal | V0.6 | FR-NETSEC-003 | No | LAN discovery unavailable | Planned. Needs ADR and egress controls. |

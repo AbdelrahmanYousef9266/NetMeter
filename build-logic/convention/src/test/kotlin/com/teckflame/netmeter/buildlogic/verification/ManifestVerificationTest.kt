@@ -35,6 +35,25 @@ class ManifestVerificationTest {
         assertEquals(emptyList<String>(), violations("clean.xml"))
     }
 
+    /** V0.2 (ADR-0012): the two allowlisted network permissions pass. */
+    @Test
+    fun v02NetworkPermissionsPass() {
+        assertEquals(emptyList<String>(), violations("network-permissions.xml"))
+    }
+
+    /** V0.2 (ADR-0012, OD-019): location and NEARBY_WIFI_DEVICES stay forbidden. */
+    @Test
+    fun locationAndNearbyWifiPermissionsFail() {
+        assertEquals(
+            listOf(
+                "Forbidden permission requested: android.permission.ACCESS_FINE_LOCATION",
+                "Forbidden permission requested: android.permission.ACCESS_COARSE_LOCATION",
+                "Forbidden permission requested: android.permission.NEARBY_WIFI_DEVICES",
+            ),
+            violations("location-and-nearby-wifi.xml"),
+        )
+    }
+
     @Test
     fun internetPermissionFails() {
         assertEquals(listOf("Forbidden permission requested: android.permission.INTERNET"), violations("internet.xml"))

@@ -7,7 +7,7 @@ Each version lists its objective, features (by requirement group), dependencies,
 | Version | Theme | New permissions |
 |---|---|---|
 | V0.1 | Android foundation and dashboard skeleton | None requested by NetMeter. Only the documented library allowlist. |
-| V0.2 | Network information | `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`; optional location for SSID |
+| V0.2 | Network information | `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` (no location: ADR-0012) |
 | V0.3 | Live device traffic and Android-permitted usage statistics | Usage Access (special) |
 | V0.4 | Traffic history and persistence | None |
 | V0.5 | App security scanner, shared Finding model, Privacy Monitor capability view | `QUERY_ALL_PACKAGES` (Play declaration) |
@@ -58,18 +58,18 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 
 ### V0.2 — Network information
 
-- **Objective:** Show accurate current network information, and establish the permission-rationale and unavailable-state patterns.
-- **Features:** FR-NET-001..006, FR-APP-004, FR-APP-006, FR-DASH-005 (Network card live). DataStore. `:feature:network`.
-- **Dependencies:** V0.1 architecture and design system. At V0.2 planning, revisit the pass-through use-case rule recorded in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md#walking-skeleton-exception-getdashboardmodulesusecase).
-- **Risks:** RISK-005, RISK-012 (SSID permission matrix), RISK-013 (OEM variance), VPN and Private DNS edge cases.
-- **Testing:** Fake ConnectivityManager sources. Permission granted, denied, and permanently denied paths. Transitions (Wi-Fi ↔ cellular ↔ airplane). Device matrix API 29/33/36 plus 31/34/35 and one OEM device.
-- **Exit criteria:** Correct values on Wi-Fi, cellular, and airplane mode, and across transitions. Fully usable with all optional permissions denied. Only the planned permissions are added to the allowlist.
+- **Objective:** Show accurate current network information, and establish the unavailable-state pattern.
+- **Features:** FR-NET-001..007, FR-DASH-005 (Network card live). `:feature:network`. Plan: [V0.2 Plan](v0.2-plan.md). *Changed 2026-10-05: no SSID/BSSID and no location (OD-019, ADR-0012); DataStore and FR-APP-004 moved to V0.4 (OD-020); FR-APP-006 moved to V0.3.*
+- **Dependencies:** V0.1 architecture and design system. Pass-through use-case rule decided (ADR-0002 amendment, OD-021).
+- **Risks:** RISK-005, RISK-012, RISK-013 (OEM variance), RISK-020..023 (OEM redaction, VPN, emulator transition tests).
+- **Testing:** Fake network sources. Transitions (Wi-Fi ↔ mobile ↔ airplane). Device matrix API 29/33/36 in CI, the Galaxy S22 Ultra as the OEM device, and API 31/34/35 emulators as manual CI runs only (OD-022).
+- **Exit criteria:** Correct values on Wi-Fi, mobile data, and airplane mode, and across transitions. No runtime permission requested. Only `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` are added to the allowlist; INTERNET and location stay forbidden. No network callback remains when the screen is not visible.
 
 ### V0.3 — Live device traffic and Android-permitted usage statistics
 
 - **Objective:** Live device-wide rates and per-app usage within Android's limits.
 - **Features:** FR-TRAFFIC-001..005. `Clock` abstraction. `:feature:traffic`.
-- **Dependencies:** V0.2 permission-rationale pattern (for Usage Access onboarding).
+- **Dependencies:** The permission-rationale pattern (FR-APP-006, NFR-PERM-003), built in V0.3 for Usage Access onboarding (moved from V0.2).
 - **Risks:** RISK-002 (Usage Access), RISK-006 (battery), bucket granularity.
 - **Testing:** Sampling-math unit tests. Lifecycle tests proving no background sampling. Accuracy against system values (NFR-PERF-003). Battery check.
 - **Exit criteria:** Live rates meet NFR-PERF-003. Zero background sampling. Clean degradation without Usage Access.
@@ -77,7 +77,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 ### V0.4 — Traffic history and persistence
 
 - **Objective:** Local history with retention and user control over stored data.
-- **Features:** FR-TRAFFIC-006..008, FR-APP-005. Room in `:core:database` with exported schemas. WorkManager retention purge. CSV export via `FileProvider`. Keystore and database protection per OD-002.
+- **Features:** FR-TRAFFIC-006..008, FR-APP-004, FR-APP-005. DataStore for settings (moved from V0.2, OD-020). Room in `:core:database` with exported schemas. WorkManager retention purge. CSV export via `FileProvider`. Keystore and database protection per OD-002.
 - **Dependencies:** V0.3 data sources. OD-002 and OD-014 decided.
 - **Risks:** RISK-018 (encryption decision), schema evolution, WorkManager scheduling limits.
 - **Testing:** DAO and migration tests. Retention purge with a fake clock. 90-day dataset performance (NFR-PERF-004). Delete-all test.

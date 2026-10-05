@@ -1,18 +1,39 @@
 package com.teckflame.netmeter.core.data.di
 
 import com.teckflame.netmeter.core.data.repository.DefaultDashboardRepository
+import com.teckflame.netmeter.core.data.repository.DefaultNetworkRepository
+import com.teckflame.netmeter.core.data.source.network.AndroidConnectivityDataSource
+import com.teckflame.netmeter.core.data.source.network.AndroidDeviceStateDataSource
+import com.teckflame.netmeter.core.data.source.network.AndroidWifiDataSource
+import com.teckflame.netmeter.core.data.source.network.ConnectivityDataSource
+import com.teckflame.netmeter.core.data.source.network.DeviceStateDataSource
+import com.teckflame.netmeter.core.data.source.network.WifiDataSource
 import com.teckflame.netmeter.core.domain.repository.DashboardRepository
+import com.teckflame.netmeter.core.domain.repository.NetworkRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/** Binds repository implementations to their domain interfaces (ADR-0003). */
+/** Binds repository and data-source implementations to their interfaces (ADR-0003). */
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindDashboardRepository(repository: DefaultDashboardRepository): DashboardRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindNetworkRepository(repository: DefaultNetworkRepository): NetworkRepository
+
+    @Binds
+    abstract fun bindConnectivityDataSource(source: AndroidConnectivityDataSource): ConnectivityDataSource
+
+    @Binds
+    abstract fun bindWifiDataSource(source: AndroidWifiDataSource): WifiDataSource
+
+    @Binds
+    abstract fun bindDeviceStateDataSource(source: AndroidDeviceStateDataSource): DeviceStateDataSource
 }

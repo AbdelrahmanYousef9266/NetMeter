@@ -137,13 +137,16 @@ class DashboardScreenTest {
         }
     }
 
-    /** TC-V01-007: privacy banner with approved copy. */
+    /** TC-V01-007, TC-V02-010: privacy banner with the approved V0.2 copy. */
     @Test
     fun showsPrivacyBanner() {
         setContent(DashboardUiState.Content(productAreas))
 
         composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
-        composeRule.onNodeWithText("This version of NetMeter has no network access and collects nothing.")
+        composeRule.onNodeWithText(
+            "NetMeter reads your current network details to show them to you. " +
+                "It stores nothing and has no internet access.",
+        )
             .assertIsDisplayed()
     }
 
@@ -165,5 +168,38 @@ class DashboardScreenTest {
         composeRule.onNodeWithText("Try again").performClick()
 
         assertTrue(retries == 1)
+    }
+
+    /** TC-V02-008: the available Network card shows its summary, is read as one item, and opens the screen. */
+    @Test
+    fun availableNetworkCardShowsSummaryAndOpens() {
+        val opened = mutableListOf<ProductAreaId>()
+        val areas = listOf(ProductArea(ProductAreaId.NETWORK, Availability.Available)) + productAreas.drop(1)
+        val summary = NetworkCardSummary(
+            listOf(R.string.feature_dashboard_network_wifi, R.string.feature_dashboard_network_internet_verified),
+        )
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                DashboardScreen(
+                    uiState = DashboardUiState.Content(areas, summary),
+                    onOpenSettings = {},
+                    onRetry = {},
+                    onOpenProductArea = { opened += it },
+                )
+            }
+        }
+        scrollTo(ProductAreaId.NETWORK)
+
+        composeRule.onNodeWithText("Wi-Fi · Internet access verified", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.NETWORK))
+            .assertContentDescriptionEquals(
+                "Network. Connection type, IP and DNS details, and Wi-Fi signal. Wi-Fi. Internet access verified.",
+            )
+            .performClick()
+        // Planned cards stay unclickable.
+        scrollTo(ProductAreaId.TRAFFIC)
+        composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.TRAFFIC)).performClick()
+
+        assertEquals(listOf(ProductAreaId.NETWORK), opened)
     }
 }

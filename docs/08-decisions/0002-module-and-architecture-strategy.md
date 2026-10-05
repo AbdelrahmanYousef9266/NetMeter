@@ -3,7 +3,8 @@
 - **Status:** Accepted (module changes approved by Abdelrahman (sole developer) on 2026-10-04)
 - **Date:** 2026-10-04
 - **Deciders:** Abdelrahman (sole developer)
-- **Related:** NFR-MAINT-003, NFR-MAINT-006, [System Architecture](../03-architecture/system-architecture.md), [Component Architecture](../03-architecture/component-architecture.md)
+- **Amended:** 2026-10-05: rule for pass-through use cases (OD-021).
+- **Related:** NFR-MAINT-003, NFR-MAINT-006, OD-021, [System Architecture](../03-architecture/system-architecture.md), [Component Architecture](../03-architecture/component-architecture.md)
 
 ## Context
 
@@ -45,7 +46,14 @@ Added only in the version that needs them, as listed in [Component Architecture]
 
 `GetDashboardModulesUseCase` only passes the repository's output through. That conflicts with the rule that no abstraction is added without a purpose (NFR-MAINT-006). It is accepted as a **deliberate V0.1 walking-skeleton exception**: its purpose is to prove the full required layer path (UI → ViewModel → use case → repository → data source) end to end. It is not a precedent for other pass-through use cases.
 
-**Revisit at V0.2 planning:** decide the general rule for pass-through use cases. One option is to allow a ViewModel to call a repository directly when a use case would add no logic. The other is to keep a use case on every path. The outcome is recorded by amending this ADR.
+**Revisit at V0.2 planning:** decided on 2026-10-05, see the amendment below.
+
+### Amendment (2026-10-05): a use case on every path, with real logic (OD-021)
+
+- Every path from a ViewModel to data goes through a use case. ViewModels do not call repositories directly. This keeps the layer path UI → ViewModel → use case → repository → data source uniform.
+- Each new use case must contain real logic: combining sources, applying a domain rule, or deciding what is available or restricted. A use case that only forwards a repository call is not added. If a use case would be a pass-through, the logic it lacks belongs in it, or the ViewModel's need is reconsidered.
+- `GetDashboardModulesUseCase` stays the single documented exception. Its only logic is enforcing the display order.
+- First application: `ObserveNetworkStatusUseCase` (V0.2) combines the default-network, Wi-Fi, and device-state flows into one `NetworkStatus` and decides which facts are available.
 
 ## Alternatives considered
 
@@ -65,7 +73,6 @@ Added only in the version that needs them, as listed in [Component Architecture]
 
 ## Revisit when
 
-- V0.2 planning: the pass-through use-case rule (see the walking-skeleton exception above).
 - A module stays empty or trivial for two versions after its trigger.
 - `:core:detection` or `:core:database` needs models without use cases (extract `:core:model`).
 - Build times become a problem.

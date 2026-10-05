@@ -1,17 +1,23 @@
 package com.teckflame.netmeter
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import com.teckflame.netmeter.core.domain.model.ProductAreaId
+import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** TC-V01-008: Dashboard → Settings → About & Privacy, and system back returns step by step. */
+/** TC-V01-008, TC-V02-009: Dashboard → Settings → About & Privacy, Dashboard → Network, and back step by step. */
 @HiltAndroidTest
 class NavigationTest {
     @get:Rule(order = 0)
@@ -42,6 +48,23 @@ class NavigationTest {
 
         pressSystemBack()
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
+
+        pressSystemBack()
+        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+    }
+
+    /** TC-V02-009: the available Network card opens the Network screen; back returns to the dashboard. */
+    @Test
+    fun networkCardOpensNetworkScreenAndBackReturns() {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag(DashboardTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
+        }
+        val networkCardTag = DashboardTestTags.productAreaCard(ProductAreaId.NETWORK)
+        composeRule.onNodeWithTag(DashboardTestTags.LIST).performScrollToNode(hasTestTag(networkCardTag))
+        composeRule.onNodeWithTag(networkCardTag).performClick()
+
+        // Only the Network screen has an Up button here; the dashboard is the root.
+        composeRule.onNodeWithContentDescription("Navigate up").assertIsDisplayed()
 
         pressSystemBack()
         composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()

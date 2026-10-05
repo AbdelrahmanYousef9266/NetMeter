@@ -172,7 +172,9 @@ jobs:
           # -verbose: print emulator start-up messages into this step's log, so a start-up failure explains itself.
           # -no-window, -gpu swiftshader_indirect, -noaudio, -no-boot-anim, -camera-back none: headless CI.
           emulator-options: -no-window -accel on -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -verbose
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
+          # Scheduled and manual runs also run the emulator-only network transition tests (TC-V02-013), which
+          # switch the emulator's radios. They are skipped without this argument and on physical devices.
+          script: ./gradlew connectedDebugAndroidTest --stacktrace ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '-Pandroid.testInstrumentationRunnerArguments.runTransitionTests=true' || '' }}
 
       # Runs only when an earlier step failed. Every command may fail without stopping the others.
       - name: Emulator diagnostics

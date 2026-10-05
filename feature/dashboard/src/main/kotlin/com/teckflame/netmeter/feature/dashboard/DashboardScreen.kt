@@ -50,6 +50,7 @@ fun DashboardScreen(
     onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenProductArea: (ProductAreaId) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -75,8 +76,14 @@ fun DashboardScreen(
         ) {
             when (uiState) {
                 DashboardUiState.Loading -> LoadingContent()
+
                 DashboardUiState.Error -> ErrorContent(onRetry = onRetry)
-                is DashboardUiState.Content -> DashboardContent(productAreas = uiState.productAreas)
+
+                is DashboardUiState.Content -> DashboardContent(
+                    productAreas = uiState.productAreas,
+                    networkSummary = uiState.networkSummary,
+                    onOpenProductArea = onOpenProductArea,
+                )
             }
         }
     }
@@ -110,7 +117,12 @@ private fun ErrorContent(onRetry: () -> Unit) {
 }
 
 @Composable
-private fun DashboardContent(productAreas: List<ProductArea>) {
+private fun DashboardContent(
+    productAreas: List<ProductArea>,
+    networkSummary: NetworkCardSummary?,
+    onOpenProductArea: (ProductAreaId) -> Unit,
+) {
+    val networkSummaryParts = networkSummary?.parts?.map { stringResource(it) }.orEmpty()
     LazyColumn(
         modifier = Modifier
             .widthIn(max = MaxContentWidth)
@@ -132,7 +144,11 @@ private fun DashboardContent(productAreas: List<ProductArea>) {
             )
         }
         items(items = productAreas, key = { it.id.name }) { productArea ->
-            ProductAreaCard(productArea = productArea)
+            ProductAreaCard(
+                productArea = productArea,
+                summaryParts = if (productArea.id == ProductAreaId.NETWORK) networkSummaryParts else emptyList(),
+                onClick = { onOpenProductArea(productArea.id) },
+            )
         }
     }
 }
@@ -144,8 +160,14 @@ private fun DashboardScreenContentPreview() {
         DashboardScreen(
             uiState = DashboardUiState.Content(
                 listOf(
-                    ProductArea(ProductAreaId.NETWORK, Availability.Planned(ReleaseVersion(0, 2))),
+                    ProductArea(ProductAreaId.NETWORK, Availability.Available),
                     ProductArea(ProductAreaId.TRAFFIC, Availability.Planned(ReleaseVersion(0, 3))),
+                ),
+                NetworkCardSummary(
+                    listOf(
+                        R.string.feature_dashboard_network_wifi,
+                        R.string.feature_dashboard_network_internet_verified,
+                    ),
                 ),
             ),
             onOpenSettings = {},

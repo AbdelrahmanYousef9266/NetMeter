@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  NetMeter V0.1 manifest (Security Architecture, "Manifest baseline for V0.1" and "V0.1 manifest allowlists").
+  NetMeter manifest (Security Architecture, "Manifest baseline for V0.1" and "V0.1 manifest allowlists").
   - Permissions: this file requests none. The merged manifest may contain only the documented CI
-    allowlist entries added by libraries. INTERNET and all dangerous, special-access, and other
-    sensitive permissions are forbidden (ADR-0006, NFR-PERM-002, SEC-CTRL-001).
+    allowlist entries: the two normal network permissions declared by :core:data (ADR-0012) and
+    entries added by libraries. INTERNET, location, and all other dangerous, special-access, and
+    sensitive permissions are forbidden (ADR-0006, ADR-0012, NFR-PERM-002, SEC-CTRL-001).
   - Exported components: the launcher activity, plus only allowlisted, permission-protected library
     components (SEC-CTRL-002). Everything else must be exported="false".
   - Backup and device transfer disabled (ADR-0007, PRIV-CTRL-003). Cleartext traffic disabled (SEC-CTRL-003).

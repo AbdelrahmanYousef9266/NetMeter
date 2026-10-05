@@ -36,41 +36,66 @@ import com.teckflame.netmeter.feature.dashboard.accessibilityDescription
 import com.teckflame.netmeter.feature.dashboard.presentation
 
 /**
- * One product area (UI-SCR-001). Shows identity and availability only: no results, scores, counts,
- * or status colours (FR-DASH-002). Not clickable in V0.1. TalkBack reads it as a single item.
+ * One product area (UI-SCR-001). Shows identity and availability, and for an available area a factual summary
+ * from real data (FR-DASH-005): no scores, counts, or status colours (FR-DASH-002). A Planned card is not
+ * clickable; an available card opens its screen through [onClick]. TalkBack reads the card as a single item.
+ *
+ * @param summaryParts the resolved summary, for example ["Wi-Fi", "Internet access verified"]; empty for none.
  */
 @Composable
-internal fun ProductAreaCard(productArea: ProductArea, modifier: Modifier = Modifier) {
+internal fun ProductAreaCard(
+    productArea: ProductArea,
+    modifier: Modifier = Modifier,
+    summaryParts: List<String> = emptyList(),
+    onClick: (() -> Unit)? = null,
+) {
     val presentation = productArea.id.presentation()
     val name = stringResource(presentation.name)
     val description = stringResource(presentation.description)
     val resources = LocalResources.current
-    val accessibilityDescription = remember(productArea, resources) {
-        productArea.accessibilityDescription { id, args -> resources.getString(id, *args) }
+    val accessibilityDescription = remember(productArea, summaryParts, resources) {
+        productArea.accessibilityDescription({ id, args -> resources.getString(id, *args) }, summaryParts)
     }
+    val cardModifier = modifier
+        .fillMaxWidth()
+        .testTag(DashboardTestTags.productAreaCard(productArea.id))
+        .semantics(mergeDescendants = true) { contentDescription = accessibilityDescription }
+    val content: @Composable () -> Unit = { CardContent(productArea, name, description, summaryParts) }
 
-    OutlinedCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag(DashboardTestTags.productAreaCard(productArea.id))
-            .semantics(mergeDescendants = true) { contentDescription = accessibilityDescription },
+    if (onClick != null && productArea.availability == Availability.Available) {
+        OutlinedCard(onClick = onClick, modifier = cardModifier) { content() }
+    } else {
+        OutlinedCard(modifier = cardModifier) { content() }
+    }
+}
+
+@Composable
+private fun CardContent(productArea: ProductArea, name: String, description: String, summaryParts: List<String>) {
+    Row(
+        modifier = Modifier.padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.Top,
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            Icon(painter = painterResource(presentation.icon), contentDescription = null)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = name, style = MaterialTheme.typography.titleMedium)
-                Text(text = description, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
-                val availability = productArea.availability
-                if (availability is Availability.Planned) {
-                    PlannedChip(version = availability.targetVersion)
-                }
+        Icon(painter = painterResource(productArea.id.presentation().icon), contentDescription = null)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text = name, style = MaterialTheme.typography.titleMedium)
+            Text(text = description, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+            val availability = productArea.availability
+            if (availability is Availability.Planned) {
+                PlannedChip(version = availability.targetVersion)
+            } else if (summaryParts.isNotEmpty()) {
+                Text(text = summaryText(summaryParts), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
+}
+
+/** "Wi-Fi · Internet access verified", or a single part such as "No connection". */
+@Composable
+private fun summaryText(parts: List<String>): String = if (parts.size >= 2) {
+    stringResource(R.string.feature_dashboard_network_summary_two, parts[0], parts[1])
+} else {
+    parts.first()
 }
 
 /**

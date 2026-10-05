@@ -48,8 +48,10 @@ Decided under OD-009. These lists are the single source of truth for the CI chec
 | Entry | Added by | Protection level | Why it is allowed |
 |---|---|---|---|
 | `com.teckflame.netmeter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | signature | NetMeter's own permission. AndroidX uses it to keep dynamically registered receivers private on older API levels. It gives NetMeter no access to device data and cannot be held by other apps. |
+| `android.permission.ACCESS_NETWORK_STATE` | NetMeter (`:core:data`, V0.2) | normal | Default-network callback, capabilities, and link properties (FR-NET-001..003, -007). [ADR-0012](../08-decisions/0012-v0.2-network-permissions.md). |
+| `android.permission.ACCESS_WIFI_STATE` | NetMeter (`:core:data`, V0.2) | normal | `WifiManager.getConnectionInfo()` on API 29–30 (FR-NET-004). [ADR-0012](../08-decisions/0012-v0.2-network-permissions.md). |
 
-**Always forbidden in V0.1, regardless of this list:** `INTERNET`, every dangerous (runtime) permission, every special-access permission, and any other sensitive permission.
+**Always forbidden in V0.1 and V0.2, regardless of this list:** `INTERNET`, every dangerous (runtime) permission (including fine, coarse, and background location and `NEARBY_WIFI_DEVICES`, OD-019), every special-access permission, and any other sensitive permission.
 
 ### Exported-component allowlist
 

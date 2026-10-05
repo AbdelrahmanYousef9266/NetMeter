@@ -1,8 +1,13 @@
-# V0.1 permission allowlist (Security Architecture, "V0.1 manifest allowlists"; OD-009).
+# Permission allowlist (Security Architecture, "V0.1 manifest allowlists" and V0.2 additions; OD-009, ADR-0012).
 # Every <uses-permission> in the merged manifest must be listed here.
 # ${applicationId} is replaced with the variant's application ID.
-# Changes require review by the Privacy & security reviewer.
+# Every change states its reason here and in the Security Architecture, with an ADR for new permissions.
 # Entries in forbidden-permissions.txt (and INTERNET, hard-coded until an ADR introduces it) fail even if listed here.
 
 # AndroidX Core: NetMeter's own signature-level permission protecting non-exported dynamic receivers.
 ${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+
+# V0.2 (ADR-0012): default-network callback, capabilities, and link properties. Normal permission.
+android.permission.ACCESS_NETWORK_STATE
+# V0.2 (ADR-0012): WifiManager.getConnectionInfo() on API 29-30. Normal permission.
+android.permission.ACCESS_WIFI_STATE

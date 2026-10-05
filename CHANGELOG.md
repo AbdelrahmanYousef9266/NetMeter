@@ -2,11 +2,11 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-10-05
 
 V0.1 is the Android foundation and dashboard skeleton. It is a walking skeleton that proves the build, architecture, UI foundation, tests, CI, and privacy restrictions. **It does not monitor anything.**
 
-The date is set when `v0.1.0` is tagged. Release readiness is tracked in [V0.1 Release Readiness](docs/07-release/v0.1-release-readiness.md).
+Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 29, 33, and 36. Evidence: [V0.1 Test Plan](docs/06-testing/v0.1-test-plan.md#7-execution-log), [Traceability Matrix](docs/02-requirements/traceability-matrix.md#v01), and [V0.1 Release Readiness](docs/07-release/v0.1-release-readiness.md).
 
 ### Added
 
@@ -18,12 +18,12 @@ The date is set when `v0.1.0` is tagged. Release readiness is tracked in [V0.1 R
 - Build: Gradle 9.8.0 wrapper with a checksum, a version catalog, four convention plugins in `build-logic`, and R8 for release builds.
 - Quality gates: Android Lint (warnings as errors), detekt with zero allowed issues, and JaCoCo coverage thresholds (domain and ViewModels at least 80%).
 - Tests: JVM unit tests, and Compose and Hilt instrumented tests for the dashboard, navigation, About & Privacy, state restoration, blocked network access, touch-target size (at least 48 × 48 dp for every clickable element), and the exact in-app license list.
-- GitHub Actions CI on every pull request and push to `main`: build, Lint, detekt, unit tests, coverage, merged-manifest checks, dependency denylist, module rules, and instrumented tests on an API 36 emulator. API 29 and 33 emulators run weekly and on manual runs.
+- GitHub Actions CI on every pull request and push to `main`: build, Lint, detekt, unit tests, coverage, merged-manifest checks, dependency denylist, module rules, and instrumented tests on an API 36 emulator (Automated Test Device image). API 29 and 33 emulators (Google APIs images) run weekly and on manual runs.
 
 ### Security & Privacy
 
 - **No INTERNET permission.** NetMeter declares no permission of its own. A test in the app process shows that Android refuses to open a network socket.
-- CI fails the build if the merged release manifest requests INTERNET or any permission outside a documented allowlist. This holds even if INTERNET is added to the allowlist. Fixture tests prove the rule, and a throwaway pull request that adds INTERNET is part of the V0.1 release checks.
+- CI fails the build if the merged release manifest requests INTERNET or any permission outside a documented allowlist. This holds even if INTERNET is added to the allowlist. Fixture tests prove the rule, and a throwaway pull request that added INTERNET was rejected by CI ([#2](https://github.com/AbdelrahmanYousef9266/NetMeter/pull/2), closed without merging).
 - Only the launcher activity and one permission-protected AndroidX receiver (`ProfileInstallReceiver`, protected by `DUMP`) are exported. CI enforces this.
 - Android cloud backup and device-to-device transfer are disabled. Cleartext traffic is disabled.
 - The AndroidX EmojiCompat start-up initializer is removed, so no library can fetch an emoji font on NetMeter's behalf.

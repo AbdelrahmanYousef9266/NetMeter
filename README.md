@@ -44,7 +44,7 @@ All commands run in PowerShell from the repository root.
 | Full build with every check (debug and R8 release builds, Lint, detekt, unit tests, coverage thresholds, manifest, dependency, and module-rule checks). This is what CI runs. | `./gradlew build` |
 | Unit tests only (JVM) | `./gradlew test` |
 | Compile the instrumented tests without a device | `./gradlew assembleAndroidTest` |
-| Install the debug build on a connected phone | `./gradlew :app:installDebug` |
+| Install the debug build on a connected phone | `./gradlew :app:installDebug` (if it fails on a Samsung phone, see the Secure Folder note below) |
 
 If the Gradle daemon runs out of memory on a small machine, add `"-Dorg.gradle.jvmargs=-Xmx2560m" "-Pkotlin.compiler.execution.strategy=in-process" --max-workers=2` to that one command. Do not change `gradle.properties` for this.
 
@@ -61,6 +61,8 @@ The instrumented tests run on a phone connected over USB with USB debugging on. 
 
 Reports: `app/build/reports/androidTests/connected/`, and the same path under each feature module.
 
+**Samsung Secure Folder:** a phone with Secure Folder has a second Android user (user 150), and adb commands that act on all users fail with "Shell does not have permission to access user 150". Pass `--user 0` (the main profile) to package commands such as `adb install` and `pm list packages`. If `./gradlew :app:installDebug` fails with that message, run `& $adb install -r --user 0 app\build\outputs\apk\debug\app-debug.apk` instead.
+
 ### Release smoke test (R8 build)
 
 The release APK is unsigned until release signing is decided (OD-016). For a local smoke test it is signed with the Android debug key **into `%TEMP%`**: anything inside `app/build/outputs` is deleted by the next build. Never commit a keystore or a signed APK.
@@ -72,7 +74,7 @@ $signer = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat"
     --key-pass pass:android --ks-key-alias androiddebugkey --out "$env:TEMP\netmeter-release-smoke.apk" `
     "app\build\outputs\apk\release\app-release-unsigned.apk"
 
-& $adb install -r "$env:TEMP\netmeter-release-smoke.apk"
+& $adb install -r --user 0 "$env:TEMP\netmeter-release-smoke.apk"   # --user 0: see the Secure Folder note above
 & $adb shell am start -n com.teckflame.netmeter/.MainActivity
 & $adb shell dumpsys package com.teckflame.netmeter | Select-String "versionName|pkgFlags"
 ```

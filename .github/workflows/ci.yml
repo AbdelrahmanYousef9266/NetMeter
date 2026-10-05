@@ -84,10 +84,12 @@ jobs:
         # manual runs, to stay within the CI-minutes budget (OD-012). Testing Strategy §4.
         api-level: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[29, 33]' || '[36]') }}
     env:
-      # Automated Test Device image where Google publishes one (API 30 and later, so 33 and 36): no launcher,
-      # SystemUI or preinstalled apps, so it boots faster and uses less CPU and RAM. aosp_atd rather than
-      # google_atd because NetMeter uses no Google Play services. API 29 has no ATD image: google_apis.
-      EMULATOR_TARGET: ${{ matrix.api-level >= 30 && 'aosp_atd' || 'google_apis' }}
+      # API 36: Automated Test Device image (no launcher, SystemUI or preinstalled apps), so it boots faster
+      # and uses less CPU and RAM. aosp_atd rather than google_atd because NetMeter uses no Google Play services.
+      # API 29 and 33: google_apis. API 29 has no ATD image. The API 33 aosp_atd emulator exited during
+      # start-up on the GitHub runner (weekly run 2026-10-04, KVM usable, no OOM), while google_apis boots on
+      # the same runner, so API 33 uses the known-good image.
+      EMULATOR_TARGET: ${{ matrix.api-level == 36 && 'aosp_atd' || 'google_apis' }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -153,8 +155,9 @@ jobs:
           # so the emulator and Gradle together stay well below 8 GB.
           cores: 2
           ram-size: 3072M
-          # Data partition: far more than the app and test APKs need, and bounded so it cannot fill the 14 GB
-          # runner SSD that also holds the SDK, the system image and the Gradle caches.
+          # Data partition: far more than the app and test APKs need. The action appends this as a second
+          # disk.dataPartition.size line after the profile default that avdmanager writes; the diagnostics step
+          # prints both lines and the value the emulator actually used (hardware-qemu.ini).
           disk-size: 4096M
           # Default 600 s. A cold boot of a fresh AVD on 2 vCPUs can take several minutes; 900 s leaves margin
           # without hiding a real hang (the job timeout is 60 minutes).
@@ -179,8 +182,10 @@ jobs:
           emulator="$ANDROID_HOME/emulator/emulator"
           section() { echo; echo "=== $1"; }
 
-          section "Emulator version"
-          "$emulator" -version 2>&1 | head -n 3 || echo "emulator binary not found at $emulator"
+          # Read the version from the package metadata. "emulator -version" starts the full (windowed) QEMU
+          # binary, which needs libpulse; the CI emulator runs headless and does not.
+          section "Emulator package version"
+          grep -E '^Pkg\.Revision' "$ANDROID_HOME/emulator/source.properties" 2>/dev/null || echo "(no emulator package at $ANDROID_HOME/emulator)"
           section "Emulator accel-check (expected: KVM (version 12) is installed and usable.)"
           "$emulator" -accel-check 2>&1 || true
           section "adb devices (expected: emulator-5554 device)"
@@ -194,6 +199,8 @@ jobs:
           sudo dmesg 2>/dev/null | grep -iE 'kvm|out of memory|oom-kill|killed process' | tail -n 50 || true
           section "AVD configuration"
           cat "$ANDROID_AVD_HOME/test.avd/config.ini" 2>/dev/null || echo "(no AVD at $ANDROID_AVD_HOME/test.avd)"
+          section "Settings the emulator actually used (hardware-qemu.ini; only written if the emulator started)"
+          grep -E '^(disk\.dataPartition\.size|hw\.ramSize|hw\.cpu\.ncore)' "$ANDROID_AVD_HOME/test.avd/hardware-qemu.ini" 2>/dev/null || echo "(no hardware-qemu.ini)"
           section "Installed system images for API ${{ matrix.api-level }}"
           ls "$ANDROID_HOME/system-images/android-${{ matrix.api-level }}/" 2>/dev/null || echo "(none)"
           section "Emulator crash reports and log files from the last 90 minutes (last 100 lines each)"

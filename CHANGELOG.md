@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
+
+## [0.1.0] - Unreleased
+
+V0.1 is the Android foundation and dashboard skeleton. It is a walking skeleton that proves the build, architecture, UI foundation, tests, CI, and privacy restrictions. **It does not monitor anything.**
+
+The date is set when `v0.1.0` is tagged. Release readiness is tracked in [V0.1 Release Readiness](docs/07-release/v0.1-release-readiness.md).
+
+### Added
+
+- Android app `com.teckflame.netmeter`, version 0.1.0 (version code 100). Supports Android 10 (API 29) to Android 16 (API 36), targets API 36, and compiles against API 37.
+- Dashboard with a privacy banner and six product-area cards: Network, Traffic, App Security, Network Security, Privacy Monitor, and Security Alerts. Each card is labelled "Planned for V0.x".
+- Settings screen and an About & Privacy screen with the version, privacy statements, and open-source licenses (expandable license text).
+- Material 3 theme: light and dark follow the system, with dynamic color on Android 12 and later and a fallback palette on Android 10 and 11. Edge-to-edge layout and predictive back.
+- Architecture with seven modules (`:app`, `:core:domain`, `:core:data`, `:core:designsystem`, `:core:testing`, `:feature:dashboard`, `:feature:settings`), Hilt dependency injection, and one real data path: ViewModel → use case → repository → static product-area source.
+- Build: Gradle 9.8.0 wrapper with a checksum, a version catalog, four convention plugins in `build-logic`, and R8 for release builds.
+- Quality gates: Android Lint (warnings as errors), detekt with zero allowed issues, and JaCoCo coverage thresholds (domain and ViewModels at least 80%).
+- Tests: JVM unit tests, and Compose and Hilt instrumented tests for the dashboard, navigation, About & Privacy, state restoration, blocked network access, touch-target size (at least 48 × 48 dp for every clickable element), and the exact in-app license list.
+- GitHub Actions CI on every pull request and push to `main`: build, Lint, detekt, unit tests, coverage, merged-manifest checks, dependency denylist, module rules, and instrumented tests on an API 36 emulator. API 29 and 33 emulators run weekly and on manual runs.
+
+### Security & Privacy
+
+- **No INTERNET permission.** NetMeter declares no permission of its own. A test in the app process shows that Android refuses to open a network socket.
+- CI fails the build if the merged release manifest requests INTERNET or any permission outside a documented allowlist. This holds even if INTERNET is added to the allowlist. Fixture tests prove the rule, and a throwaway pull request that adds INTERNET is part of the V0.1 release checks.
+- Only the launcher activity and one permission-protected AndroidX receiver (`ProfileInstallReceiver`, protected by `DUMP`) are exported. CI enforces this.
+- Android cloud backup and device-to-device transfer are disabled. Cleartext traffic is disabled.
+- The AndroidX EmojiCompat start-up initializer is removed, so no library can fetch an emoji font on NetMeter's behalf.
+- No analytics, advertising, telemetry, crash-reporting, or HTTP-client libraries. CI checks the full release classpath against a denylist.
+- Release builds are not debuggable, are shrunk and obfuscated with R8, and strip verbose, debug, and info logs.
+- Every dependency is recorded with its exact version and license in the [dependency register](docs/04-security-privacy/third-party-dependencies.md). All bundled libraries are Apache-2.0.
+- Keystores, signing properties, and packaged APK and AAB files are excluded from Git.
+
+### Known limitations
+
+- **No monitoring yet.** V0.1 reads no network, traffic, app, or security data, and stores no data.
+- **Every product area is Planned.** The six dashboard cards only show the version in which each area is planned (V0.2 to V0.7). None can be opened.
+- **Confirmed Threat is intentionally unreachable.** No admissible evidence source exists, so no finding can be classified as a Confirmed Threat (FR-DETECT-008, OD-008). V0.1 produces no findings at all.
+- **Merge protection is not enforced by GitHub.** The `main` branch ruleset exists but is not enforced: GitHub Free does not enforce rulesets for private repositories. Merging relies on process (branch + pull request, merge only with green CI, a local pre-push hook). See RISK-019.
+- No release signing. The release APK is unsigned until OD-016 is decided. It is not published on Google Play or anywhere else.
+- English only (ADR-0010).
+- Manual visual checks on API 29 and 33 (release smoke test, edge-to-edge, predictive back, theme) are deferred to V0.95 under waiver W-002 in the [V0.1 Test Plan](docs/06-testing/v0.1-test-plan.md#6-waivers): no device or local emulator is available for those levels. The automated instrumented tests do run on API 29 and 33 in CI.
+
+[0.1.0]: https://github.com/AbdelrahmanYousef9266/NetMeter/releases/tag/v0.1.0

@@ -1,6 +1,6 @@
 # Scope
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 This document defines the product boundary for NetMeter up to and including V1.0. The version in which each capability arrives is defined in the [Development Roadmap](../07-release/roadmap.md). Detailed behaviour is in [Functional Requirements](../02-requirements/functional-requirements.md).
 

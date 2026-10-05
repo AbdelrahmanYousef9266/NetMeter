@@ -1,6 +1,6 @@
 # Design Principles
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 These principles guide every screen and every line of user-facing text. Screen-level specifications are in the [UI/UX Specification](ui-ux-specification.md).
 

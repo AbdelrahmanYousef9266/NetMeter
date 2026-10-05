@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Tech lead
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-MAINT-005, TC-V01-028
 
 ## Context

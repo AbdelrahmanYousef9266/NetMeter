@@ -1,6 +1,6 @@
 # Privacy Architecture
 
-> **Status:** Draft · **Owner:** Privacy & security reviewer · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md)). This document defines how data is classified, where it may go, and the controls that enforce this. The requirements are NFR-PRIVACY-001..009 in [Non-Functional Requirements](../02-requirements/non-functional-requirements.md#nfr-privacy).
 
@@ -61,7 +61,7 @@ AndroidX registers some components to start automatically through `androidx.star
 Any feature that would send data off the device, including to a server operated by NetMeter, needs all of the following before implementation:
 
 1. A documented technical reason that on-device processing cannot meet.
-2. A privacy review by the Privacy & security reviewer.
+2. A privacy review by Abdelrahman (sole developer), recorded in the ADR.
 3. A data classification of every field transmitted, using the table above.
 4. In-app disclosure, and consent where required by law or Google Play policy. Consent is required for DC-3 and DC-4 data.
 5. An ADR recording the decision, the endpoint, the retention on the receiving side, and the update to the Data Safety declaration.

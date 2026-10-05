@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-> **Status:** Living · **Owner:** Tech lead · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 An ADR records one decision that has actually been made. Undecided questions belong in the [Open Decisions log](../07-release/open-decisions.md), not here. New ADRs copy the [template](adr-template.md), take the next number, and are never deleted. A reversed decision is marked *Superseded* by the new ADR.
 

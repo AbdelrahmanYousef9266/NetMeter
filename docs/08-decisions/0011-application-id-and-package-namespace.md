@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Project owner
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** OD-001 (closed), [ADR-0002](0002-module-and-architecture-strategy.md), [Component Architecture](../03-architecture/component-architecture.md), RISK-016
 
 ## Context
@@ -16,9 +16,9 @@ Android identifies an app by its application ID. Google Play binds a listing to 
 | Application ID | `com.teckflame.netmeter` |
 | Kotlin root package / `:app` Gradle namespace | `com.teckflame.netmeter` |
 | Module namespaces and packages | `com.teckflame.netmeter.<area>`, for example `com.teckflame.netmeter.core.domain`, `com.teckflame.netmeter.feature.dashboard` |
-| Owning domain | `teckflame.com`, owned by the project owner |
+| Owning domain | `teckflame.com`, owned by Abdelrahman (sole developer) |
 
-**Why the reverse company domain.** Reverse-DNS naming of a domain the publisher controls is the Android and Java convention. It makes collisions with other publishers practically impossible, and it shows who publishes the app. Using a domain the project owner controls avoids claiming a name that belongs to someone else.
+**Why the reverse company domain.** Reverse-DNS naming of a domain the publisher controls is the Android and Java convention. It makes collisions with other publishers practically impossible, and it shows who publishes the app. Using a domain Abdelrahman (sole developer) controls avoids claiming a name that belongs to someone else.
 
 **Permanence.** The application ID is permanent once the first build is uploaded to any Google Play track, including internal testing. Before that first upload it can still be changed, at the cost of renaming packages. After it, it cannot.
 

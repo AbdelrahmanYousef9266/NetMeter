@@ -1,6 +1,6 @@
 # Initial Threat Model
 
-> **Status:** Draft · **Owner:** Privacy & security reviewer · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 This is the initial threat model. It is revisited at V0.4 (first stored data), V0.5 (app inventory), V0.6 (first network access), and V0.8 (VpnService). Controls are defined in [Security Architecture](security-architecture.md) and [Privacy Architecture](privacy-architecture.md).
 

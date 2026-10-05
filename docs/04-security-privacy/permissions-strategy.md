@@ -1,6 +1,6 @@
 # Permissions Strategy
 
-> **Status:** Living · **Owner:** Privacy & security reviewer · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 ## Policy
 

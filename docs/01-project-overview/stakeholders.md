@@ -1,17 +1,19 @@
 # Stakeholders and Target Users
 
-> **Status:** Draft · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 ## Project roles
 
-These are roles, not people. In a small team one person may hold several. Document owners in the [documentation index](../README.md) refer to these roles.
+NetMeter has one developer: Abdelrahman (sole developer). There are no other contributors, reviewers, or approvers, so Abdelrahman holds every responsibility below. Document owners in the [documentation index](../README.md) and owners in the risk register and open-decisions log name Abdelrahman.
 
-| Role | Responsibility |
-|---|---|
-| Project owner | Product scope, priorities, approval of requirements, roadmap, open decisions, and releases. |
-| Tech lead | Architecture, module boundaries, ADRs, code review standards. |
-| Privacy & security reviewer | Privacy impact reviews, threat model, permission and dependency approvals. Signs off any change that adds a permission, an SDK, or a data flow. |
-| QA owner | Test strategy, test plans, device matrix, release verification. |
+No process step requires a second person. Where a document asks for a "review" (privacy review, security review, review of a change), it means a self-review by Abdelrahman, recorded in the pull request description or the relevant document, with CI as the independent automated check.
+
+| Area | Held by | Responsibility |
+|---|---|---|
+| Product | Abdelrahman (sole developer) | Product scope, priorities, approval of requirements, roadmap, open decisions, and releases. |
+| Architecture | Abdelrahman (sole developer) | Architecture, module boundaries, ADRs, self-review standards. |
+| Privacy and security | Abdelrahman (sole developer) | Privacy impact reviews, threat model, permission and dependency approvals. Records a review for any change that adds a permission, an SDK, or a data flow. |
+| Quality | Abdelrahman (sole developer) | Test strategy, test plans, device matrix, release verification. |
 
 ## External stakeholders
 

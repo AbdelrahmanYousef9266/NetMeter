@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Project owner, Privacy & security reviewer
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-PRIVACY-001..009, [Privacy Architecture](../04-security-privacy/privacy-architecture.md), ADR-0005, ADR-0006, ADR-0007
 
 ## Context

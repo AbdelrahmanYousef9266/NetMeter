@@ -1,8 +1,8 @@
 # ADR-0002: Module and Architecture Strategy
 
-- **Status:** Accepted (module changes approved by the project owner on 2026-10-04)
+- **Status:** Accepted (module changes approved by Abdelrahman (sole developer) on 2026-10-04)
 - **Date:** 2026-10-04
-- **Deciders:** Project owner, Tech lead
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-MAINT-003, NFR-MAINT-006, [System Architecture](../03-architecture/system-architecture.md), [Component Architecture](../03-architecture/component-architecture.md)
 
 ## Context

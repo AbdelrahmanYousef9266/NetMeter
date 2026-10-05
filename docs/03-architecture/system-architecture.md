@@ -1,6 +1,6 @@
 # System Architecture
 
-> **Status:** Draft · **Owner:** Tech lead · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 This document describes NetMeter's overall structure, layers, runtime model, and how it evolves by version. Module-level detail and the Finding model are in [Component Architecture](component-architecture.md). Platform limits are in [Android Platform Constraints](android-platform-constraints.md).
 

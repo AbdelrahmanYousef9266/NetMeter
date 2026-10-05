@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.feature.settings.license.OpenSourceLicenses
 import org.junit.Assert.assertEquals
@@ -54,7 +55,37 @@ class AboutPrivacyScreenTest {
             composeRule.onNodeWithText(statement).assertIsDisplayed()
         }
 
-        listOf(
+        EXPECTED_LICENSE_NAMES.forEach { name ->
+            scrollToText(name)
+            composeRule.onNodeWithText(name).assertIsDisplayed()
+        }
+    }
+
+    /**
+     * TC-V01-016 / FR-APP-003: the in-app list names exactly the components bundled in the release APK,
+     * in display order, each under the Apache License 2.0. A dependency change that adds, removes, or
+     * renames a component must update both the list and this test (and the dependency register).
+     */
+    @Test
+    fun licenseListCoversEveryBundledComponent() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+        assertEquals(EXPECTED_LICENSE_NAMES, OpenSourceLicenses.map { context.getString(it.name) })
+        OpenSourceLicenses.forEach { license ->
+            assertEquals(
+                "License of ${context.getString(license.name)}",
+                "Apache License 2.0",
+                context.getString(license.licenseName),
+            )
+        }
+    }
+
+    private companion object {
+        /**
+         * One entry per bundled component group on the release runtime classpath (dependency register,
+         * "In-app license list check"), plus the Material Symbols icons copied into :core:designsystem.
+         */
+        val EXPECTED_LICENSE_NAMES = listOf(
             "AndroidX libraries",
             "Dagger and Hilt",
             "Kotlin standard library",
@@ -64,15 +95,7 @@ class AboutPrivacyScreenTest {
             "Guava ListenableFuture",
             "Annotation libraries",
             "Material Symbols",
-        ).forEach { name ->
-            scrollToText(name)
-            composeRule.onNodeWithText(name).assertIsDisplayed()
-        }
-    }
-
-    @Test
-    fun licenseListCoversEveryBundledComponent() {
-        assertEquals(9, OpenSourceLicenses.size)
+        )
     }
 }
 

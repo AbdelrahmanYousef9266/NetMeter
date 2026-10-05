@@ -1,6 +1,6 @@
 # NetMeter Documentation
 
-> **Status:** Living · **Owner:** Project owner · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
 
 This is the index of NetMeter's SDLC documentation. The project is in the documentation phase. No Android code exists yet.
 
@@ -12,83 +12,84 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 
 | Document | Status | Owner |
 |---|---|---|
-| [Project Vision](01-project-overview/project-vision.md) | Draft | Project owner |
-| [Scope](01-project-overview/scope.md) | Draft | Project owner |
-| [Goals and Non-Goals](01-project-overview/goals-and-non-goals.md) | Draft | Project owner |
-| [Stakeholders and Target Users](01-project-overview/stakeholders.md) | Draft | Project owner |
-| [Glossary](01-project-overview/glossary.md) | Living | Tech lead |
+| [Project Vision](01-project-overview/project-vision.md) | Draft | Abdelrahman (sole developer) |
+| [Scope](01-project-overview/scope.md) | Draft | Abdelrahman (sole developer) |
+| [Goals and Non-Goals](01-project-overview/goals-and-non-goals.md) | Draft | Abdelrahman (sole developer) |
+| [Stakeholders and Target Users](01-project-overview/stakeholders.md) | Draft | Abdelrahman (sole developer) |
+| [Glossary](01-project-overview/glossary.md) | Living | Abdelrahman (sole developer) |
 
 ## 02 · Requirements
 
 | Document | Status | Owner |
 |---|---|---|
-| [System Requirements Specification](02-requirements/system-requirements-specification.md) | Draft | Project owner |
-| [Functional Requirements](02-requirements/functional-requirements.md) | Draft | Project owner |
-| [Non-Functional Requirements](02-requirements/non-functional-requirements.md) | Draft | Project owner |
-| [User Stories](02-requirements/user-stories.md) | Draft | Project owner |
-| [Use Cases](02-requirements/use-cases.md) | Draft | Project owner |
-| [Requirements Traceability Matrix](02-requirements/traceability-matrix.md) | Living | QA owner |
+| [System Requirements Specification](02-requirements/system-requirements-specification.md) | Draft | Abdelrahman (sole developer) |
+| [Functional Requirements](02-requirements/functional-requirements.md) | Draft | Abdelrahman (sole developer) |
+| [Non-Functional Requirements](02-requirements/non-functional-requirements.md) | Draft | Abdelrahman (sole developer) |
+| [User Stories](02-requirements/user-stories.md) | Draft | Abdelrahman (sole developer) |
+| [Use Cases](02-requirements/use-cases.md) | Draft | Abdelrahman (sole developer) |
+| [Requirements Traceability Matrix](02-requirements/traceability-matrix.md) | Living | Abdelrahman (sole developer) |
 
 ## 03 · Architecture
 
 | Document | Status | Owner |
 |---|---|---|
-| [System Architecture](03-architecture/system-architecture.md) | Draft | Tech lead |
-| [Component Architecture](03-architecture/component-architecture.md) | Draft | Tech lead |
-| [Android Platform Constraints](03-architecture/android-platform-constraints.md) | Draft | Tech lead |
+| [System Architecture](03-architecture/system-architecture.md) | Draft | Abdelrahman (sole developer) |
+| [Component Architecture](03-architecture/component-architecture.md) | Draft | Abdelrahman (sole developer) |
+| [Android Platform Constraints](03-architecture/android-platform-constraints.md) | Draft | Abdelrahman (sole developer) |
 
 ## 04 · Security and privacy
 
 | Document | Status | Owner |
 |---|---|---|
-| [Privacy Architecture](04-security-privacy/privacy-architecture.md) | Draft | Privacy & security reviewer |
-| [Security Architecture](04-security-privacy/security-architecture.md) | Draft | Privacy & security reviewer |
-| [Initial Threat Model](04-security-privacy/threat-model.md) | Draft | Privacy & security reviewer |
-| [Permissions Strategy](04-security-privacy/permissions-strategy.md) | Living | Privacy & security reviewer |
-| [Third-Party Dependency Policy and Register](04-security-privacy/third-party-dependencies.md) | Living | Privacy & security reviewer |
+| [Privacy Architecture](04-security-privacy/privacy-architecture.md) | Draft | Abdelrahman (sole developer) |
+| [Security Architecture](04-security-privacy/security-architecture.md) | Draft | Abdelrahman (sole developer) |
+| [Initial Threat Model](04-security-privacy/threat-model.md) | Draft | Abdelrahman (sole developer) |
+| [Permissions Strategy](04-security-privacy/permissions-strategy.md) | Living | Abdelrahman (sole developer) |
+| [Third-Party Dependency Policy and Register](04-security-privacy/third-party-dependencies.md) | Living | Abdelrahman (sole developer) |
 
 ## 05 · Design
 
 | Document | Status | Owner |
 |---|---|---|
-| [Initial UI/UX Specification](05-design/ui-ux-specification.md) | Draft | Project owner |
-| [Design Principles](05-design/design-principles.md) | Draft | Project owner |
+| [Initial UI/UX Specification](05-design/ui-ux-specification.md) | Draft | Abdelrahman (sole developer) |
+| [Design Principles](05-design/design-principles.md) | Draft | Abdelrahman (sole developer) |
 
 ## 06 · Testing
 
 | Document | Status | Owner |
 |---|---|---|
-| [Testing Strategy](06-testing/testing-strategy.md) | Draft | QA owner |
-| [V0.1 Test Plan](06-testing/v0.1-test-plan.md) | Draft | QA owner |
+| [Testing Strategy](06-testing/testing-strategy.md) | Draft | Abdelrahman (sole developer) |
+| [V0.1 Test Plan](06-testing/v0.1-test-plan.md) | Draft | Abdelrahman (sole developer) |
 
 ## 07 · Release and management
 
 | Document | Status | Owner |
 |---|---|---|
-| [Development Roadmap](07-release/roadmap.md) | Baseline | Project owner |
-| [Definition of Done](07-release/definition-of-done.md) | Baseline | Tech lead |
-| [Risk Register](07-release/risk-register.md) | Living | Project owner |
-| [Initial Release Strategy](07-release/release-strategy.md) | Draft | Project owner |
-| [Open Decisions Log](07-release/open-decisions.md) | Living | Project owner |
-| [V0.1 Implementation Plan](07-release/v0.1-implementation-plan.md) | Baseline | Tech lead |
+| [Development Roadmap](07-release/roadmap.md) | Baseline | Abdelrahman (sole developer) |
+| [Definition of Done](07-release/definition-of-done.md) | Baseline | Abdelrahman (sole developer) |
+| [Risk Register](07-release/risk-register.md) | Living | Abdelrahman (sole developer) |
+| [Initial Release Strategy](07-release/release-strategy.md) | Draft | Abdelrahman (sole developer) |
+| [Open Decisions Log](07-release/open-decisions.md) | Living | Abdelrahman (sole developer) |
+| [V0.1 Implementation Plan](07-release/v0.1-implementation-plan.md) | Baseline | Abdelrahman (sole developer) |
+| [V0.1 Release Readiness](07-release/v0.1-release-readiness.md) | Living | Abdelrahman (sole developer) |
 
 ## 08 · Decisions
 
 | Document | Status | Owner |
 |---|---|---|
-| [ADR index](08-decisions/README.md) | Living | Tech lead |
-| [ADR template](08-decisions/adr-template.md) | Baseline | Tech lead |
-| [ADR-0001 Kotlin, Jetpack Compose, and Material 3](08-decisions/0001-kotlin-compose-material3.md) | Accepted | Tech lead |
-| [ADR-0002 Module and architecture strategy](08-decisions/0002-module-and-architecture-strategy.md) | Accepted | Tech lead |
-| [ADR-0003 Hilt for dependency injection](08-decisions/0003-hilt-dependency-injection.md) | Accepted | Tech lead |
-| [ADR-0004 minSdk 29, targetSdk 36, compileSdk 37](08-decisions/0004-minsdk-29-targetsdk-36.md) | Accepted (amended) | Tech lead |
-| [ADR-0005 No third-party analytics or telemetry](08-decisions/0005-no-third-party-analytics-or-telemetry.md) | Accepted | Privacy & security reviewer |
-| [ADR-0006 No INTERNET permission in V0.1](08-decisions/0006-no-internet-permission-in-v0.1.md) | Accepted | Privacy & security reviewer |
-| [ADR-0007 Android backup disabled](08-decisions/0007-android-backup-disabled.md) | Accepted | Privacy & security reviewer |
-| [ADR-0008 Room deferred until persistence is needed](08-decisions/0008-room-deferred-until-persistence.md) | Accepted | Tech lead |
-| [ADR-0009 Local-first privacy architecture](08-decisions/0009-local-first-privacy-architecture.md) | Accepted | Privacy & security reviewer |
-| [ADR-0010 English only through V1.0](08-decisions/0010-english-only-through-v1.md) | Accepted | Project owner |
-| [ADR-0011 Application ID and package namespace](08-decisions/0011-application-id-and-package-namespace.md) | Accepted | Project owner |
+| [ADR index](08-decisions/README.md) | Living | Abdelrahman (sole developer) |
+| [ADR template](08-decisions/adr-template.md) | Baseline | Abdelrahman (sole developer) |
+| [ADR-0001 Kotlin, Jetpack Compose, and Material 3](08-decisions/0001-kotlin-compose-material3.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0002 Module and architecture strategy](08-decisions/0002-module-and-architecture-strategy.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0003 Hilt for dependency injection](08-decisions/0003-hilt-dependency-injection.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0004 minSdk 29, targetSdk 36, compileSdk 37](08-decisions/0004-minsdk-29-targetsdk-36.md) | Accepted (amended) | Abdelrahman (sole developer) |
+| [ADR-0005 No third-party analytics or telemetry](08-decisions/0005-no-third-party-analytics-or-telemetry.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0006 No INTERNET permission in V0.1](08-decisions/0006-no-internet-permission-in-v0.1.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0007 Android backup disabled](08-decisions/0007-android-backup-disabled.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0008 Room deferred until persistence is needed](08-decisions/0008-room-deferred-until-persistence.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0009 Local-first privacy architecture](08-decisions/0009-local-first-privacy-architecture.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0010 English only through V1.0](08-decisions/0010-english-only-through-v1.md) | Accepted | Abdelrahman (sole developer) |
+| [ADR-0011 Application ID and package namespace](08-decisions/0011-application-id-and-package-namespace.md) | Accepted | Abdelrahman (sole developer) |
 
 ## How the documents connect
 
@@ -106,7 +107,7 @@ Assumptions made while writing the initial documents. Each one should be confirm
 | ID | Assumption | Where it matters |
 |---|---|---|
 | AS-01 | NetMeter targets phones and tablets only. Wear OS, TV, Auto, and ChromeOS-specific layouts are out of scope. | Scope, UI/UX |
-| AS-02 | The team is small. One person may hold several of the defined roles. | Stakeholders, DoD |
+| AS-02 | **Confirmed 2026-10-04:** NetMeter has one developer, Abdelrahman (sole developer), who holds every role. No process step requires a second person. | Stakeholders, DoD, release strategy |
 | AS-03 | Distribution is through Google Play only. No other app stores before V1.0. | Release strategy |
 | AS-04 | NetMeter is free for V1.0 unless OD-017 decides otherwise. | Dependencies, scope |
 | AS-05 | Numeric NFR targets marked "proposed" are starting points pending OD-010. | NFRs |

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Tech lead
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-MAINT-006, OD-002, [Roadmap V0.4](../07-release/roadmap.md#v04--traffic-history-and-persistence)
 
 ## Context

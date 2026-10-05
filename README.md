@@ -4,19 +4,102 @@ NetMeter is an Android app for understanding your device's network activity, dat
 
 ## Status
 
-**Documentation phase.** There is no Android code yet. Requirements, architecture, security and privacy design, test strategy, and roadmap are in [docs/](docs/README.md).
+**V0.1 (0.1.0): Android foundation and dashboard skeleton.** The app builds, runs, and shows a dashboard of the planned product areas, a Settings screen, and an About & Privacy screen. **It does not monitor anything yet**, and it has no network permission. See [CHANGELOG.md](CHANGELOG.md), the [Development Roadmap](docs/07-release/roadmap.md), and [V0.1 Release Readiness](docs/07-release/v0.1-release-readiness.md). Requirements, architecture, security and privacy design, and test strategy are in [docs/](docs/README.md).
 
 ## Principles
 
 - **Local-first.** User activity data is processed on the device and is not uploaded.
 - **Evidence over alarm.** Every finding explains its evidence and what that evidence does not prove. A permission is a capability, not proof of misuse.
-- **No hidden monitoring, no tracking SDKs, minimal permissions.** The first version (V0.1) has no network permission at all.
+- **No hidden monitoring, no tracking SDKs, minimal permissions.** V0.1 has no network permission at all.
 
 ## Platform
 
-- Kotlin, Jetpack Compose, Material 3
-- Android 10 (API 29) and later; targets API 36
+- Kotlin, Jetpack Compose, Material 3, Hilt
+- Android 10 (API 29) and later; targets API 36; compiles against API 37
 - English only through V1.0
+
+## Prerequisites
+
+| Tool | Version | Notes |
+|---|---|---|
+| JDK | 21 (Temurin is used locally and in CI) | Runs Gradle. The code is compiled to Java 17 bytecode. |
+| Android SDK | Platform **android-37.0** (API 37) and Build-Tools **36.0.0** | Install both with the Android Studio SDK Manager. Platform-Tools gives you `adb`. |
+| Gradle | none to install | Use the wrapper (`./gradlew`), which downloads Gradle 9.8.0 and checks its SHA-256. |
+| Git | any recent version | |
+
+Gradle finds the SDK through `local.properties` (`sdk.dir=...`, not committed) or the `ANDROID_HOME` environment variable. The commands below set both variables for the current PowerShell session only, without changing machine settings:
+
+```powershell
+$env:JAVA_HOME    = "C:\Users\abodh\.jdks\jdk-21.0.12.1+1"      # your JDK 21 folder
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$adb              = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"   # adb is not on the PATH
+```
+
+## Build and test
+
+All commands run in PowerShell from the repository root.
+
+| Task | Command |
+|---|---|
+| Full build with every check (debug and R8 release builds, Lint, detekt, unit tests, coverage thresholds, manifest, dependency, and module-rule checks). This is what CI runs. | `./gradlew build` |
+| Unit tests only (JVM) | `./gradlew test` |
+| Compile the instrumented tests without a device | `./gradlew assembleAndroidTest` |
+| Install the debug build on a connected phone | `./gradlew :app:installDebug` |
+
+If the Gradle daemon runs out of memory on a small machine, add `"-Dorg.gradle.jvmargs=-Xmx2560m" "-Pkotlin.compiler.execution.strategy=in-process" --max-workers=2` to that one command. Do not change `gradle.properties` for this.
+
+### Device tests on a physical phone
+
+The instrumented tests run on a phone connected over USB with USB debugging on. On Samsung phones, One UI **Auto Blocker must be off** for USB debugging and test installation. Turn on Settings › Developer options › **Stay awake** so the screen stays on while the tests run: if the screen turns off, Compose UI tests fail with "No compose hierarchies found".
+
+```powershell
+& $adb devices                                   # expect one line: <serial>  device
+./gradlew connectedDebugAndroidTest              # every instrumented test in :app, :feature:dashboard, :feature:settings
+# One test class only:
+./gradlew :app:connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.teckflame.netmeter.NoNetworkAccessTest"
+```
+
+Reports: `app/build/reports/androidTests/connected/`, and the same path under each feature module.
+
+### Release smoke test (R8 build)
+
+The release APK is unsigned until release signing is decided (OD-016). For a local smoke test it is signed with the Android debug key **into `%TEMP%`**: anything inside `app/build/outputs` is deleted by the next build. Never commit a keystore or a signed APK.
+
+```powershell
+./gradlew :app:assembleRelease
+$signer = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat"
+& $signer sign --ks "$env:USERPROFILE\.android\debug.keystore" --ks-pass pass:android `
+    --key-pass pass:android --ks-key-alias androiddebugkey --out "$env:TEMP\netmeter-release-smoke.apk" `
+    "app\build\outputs\apk\release\app-release-unsigned.apk"
+
+& $adb install -r "$env:TEMP\netmeter-release-smoke.apk"
+& $adb shell am start -n com.teckflame.netmeter/.MainActivity
+& $adb shell dumpsys package com.teckflame.netmeter | Select-String "versionName|pkgFlags"
+```
+
+**Expected:** `versionName=0.1.0`, and `pkgFlags` does not contain `DEBUGGABLE`. If the install fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (the debug build is installed), run `& $adb uninstall com.teckflame.netmeter` first. The full procedure is in the [V0.1 Test Plan, section 5b](docs/06-testing/v0.1-test-plan.md#5b-tc-v01-019-release-smoke-test-procedure).
+
+## Branch and pull-request workflow
+
+NetMeter has one developer. `main` is always releasable. GitHub Free does not enforce branch rulesets for a private repository, so the rules below are kept by process (see the [Release Strategy](docs/07-release/release-strategy.md#merge-protection-on-main-recorded-2026-10-04) and RISK-019):
+
+1. Never push to `main` directly. A local Git `pre-push` hook on the development machine blocks it. Hooks are not stored in the repository, so re-create the hook on any new clone.
+2. Create a short-lived branch from an up-to-date `main`:
+   ```powershell
+   git switch main
+   git pull
+   git switch -c step-15-docs          # one branch per change
+   ```
+3. Run `./gradlew build` locally and commit. Each commit message names its requirement or test IDs, or says it is a chore or refactor.
+4. Push the branch and open a pull request against `main`:
+   ```powershell
+   git push -u origin step-15-docs
+   ```
+5. Wait until **every** CI job on the pull request is green: Checks, and Instrumented tests (API 36). Self-review the full diff against the [Definition of Done](docs/07-release/definition-of-done.md).
+6. Squash-merge only when CI is green. Never merge a red or still-running pull request. Then delete the branch.
+7. Releases are tagged on a `main` commit whose CI run is green (`v0.1.0`, `v0.2.0`, …).
+
+The weekly CI run (Mondays) and manual runs (GitHub › Actions › CI › **Run workflow**) also test API 29 and 33.
 
 ## Roadmap
 

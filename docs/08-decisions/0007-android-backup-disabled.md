@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-04
-- **Deciders:** Project owner, Privacy & security reviewer
+- **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-PRIVACY-004, PRIV-CTRL-003, TM-001, TC-V01-011
 
 ## Context

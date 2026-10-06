@@ -4,7 +4,7 @@ NetMeter is an Android app for understanding your device's network activity, dat
 
 ## Status
 
-**V0.2 (0.2.0, in release checks): network information.** The dashboard's Network card opens a Network screen that shows the current connection: type, internet access verified by Android, metered, VPN, IP addresses, DNS and Private DNS, link details, and Wi-Fi signal, band, speed, standard, and security type. It updates live while the screen is visible and stops listening when it is not. The Wi-Fi network name is not shown, because Android requires location access for it and NetMeter does not ask for location. NetMeter still has **no internet access** and stores nothing. The other product areas are planned. See [CHANGELOG.md](CHANGELOG.md), the [Development Roadmap](docs/07-release/roadmap.md), and [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md). Requirements, architecture, security and privacy design, and test strategy are in [docs/](docs/README.md).
+**V0.2 (0.2.0): network information.** The dashboard's Network card opens a Network screen that shows the current connection: type, internet access verified by Android, metered, VPN, IP addresses, DNS and Private DNS, link details, and Wi-Fi signal, band, speed, standard, and security type. It updates live while the screen is visible and stops listening when it is not. The Wi-Fi network name is not shown, because Android requires location access for it and NetMeter does not ask for location. NetMeter still has **no internet access** and stores nothing. The other product areas are planned. See [CHANGELOG.md](CHANGELOG.md), the [Development Roadmap](docs/07-release/roadmap.md), and [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md). Requirements, architecture, security and privacy design, and test strategy are in [docs/](docs/README.md).
 
 ## Principles
 
@@ -85,7 +85,7 @@ $signer = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat"
 & $adb shell dumpsys package com.teckflame.netmeter | Select-String "versionName|pkgFlags"
 ```
 
-**Expected:** `versionName=0.1.0`, and `pkgFlags` does not contain `DEBUGGABLE`. If the install fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (the debug build is installed), run `& $adb uninstall com.teckflame.netmeter` first. The full procedure is in the [V0.1 Test Plan, section 5b](docs/06-testing/v0.1-test-plan.md#5b-tc-v01-019-release-smoke-test-procedure).
+**Expected:** `versionName` as set in `app/build.gradle.kts` (`0.2.0` for V0.2), and `pkgFlags` does not contain `DEBUGGABLE`. If the install fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (the debug build is installed), run `& $adb uninstall com.teckflame.netmeter` first. The full procedure is in the [V0.1 Test Plan, section 5b](docs/06-testing/v0.1-test-plan.md#5b-tc-v01-019-release-smoke-test-procedure).
 
 ## Branch and pull-request workflow
 

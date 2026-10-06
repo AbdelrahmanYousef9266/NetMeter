@@ -90,7 +90,45 @@ jobs:
       # start-up on the GitHub runner (weekly run 2026-10-04, KVM usable, no OOM), while google_apis boots on
       # the same runner, so API 33 uses the known-good image.
       EMULATOR_TARGET: ${{ matrix.api-level == 36 && 'aosp_atd' || 'google_apis' }}
+      # Emulator data partition in MiB, written into the AVD's config.ini before launch (see the emulator step).
+      # Far more than the app and test APKs need. The emulator needs 1.2 times this much free disk to create it.
+      EMULATOR_DATA_PARTITION_MB: 4096
+      # Free space on / needed before the emulator step, which still downloads and unpacks the system image and
+      # creates the data partition (about 4.9 GB for 4096 MiB). An estimate with margin, not a measured figure.
+      MIN_FREE_DISK_GB: 10
     steps:
+      # The runner's root disk shrinks as the runner image grows (incident 2026-10-06: 7.2 GB and 2.2 GB free,
+      # and the emulator could not create its data partition; RISK-024). Remove large preinstalled toolchains
+      # that this job never uses. Kept: the Android SDK (platforms, build-tools, emulator, system images,
+      # cmdline-tools), the JDK from setup-java, Gradle caches, and Python 3 (used by the KVM check).
+      #   /usr/share/dotnet              .NET SDKs: no .NET in this repository.
+      #   /opt/ghc, /usr/local/.ghcup    Haskell (GHC, ghcup): not used.
+      #   /usr/share/swift               Swift toolchain: not used.
+      #   $ANDROID_HOME/ndk, ndk-bundle  Android NDK: no native code, no ndkVersion or externalNativeBuild; the
+      #                                  build passes on a machine without any NDK. A dependency's prebuilt .so
+      #                                  (androidx.graphics.path) is then packaged unstripped, as locally.
+      #   /opt/hostedtoolcache/CodeQL    CodeQL bundle: no code scanning in this workflow.
+      #   Docker images                  No container steps. Recent runner images cache few or none.
+      # A path that is missing on a future image is reported and skipped. Free space is printed per path.
+      - name: Free disk space on the runner
+        run: |
+          avail_mb() { df --output=avail -BM / | tail -n 1 | tr -dc '0-9'; }
+          echo "Before:"; df -h /
+          for path in /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+                      "$ANDROID_HOME/ndk" "$ANDROID_HOME/ndk-bundle" /opt/hostedtoolcache/CodeQL; do
+            if [ -e "$path" ] || [ -L "$path" ]; then
+              before=$(avail_mb)
+              sudo rm -rf "$path"
+              echo "Removed $path: $(( $(avail_mb) - before )) MB freed"
+            else
+              echo "Not present: $path"
+            fi
+          done
+          before=$(avail_mb)
+          docker image prune -af > /dev/null || true
+          echo "Removed Docker images: $(( $(avail_mb) - before )) MB freed"
+          echo "After:"; df -h /
+
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -144,6 +182,18 @@ jobs:
       - name: Build app and test APKs
         run: ./gradlew assembleDebug assembleDebugAndroidTest --stacktrace
 
+      # Fail fast with the real reason. Without enough disk the emulator cannot create its data partition and
+      # exits, and the action only reports "Timeout waiting for emulator to boot" (incident 2026-10-06).
+      - name: Check free disk space for the emulator
+        run: |
+          df -h /
+          avail_gb=$(df --output=avail -BG / | tail -n 1 | tr -dc '0-9')
+          if [ "$avail_gb" -lt "$MIN_FREE_DISK_GB" ]; then
+            echo "::error title=Not enough disk for the emulator::$avail_gb GB free on /, need at least $MIN_FREE_DISK_GB GB (system image download and unpack, plus the $EMULATOR_DATA_PARTITION_MB MiB data partition at 1.2 times its size). The runner image likely grew; extend the 'Free disk space on the runner' step (RISK-024)."
+            exit 1
+          fi
+          echo "$avail_gb GB free on / (need $MIN_FREE_DISK_GB GB)"
+
       - name: Run instrumented tests on the emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -155,10 +205,19 @@ jobs:
           # so the emulator and Gradle together stay well below 8 GB.
           cores: 2
           ram-size: 3072M
-          # Data partition: far more than the app and test APKs need. The action appends this as a second
-          # disk.dataPartition.size line after the profile default that avdmanager writes; the diagnostics step
-          # prints both lines and the value the emulator actually used (hardware-qemu.ini).
-          disk-size: 4096M
+          # Data partition: no disk-size input. The action appends disk-size as a second disk.dataPartition.size
+          # line after the profile default (6 GiB), and the emulator used the first one (incident 2026-10-06).
+          # pre-emulator-launch-script is the action's documented hook "to run after creating the AVD and before
+          # launching the emulator" (action.yml, v2.38.0). Each line runs on its own with sh -c, so no line
+          # depends on a shell variable from another line. It replaces every disk.dataPartition.size line with
+          # one value (bytes, the format avdmanager writes), prints it, and checks free disk again now that the
+          # system image is installed: 1.2 times the partition (the emulator's own requirement) plus 1 GB.
+          pre-emulator-launch-script: |
+            sed -i '/^disk\.dataPartition\.size[[:space:]]*=/d' "$ANDROID_AVD_HOME/test.avd/config.ini"
+            echo "disk.dataPartition.size=$((EMULATOR_DATA_PARTITION_MB * 1024 * 1024))" >> "$ANDROID_AVD_HOME/test.avd/config.ini"
+            echo "AVD data partition setting:" && grep -E '^disk\.dataPartition\.size' "$ANDROID_AVD_HOME/test.avd/config.ini"
+            df -h /
+            avail=$(df --output=avail -BM / | tail -n 1 | tr -dc '0-9'); need=$((EMULATOR_DATA_PARTITION_MB * 12 / 10 + 1024)); if [ "$avail" -lt "$need" ]; then echo "::error title=Not enough disk for the emulator::$avail MB free on /, the data partition needs $need MB"; exit 1; fi; echo "$avail MB free on / (need $need MB)"
           # Default 600 s. A cold boot of a fresh AVD on 2 vCPUs can take several minutes; 900 s leaves margin
           # without hiding a real hang (the job timeout is 60 minutes).
           emulator-boot-timeout: 900
@@ -201,7 +260,7 @@ jobs:
           sudo dmesg 2>/dev/null | grep -iE 'kvm|out of memory|oom-kill|killed process' | tail -n 50 || true
           section "AVD configuration"
           cat "$ANDROID_AVD_HOME/test.avd/config.ini" 2>/dev/null || echo "(no AVD at $ANDROID_AVD_HOME/test.avd)"
-          section "Settings the emulator actually used (hardware-qemu.ini; only written if the emulator started)"
+          section "Settings the emulator actually used (hardware-qemu.ini; only written if the emulator started; expected disk.dataPartition.size = $((EMULATOR_DATA_PARTITION_MB * 1024 * 1024)))"
           grep -E '^(disk\.dataPartition\.size|hw\.ramSize|hw\.cpu\.ncore)' "$ANDROID_AVD_HOME/test.avd/hardware-qemu.ini" 2>/dev/null || echo "(no hardware-qemu.ini)"
           section "Installed system images for API ${{ matrix.api-level }}"
           ls "$ANDROID_HOME/system-images/android-${{ matrix.api-level }}/" 2>/dev/null || echo "(none)"

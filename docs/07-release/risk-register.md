@@ -1,6 +1,6 @@
 # Risk Register
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 Likelihood (L) and Impact (I) are rated 1 (low) to 3 (high). Score = L × I. Review at every version exit.
 
@@ -29,3 +29,4 @@ Likelihood (L) and Impact (I) are rated 1 (low) to 3 (high). Score = L × I. Rev
 | RISK-021 | A location prompt in a network app reduces trust or grant rates. | Product / trust | 1 | 2 | 2 | V0.2 requests no location (OD-019, ADR-0012). Re-assess at V0.6 if BSSID is needed. | Abdelrahman (sole developer) | V0.6 | Mitigated for V0.2 |
 | RISK-022 | When a VPN is the default network, Wi-Fi details may be unavailable through the default-network callback, or differ by Android version. | Technical | 2 | 2 | 4 | A separate callback for the Wi-Fi transport (API 31+), `getConnectionInfo` on API 29–30, an explicit "not available" state (FR-NET-007), and a VPN case in the phone probe. | Abdelrahman (sole developer) | V0.2 | Open |
 | RISK-023 | Emulator transition tests (Wi-Fi, airplane mode toggled by shell commands) are flaky or slow in CI. | Quality / cost | 2 | 1 | 2 | Emulator-only annotation, one retry, and kept out of the pull-request-blocking path if flaky. Commands verified on the API 29/33/36 images first. | Abdelrahman (sole developer) | V0.2 | Open |
+| RISK-024 | GitHub runner image updates shrink the free disk on the runner, so the CI emulator cannot create its data partition and the job fails as a boot timeout (happened 2026-10-06: 7.2 GB and 2.2 GB free on API 29 and 33). | CI / infrastructure | 3 | 2 | 6 | The instrumented job removes unused preinstalled toolchains and prints the space freed per path, sets a 4096 MiB data partition before launch, and fails with "Not enough disk for the emulator" before the emulator starts. If the check fails: extend the cleanup list (after confirming the build does not need the path), or lower the partition size. Revisit if API 36 also runs short. | Abdelrahman (sole developer) | V0.2+ | Open |

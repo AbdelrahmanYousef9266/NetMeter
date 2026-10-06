@@ -46,6 +46,7 @@ dependencies {
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:network"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:traffic"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)

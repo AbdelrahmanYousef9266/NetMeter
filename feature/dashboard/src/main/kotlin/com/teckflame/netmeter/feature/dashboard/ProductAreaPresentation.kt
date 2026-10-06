@@ -63,11 +63,14 @@ internal fun interface StringResolver {
  * "Traffic. Live data rates and per-app data usage. Planned for version 0.3." or, for an available area with a
  * summary, "Network. Connection type, IP and DNS details, and Wi-Fi signal. Wi-Fi. Internet access verified."
  * Area descriptions already end with a period, so the format strings do not add one after them.
- * [summaryParts] are already resolved and have no trailing period.
+ * [summaryParts] are already resolved and have no trailing period. [spokenSummary], when given, replaces them for
+ * TalkBack and carries its own punctuation, for example the Traffic card's "Download 1.2 megabytes per second,
+ * upload 80 kilobytes per second." (UI-SCR-001 V0.3).
  */
 internal fun ProductArea.accessibilityDescription(
     strings: StringResolver,
     summaryParts: List<String> = emptyList(),
+    spokenSummary: String? = null,
 ): String {
     val presentation = id.presentation()
     val name = strings.get(presentation.name)
@@ -82,7 +85,7 @@ internal fun ProductArea.accessibilityDescription(
 
         Availability.Available -> (
             listOf(strings.get(R.string.feature_dashboard_card_available_a11y, name, description)) +
-                summaryParts.map { "$it." }
+                (spokenSummary?.let(::listOf) ?: summaryParts.map { "$it." })
             ).joinToString(" ")
     }
 }

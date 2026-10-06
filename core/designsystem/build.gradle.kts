@@ -20,4 +20,7 @@ dependencies {
 
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // JVM tests of the data formats (DataFormatTest).
+    testImplementation(libs.junit)
 }

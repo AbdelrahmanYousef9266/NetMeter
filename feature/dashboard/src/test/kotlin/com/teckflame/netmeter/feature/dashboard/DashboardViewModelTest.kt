@@ -9,11 +9,14 @@ import com.teckflame.netmeter.core.domain.model.network.Transport
 import com.teckflame.netmeter.core.domain.result.DomainError
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
+import com.teckflame.netmeter.core.domain.usecase.ObserveLiveTrafficUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.network.NetworkTestData
 import com.teckflame.netmeter.core.testing.repository.FakeDashboardRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkRepository
+import com.teckflame.netmeter.core.testing.repository.FakeTrafficRepository
+import com.teckflame.netmeter.core.testing.traffic.TrafficTestData
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -25,9 +28,11 @@ class DashboardViewModelTest {
 
     private val repository = FakeDashboardRepository()
     private val networkRepository = FakeNetworkRepository()
+    private val trafficRepository = FakeTrafficRepository()
     private val viewModel = DashboardViewModel(
         GetDashboardModulesUseCase(repository),
         ObserveNetworkStatusUseCase(networkRepository),
+        ObserveLiveTrafficUseCase(trafficRepository),
     )
 
     private val productAreas = ProductAreaId.entries.map { id ->
@@ -108,5 +113,26 @@ class DashboardViewModelTest {
     @Test
     fun initialValueIsLoadingBeforeAnyCollector() {
         assertEquals(DashboardUiState.Loading, viewModel.uiState.value)
+    }
+
+    /** TC-V03-008 (FR-DASH-006): the Traffic card summary follows the live rate. */
+    @Test
+    fun trafficSummaryFollowsTheLiveRate() = runTest {
+        viewModel.uiState.test {
+            assertEquals(DashboardUiState.Loading, awaitItem())
+            repository.emit(DomainResult.Success(productAreas))
+            assertEquals(null, (awaitItem() as DashboardUiState.Content).trafficSummary)
+
+            trafficRepository.send(TrafficTestData.counters(atMillis = 0, totalDown = 0, totalUp = 0))
+            assertEquals(TrafficCardSummary.Measuring, (awaitItem() as DashboardUiState.Content).trafficSummary)
+
+            trafficRepository.send(
+                TrafficTestData.counters(atMillis = 2_000, totalDown = 2_400_000, totalUp = 160_000),
+            )
+            assertEquals(
+                TrafficCardSummary.Live(downloadBytesPerSecond = 1_200_000.0, uploadBytesPerSecond = 80_000.0),
+                (awaitItem() as DashboardUiState.Content).trafficSummary,
+            )
+        }
     }
 }

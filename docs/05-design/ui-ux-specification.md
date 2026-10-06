@@ -36,7 +36,7 @@ Layout, top to bottom:
 1. **Top app bar.** Title "NetMeter". Trailing action: Settings icon, content description "Settings".
 2. **Privacy banner.** Tonal surface card with a lock icon.
    - Title: "All data stays on this device"
-   - Body: "NetMeter reads your current network details to show them to you. It stores nothing and has no internet access." *(V0.2; V0.1 read "This version of NetMeter has no network access and collects nothing.")*
+   - Body: "NetMeter reads your network details and data usage to show them to you. It stores nothing and has no internet access." *(V0.3; V0.2 read "NetMeter reads your current network details to show them to you. It stores nothing and has no internet access."; V0.1 read "This version of NetMeter has no network access and collects nothing.")*
 3. **Section header:** "Product areas"
 4. **Product area cards**, one per area, in this order:
 
@@ -78,7 +78,7 @@ Content, top to bottom:
 1. App identity, without a section heading: "NetMeter" as the title, followed by "Version {versionName} ({versionCode})". *(Approved 2026-10-04: no "App" heading.)*
 2. **Privacy** (section heading "Privacy").
    - "NetMeter is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else."
-   - "This version: NetMeter reads your network connection details only while you view them. It stores nothing and has no internet access." *(V0.2; V0.1 read "This version: NetMeter collects nothing and has no network access.")*
+   - "This version: NetMeter reads network details and data usage only while you view them. With Usage Access, it also reads how much data each app used, as recorded by Android. It does not read which apps you open or when. It stores nothing and has no internet access." *(V0.3; V0.2 read "This version: NetMeter reads your network connection details only while you view them. It stores nothing and has no internet access."; V0.1 read "This version: NetMeter collects nothing and has no network access.")*
    - "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup."
 3. **Open-source licenses** (section heading "Open-source licenses"). A list of bundled libraries with name, license name, and an expandable license text. Built from a hand-maintained resource. Includes Material Symbols (Apache-2.0).
 
@@ -207,6 +207,8 @@ Top app bar "Traffic" with Up. Scrollable content. Each row is one TalkBack item
 | Not provided | "This device doesn't provide traffic counters." The per-app section is still shown. |
 | Error | "Couldn't read traffic counters." and a "Try again" button. |
 
+Rows whose value Android does not provide (for example no mobile counters) show "Not provided by this device", as on the Network screen. While measuring, all four rate rows show "Measuring…". TalkBack reads each row as one item, "label, value" with units in words, for example "Download, 1.2 megabytes per second" and "Mobile data, download 0.4 kilobytes per second, upload 0.1 kilobytes per second". *(Added 2026-10-06 during implementation.)*
+
 ### UI-SCR-021 App usage
 
 **Requirements:** FR-TRAFFIC-003, -004, -009. **Component:** CMP-FEAT-TRAFFIC.
@@ -232,6 +234,8 @@ Top app bar "App usage" with Up and a "Refresh" action (icon button, content des
 
 No warning colour, badge, or judgement for high usage: usage is a fact, not a finding.
 
+Implementation notes (2026-10-06): category rows combine every UID of that category and keep the singular label of this table; the header is read as "Whole device: Wi-Fi 1.28 gigabytes, mobile data 245 megabytes."; a row is read as "Browser, 312 megabytes. Wi-Fi 280 megabytes, mobile data 32 megabytes. Foreground 290 megabytes, background 22 megabytes."; "Try again" in the error state runs the same query as Refresh.
+
 ### UI-SCR-011 Permission rationale: Usage Access
 
 **Requirements:** FR-APP-006, FR-TRAFFIC-005, NFR-PERM-003. **Component:** reusable rationale screen (starts in `:feature:traffic`). Full screen (OD-030), top app bar with Up. Scrollable.
@@ -242,8 +246,8 @@ No warning colour, badge, or judgement for high usage: usage is a fact, not a fi
 - **"What is stored"**: "Nothing. NetMeter shows the numbers and keeps nothing."
 - **"Where it goes"**: "Nowhere. NetMeter has no internet access."
 - **"How to turn it off"**: "Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without it, with live rates for the whole device."
-- **"If Android says this setting is restricted"**: "Android may restrict this setting for apps installed outside an app store. Open NetMeter's App info, tap ⋮ (More), then Allow restricted settings, and try again." Text button "Open App info". *(Kept or removed after probe P0, RISK-026.)*
-- Buttons **"Continue"** and **"Not now"**: same style (`OutlinedButton`), same width, side by side; stacked full-width at large font scale; each at least 48 dp tall. "Continue" opens Android's Usage Access setting for NetMeter (falling back to the Usage Access list, then App info). "Not now" closes the screen; NetMeter does not ask again by itself.
+- **"If Android says this setting is restricted"**: "Android may restrict this setting for apps installed outside an app store. Open NetMeter's App info, tap ⋮ (More), then Allow restricted settings, and try again." Text button "Open App info". *(Kept after probe P0: USB installs were not blocked on Android 16 / One UI 8, but APKs installed from a downloaded file can be (CDD 9.8, RISK-026).)*
+- Buttons **"Continue"** and **"Not now"**: same style (`OutlinedButton`), same width, side by side ("Not now" first); stacked full-width from font scale 1.5; each at least 48 dp tall. "Continue" opens Android's Usage Access setting for NetMeter (falling back to the Usage Access list, then App info). "Not now" closes the screen; NetMeter does not ask again by itself.
 
 When the user returns from Settings, NetMeter checks Usage Access again and shows UI-SCR-021 if it was granted.
 

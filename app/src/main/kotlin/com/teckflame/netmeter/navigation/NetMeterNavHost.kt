@@ -12,10 +12,13 @@ import com.teckflame.netmeter.feature.settings.navigation.aboutPrivacyScreen
 import com.teckflame.netmeter.feature.settings.navigation.navigateToAboutPrivacy
 import com.teckflame.netmeter.feature.settings.navigation.navigateToSettings
 import com.teckflame.netmeter.feature.settings.navigation.settingsScreen
+import com.teckflame.netmeter.feature.traffic.navigation.navigateToTraffic
+import com.teckflame.netmeter.feature.traffic.navigation.trafficScreens
 
 /**
  * App navigation graph (UI/UX Specification, navigation graph):
- * Dashboard → Network (V0.2), and Dashboard → Settings → About & Privacy. System and predictive back return to
+ * Dashboard → Network (V0.2), Dashboard → Traffic → App usage / Usage Access rationale (V0.3), and
+ * Dashboard → Settings → About & Privacy. System and predictive back return to
  * the previous screen.
  * Features never navigate to each other directly; `:app` connects them here.
  */
@@ -30,8 +33,10 @@ fun NetMeterNavHost(versionName: String, versionCode: Long, modifier: Modifier =
         dashboardScreen(
             onOpenSettings = navController::navigateToSettings,
             onOpenNetwork = navController::navigateToNetwork,
+            onOpenTraffic = navController::navigateToTraffic,
         )
         networkScreen(onNavigateUp = navController::navigateUp)
+        trafficScreens(navController)
         settingsScreen(
             onNavigateUp = navController::navigateUp,
             onOpenAboutPrivacy = navController::navigateToAboutPrivacy,

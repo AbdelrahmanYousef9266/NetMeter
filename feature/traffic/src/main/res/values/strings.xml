@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  UI-SCR-020 Traffic, UI-SCR-021 App usage, UI-SCR-011 Usage Access rationale.
+  Copy must match docs/05-design/ui-ux-specification.md section 3b exactly. No scores, no "safe", "secure", or
+  "protected", no judgement of usage.
+-->
+<resources>
+    <!-- UI-SCR-020 Traffic -->
+    <string name="feature_traffic_title">Traffic</string>
+    <string name="feature_traffic_section_now">Now</string>
+    <string name="feature_traffic_label_download">Download</string>
+    <string name="feature_traffic_label_upload">Upload</string>
+    <string name="feature_traffic_label_mobile">Mobile data</string>
+    <string name="feature_traffic_label_other_networks">Other networks (Wi-Fi, Ethernet, VPN)</string>
+    <!-- %1$s download rate, %2$s upload rate, for example "↓ 0.4 kB/s · ↑ 0.1 kB/s". -->
+    <string name="feature_traffic_rate_pair">↓ %1$s · ↑ %2$s</string>
+    <!-- What TalkBack reads for the pair above. %1$s and %2$s are spoken rates. -->
+    <string name="feature_traffic_rate_pair_spoken">download %1$s, upload %2$s</string>
+    <string name="feature_traffic_measuring">Measuring…</string>
+    <!-- A value Android does not provide on this device (same wording as the Network screen). -->
+    <string name="feature_traffic_not_provided_value">Not provided by this device</string>
+    <string name="feature_traffic_live_explanation">Live rates are for the whole device. Android doesn\'t let apps see other apps\' live traffic.</string>
+    <string name="feature_traffic_vpn_note">A VPN is active. Android may count VPN traffic twice in these totals.</string>
+    <string name="feature_traffic_section_session">Since you opened this screen</string>
+    <string name="feature_traffic_label_downloaded">Downloaded</string>
+    <string name="feature_traffic_label_uploaded">Uploaded</string>
+    <string name="feature_traffic_section_per_app">Per-app data usage</string>
+    <string name="feature_traffic_app_usage">App usage</string>
+    <string name="feature_traffic_app_usage_supporting">Today and the last 24 hours, by app</string>
+    <string name="feature_traffic_needs_usage_access">Per-app data usage needs Usage Access.</string>
+    <string name="feature_traffic_set_up">Set up</string>
+    <string name="feature_traffic_not_provided">This device doesn\'t provide traffic counters.</string>
+    <string name="feature_traffic_error_message">Couldn\'t read traffic counters.</string>
+    <string name="feature_traffic_try_again">Try again</string>
+
+    <!-- UI-SCR-021 App usage -->
+    <string name="feature_traffic_app_usage_title">App usage</string>
+    <string name="feature_traffic_refresh">Refresh</string>
+    <string name="feature_traffic_loading">Loading</string>
+    <string name="feature_traffic_range_today">Today</string>
+    <string name="feature_traffic_range_last_24_hours">Last 24 hours</string>
+    <!-- %1$s Wi-Fi usage, %2$s mobile usage, for example "1.28 GB" and "245 MB". -->
+    <string name="feature_traffic_whole_device">Whole device: Wi-Fi %1$s · Mobile data %2$s</string>
+    <string name="feature_traffic_whole_device_spoken">Whole device: Wi-Fi %1$s, mobile data %2$s.</string>
+    <string name="feature_traffic_whole_device_supporting">Includes other users and profiles.</string>
+    <string name="feature_traffic_row_networks">Wi-Fi %1$s · Mobile data %2$s</string>
+    <string name="feature_traffic_row_states">Foreground %1$s · Background %2$s</string>
+    <!-- TalkBack reads a row as one item. %1$s name, %2$s total, %3$s Wi-Fi, %4$s mobile, %5$s foreground,
+         %6$s background; all values spoken. -->
+    <string name="feature_traffic_row_spoken">%1$s, %2$s. Wi-Fi %3$s, mobile data %4$s. Foreground %5$s, background %6$s.</string>
+    <string name="feature_traffic_identity_system_component">System component</string>
+    <string name="feature_traffic_identity_removed_app">Removed app</string>
+    <string name="feature_traffic_identity_tethering">Hotspot / tethering</string>
+    <string name="feature_traffic_identity_not_visible">Other app (not visible to NetMeter)</string>
+    <string name="feature_traffic_app_usage_footer">Android records per-app usage in 2-hour periods, so recent values are estimates. Apps in a work profile or Secure Folder aren\'t included. NetMeter names apps that have an icon in your app list; others are grouped under a label.</string>
+    <string name="feature_traffic_app_usage_empty">No data usage recorded for this period.</string>
+    <string name="feature_traffic_app_usage_error">Couldn\'t read data usage.</string>
+
+    <!-- UI-SCR-011 Usage Access rationale (FR-APP-006, FR-TRAFFIC-005, ADR-0013) -->
+    <string name="feature_traffic_rationale_title">Allow Usage Access?</string>
+    <string name="feature_traffic_rationale_will_read_heading">What NetMeter will read</string>
+    <string name="feature_traffic_rationale_will_read">How much data each app used on Wi-Fi and mobile data, as recorded by Android.</string>
+    <string name="feature_traffic_rationale_wont_read_heading">What NetMeter won\'t read</string>
+    <!-- Enforced by the CI check verifyNoUsageEventsApi (PRIV-CTRL-012). -->
+    <string name="feature_traffic_rationale_wont_read">NetMeter reads only network data usage. It does not read which apps you open or when.</string>
+    <string name="feature_traffic_rationale_stored_heading">What is stored</string>
+    <string name="feature_traffic_rationale_stored">Nothing. NetMeter shows the numbers and keeps nothing.</string>
+    <string name="feature_traffic_rationale_goes_heading">Where it goes</string>
+    <string name="feature_traffic_rationale_goes">Nowhere. NetMeter has no internet access.</string>
+    <string name="feature_traffic_rationale_turn_off_heading">How to turn it off</string>
+    <string name="feature_traffic_rationale_turn_off">Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without it, with live rates for the whole device.</string>
+    <string name="feature_traffic_rationale_restricted_heading">If Android says this setting is restricted</string>
+    <string name="feature_traffic_rationale_restricted">Android may restrict this setting for apps installed outside an app store. Open NetMeter\'s App info, tap ⋮ (More), then Allow restricted settings, and try again.</string>
+    <string name="feature_traffic_rationale_open_app_info">Open App info</string>
+    <string name="feature_traffic_rationale_continue">Continue</string>
+    <string name="feature_traffic_rationale_not_now">Not now</string>
+</resources>

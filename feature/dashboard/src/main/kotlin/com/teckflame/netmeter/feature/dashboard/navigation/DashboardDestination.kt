@@ -10,8 +10,8 @@ import kotlinx.serialization.Serializable
 data object DashboardDestination
 
 /** Registers the dashboard. Navigation to other features is passed in as callbacks from `:app`. */
-fun NavGraphBuilder.dashboardScreen(onOpenSettings: () -> Unit, onOpenNetwork: () -> Unit) {
+fun NavGraphBuilder.dashboardScreen(onOpenSettings: () -> Unit, onOpenNetwork: () -> Unit, onOpenTraffic: () -> Unit) {
     composable<DashboardDestination> {
-        DashboardRoute(onOpenSettings = onOpenSettings, onOpenNetwork = onOpenNetwork)
+        DashboardRoute(onOpenSettings = onOpenSettings, onOpenNetwork = onOpenNetwork, onOpenTraffic = onOpenTraffic)
     }
 }

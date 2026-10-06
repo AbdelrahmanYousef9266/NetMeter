@@ -41,20 +41,26 @@ import com.teckflame.netmeter.feature.dashboard.presentation
  * clickable; an available card opens its screen through [onClick]. TalkBack reads the card as a single item.
  *
  * @param summaryParts the resolved summary, for example ["Wi-Fi", "Internet access verified"]; empty for none.
+ * @param spokenSummary what TalkBack reads instead of [summaryParts], when it differs (units in words).
  */
 @Composable
 internal fun ProductAreaCard(
     productArea: ProductArea,
     modifier: Modifier = Modifier,
     summaryParts: List<String> = emptyList(),
+    spokenSummary: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val presentation = productArea.id.presentation()
     val name = stringResource(presentation.name)
     val description = stringResource(presentation.description)
     val resources = LocalResources.current
-    val accessibilityDescription = remember(productArea, summaryParts, resources) {
-        productArea.accessibilityDescription({ id, args -> resources.getString(id, *args) }, summaryParts)
+    val accessibilityDescription = remember(productArea, summaryParts, spokenSummary, resources) {
+        productArea.accessibilityDescription(
+            strings = { id, args -> resources.getString(id, *args) },
+            summaryParts = summaryParts,
+            spokenSummary = spokenSummary,
+        )
     }
     val cardModifier = modifier
         .fillMaxWidth()

@@ -36,4 +36,10 @@ object NetMeterIcons {
     @DrawableRes val ExpandMore: Int = R.drawable.core_designsystem_ic_expand_more
 
     @DrawableRes val ExpandLess: Int = R.drawable.core_designsystem_ic_expand_less
+
+    // Traffic (UI-SCR-020, UI-SCR-021)
+    @DrawableRes val Refresh: Int = R.drawable.core_designsystem_ic_refresh
+
+    /** Generic app icon for App usage rows NetMeter cannot name (same drawable as the App Security card). */
+    @DrawableRes val App: Int = R.drawable.core_designsystem_ic_apps
 }

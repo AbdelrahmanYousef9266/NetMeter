@@ -8,10 +8,14 @@ sealed interface DashboardUiState {
 
     /**
      * [productAreas] are in display order and carry product metadata only. [networkSummary] is the Network card's
-     * summary from real network data (FR-DASH-005); `null` until the first network status arrives.
+     * summary from real network data (FR-DASH-005); `null` until the first network status arrives. [trafficSummary]
+     * is the Traffic card's live rate (FR-DASH-006); `null` until sampling starts or if it cannot be read.
      */
-    data class Content(val productAreas: List<ProductArea>, val networkSummary: NetworkCardSummary? = null) :
-        DashboardUiState
+    data class Content(
+        val productAreas: List<ProductArea>,
+        val networkSummary: NetworkCardSummary? = null,
+        val trafficSummary: TrafficCardSummary? = null,
+    ) : DashboardUiState
 
     data object Error : DashboardUiState
 }

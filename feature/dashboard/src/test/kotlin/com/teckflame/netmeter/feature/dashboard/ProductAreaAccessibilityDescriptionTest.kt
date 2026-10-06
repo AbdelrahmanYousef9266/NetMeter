@@ -66,6 +66,22 @@ class ProductAreaAccessibilityDescriptionTest {
         )
     }
 
+    /** TC-V03-008 (UI-SCR-001 V0.3): the Traffic card reads its rate in words, as given, instead of the parts. */
+    @Test
+    fun spokenSummaryReplacesTheVisibleParts() {
+        val traffic = ProductArea(ProductAreaId.TRAFFIC, Availability.Available)
+
+        assertEquals(
+            "Traffic. Live data rates and per-app data usage. " +
+                "Download 1.2 megabytes per second, upload 80 kilobytes per second.",
+            traffic.accessibilityDescription(
+                strings,
+                summaryParts = listOf("↓ 1.2 MB/s", "↑ 80 kB/s"),
+                spokenSummary = "Download 1.2 megabytes per second, upload 80 kilobytes per second.",
+            ),
+        )
+    }
+
     /** TC-V02-008: the Network card summary is read as sentences after the description, without "..". */
     @Test
     fun availableDescriptionEndsWithTheSummary() {

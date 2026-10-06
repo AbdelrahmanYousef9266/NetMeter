@@ -2,11 +2,11 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-10-06
 
 V0.2 shows the device's current network information. It reads network state only while a screen that shows it is visible, stores nothing, and still has no internet access.
 
-The date is set when `v0.2.0` is tagged. Release readiness: [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md).
+Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 29, 33, and 36, including network transition tests on API 29 and 33. Evidence: [V0.2 Test Plan](docs/06-testing/v0.2-test-plan.md#7-execution-log), [Traceability Matrix](docs/02-requirements/traceability-matrix.md#v02), and [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md).
 
 ### Added
 
@@ -15,23 +15,26 @@ The date is set when `v0.2.0` is tagged. Release readiness: [V0.2 Release Readin
 - When a VPN is active, the screen says so and labels the addresses as the VPN connection's.
 - **Dashboard:** the Network card is available and opens the Network screen. It shows a one-line summary from real data, for example "Wi-Fi · Internet access verified" or "Airplane mode". The other product areas stay planned.
 - Live updates while the screen is visible. The dashboard and the Network screen share one set of network callbacks, which Android releases 5 seconds after the last of them stops being visible.
-- Tests: domain, mapping, presentation, and ViewModel tests on the JVM; screen, touch-target, navigation, and lifecycle tests on the device; a platform probe; and emulator-only network transition tests in CI.
+- Tests: domain, mapping, presentation, and ViewModel tests on the JVM; screen, touch-target, navigation, and lifecycle tests on the device; a platform probe; and emulator-only network transition tests (Wi-Fi, mobile data, airplane mode) that run in CI on scheduled and manual runs and are always skipped on a physical phone.
+- CI: the instrumented job frees runner disk space, sets the emulator data partition to 4 GB, and fails with a clear message when the runner is short of disk (RISK-024).
 
 ### Security & Privacy
 
 - Two normal (install-time) permissions, `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE`, documented in [ADR-0012](docs/08-decisions/0012-v0.2-network-permissions.md) and added to the CI allowlist. No runtime permission is requested.
 - **No location permission.** The Wi-Fi network name (SSID) and access-point ID (BSSID) are not shown, because Android requires location access for them. The screen explains this and opens Android's Wi-Fi settings instead. Location and `NEARBY_WIFI_DEVICES` stay forbidden in CI.
-- INTERNET stays forbidden. No new dependencies: the release classpath is unchanged from 0.1.0.
+- INTERNET stays forbidden. CI still rejects it with the new allowlist: a throwaway pull request that added INTERNET failed the checks ([#6](https://github.com/AbdelrahmanYousef9266/NetMeter/pull/6), closed without merging). No new dependencies: the release classpath is unchanged from 0.1.0.
 - Network values are shown only. They are not stored, not logged by the app, and never leave the device.
 - The dashboard banner and About & Privacy now say that NetMeter reads network details only while you view them.
 
 ### Known limitations
 
 - **No Wi-Fi network name.** Revisited in V0.6 (Wi-Fi and LAN security), where the access-point ID has a security purpose.
-- **VPN behaviour is untested on a real VPN** (RISK-022). The VPN case is covered with simulated network states only.
+- **The pre-release build reports version 0.1.0 (100).** The version bump was not merged before the `v0.2.0` tag (OD-031, recorded in [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md#4-release-record-od-031-recorded-2026-10-06)). The next version is 0.3.0 (300).
+- **VPN behaviour is untested on a real VPN** (RISK-022, open). The VPN case is covered with simulated network states only.
 - No mobile network generation (4G/5G), carrier, or mobile signal: they need a phone-state permission that NetMeter does not request.
 - Captive-portal state, routes, search domains, DHCP server, and NAT64 are not shown (captive portal is planned for V0.6).
 - Every other product area is still planned. NetMeter does not monitor traffic or apps yet.
+- Manual visual checks of the Network screen on API 29 and 33 are deferred to V0.95 under waiver W-V02-001 in the [V0.2 Test Plan](docs/06-testing/v0.2-test-plan.md#6-waivers): no device for those levels. The automated tests, including the transition tests, do run on API 29 and 33 in CI.
 
 ## [0.1.0] - 2026-10-05
 

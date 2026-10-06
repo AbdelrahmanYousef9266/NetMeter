@@ -1,6 +1,6 @@
 # Functional Requirements
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 Conventions (ID format, priority, verification codes) are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Priority: M/S/C/W. Verification: T/I/A/D.
 
@@ -13,6 +13,7 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 | FR-DASH-003 | The dashboard shall present distinct loading, content, and error states, and the error state shall offer a retry action. | Proves the UI state pattern used by all later screens. | V0.1 | M | T |
 | FR-DASH-004 | The dashboard shall display a privacy statement whose wording matches the data handling of the installed version. | Makes the local-first promise visible and keeps it accurate as features are added. | V0.1 | M | I |
 | FR-DASH-005 | When a product area becomes available, its card shall show a summary derived only from real data for that area and shall open the area's screen. V0.2 Network card: the connection type and one fact, for example "Wi-Fi · Internet access verified", "Mobile data · Metered", "No connection", or "Airplane mode". No score, status colour, or "safe"/"protected" wording. *(Refined 2026-10-05.)* | Dashboard evolves without placeholders. | V0.2 | M | T |
+| FR-DASH-006 | V0.3: the Traffic card shall be available, open the Traffic screen, and show the live device-wide download and upload rate as its summary, sampled only while the dashboard is visible and sharing one sampler with the Traffic screen (OD-026). *Added 2026-10-06.* | The dashboard shows real data for available areas only. | V0.3 | M | T |
 
 ## FR-APP — App shell
 
@@ -41,11 +42,12 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| FR-TRAFFIC-001 | The app shall show live device-wide download and upload rates while the traffic screen is visible. | Live view using the only live counters Android allows. | V0.3 | M | T, A |
-| FR-TRAFFIC-002 | The app shall show device-wide totals for the current viewing session. | Simple usage context. | V0.3 | S | T |
-| FR-TRAFFIC-003 | With Usage Access granted, the app shall show per-app data usage for today and the last 24 hours, split by Wi-Fi and cellular. | Per-app usage is only available from bucketed system statistics. | V0.3 | M | T |
-| FR-TRAFFIC-004 | Per-app usage shall distinguish foreground and background usage where Android reports it. | Background traffic is an input to the Privacy Monitor. | V0.3 | S | T |
-| FR-TRAFFIC-005 | The app shall explain Usage Access before sending the user to the system setting, and shall degrade to device-wide data when it is not granted. | Special access needs informed consent. | V0.3 | M | T |
+| FR-TRAFFIC-001 | The app shall show live device-wide download and upload rates while a screen that shows them is visible, including the mobile-data share. Rates are sampled every 2 seconds (OD-024) and shown in kB/s or MB/s (OD-025). *Refined 2026-10-06 (V0.3 Plan).* | Live view using the only live counters Android allows (device-wide only). | V0.3 | M | T, A |
+| FR-TRAFFIC-002 | The app shall show device-wide totals (downloaded, uploaded) since the Traffic screen opened (viewing session), in MB or GB. *Refined 2026-10-06.* | Simple usage context. | V0.3 | S | T |
+| FR-TRAFFIC-003 | With Usage Access granted, the app shall show per-app data usage for today and the last 24 hours, split by Wi-Fi and mobile data, for the current Android user, from Android's 2-hour records (interpolated for partial periods). Loaded when the screen opens and on manual Refresh (OD-027). *Refined 2026-10-06.* | Per-app usage is only available from bucketed system statistics. | V0.3 | M | T |
+| FR-TRAFFIC-004 | Per-app usage shall distinguish foreground and background usage as Android reports it (`STATE_FOREGROUND` = Foreground, `STATE_DEFAULT` = Background). *Refined 2026-10-06.* | Background traffic is an input to the Privacy Monitor. | V0.3 | S | T |
+| FR-TRAFFIC-005 | The app shall explain Usage Access on a full-screen rationale (UI-SCR-011, OD-030) before sending the user to the system setting, shall state that NetMeter reads only network data usage and not which apps are opened or when, and shall degrade to device-wide data when it is not granted or is revoked. *Refined 2026-10-06 (ADR-0013).* | Special access needs informed consent. | V0.3 | M | T |
+| FR-TRAFFIC-009 | Per-app rows shall show the app's name and icon when Android lets NetMeter see the app (launcher apps, ADR-0013), and otherwise an honest label: "System component" (system UIDs and UIDs shared by several packages), "Removed app", "Hotspot / tethering", or "Other app (not visible to NetMeter)". Raw UIDs are never shown. *Added 2026-10-06 (OD-023, OD-028).* | Users must be able to tell which app used data, without broad app visibility. | V0.3 | M | T |
 | FR-TRAFFIC-006 | The app shall store and show daily, weekly, and monthly usage history for the device and per app. | History is required for trends and baselines. | V0.4 | M | T |
 | FR-TRAFFIC-007 | The user shall be able to set a history retention period, and data older than it shall be deleted automatically. | Data minimisation. | V0.4 | M | T |
 | FR-TRAFFIC-008 | The user shall be able to export usage history as a CSV file through the Android share sheet. Export shall happen only on explicit user action. | User ownership of data. | V0.4 | C | T |

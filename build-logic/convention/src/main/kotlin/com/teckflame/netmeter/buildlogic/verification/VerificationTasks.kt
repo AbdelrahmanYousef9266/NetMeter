@@ -3,6 +3,7 @@ package com.teckflame.netmeter.buildlogic.verification
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
@@ -11,6 +12,7 @@ import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -31,7 +33,7 @@ private fun failOrReport(report: RegularFileProperty, title: String, violations:
     throw GradleException(message)
 }
 
-/** SEC-CTRL-001, SEC-CTRL-002, PRIV-CTRL-003, PRIV-CTRL-011: checks one variant's merged manifest. */
+/** SEC-CTRL-001, SEC-CTRL-002, SEC-CTRL-016, PRIV-CTRL-003, PRIV-CTRL-011: checks one variant's merged manifest. */
 @CacheableTask
 abstract class VerifyMergedManifestTask : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
@@ -42,6 +44,10 @@ abstract class VerifyMergedManifestTask : DefaultTask() {
 
     @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val forbiddenPermissions: RegularFileProperty
+
+    /** SEC-CTRL-016: the only allowed `<queries>` intents. */
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val queriesAllowlist: RegularFileProperty
 
     /** Exported-component allowlist files. Release uses only the main file; debug adds the debug-only file. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -65,6 +71,7 @@ abstract class VerifyMergedManifestTask : DefaultTask() {
                 .map { parseExportedAllowlist(it.readText()) }
                 .fold(emptyMap()) { all, next -> all + next },
             requireNonDebuggable = requireNonDebuggable.get(),
+            allowedQueryIntents = parseQueriesAllowlist(queriesAllowlist.get().asFile.readText()),
         )
         val violations = mergedManifest.get().asFile.inputStream().use { verifyManifest(it, policy) }
         failOrReport(report, "Merged manifest check (${mergedManifest.get().asFile.name})", violations)
@@ -103,5 +110,33 @@ abstract class VerifyModuleGraphTask : DefaultTask() {
     @TaskAction
     fun verify() {
         failOrReport(report, "Module dependency rules", verifyModuleGraph(modules.get()))
+    }
+}
+
+/**
+ * PRIV-CTRL-012 (ADR-0013): production sources must not reference `UsageStatsManager` or any other usage-events
+ * API ([FORBIDDEN_USAGE_APIS]). `NetworkStatsManager` is allowed. Fails if no source files are found, so it cannot
+ * pass vacuously.
+ */
+@CacheableTask
+abstract class VerifyNoUsageEventsApiTask : DefaultTask() {
+    /** Kotlin and Java files under every module's `src/main`. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    /** Only used to print paths relative to the repository root. */
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val root = rootDirectory.get().asFile
+        val files = sources.asFileTree.files.sortedBy { it.path }
+        if (files.isEmpty()) throw GradleException("Usage-events API check found no production sources to check.")
+        val violations = files.flatMap { findForbiddenUsageApis(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
+        failOrReport(report, "Usage-events API check (${files.size} files)", violations)
     }
 }

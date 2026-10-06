@@ -1,15 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Permissions used by :core:data's network data sources (ADR-0012). Both are normal (install-time)
-  permissions and are on the CI permission allowlist. No location permission: V0.2 does not read
-  SSID or BSSID (OD-019). INTERNET stays forbidden (ADR-0006).
+  Permissions and package visibility used by :core:data's data sources.
+  V0.2 (ADR-0012): two normal network permissions. No location: SSID and BSSID are not read (OD-019).
+  V0.3 (ADR-0013): Usage Access for NetworkStatsManager, and visibility of launcher apps only.
+  INTERNET, location, NEARBY_WIFI_DEVICES, and QUERY_ALL_PACKAGES stay forbidden (CI manifest check).
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Default-network callback, NetworkCapabilities, LinkProperties (FR-NET-001..003, -007). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- WifiManager.getConnectionInfo() on API 29-30 (FR-NET-004). -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!--
+      Usage Access (special access) for NetworkStatsManager per-app and device usage (FR-TRAFFIC-003..005, ADR-0013).
+      Lint reports it as ProtectedPermissions because Android never grants it at install time. That is intended:
+      declaring it lets the user grant Usage Access in Android's settings, after NetMeter's explanation screen.
+      Used for network data usage only; UsageStatsManager and usage events are banned by a CI check (PRIV-CTRL-012).
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!--
+      Package visibility for naming apps in per-app usage (FR-TRAFFIC-009, OD-023, ADR-0013): apps with a launcher
+      icon only. Any other <queries> entry fails CI (SEC-CTRL-016).
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
 </manifest>

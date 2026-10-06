@@ -48,6 +48,8 @@ Every pull request and push to main (NFR-BUILD-002):
 5. Merged-manifest checks: permission allowlist (SEC-CTRL-001), exported-component allowlist (SEC-CTRL-002), backup and cleartext attributes.
 6. Dependency denylist check on the resolved release runtime classpath (SEC-CTRL-005).
 7. Module dependency rule check.
+8. Package-visibility check on the merged manifest: only the launcher `<queries>` intent (SEC-CTRL-016, from V0.3).
+9. Usage-events API check (`verifyNoUsageEventsApi`, PRIV-CTRL-012, from V0.3): production sources must not reference `UsageStatsManager`, `UsageEvents`, `UsageStats`, `queryUsageStats`, `queryEvents`, `queryEventStats`, `queryAndAggregateUsageStats`, or `USAGE_STATS_SERVICE`. Fixture tests prove each rule, as for INTERNET.
 
 Instrumented tests run in CI on emulators: API 36 on every pull request and push to `main`; API 29 and 33 weekly and on manual runs. A weekly failure on API 29 or 33 is fixed before the next release tag. Concurrency cancels superseded runs only for pull requests, so every commit to `main` gets a result.
 
@@ -62,7 +64,7 @@ Severity definitions (P0–P3) are in the [Release Strategy](../07-release/relea
 | Version | Additional focus |
 |---|---|
 | V0.2 | Fake ConnectivityManager sources. Permission granted, denied, and permanently denied paths. Network transitions. |
-| V0.3 | Sampling math. Lifecycle tests proving no background sampling. Accuracy versus system values. |
+| V0.3 | Sampling math (2 s interval, Android 15+ `TrafficStats` cache, counter edge cases). Lifecycle tests proving no background sampling and one shared sampler. Accuracy (NFR-PERF-003 methods a and b). Usage Access granted, denied, and revoked. Tests that change Usage Access run on emulators only (`@EmulatorOnly`, instrumentation argument); never on the phone. Phone probe with an `adb` settings check before each scenario, output saved under `Claude outputs\probe-v03\`. [V0.3 Test Plan](v0.3-test-plan.md). |
 | V0.4 | DAO and migration tests. Retention purge with a fake clock. Large dataset performance. Delete-all verification. |
 | V0.5 | Rule fixtures. Finding invariants. False-positive review on common apps. |
 | V0.6 | Lab network. Rate limiting. Consent and denied paths. |

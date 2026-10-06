@@ -1,6 +1,6 @@
 # Permissions Strategy
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 ## Policy
 
@@ -21,8 +21,9 @@ Platform behaviour is described in [Android Platform Constraints](../03-architec
 | `ACCESS_WIFI_STATE` | Normal | V0.2 | FR-NET-004 (API 29–30 `getConnectionInfo`) | No | Wi-Fi details shown as not available | **Approved** ([ADR-0012](../08-decisions/0012-v0.2-network-permissions.md)), no `maxSdkVersion` |
 | `ACCESS_FINE_LOCATION` (+ `ACCESS_COARSE_LOCATION`, requested together on API 31+) | Runtime (dangerous) | — | Would be needed for SSID/BSSID | Foreground use only | — | **Not requested in V0.2** (OD-019 option A, ADR-0012). Stays forbidden. Revisit at V0.6. |
 | `NEARBY_WIFI_DEVICES` (API 33+) | Runtime | — | — | — | — | **Not needed.** Verified 2026-10-05: it covers hotspot, Wi-Fi Aware, P2P, and RTT APIs only and does not unlock SSID/BSSID. Stays forbidden. |
-| `PACKAGE_USAGE_STATS` (Usage Access) | Special access | V0.3 | FR-TRAFFIC-003..005 | Policy review risk | Device-wide data only | Planned |
-| `QUERY_ALL_PACKAGES` | Normal, Play-restricted | V0.5 | FR-APPSEC-001 | **Declaration required** | `<queries>`-based partial inventory | Planned (RISK-001) |
+| `PACKAGE_USAGE_STATS` (Usage Access) | Special access (user grants it in Settings) | V0.3 | FR-TRAFFIC-003..005 | No declaration form found (re-check at Play testing, RISK-002) | Live device-wide data only; per-app section shows "Set up" | **Approved** ([ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md)). `tools:ignore="ProtectedPermissions"` with a documented reason. Used for `NetworkStatsManager` only: `UsageStatsManager` and usage events are banned by a CI check (PRIV-CTRL-012). Restricted setting for sideloaded installs on Android 15+ (RISK-026). |
+| `<queries>`: launcher apps (`MAIN` + `LAUNCHER` intent) | Package visibility declaration (no permission) | V0.3 | FR-TRAFFIC-009 | No | Unnamed rows get honest labels | **Approved** ([ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md), OD-023 option A). Any other `<queries>` entry fails CI (SEC-CTRL-016). |
+| `QUERY_ALL_PACKAGES` | Normal, Play-restricted | V0.5 | FR-APPSEC-001 | **Declaration required** | `<queries>`-based partial inventory | Planned (RISK-001). **Forbidden in V0.3** (ADR-0013); revisit at V0.5. |
 | `INTERNET` | Normal | V0.6 | FR-NETSEC-003 | No | LAN discovery unavailable | Planned. Needs ADR and egress controls. |
 | Local network access (API 36 opt-in, enforced at target 37) | Runtime | V0.6 | FR-NETSEC-003 | No | LAN discovery unavailable | To verify |
 | `CHANGE_NETWORK_STATE` | Normal | — | — | — | — | Not planned |

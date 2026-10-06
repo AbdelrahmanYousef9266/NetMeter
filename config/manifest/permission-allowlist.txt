@@ -1,4 +1,4 @@
-# Permission allowlist (Security Architecture, "V0.1 manifest allowlists" and V0.2 additions; OD-009, ADR-0012).
+# Permission allowlist (Security Architecture, "V0.1 manifest allowlists", V0.2 and V0.3 additions; OD-009, ADR-0012, ADR-0013).
 # Every <uses-permission> in the merged manifest must be listed here.
 # ${applicationId} is replaced with the variant's application ID.
 # Every change states its reason here and in the Security Architecture, with an ADR for new permissions.
@@ -11,3 +11,6 @@ ${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 android.permission.ACCESS_NETWORK_STATE
 # V0.2 (ADR-0012): WifiManager.getConnectionInfo() on API 29-30. Normal permission.
 android.permission.ACCESS_WIFI_STATE
+# V0.3 (ADR-0013): Usage Access (special access, granted by the user in Settings) for NetworkStatsManager.
+# Network data usage only: UsageStatsManager and usage events are banned by verifyNoUsageEventsApi (PRIV-CTRL-012).
+android.permission.PACKAGE_USAGE_STATS

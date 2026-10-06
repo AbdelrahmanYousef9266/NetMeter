@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 Each version lists its objective, features (by requirement group), dependencies, risks (from the [Risk Register](risk-register.md)), testing requirements, and exit criteria. Every version must also meet the [Definition of Done](definition-of-done.md). Platform limits behind these plans are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
 
@@ -68,7 +68,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 ### V0.3 — Live device traffic and Android-permitted usage statistics
 
 - **Objective:** Live device-wide rates and per-app usage within Android's limits.
-- **Features:** FR-TRAFFIC-001..005. `Clock` abstraction. `:feature:traffic`.
+- **Features:** FR-TRAFFIC-001..005, FR-TRAFFIC-009, FR-DASH-006. `Clock` abstraction. `:feature:traffic`. Plan: [V0.3 Plan](v0.3-plan.md) (approved 2026-10-06, OD-023..031). Usage Access and launcher-app visibility: [ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md); no `QUERY_ALL_PACKAGES`, no app-use history.
 - **Dependencies:** The permission-rationale pattern (FR-APP-006, NFR-PERM-003), built in V0.3 for Usage Access onboarding (moved from V0.2).
 - **Risks:** RISK-002 (Usage Access), RISK-006 (battery), bucket granularity.
 - **Testing:** Sampling-math unit tests. Lifecycle tests proving no background sampling. Accuracy against system values (NFR-PERF-003). Battery check.
@@ -135,7 +135,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided.
 - **Risks:** RISK-008, RISK-009, RISK-010.
 - **Testing:** Full regression on the device matrix. Release-build smoke tests. Accessibility audit. Macrobenchmarks.
-- **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met. The manual visual checks deferred from V0.1 under waiver W-002 have passed on API 29 and API 33: release smoke test (TC-V01-019), edge-to-edge (TC-V01-020), predictive back (TC-V01-021), and theme with the fallback palette on API 29 and dynamic color on API 33 (TC-V01-023), with their V0.95 equivalents.
+- **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met. The manual visual checks deferred from V0.1 under waiver W-002 have passed on API 29 and API 33: release smoke test (TC-V01-019), edge-to-edge (TC-V01-020), predictive back (TC-V01-021), and theme with the fallback palette on API 29 and dynamic color on API 33 (TC-V01-023), with their V0.95 equivalents. The manual visual checks of the Network screen deferred from V0.2 under waiver W-V02-001 have passed on API 29 and API 33 (TC-V02-014 and the visual part of TC-V02-006, with their V0.95 equivalents).
 
 ### V1.0 — Google Play production release
 

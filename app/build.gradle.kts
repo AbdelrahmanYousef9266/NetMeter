@@ -7,8 +7,8 @@ android {
 
     defaultConfig {
         applicationId = "com.teckflame.netmeter"
-        versionCode = 100
-        versionName = "0.1.0"
+        versionCode = 300
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "com.teckflame.netmeter.HiltTestRunner"
     }

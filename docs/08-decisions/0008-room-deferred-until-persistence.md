@@ -1,6 +1,6 @@
 # ADR-0008: Room Deferred Until Persistence Is Needed
 
-- **Status:** Accepted
+- **Status:** Accepted; implemented by [ADR-0014](0014-v0.4-persistence.md) (2026-10-07), which chooses Room 3, file-based encryption only (OD-002), and no WorkManager purge
 - **Date:** 2026-10-04
 - **Deciders:** Abdelrahman (sole developer)
 - **Related:** NFR-MAINT-006, OD-002, [Roadmap V0.4](../07-release/roadmap.md#v04--traffic-history-and-persistence)

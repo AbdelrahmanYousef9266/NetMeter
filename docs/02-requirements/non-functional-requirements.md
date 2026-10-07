@@ -1,6 +1,6 @@
 # Non-Functional Requirements
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 Conventions are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Numeric targets marked **(proposed)** are not yet approved. They are tracked as OD-010 in the [Open Decisions log](../07-release/open-decisions.md).
 
@@ -26,7 +26,7 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 | NFR-SECURITY-002 | Only the launcher activity and allowlisted, permission-protected library components shall be exported. Each exported component shall be listed in the documented [exported-component allowlist](../04-security-privacy/security-architecture.md#v01-manifest-allowlists) with its reason and protecting permission. | Minimal attack surface. Libraries can add exported components. | V0.1 | M | T |
 | NFR-SECURITY-003 | Release builds shall be non-debuggable and shrunk and obfuscated with R8. | Hardening and size. | V0.1 | M | T |
 | NFR-SECURITY-004 | CI shall fail if the merged release manifest contains a `<uses-permission>` that is not in the documented [permission allowlist](../04-security-privacy/security-architecture.md#v01-manifest-allowlists) for the current version. | Libraries can add permissions silently. | V0.1 | M | T |
-| NFR-SECURITY-005 | Secrets and keys created by the app shall be generated and stored in the Android Keystore. | Platform-backed key protection. | V0.4 | M | I |
+| NFR-SECURITY-005 | Secrets and keys created by the app shall be generated and stored in the Android Keystore. *V0.4 creates no secret or key (OD-002: file-based encryption only), so this applies from the first secret.* | Platform-backed key protection. | V0.4 | M | I |
 | NFR-SECURITY-006 | Local databases shall be protected according to the encryption decision OD-002. | Protects DC-3/DC-4 data at rest. | V0.4 | M | I, T |
 | NFR-SECURITY-007 | All dependency and plugin versions shall be pinned in the version catalog, and the Gradle wrapper shall be validated in CI. | Supply-chain integrity. | V0.1 | M | I |
 | NFR-SECURITY-008 | The app shall not load code dynamically and shall not render untrusted web content. | Removes common Android attack classes. | V0.1 | M | I |
@@ -56,8 +56,8 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| NFR-BATTERY-001 | Through V0.3 the app shall perform no background work. Live sampling and network callbacks shall stop when their screen is not visible: from V0.2, no network callback registered by NetMeter remains 5 seconds after the screen stops being visible (checked with `dumpsys connectivity`). From V0.3, `TrafficStats` sampling stops within 5 seconds after the last screen that shows it stops being visible, and NetMeter schedules no alarm or job and registers no usage callback or app-op listener (checked by lifecycle tests and `dumpsys`). *(Refined 2026-10-05 and 2026-10-06.)* | Battery and no hidden monitoring. | V0.1 | M | T |
-| NFR-BATTERY-002 | Deferred background work (retention purge, baseline updates) shall use WorkManager with battery-friendly constraints. | Platform-sanctioned scheduling. | V0.4 | M | I |
+| NFR-BATTERY-001 | Through V0.4 the app shall perform no background work. From V0.4, copying usage history and deleting expired history run only while NetMeter is open, never on a schedule (OD-034). Live sampling and network callbacks shall stop when their screen is not visible: from V0.2, no network callback registered by NetMeter remains 5 seconds after the screen stops being visible (checked with `dumpsys connectivity`). From V0.3, `TrafficStats` sampling stops within 5 seconds after the last screen that shows it stops being visible, and NetMeter schedules no alarm or job and registers no usage callback or app-op listener (checked by lifecycle tests and `dumpsys`). *(Refined 2026-10-05, 2026-10-06, and 2026-10-07.)* | Battery and no hidden monitoring. | V0.1 | M | T |
+| NFR-BATTERY-002 | Deferred background work (baseline updates, and any later scheduled purge) shall use WorkManager with battery-friendly constraints. *Moved from V0.4 to V0.9 on 2026-10-07 (OD-034): V0.4 has no background work; the retention purge runs when NetMeter is opened.* | Platform-sanctioned scheduling. | V0.9 | M | I |
 | NFR-BATTERY-003 | With VPN monitoring off, the app shall add no measurable battery drain beyond scheduled jobs. Daily battery attribution shall be at most 1% on the reference device **(proposed)**. | Battery budget. | V0.9 | S | A |
 | NFR-BATTERY-004 | With VPN monitoring on, additional battery use shall be at most 5% per day of typical use **(proposed)**. | Feasibility of the VPN feature. | V0.8 | S | A |
 

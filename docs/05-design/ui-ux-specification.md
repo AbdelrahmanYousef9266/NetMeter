@@ -1,6 +1,6 @@
 # Initial UI/UX Specification
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 This specification defines the V0.1 screens in detail and lists later screens at inventory level. Principles and wording rules are in [Design Principles](design-principles.md). All copy below is English and lives in string resources (NFR-L10N-001).
 
@@ -250,6 +250,73 @@ Implementation notes (2026-10-06): category rows combine every UID of that categ
 - Buttons **"Continue"** and **"Not now"**: same style (`OutlinedButton`), same width, side by side ("Not now" first); stacked full-width from font scale 1.5; each at least 48 dp tall. "Continue" opens Android's Usage Access setting for NetMeter (falling back to the Usage Access list, then App info). "Not now" closes the screen; NetMeter does not ask again by itself.
 
 When the user returns from Settings, NetMeter checks Usage Access again and shows UI-SCR-021 if it was granted.
+
+## 3c. V0.4 screens
+
+Approved scope: [V0.4 Plan](../07-release/v0.4-plan.md) (2026-10-07, OD-002, OD-014, OD-033..039) and [ADR-0014](../08-decisions/0014-v0.4-persistence.md). No new permission. Wording rules (plan §16): say when old days are removed ("when NetMeter is next opened"), say that the 1-year history only fills if NetMeter is opened within Android's window, say that Android keeps its own records, and say that an exported file lists the apps the user uses. Calm wording: usage is a fact, never a finding. The texts below replace the V0.3 texts in build step 9 (PRIV-CTRL-008); the screens arrive in steps 7 and 8.
+
+### UI-SCR-001 Dashboard (V0.4 change)
+
+- Banner body: "NetMeter reads your network details and data usage to show them to you. It keeps a daily usage history on this phone only and has no internet access."
+
+### UI-SCR-002 Settings (V0.4 change)
+
+- New list item above "About & Privacy": "Data management", supporting text "History period and delete all data", opens UI-SCR-023.
+
+### UI-SCR-003 About & Privacy (V0.4 change)
+
+- Second Privacy line: "This version: NetMeter reads network details and data usage only while you view them. With Usage Access, it also reads how much data each app used, as recorded by Android, and keeps a daily total per app on this phone for as long as you choose (90 days by default). It does not read which apps you open or when, and has no internet access."
+- Open-source licenses: add Room, AndroidX SQLite, and DataStore (Apache-2.0).
+
+### UI-SCR-011 Permission rationale (V0.4 change)
+
+- **"What is stored"**: "A daily total per app, on this phone only, for as long as you choose (90 days by default). You can delete it at any time in Settings."
+
+### UI-SCR-020 Traffic and UI-SCR-021 App usage (V0.4 change)
+
+- UI-SCR-020, per-app section, with Usage Access or with stored history: a second list item "Usage history", supporting text "By day, week, and month", opens UI-SCR-022.
+- UI-SCR-021: a "History" action is not added; history is reached from UI-SCR-020 only (one entry point).
+
+### UI-SCR-022 Usage history and export
+
+**Requirements:** FR-TRAFFIC-006, -008, -010. **Component:** CMP-FEAT-TRAFFIC.
+
+Top app bar "Usage history" with Up and an "Export" action (text button "Export", at least 48 × 48 dp). Reads NetMeter's own table only; the copy from Android runs at app open (OD-033).
+
+1. Period selector, three segmented buttons of equal width: "Day", "Week", "Month" (each at least 48 dp tall). Below it the selected period, for example "Mon, 5 Oct", "5–11 Oct", "October 2026", with "Previous" and "Next" icon buttons (content descriptions "Previous period", "Next period"; "Next" disabled for the current period). Weeks start on the locale's first day of the week.
+2. Header row: "Whole device: Wi-Fi 1.28 GB · Mobile data 245 MB".
+3. List of apps for the period, sorted by total, largest first, in the UI-SCR-021 row format (icon, name or label, total, "Wi-Fi … · Mobile data …", "Foreground … · Background …"). An uninstalled app is shown by its package name with "(removed)".
+4. Footer text: "Android records usage in 2-hour periods, so values near midnight may be counted on the neighbouring day. NetMeter copies each day from Android after the day ends, when you open the app."
+
+| State | Presentation |
+|---|---|
+| Loading | Centered progress indicator, content description "Loading". |
+| Content | As above. |
+| No history yet | "No history yet. NetMeter copies each day's usage from Android after the day ends, when you open the app." |
+| Period without data | "No data recorded for this period." (days are never invented, RISK-035) |
+| Copying stopped (Usage Access off, OD-039) | Note above the list: "History stopped on {date} because Usage Access is off." and a "Set up" button (opens UI-SCR-011). Stored days stay visible. |
+| Error | "Couldn't read your history." and a "Try again" button. |
+
+**Export (OD-035).** "Export" opens a dialog first:
+- Title: "Export usage history?"
+- Body: "The file lists the apps you use and how much data each one used on each day. Once saved, it is outside NetMeter's control: anyone or any app that can open the file can read it, and saving it to a cloud folder uploads it."
+- Buttons "Cancel" and "Export", same style and size ("Cancel" first). "Export" opens Android's file picker with the suggested name `netmeter-usage-history-{yyyy-MM-dd}.csv`; nothing is written if the user cancels the picker. After saving: a snackbar "Usage history exported."; if writing fails: "Couldn't export usage history."
+
+### UI-SCR-023 Data management
+
+**Requirements:** FR-APP-005, FR-TRAFFIC-007, FR-APP-004. **Component:** CMP-FEAT-SETTINGS.
+
+Top app bar "Data management" with Up. Scrollable.
+
+1. **History period** (section heading "Keep usage history for"): three radio rows, each at least 48 dp tall: "30 days", "90 days" (default), "1 year".
+   - Supporting text under the group: "Older days are removed when NetMeter is next opened."
+   - Under "1 year": "Android keeps about 90 days of records. History fills without gaps only if you open NetMeter at least once in that time."
+   - Choosing a shorter period opens a confirmation: title "Keep history for {period}?", body "Days older than {period} will be deleted now.", buttons "Cancel" and "Delete older days".
+2. **Delete all data** (section heading "Delete all data"): text "Deletes your stored usage history and resets your settings." and a button "Delete all data".
+   - Confirmation dialog: title "Delete all NetMeter data?"; body "This deletes your stored usage history and resets your settings. History starts again from now. Android keeps its own usage records, which NetMeter can't delete."; buttons "Cancel" and "Delete", same style and size.
+   - After deleting: a snackbar "All NetMeter data deleted."
+
+No warning colours; the delete actions use the standard error colour only for the confirming button, as Material 3 does for destructive actions.
 
 ## 4. Shared patterns (introduced later)
 

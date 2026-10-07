@@ -1,6 +1,6 @@
 # Privacy Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md)). This document defines how data is classified, where it may go, and the controls that enforce this. The requirements are NFR-PRIVACY-001..009 in [Non-Functional Requirements](../02-requirements/non-functional-requirements.md#nfr-privacy).
 
@@ -20,9 +20,12 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | Product-area status | DC-1 | Static, in app | V0.1 | No | — | No |
 | Network state, IP, DNS, Wi-Fi signal and link details | DC-2 | ConnectivityManager, WifiInfo | V0.2 | No (read only while the screen is visible; never logged) | — | No |
 | SSID, BSSID | DC-4 | Wi-Fi APIs, location permission | Not read in V0.2 (OD-019); revisit at V0.6 | No | — | No |
-| Settings | DC-1 | User | V0.4 (moved from V0.2, OD-020) | Yes (DataStore) | Until deleted | No |
+| Settings (retention period, last copied day) | DC-1 | User, app | V0.4 (moved from V0.2, OD-020) | Yes (DataStore) | Until delete all | No |
+| History start time ("history starts" cutoff, set by delete all) | DC-1 | App | V0.4 (OD-037) | Yes (DataStore) | Survives delete all by design: it only records when the user last deleted everything, so deleted days are never copied back | No |
 | Live device rates and session totals | DC-2 | TrafficStats | V0.3 | No (in memory while a screen shows them; never logged) | — | No |
-| Per-app usage | DC-3 | NetworkStatsManager (Usage Access) | V0.3 | No in V0.3 (shown only); stored from V0.4 | User-set from V0.4 (OD-014) | Only by user export (V0.4) |
+| Per-app usage (live view: today, last 24 hours) | DC-3 | NetworkStatsManager (Usage Access) | V0.3 | No (shown only) | — | No |
+| Per-app daily usage history: day, package name or category, network, foreground and background received and sent bytes | DC-3 | Copied from NetworkStatsManager when NetMeter is opened (OD-033, OD-038) | V0.4 | Yes (Room, `:core:database`, credential-encrypted app storage, no backup; OD-002) | 30 days, 90 days (default), or 1 year (OD-014); removed when NetMeter is next opened; delete all | Only by user export (CSV through Android's file picker, OD-035) |
+| Whole-device daily usage history: day, network, received and sent bytes | DC-3 | As above | V0.4 | Yes (as above) | As above | Only by user export (as above) |
 | App names and icons for per-app rows | DC-3 | PackageManager, launcher apps only (ADR-0013) | V0.3 | No (shown only; never logged) | — | No |
 | App-use history (which apps were opened, when) | DC-3 | UsageStatsManager | **Not read** (banned by PRIV-CTRL-012) | No | — | No |
 | App inventory and capabilities | DC-3 | PackageManager and related APIs | V0.5 | Yes | While app installed | No |
@@ -39,8 +42,8 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | PRIV-CTRL-001 | No INTERNET permission until an ADR introduces it (planned V0.6). | NFR-PRIVACY-003 | CI manifest check (SEC-CTRL-001). Instrumented socket test. |
 | PRIV-CTRL-002 | No analytics, ads, telemetry, attribution, remote config, or crash SDKs. | NFR-PRIVACY-002 | Dependency denylist in CI. [Dependency register](third-party-dependencies.md) review. |
 | PRIV-CTRL-003 | Backup and device transfer disabled: `allowBackup=false`, `dataExtractionRules` excluding all domains for cloud backup and device transfer (API 31+), `fullBackupContent` excluding all for API 29–30. | NFR-PRIVACY-004 | Merged-manifest inspection. `adb` backup test. |
-| PRIV-CTRL-004 | Data classification and retention applied to every stored data type. | NFR-PRIVACY-007/008 | Privacy review in DoD. Retention tests (V0.4). |
-| PRIV-CTRL-005 | Delete all data. | FR-APP-005 | Test (V0.4). |
+| PRIV-CTRL-004 | Data classification and retention applied to every stored data type. V0.4: daily history only, with the fields listed in the inventory; retention purge when NetMeter is opened (OD-014, OD-034). | NFR-PRIVACY-007/008 | Privacy review in DoD. Retention tests (TC-V04-004). |
+| PRIV-CTRL-005 | Delete all data: the database files and the settings are removed, then the history start time is set to now, so deleted days are never copied back (OD-037). | FR-APP-005 | Test (TC-V04-009). |
 | PRIV-CTRL-006 | External transmission gate (below). | NFR-PRIVACY-005 | ADR review. |
 | PRIV-CTRL-007 | Visible monitoring: any monitoring outside a visible screen runs in a foreground service with a persistent notification and a stop action. | NFR-PRIVACY-006 | Demonstration (V0.8). |
 | PRIV-CTRL-008 | Privacy statement review: About screen, dashboard banner, Data Safety, and privacy policy are checked against this inventory every release. | NFR-PRIVACY-009 | Release checklist. |
@@ -48,6 +51,7 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | PRIV-CTRL-010 | Permission rationale before every runtime or special permission. | FR-APP-006 | UI tests (V0.3+, UI-SCR-011). |
 | PRIV-CTRL-011 | No library may trigger a network fetch on NetMeter's behalf. The AndroidX EmojiCompat startup initializer is removed from the merged manifest (see below). | NFR-PRIVACY-001, NFR-PRIVACY-003 | Merged-manifest check (SEC-CTRL-001 task). |
 | PRIV-CTRL-012 | **No app-use history.** Usage Access is used for network data usage only. Production code must not reference `UsageStatsManager`, `UsageEvents`, `UsageStats`, `queryUsageStats`, `queryEvents`, `queryEventStats`, `queryAndAggregateUsageStats`, or `USAGE_STATS_SERVICE`; `NetworkStatsManager` is allowed. The Usage Access explanation screen says so. | FR-TRAFFIC-005, NFR-PRIVACY-001 | `verifyNoUsageEventsApi` in `./gradlew build` with fixture tests ([ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md)). |
+| PRIV-CTRL-013 | **No silent destructive migration.** Production code must not call Room's `fallbackToDestructiveMigration*`; a destructive schema change needs an ADR, a user-visible notice, and re-copying from Android's records. Package names and usage values are never logged (OD-038). | NFR-PRIVACY-008 | CI source check with fixtures (TC-V04-008); inspection and logcat check (TC-V04-020). |
 
 ### Library initializers (PRIV-CTRL-011)
 
@@ -56,6 +60,9 @@ AndroidX registers some components to start automatically through `androidx.star
 **Decision (2026-10-04):** `androidx.emoji2.text.EmojiCompatInitializer` is removed from the merged manifest with `tools:node="remove"`. Emoji are rendered with the system font. NetMeter V0.1 shows no user-generated text, so nothing is lost. The merged-manifest check fails if this initializer reappears, for example after a library upgrade. The other startup initializers (`ProcessLifecycleInitializer`, `ProfileInstallerInitializer`) do no network access and are kept.
 
 ### Android backup
+
+V0.4 (ADR-0014): the history database and the DataStore file are covered by the same exclusions; TC-V04-017 checks it.
+
 
 `android:allowBackup="false"` alone does not stop device-to-device transfer for apps targeting API 31+. PRIV-CTRL-003 therefore requires both the backup flag and data-extraction rules that exclude everything from cloud backup and from device transfer.
 

@@ -1,6 +1,6 @@
 # Permissions Strategy
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 ## Policy
 
@@ -30,7 +30,8 @@ Platform behaviour is described in [Android Platform Constraints](../03-architec
 | VpnService consent (`BIND_VPN_SERVICE` on the service) | System consent dialog | V0.8 | FR-VPN | **VpnService declaration required** | Feature unavailable | Planned, optional (OD-003) |
 | `FOREGROUND_SERVICE` + type permission | Normal | V0.8 | FR-VPN-003 | **FGS type declaration** | Feature unavailable | Planned. Type to verify (RISK-004). |
 | `POST_NOTIFICATIONS` (API 33+) | Runtime | V0.8 / V0.9 | FR-VPN-003, FR-ALERT-004 | No | In-app alerts only. On API 33+ the VPN notification is still shown in the task manager. | Planned |
-| `RECEIVE_BOOT_COMPLETED` | Normal | — | — | — | — | Not planned. Monitoring never auto-starts after reboot without user action. |
+| `RECEIVE_BOOT_COMPLETED` | Normal | — | — | — | — | Not planned. Monitoring never auto-starts after reboot without user action. *V0.4 (OD-034):* not added; WorkManager, which would bring it with `WAKE_LOCK` and `FOREGROUND_SERVICE`, is not used. |
+| V0.4 storage and export (Room, DataStore, CSV export) | — | V0.4 | FR-TRAFFIC-006..008, FR-APP-004, -005 | No | — | **No new permission or component** ([ADR-0014](../08-decisions/0014-v0.4-persistence.md)): app-private storage needs none; export uses Android's file picker (`ACTION_CREATE_DOCUMENT`), which needs no storage permission. The merged release manifest stays identical to 0.3.0 (SEC-CTRL-017). |
 
 ## Capabilities NetMeter will never request
 

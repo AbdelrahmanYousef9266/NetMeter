@@ -1,6 +1,6 @@
 # Initial Threat Model
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 This is the initial threat model. It is revisited at V0.4 (first stored data), V0.5 (app inventory), V0.6 (first network access), and V0.8 (VpnService). Controls are defined in [Security Architecture](security-architecture.md) and [Privacy Architecture](privacy-architecture.md).
 
@@ -30,9 +30,9 @@ This is the initial threat model. It is revisited at V0.4 (first stored data), V
 | ID | Threat (STRIDE) | Asset | Version | Mitigations | Residual risk |
 |---|---|---|---|---|---|
 | TM-001 | **Information disclosure:** app data uploaded through Android cloud backup or device transfer. | A1, A2 | V0.1 | PRIV-CTRL-003 | Low |
-| TM-002 | **Elevation / tampering:** another app invokes an exported component or receives a leaked file URI. | A1, A3 | V0.1 | SEC-CTRL-002, -008, -012 | Low |
+| TM-002 | **Elevation / tampering:** another app invokes an exported component or receives a leaked file URI, or a library adds a hidden component. | A1, A3 | V0.1 | SEC-CTRL-002, -008, -012; from V0.4 SEC-CTRL-017 (every component allowlisted, exported or not) and SEC-CTRL-018 (Room invalidation service removed). No provider or file URI in V0.4 (export through Android's file picker). | Low |
 | TM-003 | **Information disclosure:** sensitive data in logs or a debuggable release. | A1, A2 | V0.1 | SEC-CTRL-004, NFR-SECURITY-009 | Low |
-| TM-004 | **Information disclosure:** local database read from a rooted, compromised, or forensically imaged device. | A1, A2 | V0.4 | File-based encryption (platform). SEC-CTRL-010/011 (OD-002). Retention limits. | Medium until OD-002 is decided |
+| TM-004 | **Information disclosure:** local database read from a rooted, compromised, or forensically imaged device. | A1, A2 | V0.4 | *Reviewed 2026-10-07 (OD-002, ADR-0014):* file-based encryption (credential-encrypted storage: unreadable until the first unlock after boot); DC-3 daily totals only (no UID, names, or finer than a day); retention (90 days by default) and delete all; no backup or device transfer (PRIV-CTRL-003). Android keeps the same per-app data under the same protection. A rooted device is out of scope. SQLCipher revisited when DC-4 is stored (V0.8). | Low |
 | TM-005 | **Information disclosure:** a dependency silently adds INTERNET or another permission and transmits data. | A1, A2 | V0.1 | SEC-CTRL-001, SEC-CTRL-005 | Low |
 | TM-006 | **Tampering / disclosure:** cleartext traffic intercepted on the local network (from V0.6). | A2, A5 | V0.6 | SEC-CTRL-003. LAN results treated as untrusted input. | Low |
 | TM-007 | **Tampering:** compromised dependency, Gradle plugin, or GitHub Action. | A3 | V0.1 | SEC-CTRL-005, -006. Review of every dependency change. | Medium (inherent to the ecosystem) |
@@ -41,9 +41,16 @@ This is the initial threat model. It is revisited at V0.4 (first stored data), V
 | TM-010 | **Tampering / DoS:** malformed packets crash or exploit the VPN packet parser. | A2, A3 | V0.8 | SEC-CTRL-013, fuzz tests | Medium |
 | TM-011 | **Repudiation / abuse:** NetMeter's LAN scan is used against a network the user does not own, or triggers an intrusion detection system. | A5 | V0.6 | SEC-CTRL-014 | Low |
 | TM-012 | **Trust harm:** a false positive frightens a user or leads them to remove a legitimate app. A false negative falsely reassures. | A4 | V0.5 | Finding model invariants. Evidence levels. Language rules. False-positive budget (NFR-TRUST-002). "What this does not prove" text. | Medium |
-| TM-013 | **Abuse:** a person with physical access uses NetMeter to inspect the owner's app usage and destinations. | A1, A2 | V0.4 | No hidden mode. No remote export. Visible VPN notification. Retention limits. App lock considered for V0.9 (OD-015). | Medium |
+| TM-013 | **Abuse:** a person with physical access uses NetMeter to inspect the owner's app usage and destinations. | A1, A2 | V0.4 | No hidden mode. No remote export. Visible VPN notification. Retention limits. App lock considered for V0.9 (OD-015). *V0.4:* history shows daily totals per app (Android's own Settings shows the same to anyone holding the unlocked phone); delete all; export only through the system file picker after a warning. | Medium |
 | TM-014 | **Spoofing:** a repackaged NetMeter with tracking is distributed outside Play. | A3, A4 | V1.0 | Play distribution. Signing-certificate fingerprint published in the README. | Medium (cannot be fully prevented) |
 | TM-015 | **Information disclosure:** a developer mistake adds data egress or misleading privacy wording. | A1, A2, A4 | V0.1 | PRIV-CTRL-006, -008. CI gates. Security review triggers. DoD privacy review. | Low |
+| TM-016 | **Information disclosure:** an exported usage-history CSV is read by other apps or people, or uploaded by the location the user picks (for example a cloud folder); a crafted app label injects a spreadsheet formula. | A1 | V0.4 | Export only on explicit user action, after a warning that the file lists the apps the user uses and leaves NetMeter's control; Android's file picker, no cached copy (SEC-CTRL-012); no UID or device identifiers; formula guard (TC-V04-010). | Low (user's choice, disclosed) |
+
+## Review log
+
+| Date | Version | Result |
+|---|---|---|
+| 2026-10-07 | V0.4 (first stored data) | TM-004 residual lowered to Low with OD-002 (file-based encryption only) and the data minimisation of OD-038; TM-002 extended to hidden library components (SEC-CTRL-017, -018, RISK-040); TM-013 updated for history and export; TM-016 added for CSV export. No new permission, component, or network access. |
 
 ## Out of scope
 

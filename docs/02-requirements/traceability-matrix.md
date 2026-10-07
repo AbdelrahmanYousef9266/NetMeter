@@ -131,16 +131,31 @@ Filled in at the end of the V0.3 build order (2026-10-06); final evidence record
 | NFR-PRIVACY-009 (V0.3), PRIV-CTRL-012 | US-002 | PRIV-CTRL-008, PRIV-CTRL-012 | Banner and About & Privacy strings; `verifyNoUsageEventsApi` | TC-V03-017 (Device ✓), TC-V03-018 (CI ✓ fixtures and end-to-end) | `v0.3.0` | Verified |
 | FR-NET-006 (fix in V0.3, RISK-032) | US-005 | CMP-DATA | `SilentSourceGuard` in `AndroidConnectivityDataSource` and `AndroidWifiDataSource`: after registration, up to 3 checks 1 s apart; "none" if the source is still silent and no matching network exists | `SilentSourceGuardTest` (JVM ✓ 6), `ObserveNetworkStatusUseCaseTest.noStatusUntilEverySourceHasReported` (JVM ✓), TC-V02-013 (CI 29/33 ✓ on `b9deed4`), M ✓ (Wi-Fi off, on, off: never stuck on Loading) | `v0.3.0` | Verified (v0.2.0 has the race: CHANGELOG known issue) |
 
-## V0.4 – V1.0
+## V0.4
+
+Planned in build step 0 (2026-10-07). Test IDs and procedures: [V0.4 Test Plan](../06-testing/v0.4-test-plan.md); design: [V0.4 Plan](../07-release/v0.4-plan.md), [ADR-0014](../08-decisions/0014-v0.4-persistence.md). Implementation and results are filled in as the build order proceeds. Marks as in the V0.3 section.
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-TRAFFIC-006 | US-009 | CMP-DATABASE, CMP-DATA, CMP-FEAT-TRAFFIC, UI-SCR-022, ADR-0014, OD-033, OD-038 | `:core:database` (Room 3), `SyncUsageHistoryUseCase`, `GetUsageHistoryUseCase`, `DefaultHistoryRepository` (planned) | TC-V04-001, -002, -003, -006, -012, -013, -015, -018 (P ✓ probe P8–P10) | | Planned |
+| FR-TRAFFIC-007 | US-010 | UI-SCR-023, OD-014, OD-034 | `PurgeExpiredHistoryUseCase`, retention setting (planned) | TC-V04-004, -005, -012 | | Planned |
+| FR-TRAFFIC-008 | US-009, UC-10 | UI-SCR-022, SEC-CTRL-012, OD-035 | `ExportUsageHistoryUseCase`, file-picker export (planned) | TC-V04-010, -011 | | Planned |
+| FR-TRAFFIC-010 | US-009 | UI-SCR-022, OD-039 | History "copying stopped" state (planned) | TC-V04-002, -012 | | Planned |
+| FR-APP-004 | — | CMP-DATA (DataStore), OD-020 | `DefaultSettingsRepository` (planned) | TC-V04-005 | | Planned |
+| FR-APP-005 | UC-09, US-010 | UI-SCR-023, PRIV-CTRL-005, OD-037 | `DeleteAllDataUseCase` with the history-start cutoff (planned) | TC-V04-009 | | Planned |
+| NFR-PRIVACY-008 | US-010 | PRIV-CTRL-004, -005 | Retention purge and delete all (planned) | TC-V04-004, -009 | | Planned |
+| NFR-SECURITY-005, -006 | — | SEC-CTRL-010 (not triggered in V0.4), SEC-CTRL-011 (file-based encryption only, OD-002) | Database in credential-encrypted app storage; backup excluded (planned) | TC-V04-017 (backup), inspection | | Planned |
+| NFR-PERF-004 | — | CMP-DATABASE | Indexed daily table (planned) | TC-V04-013 (phone) | | Planned |
+| NFR-BATTERY-001 (V0.4 part) | — | OD-034 | Copy and purge at app open only; no WorkManager, alarm, or service | TC-V04-019 (TC-V03-011 repeated) | | Planned |
+| NFR-PERM-002 (V0.4) | — | SEC-CTRL-001, SEC-CTRL-017, SEC-CTRL-018, OD-036 | Component allowlist; Room invalidation service removed and banned (step 2a) | TC-V04-016, -021, -022 | | Planned |
+| PRIV-CTRL-013 | — | Privacy Architecture | Destructive-migration source check (planned) | TC-V04-008 | | Planned |
+
+## V0.5 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-APP-004 | — | CMP-DATA (DataStore) | TBD | TBD (V0.4; moved from V0.2, OD-020) | | Draft |
-| FR-APP-005 | UC-09, US-010 | UI-SCR-023, PRIV-CTRL-005 | TBD | TBD (V0.4) | | Draft |
-| FR-TRAFFIC-006, -007 | US-009, US-010 | CMP-DATABASE, UI-SCR-022, UI-SCR-023 | TBD | TBD (V0.4) | | Draft |
-| FR-TRAFFIC-008 | US-009, UC-10 | UI-SCR-022, SEC-CTRL-012 | TBD | TBD (V0.4) | | Draft |
 | FR-APPSEC-001..005 | US-011, US-013, UC-05 | CMP-FEAT-APPSECURITY, UI-SCR-030 | TBD | TBD (V0.5) | | Draft |
 | FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040 | TBD | TBD (V0.5) | | Draft |
 | FR-PRIVACY-007, -008 | US-012 | Finding model, UI-SCR-031, design principles | TBD | TBD (V0.5) | | Draft |
@@ -154,12 +169,9 @@ Design references are initial. Tests are defined in each version's test plan.
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |
 | FR-VPN-001..006 | US-018, UC-08 | CMP-VPN, UI-SCR-070, SEC-CTRL-013, PRIV-CTRL-007, -009 | TBD | TBD (V0.8) | | Draft |
 | FR-BASELINE-001..004 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
-| NFR-PRIVACY-008 | US-010 | PRIV-CTRL-004, -005 | TBD | TBD (V0.4) | | Draft |
-| NFR-SECURITY-005, -006 | — | SEC-CTRL-010, -011 | TBD | TBD (V0.4) | | Draft |
 | NFR-PERF-001, -002 | — | — | TBD | TBD (V0.95) | | Draft |
-| NFR-PERF-004 | — | CMP-DATABASE | TBD | TBD (V0.4) | | Draft |
 | NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (V0.8) | | Draft |
-| NFR-BATTERY-002 | — | WorkManager | TBD | TBD (V0.4) | | Draft |
+| NFR-BATTERY-002 | — | WorkManager | TBD | TBD (V0.9; moved from V0.4, OD-034) | | Draft |
 | NFR-BATTERY-003 | — | — | TBD | TBD (V0.9) | | Draft |
 | NFR-TRUST-002 | — | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | NFR-COMPLY-001 | — | Release strategy | — | I (V0.95) | | Draft |

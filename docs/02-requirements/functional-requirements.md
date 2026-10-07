@@ -1,6 +1,6 @@
 # Functional Requirements
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 Conventions (ID format, priority, verification codes) are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Priority: M/S/C/W. Verification: T/I/A/D.
 
@@ -23,7 +23,7 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 | FR-APP-002 | The app theme shall follow the system light/dark setting and use dynamic color on Android 12+ with a defined fallback palette below Android 12. | Material 3 foundation. | V0.1 | M | D |
 | FR-APP-003 | The About & Privacy screen shall show the app version, a local-first statement, a data-handling statement accurate for the installed version, and a list of open-source licenses for bundled libraries. | Transparency and license compliance without a Play services dependency. | V0.1 | M | T, I |
 | FR-APP-004 | Settings shall be persisted locally and survive app restart. | First persisted preferences arrive with the first real user setting. *Moved from V0.2 to V0.4 on 2026-10-05 (OD-020): V0.2 has no user setting, so DataStore is deferred.* | V0.4 | M | T |
-| FR-APP-005 | The user shall be able to delete all NetMeter data stored on the device from Settings, with confirmation. | User control over local data. | V0.4 | M | T |
+| FR-APP-005 | The user shall be able to delete all NetMeter data stored on the device from Settings, with confirmation. Delete all removes every stored history row and every setting, then records a "history starts" time, so that NetMeter never copies the deleted days back from Android's records. The confirmation says that Android keeps its own usage records, which NetMeter can't delete. *Refined 2026-10-07 (V0.4 Plan, ADR-0014).* | User control over local data. | V0.4 | M | T |
 | FR-APP-006 | The app shall show a reusable permission-rationale screen before requesting any runtime or special permission, and shall work in a reduced mode when the permission is denied. | Consistent, honest permission requests. *Moved from V0.2 to V0.3 on 2026-10-05: V0.2 requests no runtime permission (OD-019, ADR-0012); the first consumer is Usage Access in V0.3.* | V0.3 | M | T |
 
 ## FR-NET — Network information
@@ -48,9 +48,10 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 | FR-TRAFFIC-004 | Per-app usage shall distinguish foreground and background usage as Android reports it (`STATE_FOREGROUND` = Foreground, `STATE_DEFAULT` = Background). *Refined 2026-10-06.* | Background traffic is an input to the Privacy Monitor. | V0.3 | S | T |
 | FR-TRAFFIC-005 | The app shall explain Usage Access on a full-screen rationale (UI-SCR-011, OD-030) before sending the user to the system setting, shall state that NetMeter reads only network data usage and not which apps are opened or when, and shall degrade to device-wide data when it is not granted or is revoked. *Refined 2026-10-06 (ADR-0013).* | Special access needs informed consent. | V0.3 | M | T |
 | FR-TRAFFIC-009 | Per-app rows shall show the app's name and icon when Android lets NetMeter see the app (launcher apps, ADR-0013), and otherwise an honest label: "System component" (system UIDs and UIDs shared by several packages), "Removed app", "Hotspot / tethering", or "Other app (not visible to NetMeter)". Raw UIDs are never shown. *Added 2026-10-06 (OD-023, OD-028).* | Users must be able to tell which app used data, without broad app visibility. | V0.3 | M | T |
-| FR-TRAFFIC-006 | The app shall store and show daily, weekly, and monthly usage history for the device and per app. | History is required for trends and baselines. | V0.4 | M | T |
-| FR-TRAFFIC-007 | The user shall be able to set a history retention period, and data older than it shall be deleted automatically. | Data minimisation. | V0.4 | M | T |
-| FR-TRAFFIC-008 | The user shall be able to export usage history as a CSV file through the Android share sheet. Export shall happen only on explicit user action. | User ownership of data. | V0.4 | C | T |
+| FR-TRAFFIC-006 | The app shall store daily per-app and whole-device usage, copied from Android's usage records (Usage Access) when NetMeter is opened, and show it by day, week, and month. Only completed local days are stored; the earliest day Android still has is never stored, because it may be incomplete; the first run backfills up to Android's window. Stored fields: day, package name or category, network, foreground and background received and sent bytes, and whole-device daily totals (OD-033, OD-038). *Refined 2026-10-07 (V0.4 Plan, ADR-0014).* | History is required for trends and baselines. | V0.4 | M | T |
+| FR-TRAFFIC-007 | The user shall be able to set a history retention period (30 days, 90 days, or 1 year; default 90 days), and data older than it shall be deleted automatically when NetMeter is next opened. Shortening the period deletes older days at once (OD-014, OD-034). *Refined 2026-10-07 (V0.4 Plan, ADR-0014).* | Data minimisation. | V0.4 | M | T |
+| FR-TRAFFIC-008 | The user shall be able to export usage history as a CSV file that the user saves through Android's file picker (`ACTION_CREATE_DOCUMENT`). Export shall happen only on explicit user action, after a warning that the file lists the apps the user uses and leaves NetMeter's control. NetMeter keeps no copy (OD-035). *Refined 2026-10-07 (V0.4 Plan, ADR-0014).* |
+| FR-TRAFFIC-010 | When Usage Access is turned off, the history shall keep showing the stored days with a note that copying has stopped, and offer to set up Usage Access again. *Added 2026-10-07 (OD-039).* | Stored days were collected with the user's consent; deleting them silently would surprise the user. | V0.4 | S | T | User ownership of data. | V0.4 | C | T |
 
 ## FR-APPSEC — App security scanner
 

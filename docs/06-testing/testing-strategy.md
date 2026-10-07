@@ -1,6 +1,6 @@
 # Testing Strategy
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 This strategy applies to every version. Each version has its own test plan; the first is the [V0.1 Test Plan](v0.1-test-plan.md). Test IDs follow `TC-V<ver>-nnn` (see the [SRS](../02-requirements/system-requirements-specification.md#3-requirement-identifiers)).
 
@@ -50,6 +50,8 @@ Every pull request and push to main (NFR-BUILD-002):
 7. Module dependency rule check.
 8. Package-visibility check on the merged manifest: only the launcher `<queries>` intent (SEC-CTRL-016, from V0.3).
 9. Usage-events API check (`verifyNoUsageEventsApi`, PRIV-CTRL-012, from V0.3): production sources must not reference `UsageStatsManager`, `UsageEvents`, `UsageStats`, `queryUsageStats`, `queryEvents`, `queryEventStats`, `queryAndAggregateUsageStats`, or `USAGE_STATS_SERVICE`. Fixture tests prove each rule, as for INTERNET.
+10. Component allowlist (SEC-CTRL-017, from V0.4): every activity, service, receiver, and provider in the merged manifest, exported or not, is allowlisted; the Room multi-instance invalidation service and `enableMultiInstanceInvalidation` are banned (SEC-CTRL-018).
+11. No silent destructive migration (PRIV-CTRL-013, from V0.4): production sources must not call `fallbackToDestructiveMigration*`.
 
 Instrumented tests run in CI on emulators: API 36 on every pull request and push to `main`; API 29 and 33 weekly and on manual runs. A weekly failure on API 29 or 33 is fixed before the next release tag. Concurrency cancels superseded runs only for pull requests, so every commit to `main` gets a result.
 
@@ -65,10 +67,18 @@ Severity definitions (P0–P3) are in the [Release Strategy](../07-release/relea
 |---|---|
 | V0.2 | Fake ConnectivityManager sources. Permission granted, denied, and permanently denied paths. Network transitions. |
 | V0.3 | Sampling math (2 s interval, Android 15+ `TrafficStats` cache, counter edge cases). Lifecycle tests proving no background sampling and one shared sampler. Accuracy (NFR-PERF-003 methods a and b). Usage Access granted, denied, and revoked. Tests that change Usage Access run on emulators only (`@EmulatorOnly`, instrumentation argument); never on the phone. Phone probe with an `adb` settings check before each scenario, output saved under `Claude outputs\probe-v03\`. [V0.3 Test Plan](v0.3-test-plan.md). |
-| V0.4 | DAO and migration tests. Retention purge with a fake clock. Large dataset performance. Delete-all verification. |
+| V0.4 | DAO and migration tests. Retention purge with a fake clock. Large dataset performance. Delete-all verification. See "Database schemas and migrations" below. |
 | V0.5 | Rule fixtures. Finding invariants. False-positive review on common apps. |
 | V0.6 | Lab network. Rate limiting. Consent and denied paths. |
 | V0.7 | Engine table tests. Golden explanations. Deduplication and escalation property tests. |
 | V0.8 | Packet parser fuzzing. Throughput and battery benchmarks. VPN conflict, always-on, and lockdown modes. Long-run stability. |
 | V0.9 | Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002). Notification rate limits and quiet hours. |
 | V0.95 | Full regression. Accessibility audit. Performance budgets. Release-build smoke on the full device matrix. |
+
+## 8. Database schemas and migrations (from V0.4, ADR-0014)
+
+- **Exported schemas are committed.** Room writes `core/database/schemas/<database class>/<version>.json`; every schema version is committed in the pull request that introduces it, and CI fails if a build changes a committed schema file without a version change.
+- **Migration tests from version 1.** Instrumented tests with Room's `MigrationTestHelper` and `AndroidSQLiteDriver`: schema 1 is validated against its JSON; every later version N has a test N−1 → N and a chain test 1 → N (method proven by the V0.4 spike on the Galaxy S22 Ultra).
+- **Build twice locally after a schema change.** The Room plugin copies the schemas into the test APK, but the first build after a change still packages the old set; the second build includes the new JSON. CI is unaffected because the schema files are committed before CI builds.
+- **No silent destructive migration** (PRIV-CTRL-013): a destructive change needs an ADR, a user-visible notice, and re-copying from Android's records.
+- **Time:** retention, "completed day", and backfill decisions use the injected `Clock`; tests cover DST changes and zones whose midnight is not on a 2-hour boundary (UTC−5, UTC+5:30).

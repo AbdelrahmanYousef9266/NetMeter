@@ -3,6 +3,7 @@ package com.teckflame.netmeter.core.domain.repository
 import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
 import com.teckflame.netmeter.core.domain.model.history.DailyDeviceUsage
 import com.teckflame.netmeter.core.domain.model.history.DayRecord
+import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
 /**
@@ -24,4 +25,7 @@ interface UsageHistoryRepository {
 
     /** Stored whole-device rows for days in `[from, toExclusive)`. */
     suspend fun deviceUsage(from: LocalDate, toExclusive: LocalDate): List<DailyDeviceUsage>
+
+    /** The first stored day, or null when nothing is stored; emits again after every change to the history. */
+    fun firstStoredDay(): Flow<LocalDate?>
 }

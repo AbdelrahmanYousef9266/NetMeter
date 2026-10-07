@@ -22,3 +22,5 @@
 | `core_designsystem_ic_expand_more` | `expand_more` | Expand a license text |
 | `core_designsystem_ic_expand_less` | `expand_less` | Collapse a license text |
 | `core_designsystem_ic_refresh` | `refresh` | App usage Refresh action (V0.3, added 2026-10-06 from the official SVG, path data unchanged) |
+| `core_designsystem_ic_chevron_left` | `chevron_left` | Usage history: previous period (V0.4, added 2026-10-07 from the official SVG in google/material-design-icons, path data unchanged; `autoMirrored`) |
+| `core_designsystem_ic_chevron_right` | `chevron_right` | Usage history: next period (V0.4, added 2026-10-07, as above) |

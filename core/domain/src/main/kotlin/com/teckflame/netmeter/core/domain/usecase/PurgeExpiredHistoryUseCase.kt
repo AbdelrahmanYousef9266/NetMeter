@@ -30,7 +30,7 @@ class PurgeExpiredHistoryUseCase @Inject constructor(
     suspend operator fun invoke(): LocalDate {
         val current = settings.current()
         val retentionStart = clock.today().minusDays(current.retention.days)
-        val afterCutoff = current.historyStart?.let { LocalDate.ofInstant(it, clock.zone()).plusDays(1) }
+        val afterCutoff = current.historyStart?.let { it.atZone(clock.zone()).toLocalDate().plusDays(1) }
         val firstKept = if (afterCutoff == null) retentionStart else maxOf(retentionStart, afterCutoff)
         history.deleteBefore(firstKept)
         settings.update { it.copy(copied = it.copied?.startingFrom(firstKept)) }

@@ -10,6 +10,9 @@ import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
 import com.teckflame.netmeter.core.domain.model.traffic.UsageNetwork
 import com.teckflame.netmeter.core.domain.model.traffic.UsageSplit
 import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.mapLatest
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
@@ -23,6 +26,16 @@ import javax.inject.Inject
  * left out; rows are sorted by total, largest first, then by key. Whole-device totals are summed per network.
  */
 class GetUsageHistoryUseCase @Inject constructor(private val history: UsageHistoryRepository) {
+    /**
+     * The report, again after every change to the stored history (for example when the copy at app open has
+     * written new days while the screen is shown), with [HistoryReport.firstStoredDay] filled in.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observe(period: HistoryPeriod, anchor: LocalDate, firstDayOfWeek: DayOfWeek): Flow<HistoryReport> =
+        history.firstStoredDay().mapLatest { first ->
+            invoke(period, anchor, firstDayOfWeek).copy(firstStoredDay = first)
+        }
+
     suspend operator fun invoke(period: HistoryPeriod, anchor: LocalDate, firstDayOfWeek: DayOfWeek): HistoryReport {
         val from = when (period) {
             HistoryPeriod.DAY -> anchor

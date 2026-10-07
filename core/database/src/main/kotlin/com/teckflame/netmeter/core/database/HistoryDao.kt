@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Stored usage history (FR-TRAFFIC-006..008, FR-APP-005). Every function suspends, so no query can run on the
@@ -17,8 +18,8 @@ abstract class HistoryDao {
     open suspend fun replaceDay(day: Long, apps: List<AppDailyUsageEntity>, device: List<DeviceDailyUsageEntity>) {
         require(day < Long.MAX_VALUE) { "Not a stored day: $day" }
         require(apps.all { it.day == day } && device.all { it.day == day }) { "Rows must belong to day $day" }
-        deleteAppsIn(day, day + 1)
-        deleteDeviceIn(day, day + 1)
+        deleteAppsIn(day, day)
+        deleteDeviceIn(day, day)
         insertApps(apps)
         insertDevice(device)
     }
@@ -26,16 +27,27 @@ abstract class HistoryDao {
     /** Deletes every day before [day] in one transaction (retention, FR-TRAFFIC-007). */
     @Transaction
     open suspend fun deleteBefore(day: Long) {
-        deleteAppsIn(Long.MIN_VALUE, day)
-        deleteDeviceIn(Long.MIN_VALUE, day)
+        if (day == Long.MIN_VALUE) return
+        deleteAppsIn(Long.MIN_VALUE, day - 1)
+        deleteDeviceIn(Long.MIN_VALUE, day - 1)
     }
 
-    /** Deletes every row of both tables, whatever its day value, in one transaction (FR-APP-005). */
+    /**
+     * Deletes every row of both tables, whatever its day value, in one transaction (FR-APP-005): the inclusive range
+     * `Long.MIN_VALUE..Long.MAX_VALUE` covers every possible day.
+     */
     @Transaction
     open suspend fun deleteAll() {
-        deleteAllApps()
-        deleteAllDevice()
+        deleteAppsIn(Long.MIN_VALUE, Long.MAX_VALUE)
+        deleteDeviceIn(Long.MIN_VALUE, Long.MAX_VALUE)
     }
+
+    /**
+     * The first stored day of either table, or null when nothing is stored. Room re-runs it after every change to
+     * either table, so the history screen also learns when the copy has written new days.
+     */
+    @Query("SELECT MIN(day) FROM (SELECT day FROM app_daily_usage UNION ALL SELECT day FROM device_daily_usage)")
+    abstract fun firstDay(): Flow<Long?>
 
     @Query("SELECT * FROM app_daily_usage WHERE day >= :from AND day < :toExclusive ORDER BY day, app_key, network")
     abstract suspend fun appUsage(from: Long, toExclusive: Long): List<AppDailyUsageEntity>
@@ -49,15 +61,10 @@ abstract class HistoryDao {
     @Insert
     protected abstract suspend fun insertDevice(rows: List<DeviceDailyUsageEntity>)
 
-    @Query("DELETE FROM app_daily_usage WHERE day >= :from AND day < :toExclusive")
-    protected abstract suspend fun deleteAppsIn(from: Long, toExclusive: Long)
+    /** Deletes the days from [from] to [toInclusive], both included. */
+    @Query("DELETE FROM app_daily_usage WHERE day >= :from AND day <= :toInclusive")
+    protected abstract suspend fun deleteAppsIn(from: Long, toInclusive: Long)
 
-    @Query("DELETE FROM device_daily_usage WHERE day >= :from AND day < :toExclusive")
-    protected abstract suspend fun deleteDeviceIn(from: Long, toExclusive: Long)
-
-    @Query("DELETE FROM app_daily_usage")
-    protected abstract suspend fun deleteAllApps()
-
-    @Query("DELETE FROM device_daily_usage")
-    protected abstract suspend fun deleteAllDevice()
+    @Query("DELETE FROM device_daily_usage WHERE day >= :from AND day <= :toInclusive")
+    protected abstract suspend fun deleteDeviceIn(from: Long, toInclusive: Long)
 }

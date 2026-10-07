@@ -42,6 +42,9 @@ internal sealed interface RowTitle {
     data class Name(val name: String) : RowTitle
 
     data class Label(@param:StringRes val id: Int) : RowTitle
+
+    /** A stored package (Usage history): the current label is looked up when shown; "(removed)" if uninstalled. */
+    data class Package(val packageName: String) : RowTitle
 }
 
 /** Maps a use-case result to screen content. Pure, JVM-tested. */

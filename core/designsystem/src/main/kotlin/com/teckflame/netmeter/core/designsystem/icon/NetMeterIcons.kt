@@ -42,4 +42,9 @@ object NetMeterIcons {
 
     /** Generic app icon for App usage rows NetMeter cannot name (same drawable as the App Security card). */
     @DrawableRes val App: Int = R.drawable.core_designsystem_ic_apps
+
+    // Usage history (UI-SCR-022): previous and next period. Mirrored in right-to-left layouts.
+    @DrawableRes val ChevronLeft: Int = R.drawable.core_designsystem_ic_chevron_left
+
+    @DrawableRes val ChevronRight: Int = R.drawable.core_designsystem_ic_chevron_right
 }

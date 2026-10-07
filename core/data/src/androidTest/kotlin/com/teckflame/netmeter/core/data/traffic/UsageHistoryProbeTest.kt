@@ -136,7 +136,7 @@ class UsageHistoryProbeTest {
         }
     }
 
-    private fun today(): LocalDate = LocalDate.ofInstant(clock.now(), clock.zone())
+    private fun today(): LocalDate = clock.now().atZone(clock.zone()).toLocalDate()
 
     private fun LocalDate.startMillis(): Long = atStartOfDay(clock.zone()).toInstant().toEpochMilli()
 

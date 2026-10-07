@@ -8,6 +8,7 @@ import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
 import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 
@@ -17,6 +18,12 @@ import java.time.LocalDate
  */
 class FakeUsageHistoryRepository : UsageHistoryRepository {
     private val days = sortedMapOf<LocalDate, DayRecord>()
+
+    // (first day, change count): emits after every change, like Room's query flow.
+    private val firstDay = MutableStateFlow<Pair<LocalDate?, Int>>(null to 0)
+
+    /** When set, [appUsage] throws it, the way a database error would. */
+    var readFailure: Throwable? = null
 
     var writes = 0
         private set
@@ -32,10 +39,12 @@ class FakeUsageHistoryRepository : UsageHistoryRepository {
     override suspend fun replaceDay(record: DayRecord) {
         writes++
         days[record.day] = record
+        changed()
     }
 
     override suspend fun deleteBefore(day: LocalDate) {
         days.headMap(day).clear()
+        changed()
     }
 
     override suspend fun deleteAll() {
@@ -44,13 +53,22 @@ class FakeUsageHistoryRepository : UsageHistoryRepository {
             throw it
         }
         days.clear()
+        changed()
     }
 
-    override suspend fun appUsage(from: LocalDate, toExclusive: LocalDate): List<DailyAppUsage> =
-        days.subMap(from, toExclusive).values.flatMap { it.apps }
+    override suspend fun appUsage(from: LocalDate, toExclusive: LocalDate): List<DailyAppUsage> {
+        readFailure?.let { throw it }
+        return days.subMap(from, toExclusive).values.flatMap { it.apps }
+    }
 
     override suspend fun deviceUsage(from: LocalDate, toExclusive: LocalDate): List<DailyDeviceUsage> =
         days.subMap(from, toExclusive).values.flatMap { it.device }
+
+    override fun firstStoredDay(): Flow<LocalDate?> = firstDay.map { it.first }
+
+    private fun changed() {
+        firstDay.update { (_, changes) -> days.keys.firstOrNull() to changes + 1 }
+    }
 }
 
 /** In-memory [HistorySettingsRepository]. */

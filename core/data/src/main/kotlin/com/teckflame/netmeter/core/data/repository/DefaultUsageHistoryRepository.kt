@@ -13,6 +13,9 @@ import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
 import com.teckflame.netmeter.core.domain.model.traffic.UsageNetwork
 import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import javax.inject.Inject
@@ -47,6 +50,9 @@ internal class DefaultUsageHistoryRepository @Inject constructor(
         withContext(ioDispatcher) {
             dao.deviceUsage(from.toEpochDay(), toExclusive.toEpochDay()).mapNotNull(HistoryMappers::toDomain)
         }
+
+    override fun firstStoredDay(): Flow<LocalDate?> =
+        dao.firstDay().map { day -> day?.let(LocalDate::ofEpochDay) }.flowOn(ioDispatcher)
 }
 
 /**

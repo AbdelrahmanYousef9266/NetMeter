@@ -38,6 +38,7 @@ internal fun TrafficScreen(
     onNavigateUp: () -> Unit,
     onRetry: () -> Unit,
     onOpenAppUsage: () -> Unit,
+    onOpenUsageHistory: () -> Unit,
     onSetUpUsageAccess: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -63,7 +64,7 @@ internal fun TrafficScreen(
             ) {
                 nowSection(uiState.live, uiState.vpnActive, onRetry)
                 sessionSection(uiState.live)
-                perAppSection(uiState.usageAccess, onOpenAppUsage, onSetUpUsageAccess)
+                perAppSection(uiState.usageAccess, onOpenAppUsage, onOpenUsageHistory, onSetUpUsageAccess)
             }
         }
     }
@@ -147,6 +148,7 @@ private fun LazyListScope.sessionSection(live: LiveSection) {
 private fun LazyListScope.perAppSection(
     usageAccess: UsageAccess?,
     onOpenAppUsage: () -> Unit,
+    onOpenUsageHistory: () -> Unit,
     onSetUpUsageAccess: () -> Unit,
 ) {
     if (usageAccess == null) return
@@ -161,6 +163,14 @@ private fun LazyListScope.perAppSection(
 
             UsageAccess.NOT_GRANTED -> NeedsUsageAccess(onSetUpUsageAccess)
         }
+    }
+    // Always shown: stored days stay viewable when Usage Access is off (OD-039).
+    item(key = "usageHistory") {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.feature_traffic_usage_history)) },
+            supportingContent = { Text(stringResource(R.string.feature_traffic_usage_history_supporting)) },
+            modifier = Modifier.clickable(onClick = onOpenUsageHistory),
+        )
     }
 }
 
@@ -206,6 +216,7 @@ private fun TrafficScreenLivePreview() {
             onNavigateUp = {},
             onRetry = {},
             onOpenAppUsage = {},
+            onOpenUsageHistory = {},
             onSetUpUsageAccess = {},
         )
     }

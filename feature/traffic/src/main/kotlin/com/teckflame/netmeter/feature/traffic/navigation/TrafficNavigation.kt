@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import com.teckflame.netmeter.feature.traffic.AppUsageRoute
 import com.teckflame.netmeter.feature.traffic.TrafficRoute
 import com.teckflame.netmeter.feature.traffic.UsageAccessRationaleRoute
+import com.teckflame.netmeter.feature.traffic.UsageHistoryRoute
 import kotlinx.serialization.Serializable
 
 /** Traffic screen (UI-SCR-020). */
@@ -17,6 +18,10 @@ data object TrafficDestination
 @Serializable
 data object AppUsageDestination
 
+/** Usage history (UI-SCR-022, V0.4). */
+@Serializable
+data object UsageHistoryDestination
+
 /** Usage Access rationale (UI-SCR-011). */
 @Serializable
 data object UsageAccessRationaleDestination
@@ -24,8 +29,8 @@ data object UsageAccessRationaleDestination
 fun NavController.navigateToTraffic() = navigate(TrafficDestination)
 
 /**
- * Registers the three traffic screens. They navigate among themselves (one feature); navigation to other features
- * goes through `:app`.
+ * Registers the traffic screens (Traffic, App usage, Usage history, Usage Access rationale). They navigate among
+ * themselves (one feature); navigation to other features goes through `:app`.
  *
  * When Usage Access is granted on the rationale screen, it closes and App usage is shown: the rationale is removed
  * from the back stack, and App usage is opened unless the user came from it (then it is already below).
@@ -35,6 +40,13 @@ fun NavGraphBuilder.trafficScreens(navController: NavController) {
         TrafficRoute(
             onNavigateUp = navController::navigateUp,
             onOpenAppUsage = { navController.navigate(AppUsageDestination) },
+            onOpenUsageHistory = { navController.navigate(UsageHistoryDestination) },
+            onSetUpUsageAccess = { navController.navigate(UsageAccessRationaleDestination) },
+        )
+    }
+    composable<UsageHistoryDestination> {
+        UsageHistoryRoute(
+            onNavigateUp = navController::navigateUp,
             onSetUpUsageAccess = { navController.navigate(UsageAccessRationaleDestination) },
         )
     }

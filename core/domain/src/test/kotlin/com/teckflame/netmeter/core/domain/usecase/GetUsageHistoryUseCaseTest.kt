@@ -6,11 +6,15 @@ import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
 import com.teckflame.netmeter.core.domain.model.history.DailyDeviceUsage
 import com.teckflame.netmeter.core.domain.model.history.DayRecord
 import com.teckflame.netmeter.core.domain.model.history.HistoryPeriod
+import com.teckflame.netmeter.core.domain.model.history.HistoryReport
 import com.teckflame.netmeter.core.domain.model.history.HistoryRow
 import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
 import com.teckflame.netmeter.core.domain.model.traffic.UsageNetwork
 import com.teckflame.netmeter.core.domain.model.traffic.UsageSplit
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -116,6 +120,21 @@ class GetUsageHistoryUseCaseTest {
         val keys = useCase(HistoryPeriod.DAY, day, DayOfWeek.MONDAY).rows.map { it.app }
 
         assertEquals(listOf(AppKey.Package("a.app"), AppKey.Package("b.app"), SYSTEM), keys)
+    }
+
+    @Test
+    fun observedReportRefreshesAfterEveryChangeAndKnowsTheFirstStoredDay() = runTest {
+        store(LocalDate.of(2026, 10, 5), browserWifiFg = 100)
+        val reports = mutableListOf<HistoryReport>()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            useCase.observe(HistoryPeriod.DAY, LocalDate.of(2026, 10, 6), DayOfWeek.MONDAY).toList(reports)
+        }
+
+        store(LocalDate.of(2026, 10, 6), browserWifiFg = 700) // the copy writes the shown day
+
+        assertEquals(listOf(0, 1), reports.map { it.rows.size })
+        assertEquals(LocalDate.of(2026, 10, 5), reports.last().firstStoredDay)
+        job.cancel()
     }
 
     private companion object {

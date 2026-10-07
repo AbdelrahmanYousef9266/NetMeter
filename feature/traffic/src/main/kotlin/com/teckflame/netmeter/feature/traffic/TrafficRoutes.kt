@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.temporal.WeekFields
 
 /*
  * Routes connect each ViewModel to its stateless screen. Collection is lifecycle-aware, so it stops when a screen is
@@ -20,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 internal fun TrafficRoute(
     onNavigateUp: () -> Unit,
     onOpenAppUsage: () -> Unit,
+    onOpenUsageHistory: () -> Unit,
     onSetUpUsageAccess: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TrafficViewModel = hiltViewModel(),
@@ -34,6 +37,7 @@ internal fun TrafficRoute(
         onNavigateUp = onNavigateUp,
         onRetry = viewModel::onRetry,
         onOpenAppUsage = onOpenAppUsage,
+        onOpenUsageHistory = onOpenUsageHistory,
         onSetUpUsageAccess = onSetUpUsageAccess,
         modifier = modifier,
     )
@@ -58,6 +62,36 @@ internal fun AppUsageRoute(
         onRangeSelected = viewModel::onRangeSelected,
         onSetUpUsageAccess = onSetUpUsageAccess,
         loadIcon = viewModel::icon,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun UsageHistoryRoute(
+    onNavigateUp: () -> Unit,
+    onSetUpUsageAccess: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: UsageHistoryViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val locale = LocalConfiguration.current.locales[0]
+    LaunchedEffect(viewModel, locale) {
+        viewModel.onFirstDayOfWeek(WeekFields.of(locale).firstDayOfWeek)
+    }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onVisible()
+        onPauseOrDispose {}
+    }
+    UsageHistoryScreen(
+        uiState = uiState,
+        onNavigateUp = onNavigateUp,
+        onPeriodSelected = viewModel::onPeriodSelected,
+        onPrevious = viewModel::onPrevious,
+        onNext = viewModel::onNext,
+        onRetry = viewModel::onRetry,
+        onSetUpUsageAccess = onSetUpUsageAccess,
+        loadIcon = viewModel::icon,
+        loadLabel = viewModel::label,
         modifier = modifier,
     )
 }

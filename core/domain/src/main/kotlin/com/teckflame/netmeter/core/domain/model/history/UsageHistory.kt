@@ -98,6 +98,7 @@ data class HistoryRow(val app: AppKey, val usage: UsageSplit)
  * @property rows apps with usage, largest total first.
  * @property device whole-device totals over the period.
  * @property daysWithData how many days of the period have stored data.
+ * @property firstStoredDay the first day stored at all, or null when there is no history yet.
  */
 data class HistoryReport(
     val period: HistoryPeriod,
@@ -107,4 +108,16 @@ data class HistoryReport(
     val wifi: ByteCounts,
     val mobile: ByteCounts,
     val daysWithData: Int,
+    val firstStoredDay: LocalDate? = null,
 )
+
+/** Whether the history copy runs (OD-039). */
+sealed interface HistoryCopyStatus {
+    data object Copying : HistoryCopyStatus
+
+    /**
+     * Usage Access is off, so the copy has stopped; stored days stay. [since] is the first day not copied, or null if
+     * nothing was ever copied.
+     */
+    data class Stopped(val since: LocalDate?) : HistoryCopyStatus
+}

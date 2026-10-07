@@ -274,7 +274,7 @@ Approved scope: [V0.4 Plan](../07-release/v0.4-plan.md) (2026-10-07, OD-002, OD-
 
 ### UI-SCR-020 Traffic and UI-SCR-021 App usage (V0.4 change)
 
-- UI-SCR-020, per-app section, with Usage Access or with stored history: a second list item "Usage history", supporting text "By day, week, and month", opens UI-SCR-022.
+- UI-SCR-020, per-app section: a second list item "Usage history", supporting text "By day, week, and month", opens UI-SCR-022. *Built in step 7:* always shown, with or without Usage Access, because stored days stay viewable (OD-039).
 - UI-SCR-021: a "History" action is not added; history is reached from UI-SCR-020 only (one entry point).
 
 ### UI-SCR-022 Usage history and export
@@ -283,7 +283,7 @@ Approved scope: [V0.4 Plan](../07-release/v0.4-plan.md) (2026-10-07, OD-002, OD-
 
 Top app bar "Usage history" with Up and an "Export" action (text button "Export", at least 48 × 48 dp). Reads NetMeter's own table only; the copy from Android runs at app open (OD-033).
 
-1. Period selector, three segmented buttons of equal width: "Day", "Week", "Month" (each at least 48 dp tall). Below it the selected period, for example "Mon, 5 Oct", "5–11 Oct", "October 2026", with "Previous" and "Next" icon buttons (content descriptions "Previous period", "Next period"; "Next" disabled for the current period). Weeks start on the locale's first day of the week.
+1. Period selector, three segmented buttons of equal width: "Day", "Week", "Month" (each at least 48 dp tall). The screen opens on yesterday (today is never stored). Below it the selected period in the user's locale (Android's best pattern), for example "Mon, Oct 5", "Oct 5 – Oct 11", "October 2026", with the year for days and weeks outside the current year, with "Previous" and "Next" icon buttons (content descriptions "Previous period", "Next period"; "Next" disabled for the current period). Weeks start on the locale's first day of the week.
 2. Header row: "Whole device: Wi-Fi 1.28 GB · Mobile data 245 MB".
 3. List of apps for the period, sorted by total, largest first, in the UI-SCR-021 row format (icon, name or label, total, "Wi-Fi … · Mobile data …", "Foreground … · Background …"). An uninstalled app is shown by its package name with "(removed)".
 4. Footer text: "Android records usage in 2-hour periods, so values near midnight may be counted on the neighbouring day. NetMeter copies each day from Android after the day ends, when you open the app."

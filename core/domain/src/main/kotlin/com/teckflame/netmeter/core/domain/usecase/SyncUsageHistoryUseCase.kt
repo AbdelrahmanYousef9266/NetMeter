@@ -79,7 +79,7 @@ class SyncUsageHistoryUseCase @Inject constructor(
         val current = settings.current()
         // The purge applied retention and the history-start cutoff; the copy-only floor (after a corrupt settings
         // file) blocks copying too, without deleting anything.
-        val afterFloor = current.copyFloor?.let { LocalDate.ofInstant(it, zone).plusDays(1) }
+        val afterFloor = current.copyFloor?.let { it.atZone(zone).toLocalDate().plusDays(1) }
         val windowStart = if (afterFloor == null) firstKept else maxOf(firstKept, afterFloor)
 
         val stored = mutableListOf<LocalDate>()

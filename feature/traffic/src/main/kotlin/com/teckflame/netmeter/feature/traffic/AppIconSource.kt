@@ -43,9 +43,36 @@ internal class AndroidAppIconSource @Inject constructor(
     }
 }
 
+/**
+ * App names for stored history rows (UI-SCR-022), which keep only the package name (OD-038). An interface so the
+ * screen can be tested without Android.
+ */
+internal fun interface AppLabelSource {
+    /** The current label of an installed, visible app, or null if it is not installed (or not visible). */
+    suspend fun label(packageName: String): String?
+}
+
+/** [AppLabelSource] over `PackageManager`, on the I/O dispatcher. Not cached or stored. */
+internal class AndroidAppLabelSource @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) : AppLabelSource {
+    override suspend fun label(packageName: String): String? = withContext(ioDispatcher) {
+        try {
+            val packageManager = context.packageManager
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
+        } catch (_: PackageManager.NameNotFoundException) {
+            null // Uninstalled since the day was stored.
+        }
+    }
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class TrafficFeatureModule {
     @Binds
     abstract fun bindAppIconSource(source: AndroidAppIconSource): AppIconSource
+
+    @Binds
+    abstract fun bindAppLabelSource(source: AndroidAppLabelSource): AppLabelSource
 }

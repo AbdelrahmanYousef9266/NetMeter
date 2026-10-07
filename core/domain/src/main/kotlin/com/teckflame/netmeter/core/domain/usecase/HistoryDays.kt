@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /** Today's local date in the [Clock]'s current zone. */
-internal fun Clock.today(): LocalDate = LocalDate.ofInstant(now(), zone())
+internal fun Clock.today(): LocalDate = now().atZone(zone()).toLocalDate()
 
 /**
  * The time range of this local day in [zone]: from its real start of day to the next day's start, so 23 or 25

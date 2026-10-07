@@ -31,6 +31,7 @@ internal val MaxContentWidth = 840.dp
 object TrafficTestTags {
     const val LIST: String = "trafficList"
     const val APP_USAGE_LIST: String = "appUsageList"
+    const val HISTORY_LIST: String = "usageHistoryList"
     const val RATIONALE: String = "usageAccessRationale"
     const val CONTINUE: String = "usageAccessContinue"
     const val NOT_NOW: String = "usageAccessNotNow"

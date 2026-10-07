@@ -44,6 +44,7 @@ class TrafficScreensTest {
         onOpenAppUsage: () -> Unit = {},
         onSetUp: () -> Unit = {},
         onRetry: () -> Unit = {},
+        onOpenUsageHistory: () -> Unit = {},
     ) {
         composeRule.setContent {
             NetMeterTheme(dynamicColor = false) {
@@ -52,6 +53,7 @@ class TrafficScreensTest {
                     onNavigateUp = {},
                     onRetry = onRetry,
                     onOpenAppUsage = onOpenAppUsage,
+                    onOpenUsageHistory = onOpenUsageHistory,
                     onSetUpUsageAccess = onSetUp,
                 )
             }
@@ -126,6 +128,16 @@ class TrafficScreensTest {
         composeRule.onNodeWithText("Per-app data usage").assertIsDisplayed()
         composeRule.onNodeWithText("Set up").performClick()
         assertEquals(1, setUp)
+    }
+
+    /** UI-SCR-020 (V0.4): "Usage history" is shown with or without Usage Access (OD-039) and opens UI-SCR-022. */
+    @Test
+    fun usageHistoryEntryIsAlwaysShownAndOpensTheHistory() {
+        var opened = 0
+        traffic(TrafficUiState(usageAccess = UsageAccess.NOT_GRANTED), onOpenUsageHistory = { opened++ })
+        scrollToTrafficText("By day, week, and month")
+        composeRule.onNodeWithText("Usage history").performClick()
+        assertEquals(1, opened)
     }
 
     @Test

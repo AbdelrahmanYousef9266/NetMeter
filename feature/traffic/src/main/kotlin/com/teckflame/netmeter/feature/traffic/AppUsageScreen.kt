@@ -131,7 +131,7 @@ private fun LazyListScope.content(
                     )
                 }
             } else {
-                items(items = content.rows, key = { it.key }) { row -> AppUsageRowItem(row, loadIcon) }
+                items(items = content.rows, key = { it.key }) { row -> UsageRowItem(row, loadIcon) }
             }
             item(key = "footer") {
                 Text(
@@ -168,7 +168,7 @@ private fun RangeSelector(selected: UsageRange, onRangeSelected: (UsageRange) ->
 }
 
 @Composable
-private fun WholeDevice(device: DeviceUsage) {
+internal fun WholeDevice(device: DeviceUsage) {
     val wifi = usageText(device.wifi.totalBytes)
     val mobile = usageText(device.mobile.totalBytes)
     val spoken = stringResource(R.string.feature_traffic_whole_device_spoken, wifi.spoken, mobile.spoken)
@@ -188,12 +188,29 @@ private fun WholeDevice(device: DeviceUsage) {
     }
 }
 
-/** One app or label row. Not clickable. TalkBack reads it as one item. Icons identify, never judge. */
+/**
+ * One app or label row (App usage and Usage history). Not clickable. TalkBack reads it as one item. Icons identify,
+ * never judge. A [RowTitle.Package] is named through [loadLabel]: the package name while loading, then the app's
+ * label, or "<package> (removed)" if it is no longer installed.
+ */
 @Composable
-private fun AppUsageRowItem(row: AppUsageRowUi, loadIcon: suspend (String, Int) -> ImageBitmap?) {
+internal fun UsageRowItem(
+    row: AppUsageRowUi,
+    loadIcon: suspend (String, Int) -> ImageBitmap?,
+    loadLabel: suspend (String) -> String? = { null },
+) {
     val title = when (val title = row.title) {
         is RowTitle.Name -> title.name
+
         is RowTitle.Label -> stringResource(title.id)
+
+        is RowTitle.Package -> {
+            val removed = stringResource(R.string.feature_traffic_history_removed_package, title.packageName)
+            val resolved by produceState(initialValue = title.packageName, title.packageName) {
+                value = loadLabel(title.packageName) ?: removed
+            }
+            resolved
+        }
     }
     val total = usageText(row.totalBytes)
     val wifi = usageText(row.wifiBytes)

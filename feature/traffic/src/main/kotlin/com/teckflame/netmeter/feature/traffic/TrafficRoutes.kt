@@ -70,18 +70,22 @@ internal fun UsageAccessRationaleRoute(
     modifier: Modifier = Modifier,
     viewModel: UsageAccessRationaleViewModel = hiltViewModel(),
 ) {
-    val granted by viewModel.granted.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LifecycleResumeEffect(viewModel) {
         viewModel.onVisible()
         onPauseOrDispose {}
     }
-    LaunchedEffect(granted) {
-        if (granted) onGranted()
+    LaunchedEffect(uiState.granted) {
+        if (uiState.granted) onGranted()
     }
     UsageAccessRationaleScreen(
+        showRestrictedHelp = uiState.showRestrictedHelp,
         onNavigateUp = onNavigateUp,
-        onContinue = { context.startFirst(usageAccessSettingsIntents(context.packageName)) },
+        onContinue = {
+            viewModel.onContinue()
+            context.startFirst(usageAccessSettingsIntents(context.packageName))
+        },
         onNotNow = onNotNow,
         onOpenAppInfo = { context.startFirst(listOf(appInfoIntent(context.packageName))) },
         modifier = modifier,

@@ -35,9 +35,13 @@ private const val STACK_BUTTONS_FONT_SCALE = 1.5f
  * Stateless Usage Access rationale (UI-SCR-011, FR-APP-006, FR-TRAFFIC-005, NFR-PERM-003): what is requested, why,
  * what is and isn't read, what is stored, that nothing leaves the device, and how to turn it off. "Continue" and
  * "Not now" have equal visual weight (same style, same width). Declining is a first-class choice.
+ *
+ * [showRestrictedHelp] adds, at the top, the "Couldn't turn on Usage Access?" help with "Open App info". It is shown
+ * only after a failed attempt (see UsageAccessRationaleUiState), never by default.
  */
 @Composable
 internal fun UsageAccessRationaleScreen(
+    showRestrictedHelp: Boolean,
     onNavigateUp: () -> Unit,
     onContinue: () -> Unit,
     onNotNow: () -> Unit,
@@ -68,20 +72,25 @@ internal fun UsageAccessRationaleScreen(
                     .testTag(TrafficTestTags.RATIONALE),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                if (showRestrictedHelp) RestrictedHelp(onOpenAppInfo)
                 Part(R.string.feature_traffic_rationale_will_read_heading, R.string.feature_traffic_rationale_will_read)
                 Part(R.string.feature_traffic_rationale_wont_read_heading, R.string.feature_traffic_rationale_wont_read)
                 Part(R.string.feature_traffic_rationale_stored_heading, R.string.feature_traffic_rationale_stored)
                 Part(R.string.feature_traffic_rationale_goes_heading, R.string.feature_traffic_rationale_goes)
                 Part(R.string.feature_traffic_rationale_turn_off_heading, R.string.feature_traffic_rationale_turn_off)
-                Part(
-                    R.string.feature_traffic_rationale_restricted_heading,
-                    R.string.feature_traffic_rationale_restricted,
-                )
-                TextButton(onClick = onOpenAppInfo, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(text = stringResource(R.string.feature_traffic_rationale_open_app_info))
-                }
                 Choice(onContinue = onContinue, onNotNow = onNotNow)
             }
+        }
+    }
+}
+
+/** Shown only after a failed attempt: calm and factual, with the way to App info. */
+@Composable
+private fun RestrictedHelp(onOpenAppInfo: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Part(R.string.feature_traffic_rationale_restricted_heading, R.string.feature_traffic_rationale_restricted)
+        TextButton(onClick = onOpenAppInfo, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(text = stringResource(R.string.feature_traffic_rationale_open_app_info))
         }
     }
 }
@@ -125,6 +134,12 @@ private fun Choice(onContinue: () -> Unit, onNotNow: () -> Unit) {
 @Composable
 private fun UsageAccessRationaleScreenPreview() {
     NetMeterTheme(dynamicColor = false) {
-        UsageAccessRationaleScreen(onNavigateUp = {}, onContinue = {}, onNotNow = {}, onOpenAppInfo = {})
+        UsageAccessRationaleScreen(
+            showRestrictedHelp = false,
+            onNavigateUp = {},
+            onContinue = {},
+            onNotNow = {},
+            onOpenAppInfo = {},
+        )
     }
 }

@@ -4,13 +4,13 @@ NetMeter is an Android app for understanding your device's network activity, dat
 
 ## Status
 
-**V0.2 (0.2.0): network information.** The dashboard's Network card opens a Network screen that shows the current connection: type, internet access verified by Android, metered, VPN, IP addresses, DNS and Private DNS, link details, and Wi-Fi signal, band, speed, standard, and security type. It updates live while the screen is visible and stops listening when it is not. The Wi-Fi network name is not shown, because Android requires location access for it and NetMeter does not ask for location. NetMeter still has **no internet access** and stores nothing. The other product areas are planned. See [CHANGELOG.md](CHANGELOG.md), the [Development Roadmap](docs/07-release/roadmap.md), and [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md). Requirements, architecture, security and privacy design, and test strategy are in [docs/](docs/README.md).
+**V0.3 (0.3.0, in release checks): live traffic and per-app data usage.** The dashboard's Traffic card shows the live device-wide rate and opens a Traffic screen with download and upload rates and totals since it opened. With Usage Access, App usage shows how much data each app used today or in the last 24 hours (Wi-Fi and mobile data, foreground and background), as Android records it. NetMeter reads only network data usage, not which apps you open or when (enforced in CI). The Network screen from V0.2 is unchanged. NetMeter still has **no internet access**, stores nothing, and does no background work. See [CHANGELOG.md](CHANGELOG.md), the [Development Roadmap](docs/07-release/roadmap.md), and [V0.3 Release Readiness](docs/07-release/v0.3-release-readiness.md). Requirements, architecture, security and privacy design, and test strategy are in [docs/](docs/README.md).
 
 ## Principles
 
 - **Local-first.** User activity data is processed on the device and is not uploaded.
 - **Evidence over alarm.** Every finding explains its evidence and what that evidence does not prove. A permission is a capability, not proof of misuse.
-- **No hidden monitoring, no tracking SDKs, minimal permissions.** V0.2 has two normal permissions to read network state (`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`), no runtime permission, no location, and no internet access.
+- **No hidden monitoring, no tracking SDKs, minimal permissions.** V0.3 has two normal permissions to read network state (`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`) and Usage Access (`PACKAGE_USAGE_STATS`, which you grant in Android's settings, used only for network data usage); no runtime permission, no location, and no internet access.
 
 ## Platform
 
@@ -61,7 +61,7 @@ The instrumented tests run on a phone connected over USB with USB debugging on. 
 
 Reports: `app/build/reports/androidTests/connected/`, and the same path under each module.
 
-**Network transition tests are emulator-only.** `NetworkTransitionTest` (in `:core:data`) switches Wi-Fi, mobile data, and airplane mode. It runs only on an emulator **and** only with the instrumentation argument `runTransitionTests=true`, which the CI workflow sets on scheduled and manual runs. On a phone it is always skipped, so `connectedDebugAndroidTest` never touches the phone's radios.
+**Network transition tests are emulator-only.** `NetworkTransitionTest` (in `:core:data`) switches Wi-Fi, mobile data, and airplane mode. It runs only on an emulator **and** only with the instrumentation argument `runTransitionTests=true`, which the CI workflow sets on scheduled and manual runs. On a phone it is always skipped, so `connectedDebugAndroidTest` never touches the phone's radios. The Usage Access tests (`UsageAccessEmulatorTest`, in `:core:data`) follow the same rule with the argument `runEmulatorOnlyTests=true`, so they never change the phone's Usage Access setting.
 
 **Network platform probe.** `NetworkPlatformProbeTest` (in `:core:data`) logs what Android reports under the logcat tag `NetMeterProbe`, for comparison with Android's own settings screens. Procedure, including the settings check before each run: [V0.2 Test Plan, section 5a](docs/06-testing/v0.2-test-plan.md#5a-platform-probe-procedure-tc-v02-003).
 

@@ -23,8 +23,10 @@ import javax.inject.Inject
 /**
  * [AppUsageRepository] over `NetworkStatsManager`, `AppOpsManager`, and `PackageManager` (FR-TRAFFIC-003..005,
  * -009, ADR-0013). One-shot queries on the I/O dispatcher, made only when a screen asks; nothing is shared, kept,
- * stored, or logged. A missing Usage Access (`SecurityException`) is [DomainError.AccessNotGranted]; any other
- * platform failure is [DomainError.DataUnavailable].
+ * stored, or logged. Without Usage Access, Android 16 returns only NetMeter's own usage instead of throwing (probe P1
+ * and P5, 2026-10-06), so callers check [usageAccess] first (GetAppUsageUseCase does). A `SecurityException`, which
+ * the reference documents and other versions may throw, is [DomainError.AccessNotGranted]; any other platform
+ * failure is [DomainError.DataUnavailable].
  */
 internal class DefaultAppUsageRepository @Inject constructor(
     private val networkStats: NetworkStatsDataSource,

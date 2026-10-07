@@ -69,8 +69,9 @@
     <string name="feature_traffic_rationale_goes">Nowhere. NetMeter has no internet access.</string>
     <string name="feature_traffic_rationale_turn_off_heading">How to turn it off</string>
     <string name="feature_traffic_rationale_turn_off">Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without it, with live rates for the whole device.</string>
-    <string name="feature_traffic_rationale_restricted_heading">If Android says this setting is restricted</string>
-    <string name="feature_traffic_rationale_restricted">Android may restrict this setting for apps installed outside an app store. Open NetMeter\'s App info, tap ⋮ (More), then Allow restricted settings, and try again.</string>
+    <!-- Shown only after a failed attempt (Continue, back from Settings, still not granted). Never by default. -->
+    <string name="feature_traffic_rationale_restricted_heading">Couldn\'t turn on Usage Access?</string>
+    <string name="feature_traffic_rationale_restricted">Android may restrict this setting for apps installed outside an app store. If Android said the setting is restricted, open NetMeter\'s App info, tap ⋮ (More), choose Allow restricted settings, and try again.</string>
     <string name="feature_traffic_rationale_open_app_info">Open App info</string>
     <string name="feature_traffic_rationale_continue">Continue</string>
     <string name="feature_traffic_rationale_not_now">Not now</string>

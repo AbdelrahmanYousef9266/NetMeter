@@ -106,11 +106,19 @@ class TrafficTouchTargetTest {
 
     @Test
     fun rationaleButtons() {
-        setContent { UsageAccessRationaleScreen({}, {}, {}, {}) }
+        setContent { UsageAccessRationaleScreen(false, {}, {}, {}, {}) }
         composeRule.onNodeWithTag(TrafficTestTags.RATIONALE).performScrollToNode(hasText("Continue"))
 
         val labels = assertPlacedClickableSizes()
-        listOf("Open App info", "Not now", "Continue").forEach { assertTrue("$it in $labels", it in labels) }
+        listOf("Not now", "Continue").forEach { assertTrue("$it in $labels", it in labels) }
+    }
+
+    @Test
+    fun rationaleOpenAppInfoAfterAFailedAttempt() {
+        setContent { UsageAccessRationaleScreen(true, {}, {}, {}, {}) }
+
+        val labels = assertPlacedClickableSizes()
+        assertTrue("Open App info in $labels", "Open App info" in labels)
     }
 
     private companion object {

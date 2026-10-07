@@ -297,12 +297,11 @@ class TrafficScreensTest {
         assertEquals(listOf(UsageRange.LAST_24_HOURS), selected)
     }
 
-    @Test
-    fun rationaleShowsTheApprovedCopyAndReportsChoices() {
-        val events = mutableListOf<String>()
+    private fun rationale(showRestrictedHelp: Boolean, events: MutableList<String> = mutableListOf()) {
         composeRule.setContent {
             NetMeterTheme(dynamicColor = false) {
                 UsageAccessRationaleScreen(
+                    showRestrictedHelp = showRestrictedHelp,
                     onNavigateUp = { events += "up" },
                     onContinue = { events += "continue" },
                     onNotNow = { events += "notNow" },
@@ -310,9 +309,21 @@ class TrafficScreensTest {
                 )
             }
         }
+    }
 
+    /** Body texts are inside the scroll container; the title is in the top app bar, outside it. */
+    private fun assertRationaleBody(text: String) {
+        composeRule.onNodeWithTag(TrafficTestTags.RATIONALE).performScrollToNode(hasText(text))
+        composeRule.onNodeWithText(text).assertIsDisplayed()
+    }
+
+    @Test
+    fun rationaleShowsTheApprovedCopyAndReportsChoices() {
+        val events = mutableListOf<String>()
+        rationale(showRestrictedHelp = false, events = events)
+
+        composeRule.onNodeWithText("Allow Usage Access?").assertIsDisplayed() // top app bar
         listOf(
-            "Allow Usage Access?",
             "What NetMeter will read",
             "How much data each app used on Wi-Fi and mobile data, as recorded by Android.",
             "What NetMeter won't read",
@@ -322,29 +333,46 @@ class TrafficScreensTest {
             "How to turn it off",
             "Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without " +
                 "it, with live rates for the whole device.",
-            "If Android says this setting is restricted",
-            "Android may restrict this setting for apps installed outside an app store. Open NetMeter's App info, " +
-                "tap ⋮ (More), then Allow restricted settings, and try again.",
-            "Open App info", "Not now", "Continue",
-        ).forEach { text ->
-            composeRule.onNodeWithTag(TrafficTestTags.RATIONALE).performScrollToNode(hasText(text))
-            composeRule.onNodeWithText(text).assertIsDisplayed()
-        }
+            "Not now", "Continue",
+        ).forEach(::assertRationaleBody)
 
-        composeRule.onNodeWithText("Open App info").performClick()
         composeRule.onNodeWithTag(TrafficTestTags.NOT_NOW).performClick()
         composeRule.onNodeWithTag(TrafficTestTags.CONTINUE).performClick()
-        assertEquals(listOf("appInfo", "notNow", "continue"), events)
+        assertEquals(listOf("notNow", "continue"), events)
+    }
+
+    /** Change request 2026-10-06: the restricted-settings help is not shown by default. */
+    @Test
+    fun restrictedSettingsHelpIsHiddenByDefault() {
+        rationale(showRestrictedHelp = false)
+
+        composeRule.onNodeWithText("Couldn't turn on Usage Access?").assertDoesNotExist()
+        composeRule.onNodeWithText("Open App info").assertDoesNotExist()
+        composeRule.onNode(hasText("Allow restricted settings", substring = true)).assertDoesNotExist()
+    }
+
+    /** After a failed attempt the help is shown, calm and factual, with "Open App info". */
+    @Test
+    fun restrictedSettingsHelpAfterAFailedAttempt() {
+        val events = mutableListOf<String>()
+        rationale(showRestrictedHelp = true, events = events)
+
+        listOf(
+            "Couldn't turn on Usage Access?",
+            "Android may restrict this setting for apps installed outside an app store. If Android said the " +
+                "setting is restricted, open NetMeter's App info, tap ⋮ (More), choose Allow restricted settings, " +
+                "and try again.",
+            "Open App info",
+        ).forEach(::assertRationaleBody)
+        composeRule.onNodeWithText("Open App info").performClick()
+
+        assertEquals(listOf("appInfo"), events)
     }
 
     /** UI-SCR-011: "Continue" and "Not now" have equal visual weight: the same laid-out size. */
     @Test
     fun continueAndNotNowHaveTheSameSize() {
-        composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
-                UsageAccessRationaleScreen(onNavigateUp = {}, onContinue = {}, onNotNow = {}, onOpenAppInfo = {})
-            }
-        }
+        rationale(showRestrictedHelp = false)
         composeRule.onNodeWithTag(TrafficTestTags.RATIONALE).performScrollToNode(hasText("Continue"))
 
         val continueSize = composeRule.onNodeWithTag(TrafficTestTags.CONTINUE).fetchSemanticsNode().layoutInfo

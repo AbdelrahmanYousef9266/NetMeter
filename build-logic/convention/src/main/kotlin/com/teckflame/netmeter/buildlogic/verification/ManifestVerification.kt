@@ -13,17 +13,22 @@ val ALWAYS_FORBIDDEN_PERMISSIONS: Set<String> = setOf("android.permission.INTERN
 /** Library startup initializers that must not be present (PRIV-CTRL-011). */
 val FORBIDDEN_STARTUP_INITIALIZERS: Set<String> = setOf("androidx.emoji2.text.EmojiCompatInitializer")
 
+/** One allowed `<queries>` `<intent>`: exactly one action, at most one category, no data (SEC-CTRL-016). */
+data class QueryIntent(val action: String, val category: String?)
+
 /**
  * What a merged manifest is allowed to contain (Security Architecture, "V0.1 manifest allowlists").
  *
  * @property exportedAllowlist component name → required `android:permission`, or null for none.
  * @property requireNonDebuggable true for release variants.
+ * @property allowedQueryIntents the only `<queries>` intents allowed; `<package>` and `<provider>` never are.
  */
 data class ManifestPolicy(
     val permissionAllowlist: Set<String>,
     val forbiddenPermissions: Set<String>,
     val exportedAllowlist: Map<String, String?>,
     val requireNonDebuggable: Boolean,
+    val allowedQueryIntents: Set<QueryIntent> = emptySet(),
 )
 
 private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
@@ -53,6 +58,9 @@ fun verifyManifest(manifest: InputStream, policy: ManifestPolicy): List<String> 
             violations += "Declared permission $name must have protectionLevel=\"signature\" but has \"$protection\""
         }
     }
+
+    // SEC-CTRL-016: package visibility (ADR-0013).
+    violations += queriesViolations(root, policy.allowedQueryIntents)
 
     // PRIV-CTRL-003, SEC-CTRL-003, SEC-CTRL-004: application attributes.
     val application = root.children("application").singleOrNull()
@@ -102,6 +110,32 @@ fun verifyManifest(manifest: InputStream, policy: ManifestPolicy): List<String> 
         .forEach { violations += "Forbidden startup initializer present: $it" }
 
     return violations
+}
+
+/** Every `<queries>` entry must be an allowlisted intent; `<package>`, `<provider>`, and anything else fail. */
+private fun queriesViolations(root: Element, allowed: Set<QueryIntent>): List<String> =
+    root.children("queries").flatMap { it.elementChildren() }.mapNotNull { query ->
+        when (query.tagName) {
+            "intent" -> {
+                val actions = query.children("action").map { it.androidAttr("name").orEmpty() }
+                val categories = query.children("category").map { it.androidAttr("name").orEmpty() }
+                val hasData = query.children("data").isNotEmpty()
+                val intent = QueryIntent(actions.singleOrNull().orEmpty(), categories.singleOrNull())
+                if (actions.size == 1 && categories.size <= 1 && !hasData && intent in allowed) {
+                    null
+                } else {
+                    "<queries> intent not on the allowlist: actions=$actions, categories=$categories, data=$hasData"
+                }
+            }
+            "package" -> "<queries> package query not allowed: ${query.androidAttr("name")}"
+            "provider" -> "<queries> provider query not allowed: ${query.androidAttr("authorities")}"
+            else -> "Unexpected element in <queries>: ${query.tagName}"
+        }
+    }
+
+private fun Element.elementChildren(): List<Element> {
+    val nodes = childNodes
+    return (0 until nodes.length).map { nodes.item(it) }.filterIsInstance<Element>()
 }
 
 private fun Element.children(tag: String): List<Element> {

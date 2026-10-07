@@ -1,6 +1,6 @@
 # Security Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 This document lists NetMeter's security controls and the version that introduces each. The threats they address are in the [Threat Model](threat-model.md). Privacy-specific controls are in the [Privacy Architecture](privacy-architecture.md#privacy-controls).
 
@@ -23,6 +23,7 @@ This document lists NetMeter's security controls and the version that introduces
 | SEC-CTRL-013 | **VPN service protection.** The VpnService is protected by `BIND_VPN_SERVICE`, is not otherwise exported, and parses packets defensively with bounds checks and fuzz tests. | V0.8 | FR-VPN | TM-010 |
 | SEC-CTRL-014 | **LAN scan limits.** User-initiated only, ownership confirmation, rate limiting, private address ranges only. | V0.6 | FR-NETSEC-003 | TM-011 |
 | SEC-CTRL-015 | **StrictMode in debug builds** to detect main-thread I/O and leaked resources. | V0.1 | NFR-PERF-006 | — |
+| SEC-CTRL-016 | **Package-visibility check.** CI fails if the merged manifest contains a `<queries>` entry other than the launcher intent (`android.intent.action.MAIN` + `android.intent.category.LAUNCHER`), such as a `<package>` or `<provider>` query or another intent. `QUERY_ALL_PACKAGES` stays forbidden. | V0.3 | FR-TRAFFIC-009, NFR-PERM-001 | TM-005 |
 
 ## Manifest baseline for V0.1
 
@@ -50,8 +51,13 @@ Decided under OD-009. These lists are the single source of truth for the CI chec
 | `com.teckflame.netmeter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | signature | NetMeter's own permission. AndroidX uses it to keep dynamically registered receivers private on older API levels. It gives NetMeter no access to device data and cannot be held by other apps. |
 | `android.permission.ACCESS_NETWORK_STATE` | NetMeter (`:core:data`, V0.2) | normal | Default-network callback, capabilities, and link properties (FR-NET-001..003, -007). [ADR-0012](../08-decisions/0012-v0.2-network-permissions.md). |
 | `android.permission.ACCESS_WIFI_STATE` | NetMeter (`:core:data`, V0.2) | normal | `WifiManager.getConnectionInfo()` on API 29–30 (FR-NET-004). [ADR-0012](../08-decisions/0012-v0.2-network-permissions.md). |
+| `android.permission.PACKAGE_USAGE_STATS` | NetMeter (`:core:data`, V0.3) | special access (appop; the user grants it in Settings) | `NetworkStatsManager` per-app and device usage (FR-TRAFFIC-003..005). Declared with `tools:ignore="ProtectedPermissions"`. Network data usage only (PRIV-CTRL-012). [ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md). |
 
-**Always forbidden in V0.1 and V0.2, regardless of this list:** `INTERNET`, every dangerous (runtime) permission (including fine, coarse, and background location and `NEARBY_WIFI_DEVICES`, OD-019), every special-access permission, and any other sensitive permission.
+**Always forbidden through V0.3, regardless of this list:** `INTERNET`, every dangerous (runtime) permission (including fine, coarse, and background location and `NEARBY_WIFI_DEVICES`, OD-019), `QUERY_ALL_PACKAGES` (ADR-0013), every special-access permission except Usage Access (ADR-0013), and any other sensitive permission.
+
+### Package-visibility allowlist (V0.3, SEC-CTRL-016)
+
+`config/manifest/queries-allowlist.txt` lists the only `<queries>` intents allowed in the merged manifest. V0.3: `android.intent.action.MAIN | android.intent.category.LAUNCHER` (ADR-0013). `<package>` and `<provider>` queries are never allowed.
 
 ### Exported-component allowlist
 

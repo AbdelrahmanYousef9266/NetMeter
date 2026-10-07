@@ -2,6 +2,36 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
+## [0.3.0] - Unreleased
+
+V0.3 shows live device-wide traffic and, with Usage Access, how much data each app used, as recorded by Android. It reads only while a screen that shows it is visible, stores nothing, and still has no internet access.
+
+The date is set when `v0.3.0` is tagged. Release readiness: [V0.3 Release Readiness](docs/07-release/v0.3-release-readiness.md).
+
+### Added
+
+- Version 0.3.0 (version code 300).
+- **Traffic screen:** live download and upload rates for the whole device, the mobile-data share and other networks, and totals since the screen opened. Rates update every 2 seconds and are shown in kB/s or MB/s; amounts in MB or GB.
+- **App usage:** data used by each app today or in the last 24 hours, split into Wi-Fi and mobile data and into foreground and background, with app names and icons. Apps NetMeter cannot see are grouped under plain labels ("System component", "Removed app", "Hotspot / tethering", "Other app (not visible to NetMeter)"), never raw IDs. Loaded when the screen opens and on Refresh.
+- **Usage Access explanation:** a full screen that says what NetMeter will and won't read, that nothing is stored or sent, and how to turn it off, with equal "Continue" and "Not now". If turning it on did not work, the screen then explains Android's restricted settings and offers App info.
+- **Dashboard:** the Traffic card is available and shows the live rate, for example "↓ 1.2 MB/s · ↑ 80 kB/s".
+- Tests: domain, data, ViewModel, and presentation tests on the JVM; screen, touch-target, and navigation tests on the device; a platform probe; emulator-only Usage Access tests in CI.
+
+### Security & Privacy
+
+- **Usage Access** (`PACKAGE_USAGE_STATS`, special access the user grants in Android's settings), used only for network data usage ([ADR-0013](docs/08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md)). A CI check fails the build if code reads app-use history (`UsageStatsManager`, usage events).
+- **Launcher apps only:** one `<queries>` entry to name apps that have an icon in the app list. `QUERY_ALL_PACKAGES` stays forbidden; any other `<queries>` entry fails CI.
+- No background work: sampling stops when no screen shows it; no alarms, jobs, or services. INTERNET and location stay forbidden. No new dependencies.
+- Banner and About & Privacy updated: NetMeter reads data usage only while you view it, does not read which apps you open or when, and stores nothing.
+
+### Known limitations
+
+- **No live per-app traffic or destinations.** Android shows other apps' usage only in its 2-hour records, so recent per-app values are estimates.
+- **VPN traffic may be counted twice** in the live totals, and VPN behaviour is untested on a real VPN (RISK-028, RISK-022).
+- Apps in a work profile or Secure Folder are not in the per-app list.
+- Apps without a launcher icon are not named (launcher-only visibility, RISK-027).
+- Numbers can differ from the phone's own data-usage screen, which may use other periods (RISK-029).
+
 ## [0.2.0] - 2026-10-06
 
 V0.2 shows the device's current network information. It reads network state only while a screen that shows it is visible, stores nothing, and still has no internet access.
@@ -10,7 +40,6 @@ Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 
 
 ### Added
 
-- Version 0.2.0 (version code 200).
 - **Network screen:** connection type (Wi-Fi, mobile data, Ethernet, VPN, other) or "No network connection" with "Airplane mode is on" when it applies; whether Android has verified internet access; metered; VPN; roaming on mobile data; IP addresses; DNS servers and Private DNS (in use with a hostname, automatic, or not in use); interface, MTU, and proxy.
 - **Wi-Fi details:** signal (quality and dBm), frequency and band, link speed (send and receive), Wi-Fi standard (Android 11+), and security type (Android 12+). Values that need a newer Android version or that the device does not provide say so.
 - When a VPN is active, the screen says so and labels the addresses as the VPN connection's.
@@ -30,6 +59,7 @@ Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 
 ### Known limitations
 
 - **No Wi-Fi network name.** Revisited in V0.6 (Wi-Fi and LAN security), where the access-point ID has a security purpose.
+- **The pre-release build reports version 0.1.0 (100).** The version bump was not merged before the `v0.2.0` tag (OD-031, recorded in [V0.2 Release Readiness](docs/07-release/v0.2-release-readiness.md#4-release-record-od-031-recorded-2026-10-06)). The next version is 0.3.0 (300).
 - **VPN behaviour is untested on a real VPN** (RISK-022, open). The VPN case is covered with simulated network states only.
 - No mobile network generation (4G/5G), carrier, or mobile signal: they need a phone-state permission that NetMeter does not request.
 - Captive-portal state, routes, search domains, DHCP server, and NAT64 are not shown (captive portal is planned for V0.6).
@@ -76,5 +106,6 @@ Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 
 - English only (ADR-0010).
 - Manual visual checks on API 29 and 33 (release smoke test, edge-to-edge, predictive back, theme) are deferred to V0.95 under waiver W-002 in the [V0.1 Test Plan](docs/06-testing/v0.1-test-plan.md#6-waivers): no device or local emulator is available for those levels. The automated instrumented tests do run on API 29 and 33 in CI.
 
+[0.3.0]: https://github.com/AbdelrahmanYousef9266/NetMeter/releases/tag/v0.3.0
 [0.2.0]: https://github.com/AbdelrahmanYousef9266/NetMeter/releases/tag/v0.2.0
 [0.1.0]: https://github.com/AbdelrahmanYousef9266/NetMeter/releases/tag/v0.1.0

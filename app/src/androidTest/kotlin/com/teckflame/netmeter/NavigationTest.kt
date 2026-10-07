@@ -17,7 +17,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** TC-V01-008, TC-V02-009: Dashboard → Settings → About & Privacy, Dashboard → Network, and back step by step. */
+/**
+ * TC-V01-008, TC-V02-009, TC-V03-010: Dashboard → Settings → About & Privacy, Dashboard → Network,
+ * Dashboard → Traffic, and back step by step.
+ */
 @HiltAndroidTest
 class NavigationTest {
     @get:Rule(order = 0)
@@ -44,7 +47,7 @@ class NavigationTest {
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
 
         composeRule.onNodeWithText("About & Privacy").performClick()
-        composeRule.onNodeWithText("Version 0.1.0 (100)").assertIsDisplayed()
+        composeRule.onNodeWithText("Version 0.3.0 (300)").assertIsDisplayed()
 
         pressSystemBack()
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
@@ -65,6 +68,25 @@ class NavigationTest {
 
         // Only the Network screen has an Up button here; the dashboard is the root.
         composeRule.onNodeWithContentDescription("Navigate up").assertIsDisplayed()
+
+        pressSystemBack()
+        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+    }
+
+    /**
+     * TC-V03-010: the available Traffic card opens the Traffic screen; back returns to the dashboard. The per-app
+     * section depends on the device's Usage Access setting, so only the always-present "Now" section is checked.
+     */
+    @Test
+    fun trafficCardOpensTrafficScreenAndBackReturns() {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag(DashboardTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
+        }
+        val trafficCardTag = DashboardTestTags.productAreaCard(ProductAreaId.TRAFFIC)
+        composeRule.onNodeWithTag(DashboardTestTags.LIST).performScrollToNode(hasTestTag(trafficCardTag))
+        composeRule.onNodeWithTag(trafficCardTag).performClick()
+
+        composeRule.onNodeWithText("Now").assertIsDisplayed()
 
         pressSystemBack()
         composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()

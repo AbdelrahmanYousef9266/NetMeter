@@ -21,6 +21,7 @@ class ManifestVerificationTest {
         forbiddenPermissions = policyLines(File(configDir, "forbidden-permissions.txt").readText()).toSet(),
         exportedAllowlist = parseExportedAllowlist(File(configDir, "exported-allowlist.txt").readText()),
         requireNonDebuggable = true,
+        allowedQueryIntents = parseQueriesAllowlist(File(configDir, "queries-allowlist.txt").readText()),
     )
 
     private fun violations(fixture: String, policy: ManifestPolicy = policy()): List<String> {
@@ -52,6 +53,54 @@ class ManifestVerificationTest {
             ),
             violations("location-and-nearby-wifi.xml"),
         )
+    }
+
+    /** V0.3 (ADR-0013): Usage Access and the launcher-apps <queries> intent pass. */
+    @Test
+    fun v03UsageAccessAndLauncherQueriesPass() {
+        assertEquals(emptyList<String>(), violations("usage-access-and-launcher-queries.xml"))
+    }
+
+    /** V0.3: PACKAGE_USAGE_STATS passes only because of its allowlist entry (ADR-0013). */
+    @Test
+    fun usageAccessFailsWithoutItsAllowlistEntry() {
+        val base = policy()
+        val withoutEntry = base.copy(permissionAllowlist = base.permissionAllowlist - USAGE_ACCESS)
+        assertEquals(
+            listOf("Permission not on the allowlist: $USAGE_ACCESS"),
+            violations("usage-access-and-launcher-queries.xml", withoutEntry),
+        )
+    }
+
+    /** V0.3 (ADR-0013, OD-023): QUERY_ALL_PACKAGES stays forbidden. */
+    @Test
+    fun queryAllPackagesFails() {
+        assertEquals(
+            listOf("Forbidden permission requested: android.permission.QUERY_ALL_PACKAGES"),
+            violations("query-all-packages.xml"),
+        )
+    }
+
+    /** SEC-CTRL-016: only the launcher intent is allowed in <queries>; packages, providers, other intents fail. */
+    @Test
+    fun queriesOtherThanTheLauncherIntentFail() {
+        assertEquals(
+            listOf(
+                "<queries> intent not on the allowlist: actions=[android.intent.action.VIEW], " +
+                    "categories=[android.intent.category.BROWSABLE], data=true",
+                "<queries> package query not allowed: com.example.bank",
+                "<queries> provider query not allowed: com.example.contacts.provider",
+            ),
+            violations("queries-not-allowed.xml"),
+        )
+    }
+
+    /** SEC-CTRL-016: the launcher intent fails too if it is removed from the allowlist. */
+    @Test
+    fun launcherQueryFailsWithoutItsAllowlistEntry() {
+        val result = violations("usage-access-and-launcher-queries.xml", policy().copy(allowedQueryIntents = emptySet()))
+        assertEquals(1, result.size)
+        assertTrue(result.single().startsWith("<queries> intent not on the allowlist: actions=[android.intent.action.MAIN]"))
     }
 
     @Test
@@ -122,5 +171,9 @@ class ManifestVerificationTest {
         val result = violations("normal-custom-permission.xml")
         assertEquals(1, result.size)
         assertTrue(result.single().contains("must have protectionLevel=\"signature\""))
+    }
+
+    private companion object {
+        const val USAGE_ACCESS = "android.permission.PACKAGE_USAGE_STATS"
     }
 }

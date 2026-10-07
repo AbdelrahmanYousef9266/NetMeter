@@ -29,6 +29,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.format.DataFormat
+import com.teckflame.netmeter.core.designsystem.format.spokenText
+import com.teckflame.netmeter.core.designsystem.format.text
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.Availability
@@ -82,6 +85,7 @@ fun DashboardScreen(
                 is DashboardUiState.Content -> DashboardContent(
                     productAreas = uiState.productAreas,
                     networkSummary = uiState.networkSummary,
+                    trafficSummary = uiState.trafficSummary,
                     onOpenProductArea = onOpenProductArea,
                 )
             }
@@ -120,9 +124,11 @@ private fun ErrorContent(onRetry: () -> Unit) {
 private fun DashboardContent(
     productAreas: List<ProductArea>,
     networkSummary: NetworkCardSummary?,
+    trafficSummary: TrafficCardSummary?,
     onOpenProductArea: (ProductAreaId) -> Unit,
 ) {
     val networkSummaryParts = networkSummary?.parts?.map { stringResource(it) }.orEmpty()
+    val traffic = trafficSummary?.let { trafficSummaryText(it) }
     LazyColumn(
         modifier = Modifier
             .widthIn(max = MaxContentWidth)
@@ -146,10 +152,41 @@ private fun DashboardContent(
         items(items = productAreas, key = { it.id.name }) { productArea ->
             ProductAreaCard(
                 productArea = productArea,
-                summaryParts = if (productArea.id == ProductAreaId.NETWORK) networkSummaryParts else emptyList(),
+                summaryParts = when (productArea.id) {
+                    ProductAreaId.NETWORK -> networkSummaryParts
+                    ProductAreaId.TRAFFIC -> traffic?.parts.orEmpty()
+                    else -> emptyList()
+                },
+                spokenSummary = if (productArea.id == ProductAreaId.TRAFFIC) traffic?.spoken else null,
                 onClick = { onOpenProductArea(productArea.id) },
             )
         }
+    }
+}
+
+/** The Traffic card's visible parts ("↓ 1.2 MB/s", "↑ 80 kB/s") and what TalkBack reads. */
+private class TrafficSummaryText(val parts: List<String>, val spoken: String)
+
+@Composable
+private fun trafficSummaryText(summary: TrafficCardSummary): TrafficSummaryText = when (summary) {
+    TrafficCardSummary.Measuring -> stringResource(R.string.feature_dashboard_traffic_measuring).let {
+        TrafficSummaryText(listOf(it), it)
+    }
+
+    TrafficCardSummary.NotProvided -> stringResource(R.string.feature_dashboard_traffic_not_provided).let {
+        TrafficSummaryText(listOf(it), "$it.")
+    }
+
+    is TrafficCardSummary.Live -> {
+        val down = DataFormat.rate(summary.downloadBytesPerSecond)
+        val up = DataFormat.rate(summary.uploadBytesPerSecond)
+        TrafficSummaryText(
+            parts = listOf(
+                stringResource(R.string.feature_dashboard_traffic_down, down.text()),
+                stringResource(R.string.feature_dashboard_traffic_up, up.text()),
+            ),
+            spoken = stringResource(R.string.feature_dashboard_traffic_spoken, down.spokenText(), up.spokenText()),
+        )
     }
 }
 

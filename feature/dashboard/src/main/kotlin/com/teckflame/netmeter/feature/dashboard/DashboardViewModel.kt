@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
+import com.teckflame.netmeter.core.domain.usecase.ObserveLiveTrafficUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,14 +24,16 @@ import javax.inject.Inject
 /**
  * Exposes the dashboard as a single [StateFlow] of [DashboardUiState] (NFR-MAINT-004).
  *
- * The Network card's summary comes from the live network status (FR-DASH-005). Like the Network screen, it is
- * observed only while the dashboard collects: [SharingStarted.WhileSubscribed] releases the network callbacks
- * 5 s after the dashboard stops being visible (NFR-BATTERY-001).
+ * The Network card's summary comes from the live network status (FR-DASH-005) and the Traffic card's from the live
+ * device-wide rate (FR-DASH-006, OD-026). Both are observed only while the dashboard collects:
+ * [SharingStarted.WhileSubscribed] releases the network callbacks and stops the shared 2 s sampler 5 s after the
+ * dashboard stops being visible (NFR-BATTERY-001). The Traffic screen shares the same sampler.
  */
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val getDashboardModules: GetDashboardModulesUseCase,
     private val observeNetworkStatus: ObserveNetworkStatusUseCase,
+    private val observeLiveTraffic: ObserveLiveTrafficUseCase,
 ) : ViewModel() {
     /** Incremented on every retry; each value restarts loading. */
     private val loadRequests = MutableStateFlow(0)
@@ -38,7 +41,9 @@ class DashboardViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<DashboardUiState> = loadRequests
         .flatMapLatest {
-            combine(getDashboardModules(), networkSummaries()) { result, summary -> result.toUiState(summary) }
+            combine(getDashboardModules(), networkSummaries(), trafficSummaries()) { result, network, traffic ->
+                result.toUiState(network, traffic)
+            }
                 .onStart { emit(DashboardUiState.Loading) }
         }
         .stateIn(
@@ -53,6 +58,12 @@ class DashboardViewModel @Inject constructor(
         .onStart { emit(null) }
         .catch { emit(null) }
 
+    /** The Traffic card summary; `null` until sampling starts, or if the counters cannot be read (no summary). */
+    private fun trafficSummaries() = observeLiveTraffic()
+        .map<_, TrafficCardSummary?> { it.toCardSummary() }
+        .onStart { emit(null) }
+        .catch { emit(null) }
+
     fun onRetry() {
         loadRequests.update { it + 1 }
     }
@@ -63,8 +74,10 @@ class DashboardViewModel @Inject constructor(
     }
 }
 
-private fun DomainResult<List<ProductArea>>.toUiState(networkSummary: NetworkCardSummary?): DashboardUiState =
-    when (this) {
-        is DomainResult.Success -> DashboardUiState.Content(value, networkSummary)
-        is DomainResult.Failure -> DashboardUiState.Error
-    }
+private fun DomainResult<List<ProductArea>>.toUiState(
+    networkSummary: NetworkCardSummary?,
+    trafficSummary: TrafficCardSummary?,
+): DashboardUiState = when (this) {
+    is DomainResult.Success -> DashboardUiState.Content(value, networkSummary, trafficSummary)
+    is DomainResult.Failure -> DashboardUiState.Error
+}

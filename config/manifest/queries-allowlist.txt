@@ -1,0 +1,8 @@
+# Package-visibility allowlist (SEC-CTRL-016, ADR-0013, OD-023).
+# The only <queries> <intent> entries allowed in the merged manifest, one per line: "action | category".
+# Each intent must have exactly one action, at most one category ("-" for none), and no <data>.
+# <package> and <provider> queries are never allowed. QUERY_ALL_PACKAGES stays on forbidden-permissions.txt.
+# Every change needs an ADR and an update to the Security Architecture in the same pull request.
+
+# V0.3: name and icon of apps with a launcher icon in per-app data usage (FR-TRAFFIC-009).
+android.intent.action.MAIN | android.intent.category.LAUNCHER

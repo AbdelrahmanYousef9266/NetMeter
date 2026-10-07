@@ -12,7 +12,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** TC-V01-002 (V0.2: TC-V02-008): Network is Available; every other area is Planned with its target version. */
+/**
+ * TC-V01-002 (V0.2: TC-V02-008, V0.3: TC-V03-008): Network and Traffic are Available; every other area is Planned
+ * with its target version.
+ */
 class DefaultDashboardRepositoryTest {
     private val testScope = TestScope()
     private val repository = DefaultDashboardRepository(
@@ -26,7 +29,7 @@ class DefaultDashboardRepositoryTest {
 
         val expected = mapOf(
             ProductAreaId.NETWORK to Availability.Available,
-            ProductAreaId.TRAFFIC to Availability.Planned(ReleaseVersion(0, 3)),
+            ProductAreaId.TRAFFIC to Availability.Available,
             ProductAreaId.APP_SECURITY to Availability.Planned(ReleaseVersion(0, 5)),
             ProductAreaId.NETWORK_SECURITY to Availability.Planned(ReleaseVersion(0, 6)),
             ProductAreaId.PRIVACY_MONITOR to Availability.Planned(ReleaseVersion(0, 5)),
@@ -44,11 +47,11 @@ class DefaultDashboardRepositoryTest {
     }
 
     @Test
-    fun onlyNetworkIsAvailableInV02() = testScope.runTest {
+    fun networkAndTrafficAreAvailableInV03() = testScope.runTest {
         val areas = (repository.observeProductAreas().toList().single() as DomainResult.Success).value
 
         assertEquals(
-            listOf(ProductAreaId.NETWORK),
+            listOf(ProductAreaId.NETWORK, ProductAreaId.TRAFFIC),
             areas.filter { it.availability == Availability.Available }.map { it.id },
         )
     }

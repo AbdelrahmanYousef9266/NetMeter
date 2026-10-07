@@ -1,12 +1,12 @@
 # Permissions forbidden in V0.1 even if someone adds them to the allowlist (NFR-PERM-002, ADR-0006).
 # Dangerous (runtime), special-access, and other sensitive permissions. Later versions remove an entry
 # only together with the ADR that introduces the permission (Permissions Strategy).
+# V0.3: android.permission.PACKAGE_USAGE_STATS removed and allowlisted with ADR-0013. QUERY_ALL_PACKAGES stays here.
 android.permission.INTERNET
 android.permission.ACCESS_FINE_LOCATION
 android.permission.ACCESS_COARSE_LOCATION
 android.permission.ACCESS_BACKGROUND_LOCATION
 android.permission.NEARBY_WIFI_DEVICES
-android.permission.PACKAGE_USAGE_STATS
 android.permission.QUERY_ALL_PACKAGES
 android.permission.SYSTEM_ALERT_WINDOW
 android.permission.BIND_ACCESSIBILITY_SERVICE

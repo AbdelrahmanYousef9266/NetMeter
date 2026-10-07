@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -113,7 +113,24 @@ Filled in at the end of the V0.2 build order (2026-10-05); final evidence record
 
 **Deferred under waiver W-V02-001 (accepted, V0.2 only):** the manual visual checks of the Network screen on API 29 and 33 (TC-V02-014, visual part of TC-V02-006). The automated suite, including TC-V02-013, passed on API 29 and 33 in CI. They are V0.95 exit criteria in the [Roadmap](../07-release/roadmap.md). **Known limitation:** FR-NET-007 on a real VPN (RISK-022).
 
-## V0.3 – V1.0
+## V0.3
+
+Filled in at the end of the V0.3 build order (2026-10-06). Test IDs and procedures: [V0.3 Test Plan](../06-testing/v0.3-test-plan.md). Marks as in the V0.2 section; **P** = platform probe on the phone; **M** = manual on the phone. The Release column is set to `v0.3.0` on tag day.
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-TRAFFIC-001, -002 | US-007 | CMP-FEAT-TRAFFIC, UI-SCR-020 | `:core:domain` `ObserveLiveTrafficUseCase`, `TrafficSession`; `:core:data` `AndroidTrafficStatsDataSource`, `DefaultTrafficRepository` (shared 2 s sampler); `:feature:traffic` `TrafficViewModel`, `TrafficScreen`; `:core:designsystem` `DataFormat` | TC-V03-001 (JVM ✓), -005 (JVM ✓), -006 (JVM ✓), -007 (JVM ✓), -008 (Device ✓), -014 P3/P4 (P ✓), -015 (M ✓: rates moved during a download) | | Verified |
+| FR-TRAFFIC-003..005 | US-008, UC-04 | CMP-FEAT-TRAFFIC, UI-SCR-011, UI-SCR-021, ADR-0013 | `GetAppUsageUseCase`, `ObserveUsageAccessUseCase`, `CheckUsageAccessUseCase`; `AndroidNetworkStatsDataSource`, `AndroidUsageAccessDataSource`, `DefaultAppUsageRepository`; `AppUsageViewModel`, `AppUsageScreen`, `UsageAccessRationaleViewModel`, `UsageAccessRationaleScreen` | TC-V03-002..004 (JVM ✓), -006 (JVM ✓), -008 (Device ✓ before the restricted-help change; re-run pending), -014 P0–P5 (P ✓), -015 (M ✓ steps 1–8; steps 8–10 of the new procedure pending), -013 (CI emulator: compiled, first run pending) | | Implemented (phone re-run and TC-V03-013 pending) |
+| FR-TRAFFIC-009 | US-008 | UI-SCR-021, ADR-0013 | `UsageMappers.categoryOf`/`appIdentity`, `AndroidAppIdentityDataSource`, launcher `<queries>`; `AppUsageRowUi` labels | TC-V03-003 (JVM ✓), -007 (JVM ✓), -008 (Device ✓), -012 (CI ✓), -014 P2 (P ✓: 69 of 71 rows named) | | Verified |
+| FR-DASH-006 | US-007 | UI-SCR-001 (V0.3) | `StaticProductAreaSource` (Traffic Available); `TrafficCardSummary`, `DashboardViewModel`, `ProductAreaCard` (spoken summary) | TC-V03-008 (JVM ✓, Device ✓), -010 (Device ✓), -015 (M ✓) | | Verified |
+| FR-APP-006 | UC-03, US-006 | UI-SCR-011, PRIV-CTRL-010, ADR-0013 | `UsageAccessRationaleScreen` (full screen, equal Continue / Not now, restricted-settings help only after a failed attempt), `UsageAccessSettings` intents | TC-V03-008 (Device ✓ before the change; re-run pending), -009 (Device ✓), -015 (M ✓ steps 1–8; new steps pending) | | Implemented (re-check after the 2026-10-06 change pending) |
+| NFR-PERM-003 | US-006 | UI-SCR-011, ADR-0013 | Rationale before Settings; "Not now" and revoke leave live rates working | TC-V03-015 (M ✓ steps 1–8), -006 (JVM ✓) | | Implemented (re-check after the 2026-10-06 change pending) |
+| NFR-PERF-003 | — | CMP-FEAT-TRAFFIC | `ObserveLiveTrafficUseCase` (rate from measured elapsed time; session from counters) | TC-V03-001 method (a) (JVM ✓); TC-V03-016 method (b) (M, pending) | | Implemented (TC-V03-016 pending) |
+| NFR-BATTERY-001 (V0.3 part) | — | System architecture §2 | Sampler shared with `sharedWhileCollected`, `WhileSubscribed(0)` under the ViewModels' 5 s window; no alarm, job, service, or usage callback | `DefaultTrafficRepositoryTest`, `TrafficViewModelLifecycleTest` (JVM ✓: one sampler, stopped 5 s after the last screen); TC-V03-011 (Device ✓ alarms, jobs, services, network requests; CPU re-check pending with the fixed procedure) | | Implemented (CPU re-check pending) |
+| NFR-PERM-002 (V0.3) | — | ADR-0013 | `PACKAGE_USAGE_STATS` (allowlisted, `tools:ignore="ProtectedPermissions"`); launcher `<queries>`; `queries-allowlist.txt` | TC-V03-012 (CI ✓: allowlist, `QUERY_ALL_PACKAGES`, INTERNET, location, `NEARBY_WIFI_DEVICES`, queries fixtures) | | Verified (negative pull requests pending) |
+| NFR-PRIVACY-009 (V0.3), PRIV-CTRL-012 | US-002 | PRIV-CTRL-008, PRIV-CTRL-012 | Banner and About & Privacy strings; `verifyNoUsageEventsApi` | TC-V03-017 (Device ✓), TC-V03-018 (CI ✓ fixtures and end-to-end) | | Verified |
+
+## V0.4 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
@@ -121,9 +138,6 @@ Design references are initial. Tests are defined in each version's test plan.
 |---|---|---|---|---|---|---|
 | FR-APP-004 | — | CMP-DATA (DataStore) | TBD | TBD (V0.4; moved from V0.2, OD-020) | | Draft |
 | FR-APP-005 | UC-09, US-010 | UI-SCR-023, PRIV-CTRL-005 | TBD | TBD (V0.4) | | Draft |
-| FR-APP-006 | UC-03, US-006 | UI-SCR-011, PRIV-CTRL-010 | TBD | TBD (V0.3; moved from V0.2) | | Draft |
-| FR-TRAFFIC-001, -002 | US-007 | CMP-FEAT-TRAFFIC, UI-SCR-020 | TBD | TBD (V0.3) | | Draft |
-| FR-TRAFFIC-003..005 | US-008, UC-04 | CMP-FEAT-TRAFFIC, UI-SCR-021 | TBD | TBD (V0.3) | | Draft |
 | FR-TRAFFIC-006, -007 | US-009, US-010 | CMP-DATABASE, UI-SCR-022, UI-SCR-023 | TBD | TBD (V0.4) | | Draft |
 | FR-TRAFFIC-008 | US-009, UC-10 | UI-SCR-022, SEC-CTRL-012 | TBD | TBD (V0.4) | | Draft |
 | FR-APPSEC-001..005 | US-011, US-013, UC-05 | CMP-FEAT-APPSECURITY, UI-SCR-030 | TBD | TBD (V0.5) | | Draft |
@@ -141,9 +155,7 @@ Design references are initial. Tests are defined in each version's test plan.
 | FR-BASELINE-001..004 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | NFR-PRIVACY-008 | US-010 | PRIV-CTRL-004, -005 | TBD | TBD (V0.4) | | Draft |
 | NFR-SECURITY-005, -006 | — | SEC-CTRL-010, -011 | TBD | TBD (V0.4) | | Draft |
-| NFR-PERM-003 | US-006 | UI-SCR-011 | TBD | TBD (V0.3; moved from V0.2) | | Draft |
 | NFR-PERF-001, -002 | — | — | TBD | TBD (V0.95) | | Draft |
-| NFR-PERF-003 | — | CMP-FEAT-TRAFFIC | TBD | TBD (V0.3) | | Draft |
 | NFR-PERF-004 | — | CMP-DATABASE | TBD | TBD (V0.4) | | Draft |
 | NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (V0.8) | | Draft |
 | NFR-BATTERY-002 | — | WorkManager | TBD | TBD (V0.4) | | Draft |

@@ -1,6 +1,6 @@
 # Open Decisions Log
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 Decisions that have not been made. None of these may be decided silently in code or docs. When one is decided, record the outcome here, set the status to **Decided**, and write an ADR if it is architectural.
 
@@ -10,7 +10,7 @@ Decisions that have not been made. None of these may be decided silently in code
 | OD-003 | Whether VpnService monitoring ships in V1.0 | Must not block V1.0. Depends on V0.8 exit criteria and Play declaration. | Include behind opt-in; or exclude via build flag. | V0.95 | Abdelrahman (sole developer) | **Open** |
 | OD-004 | Threat-intelligence provider or API strategy | Needed for any reputation lookup and for most level-4 evidence. Would transmit data off the device. | None; on-device bundled lists; a third-party API behind the external transmission gate. | Post-V1.0 unless pulled in | Abdelrahman (sole developer) | **Open** |
 | OD-005 | External service or backend requirements | None planned. Any would need the external transmission gate. | None; specific service with an ADR. | When a feature proposes one | Abdelrahman (sole developer) | **Open** |
-| OD-006 | Google Play developer account type | Personal accounts have closed-testing requirements before production. Organisation accounts need verification such as a D-U-N-S number. Note: teckflame.com (owned by Abdelrahman (sole developer)) can serve as the Play developer website for either account type. This does not decide the account type. | Personal; organisation. | Before Play internal testing (V0.3 recommended) | Abdelrahman (sole developer) | **Open** |
+| OD-006 | Google Play developer account type | Personal accounts have closed-testing requirements before production. Organisation accounts need verification such as a D-U-N-S number. Note: teckflame.com (owned by Abdelrahman (sole developer)) can serve as the Play developer website for either account type. This does not decide the account type. | Personal; organisation. | V0.95 (deferred 2026-10-06: the developer is the only tester and installs over USB) | Abdelrahman (sole developer) | **Open** |
 | OD-007 | targetSdk at V1.0 release | Play may require API 37 before V1.0 (expected around August 2027). | Stay on 36; upgrade to 37 in V0.95. | V0.95 | Abdelrahman (sole developer) | **Open** |
 | OD-008 | Definition of future admissible level-4 evidence ("Evidence of Malicious Behavior") | Partly decided on 2026-10-04 (see below): Confirmed Threat is intentionally unreachable until a real, admissible source exists (FR-DETECT-008). What remains open is the definition of what a future source must provide to count as admissible. | Criteria for a known-malware package/certificate list bundled on device; Play Protect signals (if any are exposed); an OD-004 provider. | When a candidate source is proposed (tied to OD-004) | Abdelrahman (sole developer) | **Open** (scope narrowed) |
 | OD-010 | Numeric NFR targets marked "proposed" | Performance, battery, VPN throughput, live-rate accuracy, false-positive budget. | Approve, adjust, or replace each value. Also choose the reference device. | Before the version that verifies each target | Abdelrahman (sole developer) | **Open** |
@@ -19,7 +19,7 @@ Decisions that have not been made. None of these may be decided silently in code
 | OD-013 | Final app name and trademark clearance | "NetMeter" may conflict with existing apps (RISK-017). | Keep after clearance; rename. | Before Play internal testing | Abdelrahman (sole developer) | **Open** |
 | OD-014 | Default history retention period | FR-TRAFFIC-007 needs a default. | For example 30, 90, or 365 days. | V0.4 | Abdelrahman (sole developer) | **Open** |
 | OD-015 | Optional app lock (biometric or device credential) | Mitigates TM-013 (inspection by someone with physical access). | Add in V0.9; defer; never. | V0.9 | Abdelrahman (sole developer) | **Open** |
-| OD-016 | Upload-key custody and CI signing | SEC-CTRL-009. | Local only with offline backup; CI with encrypted secrets. | V0.3 (first Play upload) | Abdelrahman (sole developer) | **Open** |
+| OD-016 | Upload-key custody and CI signing | SEC-CTRL-009. | Local only with offline backup; CI with encrypted secrets. | V0.95 (deferred 2026-10-06, with OD-006) | Abdelrahman (sole developer) | **Open** |
 | OD-017 | Monetisation model | Ads are excluded. Paid features would need Google Play Billing, which is a Google library and needs a policy review against the dependency denylist. | Free; paid app; in-app purchase; donations. | Before V0.95 | Abdelrahman (sole developer) | **Open** |
 | OD-018 | Physical test devices | Testing strategy calls for a Pixel and a non-Pixel OEM device. The non-Pixel OEM device is available: Abdelrahman's Samsung Galaxy S22 Ultra (API 36), recorded 2026-10-04. A Pixel device is still undecided. | Owned devices; cloud device lab (data stays within test accounts). | V0.2 | Abdelrahman (sole developer) | **Open** |
 
@@ -36,3 +36,12 @@ Architectural decisions are also recorded as ADRs in [08-decisions](../08-decisi
 | OD-020 | DataStore in V0.2 | **Deferred to V0.4.** V0.2 has no user setting to persist. FR-APP-004 moved to V0.4. | 2026-10-05 | FR-APP-004, [Roadmap](roadmap.md) |
 | OD-021 | Pass-through use cases | **A use case on every path, and each must contain real logic.** `GetDashboardModulesUseCase` stays the only documented exception. | 2026-10-05 | [ADR-0002 amendment](../08-decisions/0002-module-and-architecture-strategy.md#amendment-2026-10-05-a-use-case-on-every-path-with-real-logic-od-021) |
 | OD-022 | CI emulators for API 31, 34, 35 | **Manual runs only for V0.2.** Revisit at V0.95. | 2026-10-05 | [V0.2 Plan](v0.2-plan.md), [Testing Strategy](../06-testing/testing-strategy.md) |
+| OD-023 | Package visibility for per-app names and icons (V0.3) | **Option A.** `<queries>` for launcher apps (`MAIN` + `LAUNCHER`) only. `QUERY_ALL_PACKAGES` stays forbidden; revisit at V0.5 (security-app use case). Unnamed rows: "System component", "Removed app", "Hotspot / tethering", "Other app (not visible to NetMeter)". | 2026-10-06 | [ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md), FR-TRAFFIC-009 |
+| OD-024 | Live sampling interval | **2 seconds** (Android 15+ `TrafficStats` cache, RISK-025). | 2026-10-06 | [V0.3 Plan](v0.3-plan.md), FR-TRAFFIC-001 |
+| OD-025 | Units | **kB/s and MB/s for rates; MB and GB for usage** (SI, 1 kB = 1000 bytes). | 2026-10-06 | FR-TRAFFIC-001/002, UI/UX spec §3b |
+| OD-026 | Dashboard Traffic card | **Live rate summary**, sampled only while visible, sharing one sampler with the Traffic screen. | 2026-10-06 | FR-DASH-006 |
+| OD-027 | Per-app refresh | **On open and on manual Refresh** only. | 2026-10-06 | FR-TRAFFIC-003 |
+| OD-028 | App icons in V0.3 | **Shown** for apps visible through the launcher `<queries>`. | 2026-10-06 | FR-TRAFFIC-009 |
+| OD-029 | NFR-PERF-003 test method | **Methods (a) and (b)** from the V0.3 Plan §3; the 5% value stays proposed under OD-010. | 2026-10-06 | NFR-PERF-003 |
+| OD-030 | Rationale form | **Full-screen** route (UI-SCR-011). | 2026-10-06 | FR-APP-006, UI/UX spec §3b |
+| OD-031 | V0.2 release record | `v0.2.0` tagged on `a2a78fa` and published as a GitHub pre-release with the merged manifest and release dependency report attached. The tagged build reports version 0.1.0 (100), and the final V0.2 docs were merged after the tag (recorded as deviations). | 2026-10-06 | [V0.2 Release Readiness](v0.2-release-readiness.md#4-release-record-od-031-recorded-2026-10-06) |

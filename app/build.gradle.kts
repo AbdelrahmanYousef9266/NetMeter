@@ -7,8 +7,8 @@ android {
 
     defaultConfig {
         applicationId = "com.teckflame.netmeter"
-        versionCode = 100
-        versionName = "0.1.0"
+        versionCode = 300
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "com.teckflame.netmeter.HiltTestRunner"
     }
@@ -46,6 +46,7 @@ dependencies {
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:network"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:traffic"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)

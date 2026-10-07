@@ -48,8 +48,9 @@ class AboutPrivacyScreenTest {
         listOf(
             "NetMeter is designed to work on your device. Information it reads about your network and apps " +
                 "is processed on this device and is not sent to us or anyone else.",
-            "This version: NetMeter reads your network connection details only while you view them. " +
-                "It stores nothing and has no internet access.",
+            "This version: NetMeter reads network details and data usage only while you view them. " +
+                "With Usage Access, it also reads how much data each app used, as recorded by Android. " +
+                "It does not read which apps you open or when. It stores nothing and has no internet access.",
             "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.",
         ).forEach { statement ->
             scrollToText(statement)

@@ -1,6 +1,7 @@
 // Root build file. Plugins are declared here with `apply false` so that every module
 // and the build-logic convention plugins resolve the same versions from the catalog.
 import com.teckflame.netmeter.buildlogic.verification.VerifyModuleGraphTask
+import com.teckflame.netmeter.buildlogic.verification.VerifyNoUsageEventsApiTask
 import com.teckflame.netmeter.buildlogic.verification.toModuleInfo
 
 plugins {
@@ -26,8 +27,24 @@ val verifyModuleGraph = tasks.register<VerifyModuleGraphTask>("verifyModuleGraph
     report.set(layout.buildDirectory.file("reports/verification/module-graph.txt"))
 }
 
+// PRIV-CTRL-012 / ADR-0013: Usage Access is for network data usage only. Fails if production code in any module
+// references UsageStatsManager, usage events, or the other names in FORBIDDEN_USAGE_APIS (build-logic).
+val verifyNoUsageEventsApi = tasks.register<VerifyNoUsageEventsApiTask>("verifyNoUsageEventsApi") {
+    group = "verification"
+    description = "Fails if production sources use UsageStatsManager or usage events (PRIV-CTRL-012)."
+    sources.from(
+        fileTree(layout.projectDirectory) {
+            include("**/src/main/**/*.kt", "**/src/main/**/*.java")
+            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**")
+        },
+    )
+    rootDirectory.set(layout.projectDirectory)
+    report.set(layout.buildDirectory.file("reports/verification/usage-events-api.txt"))
+}
+
 tasks.named("check") {
     dependsOn(verifyModuleGraph)
+    dependsOn(verifyNoUsageEventsApi)
     // Fixture tests of the verification rules live in the build-logic included build.
     dependsOn(gradle.includedBuild("build-logic").task(":convention:check"))
 }

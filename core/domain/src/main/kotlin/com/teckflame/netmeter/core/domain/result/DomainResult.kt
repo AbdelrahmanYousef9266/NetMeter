@@ -14,4 +14,7 @@ sealed interface DomainResult<out T> {
 sealed interface DomainError {
     /** The requested data could not be provided. */
     data object DataUnavailable : DomainError
+
+    /** A special access the data needs is not granted, for example Usage Access (ADR-0013). */
+    data object AccessNotGranted : DomainError
 }

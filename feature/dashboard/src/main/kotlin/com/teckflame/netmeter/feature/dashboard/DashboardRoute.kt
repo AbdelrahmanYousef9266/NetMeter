@@ -12,6 +12,7 @@ import com.teckflame.netmeter.core.domain.model.ProductAreaId
 internal fun DashboardRoute(
     onOpenSettings: () -> Unit,
     onOpenNetwork: () -> Unit,
+    onOpenTraffic: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
@@ -21,6 +22,12 @@ internal fun DashboardRoute(
         onOpenSettings = onOpenSettings,
         onRetry = viewModel::onRetry,
         modifier = modifier,
-        onOpenProductArea = { id -> if (id == ProductAreaId.NETWORK) onOpenNetwork() },
+        onOpenProductArea = { id ->
+            when (id) {
+                ProductAreaId.NETWORK -> onOpenNetwork()
+                ProductAreaId.TRAFFIC -> onOpenTraffic()
+                else -> Unit // Planned areas are not clickable.
+            }
+        },
     )
 }

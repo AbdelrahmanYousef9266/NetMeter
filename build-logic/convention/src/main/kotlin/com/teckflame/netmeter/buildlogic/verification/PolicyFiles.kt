@@ -8,6 +8,14 @@ fun policyLines(text: String): List<String> =
 fun parsePermissionAllowlist(text: String, applicationId: String): Set<String> =
     policyLines(text).map { it.replace("\${applicationId}", applicationId) }.toSet()
 
+/** Package-visibility allowlist lines: `action | category`, where `-` means no category (SEC-CTRL-016). */
+fun parseQueriesAllowlist(text: String): Set<QueryIntent> =
+    policyLines(text).map { line ->
+        val parts = line.split("|").map { it.trim() }
+        require(parts.size == 2 && parts[0].isNotEmpty()) { "Invalid queries-allowlist line: \"$line\"" }
+        QueryIntent(action = parts[0], category = parts[1].takeUnless { it == "-" })
+    }.toSet()
+
 /** Exported-component allowlist lines: `component | permission` where `-` means no permission. */
 fun parseExportedAllowlist(text: String): Map<String, String?> =
     policyLines(text).associate { line ->

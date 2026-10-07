@@ -30,6 +30,7 @@ internal fun Project.registerAppVerificationTasks() {
                 requireNonDebuggable.set(variant.buildType == "release")
                 permissionAllowlist.set(manifestConfig.file("permission-allowlist.txt"))
                 forbiddenPermissions.set(manifestConfig.file("forbidden-permissions.txt"))
+                queriesAllowlist.set(manifestConfig.file("queries-allowlist.txt"))
                 exportedAllowlists.from(manifestConfig.file("exported-allowlist.txt"))
                 if (variant.buildType != "release") {
                     exportedAllowlists.from(manifestConfig.file("exported-allowlist-debug.txt"))

@@ -137,14 +137,14 @@ class DashboardScreenTest {
         }
     }
 
-    /** TC-V01-007, TC-V02-010: privacy banner with the approved V0.2 copy. */
+    /** TC-V01-007, TC-V02-010, TC-V03-017: privacy banner with the approved V0.3 copy. */
     @Test
     fun showsPrivacyBanner() {
         setContent(DashboardUiState.Content(productAreas))
 
         composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "NetMeter reads your current network details to show them to you. " +
+            "NetMeter reads your network details and data usage to show them to you. " +
                 "It stores nothing and has no internet access.",
         )
             .assertIsDisplayed()
@@ -201,5 +201,50 @@ class DashboardScreenTest {
         composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.TRAFFIC)).performClick()
 
         assertEquals(listOf(ProductAreaId.NETWORK), opened)
+    }
+
+    /** TC-V03-008 (FR-DASH-006, UI-SCR-001 V0.3): the Traffic card shows the live rate, is read in words, opens. */
+    @Test
+    fun availableTrafficCardShowsTheLiveRateAndOpens() {
+        val opened = mutableListOf<ProductAreaId>()
+        val areas = productAreas.map {
+            if (it.id == ProductAreaId.TRAFFIC) ProductArea(ProductAreaId.TRAFFIC, Availability.Available) else it
+        }
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                DashboardScreen(
+                    uiState = DashboardUiState.Content(
+                        areas,
+                        trafficSummary = TrafficCardSummary.Live(1_200_000.0, 80_000.0),
+                    ),
+                    onOpenSettings = {},
+                    onRetry = {},
+                    onOpenProductArea = { opened += it },
+                )
+            }
+        }
+        scrollTo(ProductAreaId.TRAFFIC)
+
+        composeRule.onNodeWithText("↓ 1.2 MB/s · ↑ 80 kB/s", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.TRAFFIC))
+            .assertContentDescriptionEquals(
+                "Traffic. Live data rates and per-app data usage. " +
+                    "Download 1.2 megabytes per second, upload 80 kilobytes per second.",
+            )
+            .performClick()
+
+        assertEquals(listOf(ProductAreaId.TRAFFIC), opened)
+    }
+
+    /** TC-V03-008: before the second reading the Traffic card says "Measuring…". */
+    @Test
+    fun trafficCardMeasuringBeforeTheSecondReading() {
+        val areas = productAreas.map {
+            if (it.id == ProductAreaId.TRAFFIC) ProductArea(ProductAreaId.TRAFFIC, Availability.Available) else it
+        }
+        setContent(DashboardUiState.Content(areas, trafficSummary = TrafficCardSummary.Measuring))
+        scrollTo(ProductAreaId.TRAFFIC)
+
+        composeRule.onNodeWithText("Measuring…", useUnmergedTree = true).assertIsDisplayed()
     }
 }

@@ -15,9 +15,10 @@
 | `core_designsystem_ic_schedule` | `schedule` | "Planned for V0.x" chip |
 | `core_designsystem_ic_wifi` | `wifi` | Network card |
 | `core_designsystem_ic_swap_vert` | `swap_vert` | Traffic card |
-| `core_designsystem_ic_apps` | `apps` | App Security card |
+| `core_designsystem_ic_apps` | `apps` | App Security card; App usage rows without an app icon (V0.3) |
 | `core_designsystem_ic_router` | `router` | Network Security card |
 | `core_designsystem_ic_privacy_tip` | `privacy_tip` | Privacy Monitor card |
 | `core_designsystem_ic_notifications` | `notifications` (outlined, no badge) | Security Alerts card |
 | `core_designsystem_ic_expand_more` | `expand_more` | Expand a license text |
 | `core_designsystem_ic_expand_less` | `expand_less` | Collapse a license text |
+| `core_designsystem_ic_refresh` | `refresh` | App usage Refresh action (V0.3, added 2026-10-06 from the official SVG, path data unchanged) |

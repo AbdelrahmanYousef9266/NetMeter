@@ -1,6 +1,6 @@
 # Non-Functional Requirements
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 Conventions are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Numeric targets marked **(proposed)** are not yet approved. They are tracked as OD-010 in the [Open Decisions log](../07-release/open-decisions.md).
 
@@ -47,7 +47,7 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 |---|---|---|---|---|---|
 | NFR-PERF-001 | Cold start to first dashboard frame shall be at most 1.5 s on the reference mid-range device **(proposed)**. | Responsiveness. | V0.95 | S | A |
 | NFR-PERF-002 | Slow (janky) frames shall be under 5% while scrolling primary screens **(proposed)**. | Smooth UI. | V0.95 | S | A |
-| NFR-PERF-003 | Live traffic rates shall agree with Android's reported device totals within 5% over a 60-second window **(proposed)**. | Accuracy (G-01). | V0.3 | S | A |
+| NFR-PERF-003 | Live traffic rates shall be consistent with Android's device counters: (a) the sum of displayed rate × sampling interval equals the session total computed from the counters (JVM test, exact); (b) during a known-size download on the reference device, the session total is at least the file size and at most 5% above it plus the measured idle traffic. *Test method decided 2026-10-06 (OD-029); the 5% value stays proposed under OD-010.* | Accuracy (G-01). | V0.3 | S | T, A |
 | NFR-PERF-004 | History screens shall load 90 days of per-app data in at most 500 ms on the reference device **(proposed)**. | Usability at scale. | V0.4 | S | A |
 | NFR-PERF-005 | VPN monitoring shall reduce download throughput by at most 10% versus no VPN on the reference device and network **(proposed)**. | Must not degrade browsing. | V0.8 | M | A |
 | NFR-PERF-006 | Blocking I/O and computation shall never run on the main thread. | ANR prevention. | V0.1 | M | I, T |
@@ -56,7 +56,7 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| NFR-BATTERY-001 | Through V0.3 the app shall perform no background work. Live sampling and network callbacks shall stop when their screen is not visible: from V0.2, no network callback registered by NetMeter remains 5 seconds after the screen stops being visible (checked with `dumpsys connectivity`). *(Refined 2026-10-05.)* | Battery and no hidden monitoring. | V0.1 | M | T |
+| NFR-BATTERY-001 | Through V0.3 the app shall perform no background work. Live sampling and network callbacks shall stop when their screen is not visible: from V0.2, no network callback registered by NetMeter remains 5 seconds after the screen stops being visible (checked with `dumpsys connectivity`). From V0.3, `TrafficStats` sampling stops within 5 seconds after the last screen that shows it stops being visible, and NetMeter schedules no alarm or job and registers no usage callback or app-op listener (checked by lifecycle tests and `dumpsys`). *(Refined 2026-10-05 and 2026-10-06.)* | Battery and no hidden monitoring. | V0.1 | M | T |
 | NFR-BATTERY-002 | Deferred background work (retention purge, baseline updates) shall use WorkManager with battery-friendly constraints. | Platform-sanctioned scheduling. | V0.4 | M | I |
 | NFR-BATTERY-003 | With VPN monitoring off, the app shall add no measurable battery drain beyond scheduled jobs. Daily battery attribution shall be at most 1% on the reference device **(proposed)**. | Battery budget. | V0.9 | S | A |
 | NFR-BATTERY-004 | With VPN monitoring on, additional battery use shall be at most 5% per day of typical use **(proposed)**. | Feasibility of the VPN feature. | V0.8 | S | A |

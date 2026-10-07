@@ -1,6 +1,6 @@
 # Privacy Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
 
 NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md)). This document defines how data is classified, where it may go, and the controls that enforce this. The requirements are NFR-PRIVACY-001..009 in [Non-Functional Requirements](../02-requirements/non-functional-requirements.md#nfr-privacy).
 
@@ -21,8 +21,10 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | Network state, IP, DNS, Wi-Fi signal and link details | DC-2 | ConnectivityManager, WifiInfo | V0.2 | No (read only while the screen is visible; never logged) | — | No |
 | SSID, BSSID | DC-4 | Wi-Fi APIs, location permission | Not read in V0.2 (OD-019); revisit at V0.6 | No | — | No |
 | Settings | DC-1 | User | V0.4 (moved from V0.2, OD-020) | Yes (DataStore) | Until deleted | No |
-| Live device rates | DC-2 | TrafficStats | V0.3 | No | — | No |
-| Per-app usage | DC-3 | NetworkStatsManager | V0.3 | From V0.4 | User-set (default decided in V0.4, OD-014) | Only by user export |
+| Live device rates and session totals | DC-2 | TrafficStats | V0.3 | No (in memory while a screen shows them; never logged) | — | No |
+| Per-app usage | DC-3 | NetworkStatsManager (Usage Access) | V0.3 | No in V0.3 (shown only); stored from V0.4 | User-set from V0.4 (OD-014) | Only by user export (V0.4) |
+| App names and icons for per-app rows | DC-3 | PackageManager, launcher apps only (ADR-0013) | V0.3 | No (shown only; never logged) | — | No |
+| App-use history (which apps were opened, when) | DC-3 | UsageStatsManager | **Not read** (banned by PRIV-CTRL-012) | No | — | No |
 | App inventory and capabilities | DC-3 | PackageManager and related APIs | V0.5 | Yes | While app installed | No |
 | Findings and alerts | DC-3 | Detection Engine | V0.5 | Yes | User-set | No |
 | LAN discovery results | DC-4 | NSD and sockets | V0.6 | Session only unless the user saves | — | No |
@@ -43,8 +45,9 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | PRIV-CTRL-007 | Visible monitoring: any monitoring outside a visible screen runs in a foreground service with a persistent notification and a stop action. | NFR-PRIVACY-006 | Demonstration (V0.8). |
 | PRIV-CTRL-008 | Privacy statement review: About screen, dashboard banner, Data Safety, and privacy policy are checked against this inventory every release. | NFR-PRIVACY-009 | Release checklist. |
 | PRIV-CTRL-009 | VPN monitoring records metadata only and never stores payloads. | FR-VPN-002 | Code inspection. Test (V0.8). |
-| PRIV-CTRL-010 | Permission rationale before every runtime or special permission. | FR-APP-006 | UI tests (V0.2+). |
+| PRIV-CTRL-010 | Permission rationale before every runtime or special permission. | FR-APP-006 | UI tests (V0.3+, UI-SCR-011). |
 | PRIV-CTRL-011 | No library may trigger a network fetch on NetMeter's behalf. The AndroidX EmojiCompat startup initializer is removed from the merged manifest (see below). | NFR-PRIVACY-001, NFR-PRIVACY-003 | Merged-manifest check (SEC-CTRL-001 task). |
+| PRIV-CTRL-012 | **No app-use history.** Usage Access is used for network data usage only. Production code must not reference `UsageStatsManager`, `UsageEvents`, `UsageStats`, `queryUsageStats`, `queryEvents`, `queryEventStats`, `queryAndAggregateUsageStats`, or `USAGE_STATS_SERVICE`; `NetworkStatsManager` is allowed. The Usage Access explanation screen says so. | FR-TRAFFIC-005, NFR-PRIVACY-001 | `verifyNoUsageEventsApi` in `./gradlew build` with fixture tests ([ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md)). |
 
 ### Library initializers (PRIV-CTRL-011)
 

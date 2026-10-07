@@ -9,7 +9,7 @@
     <string name="feature_dashboard_error_retry">Try again</string>
 
     <string name="feature_dashboard_privacy_banner_title">All data stays on this device</string>
-    <string name="feature_dashboard_privacy_banner_body">NetMeter reads your current network details to show them to you. It stores nothing and has no internet access.</string>
+    <string name="feature_dashboard_privacy_banner_body">NetMeter reads your network details and data usage to show them to you. It stores nothing and has no internet access.</string>
 
     <string name="feature_dashboard_section_product_areas">Product areas</string>
 
@@ -50,4 +50,12 @@
     <string name="feature_dashboard_network_metered">Metered</string>
     <string name="feature_dashboard_network_not_metered">Not metered</string>
     <string name="feature_dashboard_network_not_metered_temporarily">Not metered (temporarily)</string>
+
+    <!-- Traffic card summary (FR-DASH-006, UI-SCR-001 V0.3), shown as "↓ 1.2 MB/s · ↑ 80 kB/s". %1$s is a rate. -->
+    <string name="feature_dashboard_traffic_down">↓ %1$s</string>
+    <string name="feature_dashboard_traffic_up">↑ %1$s</string>
+    <!-- What TalkBack reads for the summary. %1$s and %2$s are spoken rates, for example "1.2 megabytes per second". -->
+    <string name="feature_dashboard_traffic_spoken">Download %1$s, upload %2$s.</string>
+    <string name="feature_dashboard_traffic_measuring">Measuring…</string>
+    <string name="feature_dashboard_traffic_not_provided">Not provided by this device</string>
 </resources>

@@ -39,7 +39,8 @@ sealed interface HistorySyncResult {
  * (FR-TRAFFIC-006, OD-033, OD-037, OD-038, OD-039; V0.4 Plan §1.4). Never in the background (OD-034).
  *
  * Rules:
- * 1. **Purge first** ([PurgeExpiredHistoryUseCase]).
+ * 1. **Purge first** ([PurgeExpiredHistoryUseCase]): days before retention and days on or before the history-start
+ *    cutoff are deleted, every time, even without Usage Access (crash safety of delete all).
  * 2. **Usage Access** is checked; without it nothing is copied and stored days stay.
  * 3. **Day key:** the local date in the zone current at copy time; its range is that zone's real day (23 to 25
  *    hours), never a fixed 24 hours.
@@ -75,8 +76,8 @@ class SyncUsageHistoryUseCase @Inject constructor(
         val zone = clock.zone()
         val yesterday = clock.today().minusDays(1)
         val current = settings.current()
-        val cutoffStart = current.historyStart?.let { LocalDate.ofInstant(it, zone).plusDays(1) }
-        val windowStart = if (cutoffStart == null) firstKept else maxOf(firstKept, cutoffStart)
+        // The purge already applied retention and the history-start cutoff, so the window starts at its first kept day.
+        val windowStart = firstKept
 
         val stored = mutableListOf<LocalDate>()
         val skipped = mutableListOf<LocalDate>()

@@ -43,6 +43,78 @@ class RoomApiVerificationTest {
         assertEquals(emptyList<String>(), violations("allowed/SingleProcessDatabase.kt"))
     }
 
+    private fun destructive(path: String): List<String> {
+        val source = requireNotNull(javaClass.getResource("/room-api/$path")) { "Missing fixture $path" }.readText()
+        val result = findDestructiveMigrations(path, source)
+        println("[$path] ${if (result.isEmpty()) "OK" else result.joinToString(prefix = "FAIL: ", separator = " | ")}")
+        return result
+    }
+
+    /** PRIV-CTRL-013, TC-V04-008: every destructive fallback variant fails, with the variant named. */
+    @Test
+    fun everyDestructiveMigrationVariantFails() {
+        assertEquals(
+            listOf(
+                "destructive/FallbackToDestructiveMigration.kt:4: forbidden destructive migration (PRIV-CTRL-013): " +
+                    "fallbackToDestructiveMigration",
+            ),
+            destructive("destructive/FallbackToDestructiveMigration.kt"),
+        )
+        assertEquals(
+            listOf(
+                "destructive/OnDowngrade.kt:4: forbidden destructive migration (PRIV-CTRL-013): " +
+                    "fallbackToDestructiveMigrationOnDowngrade",
+            ),
+            destructive("destructive/OnDowngrade.kt"),
+        )
+        assertEquals(
+            listOf(
+                "destructive/From.kt:4: forbidden destructive migration (PRIV-CTRL-013): " +
+                    "fallbackToDestructiveMigrationFrom",
+            ),
+            destructive("destructive/From.kt"),
+        )
+    }
+
+    @Test
+    fun destructiveMigrationByReflectionFails() {
+        assertEquals(
+            listOf(
+                "destructive/Reflection.java:6: forbidden destructive migration (PRIV-CTRL-013): " +
+                    "fallbackToDestructiveMigration",
+            ),
+            destructive("destructive/Reflection.java"),
+        )
+    }
+
+    /** A future variant with the same prefix is caught too. */
+    @Test
+    fun anyNameWithTheDestructivePrefixFails() {
+        val result = findDestructiveMigrations("Future.kt", "val b = builder.fallbackToDestructiveMigrationEverywhere()")
+        assertEquals(listOf("Future.kt:1: forbidden destructive migration (PRIV-CTRL-013): " +
+            "fallbackToDestructiveMigrationEverywhere"), result)
+    }
+
+    @Test
+    fun migrationsAndCommentsPassTheDestructiveCheck() {
+        assertEquals(emptyList<String>(), destructive("allowed/MigrationsOnly.kt"))
+    }
+
+    @Test
+    fun knownDestructiveVariantsAreListed() {
+        assertEquals(
+            setOf(
+                "fallbackToDestructiveMigration",
+                "fallbackToDestructiveMigrationOnDowngrade",
+                "fallbackToDestructiveMigrationFrom",
+            ),
+            KNOWN_DESTRUCTIVE_MIGRATION_APIS.toSet(),
+        )
+        KNOWN_DESTRUCTIVE_MIGRATION_APIS.forEach { name ->
+            assertEquals(1, findDestructiveMigrations("X.kt", "builder.$name()").size)
+        }
+    }
+
     @Test
     fun theForbiddenListCoversBothBuilderMethods() {
         // Removing a name from the list must fail this test, not pass silently.

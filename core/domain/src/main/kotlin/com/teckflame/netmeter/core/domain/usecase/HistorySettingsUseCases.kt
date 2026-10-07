@@ -23,10 +23,14 @@ class SetRetentionUseCase @Inject constructor(
 }
 
 /**
- * Deletes all NetMeter data (FR-APP-005, PRIV-CTRL-005, OD-037): every stored history row, then every setting.
- * The settings are replaced in one write by defaults plus a history-start cutoff of now, so the cutoff survives
- * the reset and the next copy never brings back a day on or before today ([SyncUsageHistoryUseCase], rule 4).
- * Android keeps its own records, which NetMeter cannot delete.
+ * Deletes all NetMeter data (FR-APP-005, PRIV-CTRL-005, OD-037). Android keeps its own records, which NetMeter
+ * cannot delete.
+ *
+ * Order, for crash safety (history and settings are separate stores): **first** the settings are replaced, in one
+ * write, by defaults plus a history-start cutoff of now; **then** all stored history is deleted.
+ * - Interrupted before the settings write: nothing has changed; delete all can be retried.
+ * - Interrupted after it: the cutoff exists, so the next open deletes every remaining day on or before it
+ *   ([PurgeExpiredHistoryUseCase]) and never copies those days back ([SyncUsageHistoryUseCase]).
  */
 class DeleteAllDataUseCase @Inject constructor(
     private val history: UsageHistoryRepository,
@@ -34,8 +38,8 @@ class DeleteAllDataUseCase @Inject constructor(
     private val clock: Clock,
 ) {
     suspend operator fun invoke() {
-        history.deleteAll()
         val now = clock.now()
         settings.update { HistorySettings(historyStart = now) }
+        history.deleteAll()
     }
 }

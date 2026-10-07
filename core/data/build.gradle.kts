@@ -14,6 +14,8 @@ android {
 
 dependencies {
     api(project(":core:domain"))
+    // History database (ADR-0014). The repositories and their Hilt bindings come in V0.4 build step 6.
+    implementation(project(":core:database"))
 
     // Hilt modules binding repositories and dispatchers (ADR-0003).
     implementation(libs.hilt.android)

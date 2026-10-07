@@ -187,3 +187,30 @@ abstract class VerifyNoMultiInstanceInvalidationTask : DefaultTask() {
         failOrReport(report, "Room multi-instance invalidation check (${files.size} files)", violations)
     }
 }
+
+/**
+ * PRIV-CTRL-013 (ADR-0014): production sources must not use Room's destructive migration fallbacks
+ * ([findDestructiveMigrations]). Fails if no source files are found, so it cannot pass vacuously.
+ */
+@CacheableTask
+abstract class VerifyNoDestructiveMigrationTask : DefaultTask() {
+    /** Kotlin and Java files under every module's `src/main`. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    /** Only used to print paths relative to the repository root. */
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val root = rootDirectory.get().asFile
+        val files = sources.asFileTree.files.sortedBy { it.path }
+        if (files.isEmpty()) throw GradleException("Destructive-migration check found no production sources to check.")
+        val violations = files.flatMap { findDestructiveMigrations(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
+        failOrReport(report, "Destructive-migration check (${files.size} files)", violations)
+    }
+}

@@ -21,6 +21,9 @@ class FakeUsageHistoryRepository : UsageHistoryRepository {
     var writes = 0
         private set
 
+    /** When set, the next [deleteAll] throws it and deletes nothing, the way a crash would. */
+    var failNextDeleteAll: Throwable? = null
+
     /** Stored days, oldest first. */
     val storedDays: List<LocalDate> get() = days.keys.toList()
 
@@ -36,6 +39,10 @@ class FakeUsageHistoryRepository : UsageHistoryRepository {
     }
 
     override suspend fun deleteAll() {
+        failNextDeleteAll?.let {
+            failNextDeleteAll = null
+            throw it
+        }
         days.clear()
     }
 
@@ -52,11 +59,18 @@ class FakeHistorySettingsRepository(initial: HistorySettings = HistorySettings()
 
     val value: HistorySettings get() = state.value
 
+    /** When set, the next [update] throws it and changes nothing, the way an interrupted write would. */
+    var failNextUpdate: Throwable? = null
+
     override fun settings(): Flow<HistorySettings> = state
 
     override suspend fun current(): HistorySettings = state.value
 
     override suspend fun update(transform: (HistorySettings) -> HistorySettings) {
+        failNextUpdate?.let {
+            failNextUpdate = null
+            throw it
+        }
         state.update(transform)
     }
 }

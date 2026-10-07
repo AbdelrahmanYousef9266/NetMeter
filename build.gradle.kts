@@ -1,6 +1,7 @@
 // Root build file. Plugins are declared here with `apply false` so that every module
 // and the build-logic convention plugins resolve the same versions from the catalog.
 import com.teckflame.netmeter.buildlogic.verification.VerifyModuleGraphTask
+import com.teckflame.netmeter.buildlogic.verification.VerifyNoDestructiveMigrationTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoMultiInstanceInvalidationTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoUsageEventsApiTask
 import com.teckflame.netmeter.buildlogic.verification.toModuleInfo
@@ -17,6 +18,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.hilt) apply false
+    alias(libs.plugins.androidx.room3) apply false
     alias(libs.plugins.detekt) apply false
 }
 
@@ -58,8 +60,23 @@ val verifyNoMultiInstanceInvalidation =
         report.set(layout.buildDirectory.file("reports/verification/room-multi-instance-invalidation.txt"))
     }
 
+// PRIV-CTRL-013 (ADR-0014): no Room destructive migration fallback in production sources.
+val verifyNoDestructiveMigration = tasks.register<VerifyNoDestructiveMigrationTask>("verifyNoDestructiveMigration") {
+    group = "verification"
+    description = "Fails if production sources use a Room destructive migration fallback (PRIV-CTRL-013)."
+    sources.from(
+        fileTree(layout.projectDirectory) {
+            include("**/src/main/**/*.kt", "**/src/main/**/*.java")
+            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**")
+        },
+    )
+    rootDirectory.set(layout.projectDirectory)
+    report.set(layout.buildDirectory.file("reports/verification/destructive-migration.txt"))
+}
+
 tasks.named("check") {
     dependsOn(verifyModuleGraph)
+    dependsOn(verifyNoDestructiveMigration)
     dependsOn(verifyNoUsageEventsApi)
     dependsOn(verifyNoMultiInstanceInvalidation)
     // Fixture tests of the verification rules live in the build-logic included build.

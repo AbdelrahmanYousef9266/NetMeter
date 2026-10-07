@@ -52,6 +52,17 @@ Versions are the latest stable releases verified on 2026-10-04 and recorded in t
 | ~~hilt-navigation-compose~~ | — | — | — | — | — | **Replaced** by hilt-lifecycle-viewmodel-compose (2026-10-04) |
 | ~~material-icons-extended~~ | — | — | — | — | — | **Not used.** Material Symbols vector drawables chosen (2026-10-04). |
 
+### V0.4 runtime (ADR-0014)
+
+| Dependency | Version | Purpose | License | Scope | Data/network behaviour | Status |
+|---|---|---|---|---|---|---|
+| androidx.room3:room3-runtime (+ room3-common, transitive) | 3.0.3 | History database in `:core:database` (`api`, because DAO and database types reach `:core:data`) | Apache-2.0 | runtime | Stores DC-3 daily usage in app-private storage (`databases/netmeter.db`). No network. Declares `MultiInstanceInvalidationService`, removed with `tools:node="remove"` (SEC-CTRL-018). | Approved (OD-036, Room spike 2026-10-07) |
+| androidx.sqlite:sqlite-framework (+ sqlite, sqlite-async, transitive) | 2.7.1 | `AndroidSQLiteDriver`: Room over Android's built-in SQLite | Apache-2.0 | runtime | None beyond the database file. No native library. | Approved (OD-036) |
+| androidx.room3:room3-compiler, Gradle plugin `androidx.room3` | 3.0.3 | KSP code generation; schema export to `core/database/schemas/` | Apache-2.0 | build | None (build time) | Approved (OD-036) |
+| androidx.room3:room3-testing | 3.0.3 | `MigrationTestHelper` | Apache-2.0 | androidTest | None | Approved (OD-036) |
+
+Release runtime classpath change (measured in the spike, 2026-10-07): 121 → 131 coordinates; `androidx.annotation:annotation-experimental` 1.4.1 → 1.5.0. Notices: `core/database/THIRD_PARTY_NOTICES.md`. The in-app "AndroidX libraries" entry covers both groups and names Room and SQLite.
+
 ### V0.1 transitive runtime components
 
 Pulled in by the dependencies above and bundled in the APK. Verified on the release runtime classpath on 2026-10-04. All are Apache-2.0 (checked in each artifact's published POM, or the parent POM for `listenablefuture`) and are covered by the in-app license list. None is on the denylist.

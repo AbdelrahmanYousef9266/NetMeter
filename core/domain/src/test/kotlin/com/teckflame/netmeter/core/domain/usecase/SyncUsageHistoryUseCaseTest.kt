@@ -284,6 +284,54 @@ class SyncUsageHistoryUseCaseTest {
         assertEquals(listOf(LocalDate.of(2026, 10, 8)), history.storedDays)
     }
 
+    /**
+     * Crash after the cutoff write: the settings already hold the cutoff (and defaults), but the history was not yet
+     * deleted. The next open removes every day on or before the cutoff and copies none of them back, even before
+     * Usage Access is checked.
+     */
+    @Test
+    fun deleteAllInterruptedAfterTheCutoffWriteIsFinishedByTheNextOpen() = runTest {
+        sync()
+        history.failNextDeleteAll = IllegalStateException("process killed")
+        val deleteAll = DeleteAllDataUseCase(history, settings, clock)
+
+        val crash = runCatching { deleteAll() }
+
+        assertTrue(crash.isFailure)
+        assertEquals(HistorySettings(historyStart = clock.now), settings.value)
+        assertEquals(90, history.storedDays.size) // history rows still present
+
+        records.access = UsageAccess.NOT_GRANTED
+        assertEquals(HistorySyncResult.NotGranted, sync())
+        assertEquals(emptyList<LocalDate>(), history.storedDays)
+
+        records.access = UsageAccess.GRANTED
+        clock.now = clock.now.plus(Duration.ofDays(1))
+        assertEquals(HistorySyncResult.Done(emptyList(), emptyList()), sync())
+        assertEquals(emptyList<LocalDate>(), history.storedDays)
+    }
+
+    /** Crash before the cutoff write: nothing has changed, and delete all can be retried. */
+    @Test
+    fun deleteAllInterruptedBeforeTheCutoffWriteChangesNothingAndCanBeRetried() = runTest {
+        sync()
+        val before = settings.value
+        val stored = history.storedDays
+        settings.failNextUpdate = IllegalStateException("process killed")
+        val deleteAll = DeleteAllDataUseCase(history, settings, clock)
+
+        val crash = runCatching { deleteAll() }
+
+        assertTrue(crash.isFailure)
+        assertEquals(before, settings.value)
+        assertEquals(stored, history.storedDays)
+
+        deleteAll()
+
+        assertEquals(HistorySettings(historyStart = clock.now), settings.value)
+        assertEquals(emptyList<LocalDate>(), history.storedDays)
+    }
+
     @Test
     fun cutoffSurvivesALongerRetention() = runTest {
         sync()

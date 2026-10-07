@@ -5,7 +5,7 @@
     <string name="feature_settings_license_name_apache_2_0" translatable="false">Apache License 2.0</string>
 
     <string name="feature_settings_oss_androidx_name" translatable="false">AndroidX libraries</string>
-    <string name="feature_settings_oss_androidx_detail" translatable="false">The Android Open Source Project. Jetpack Compose, Material 3, Activity, Core, Lifecycle, Navigation, Hilt integration, and their AndroidX dependencies.</string>
+    <string name="feature_settings_oss_androidx_detail" translatable="false">The Android Open Source Project. Jetpack Compose, Material 3, Activity, Core, Lifecycle, Navigation, Hilt integration, Room, SQLite, and their AndroidX dependencies.</string>
 
     <string name="feature_settings_oss_dagger_name" translatable="false">Dagger and Hilt</string>
     <string name="feature_settings_oss_dagger_detail" translatable="false">The Dagger Authors (Google).</string>

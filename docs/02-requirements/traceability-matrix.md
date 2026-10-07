@@ -148,7 +148,7 @@ Planned in build step 0 (2026-10-07). Test IDs and procedures: [V0.4 Test Plan](
 | NFR-PERF-004 | — | CMP-DATABASE | Indexed daily table (planned) | TC-V04-013 (phone) | | Planned |
 | NFR-BATTERY-001 (V0.4 part) | — | OD-034 | Copy and purge at app open only; no WorkManager, alarm, or service | TC-V04-019 (TC-V03-011 repeated) | | Planned |
 | NFR-PERM-002 (V0.4) | — | SEC-CTRL-001, SEC-CTRL-017, SEC-CTRL-018, OD-036 | `verify<Variant>MergedManifest` component allowlist (`config/manifest/component-allowlist*.txt`), `FORBIDDEN_COMPONENTS`, `verifyNoMultiInstanceInvalidation` (step 2a); service removal in step 5 | TC-V04-021 (CI ✓ 12), -022 (CI ✓ 4 + 2), -016 (step 5) | | Implemented (checks) |
-| PRIV-CTRL-013 | — | Privacy Architecture | Destructive-migration source check (planned) | TC-V04-008 | | Planned |
+| PRIV-CTRL-013 | — | Privacy Architecture | `verifyNoDestructiveMigration` (prefix `fallbackToDestructiveMigration`) | TC-V04-008 (CI ✓, fixtures) | | Implemented |
 
 ## V0.5 – V1.0
 

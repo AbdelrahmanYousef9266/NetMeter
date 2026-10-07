@@ -23,6 +23,7 @@ val OpenSourceLicenses: List<OpenSourceLicense> = listOf(
     apache2(R.string.feature_settings_oss_serialization_name, R.string.feature_settings_oss_serialization_detail),
     apache2(R.string.feature_settings_oss_javax_inject_name, R.string.feature_settings_oss_javax_inject_detail),
     apache2(R.string.feature_settings_oss_guava_name, R.string.feature_settings_oss_guava_detail),
+    apache2(R.string.feature_settings_oss_okio_name, R.string.feature_settings_oss_okio_detail),
     apache2(R.string.feature_settings_oss_annotations_name, R.string.feature_settings_oss_annotations_detail),
     apache2(R.string.feature_settings_oss_material_symbols_name, R.string.feature_settings_oss_material_symbols_detail),
 )

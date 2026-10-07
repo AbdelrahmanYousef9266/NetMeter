@@ -141,12 +141,12 @@ Planned in build step 0 (2026-10-07). Test IDs and procedures: [V0.4 Test Plan](
 | FR-TRAFFIC-007 | US-010 | UI-SCR-023, OD-014, OD-034 | `PurgeExpiredHistoryUseCase`, retention setting (planned) | TC-V04-004, -005, -012 | | Planned |
 | FR-TRAFFIC-008 | US-009, UC-10 | UI-SCR-022, SEC-CTRL-012, OD-035 | `ExportUsageHistoryUseCase`, file-picker export (planned) | TC-V04-010, -011 | | Planned |
 | FR-TRAFFIC-010 | US-009 | UI-SCR-022, OD-039 | History "copying stopped" state (planned) | TC-V04-002, -012 | | Planned |
-| FR-APP-004 | — | CMP-DATA (DataStore), OD-020 | `DefaultSettingsRepository` (planned) | TC-V04-005 | | Planned |
+| FR-APP-004 | — | CMP-DATA (DataStore), OD-020 | `DefaultHistorySettingsRepository`, `createHistorySettingsDataStore` (Okio storage, corruption → defaults), `HistoryDataModule` | TC-V04-005 (JVM ✓ 6) | | Implemented |
 | FR-APP-005 | UC-09, US-010 | UI-SCR-023, PRIV-CTRL-005, OD-037 | `DeleteAllDataUseCase` with the history-start cutoff (planned) | TC-V04-009 | | Planned |
 | NFR-PRIVACY-008 | US-010 | PRIV-CTRL-004, -005 | Retention purge and delete all (planned) | TC-V04-004, -009 | | Planned |
 | NFR-SECURITY-005, -006 | — | SEC-CTRL-010 (not triggered in V0.4), SEC-CTRL-011 (file-based encryption only, OD-002) | Database in credential-encrypted app storage; backup excluded (planned) | TC-V04-017 (backup), inspection | | Planned |
 | NFR-PERF-004 | — | CMP-DATABASE | Indexed daily table (planned) | TC-V04-013 (phone) | | Planned |
-| NFR-BATTERY-001 (V0.4 part) | — | OD-034 | Copy and purge at app open only; no WorkManager, alarm, or service | TC-V04-019 (TC-V03-011 repeated) | | Planned |
+| NFR-BATTERY-001 (V0.4 part) | — | OD-034 | `HistorySyncOnOpen` from `MainActivity.onStart`/`onStop`: once per foreground, one at a time, application scope on I/O; no WorkManager, alarm, service, or `ProcessLifecycleOwner` | `HistorySyncOnOpenTest` (JVM ✓ 5); TC-V04-019 (phone, pending) | | Implemented |
 | NFR-PERM-002 (V0.4) | — | SEC-CTRL-001, SEC-CTRL-017, SEC-CTRL-018, OD-036 | `verify<Variant>MergedManifest` component allowlist (`config/manifest/component-allowlist*.txt`), `FORBIDDEN_COMPONENTS`, `verifyNoMultiInstanceInvalidation` (step 2a); service removal in step 5 | TC-V04-021 (CI ✓ 12), -022 (CI ✓ 4 + 2), -016 (step 5) | | Implemented (checks) |
 | PRIV-CTRL-013 | — | Privacy Architecture | `verifyNoDestructiveMigration` (prefix `fallbackToDestructiveMigration`) | TC-V04-008 (CI ✓, fixtures) | | Implemented |
 

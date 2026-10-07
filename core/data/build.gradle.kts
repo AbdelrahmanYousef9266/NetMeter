@@ -16,11 +16,14 @@ dependencies {
     api(project(":core:domain"))
     // History database (ADR-0014). The repositories and their Hilt bindings come in V0.4 build step 6.
     implementation(project(":core:database"))
+    // Settings (FR-APP-004, OD-020): one Preferences DataStore file.
+    implementation(libs.androidx.datastore.preferences)
 
     // Hilt modules binding repositories and dispatchers (ADR-0003).
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
+    testImplementation(project(":core:testing"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 

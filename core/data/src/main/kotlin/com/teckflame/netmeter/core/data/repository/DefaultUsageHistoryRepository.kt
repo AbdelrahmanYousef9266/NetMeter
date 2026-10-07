@@ -1,0 +1,125 @@
+package com.teckflame.netmeter.core.data.repository
+
+import com.teckflame.netmeter.core.database.AppDailyUsageEntity
+import com.teckflame.netmeter.core.database.DeviceDailyUsageEntity
+import com.teckflame.netmeter.core.database.HistoryDao
+import com.teckflame.netmeter.core.domain.dispatcher.IoDispatcher
+import com.teckflame.netmeter.core.domain.model.history.AppCategory
+import com.teckflame.netmeter.core.domain.model.history.AppKey
+import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
+import com.teckflame.netmeter.core.domain.model.history.DailyDeviceUsage
+import com.teckflame.netmeter.core.domain.model.history.DayRecord
+import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
+import com.teckflame.netmeter.core.domain.model.traffic.UsageNetwork
+import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import javax.inject.Inject
+
+/**
+ * [UsageHistoryRepository] over Room (`:core:database`, ADR-0014). Every call runs on the I/O dispatcher (Room also
+ * runs its queries there). Nothing is logged (OD-038).
+ */
+internal class DefaultUsageHistoryRepository @Inject constructor(
+    private val dao: HistoryDao,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) : UsageHistoryRepository {
+    override suspend fun replaceDay(record: DayRecord) = withContext(ioDispatcher) {
+        val day = record.day.toEpochDay()
+        dao.replaceDay(day, record.apps.map(HistoryMappers::toEntity), record.device.map(HistoryMappers::toEntity))
+    }
+
+    override suspend fun deleteBefore(day: LocalDate) = withContext(ioDispatcher) {
+        dao.deleteBefore(day.toEpochDay())
+    }
+
+    override suspend fun deleteAll() = withContext(ioDispatcher) {
+        dao.deleteAll()
+    }
+
+    override suspend fun appUsage(from: LocalDate, toExclusive: LocalDate): List<DailyAppUsage> =
+        withContext(ioDispatcher) {
+            dao.appUsage(from.toEpochDay(), toExclusive.toEpochDay()).mapNotNull(HistoryMappers::toDomain)
+        }
+
+    override suspend fun deviceUsage(from: LocalDate, toExclusive: LocalDate): List<DailyDeviceUsage> =
+        withContext(ioDispatcher) {
+            dao.deviceUsage(from.toEpochDay(), toExclusive.toEpochDay()).mapNotNull(HistoryMappers::toDomain)
+        }
+}
+
+/**
+ * Mapping between stored rows and domain history. App keys are stored as `pkg:<package name>` or
+ * `cat:<category>`; networks as 0 Wi-Fi, 1 mobile data. A row that cannot be read back (unknown key prefix,
+ * category, or network) is skipped rather than shown wrongly.
+ */
+internal object HistoryMappers {
+    private const val PACKAGE_PREFIX = "pkg:"
+    private const val CATEGORY_PREFIX = "cat:"
+    private const val WIFI = 0
+    private const val MOBILE = 1
+
+    fun appKey(key: AppKey): String = when (key) {
+        is AppKey.Package -> PACKAGE_PREFIX + key.packageName
+        is AppKey.Category -> CATEGORY_PREFIX + key.category.name
+    }
+
+    fun appKey(stored: String): AppKey? = when {
+        stored.startsWith(PACKAGE_PREFIX) ->
+            stored.removePrefix(PACKAGE_PREFIX).takeIf { it.isNotEmpty() }?.let(AppKey::Package)
+
+        stored.startsWith(CATEGORY_PREFIX) ->
+            AppCategory.entries.firstOrNull { it.name == stored.removePrefix(CATEGORY_PREFIX) }?.let(AppKey::Category)
+
+        else -> null
+    }
+
+    fun network(network: UsageNetwork): Int = when (network) {
+        UsageNetwork.WIFI -> WIFI
+        UsageNetwork.MOBILE -> MOBILE
+    }
+
+    fun network(stored: Int): UsageNetwork? = when (stored) {
+        WIFI -> UsageNetwork.WIFI
+        MOBILE -> UsageNetwork.MOBILE
+        else -> null
+    }
+
+    fun toEntity(row: DailyAppUsage) = AppDailyUsageEntity(
+        day = row.day.toEpochDay(),
+        appKey = appKey(row.app),
+        network = network(row.network),
+        foregroundReceived = row.foreground.downloadBytes,
+        foregroundSent = row.foreground.uploadBytes,
+        backgroundReceived = row.background.downloadBytes,
+        backgroundSent = row.background.uploadBytes,
+    )
+
+    fun toEntity(row: DailyDeviceUsage) = DeviceDailyUsageEntity(
+        day = row.day.toEpochDay(),
+        network = network(row.network),
+        received = row.bytes.downloadBytes,
+        sent = row.bytes.uploadBytes,
+    )
+
+    fun toDomain(row: AppDailyUsageEntity): DailyAppUsage? {
+        val key = appKey(row.appKey)
+        val network = network(row.network)
+        return if (key == null || network == null) {
+            null
+        } else {
+            DailyAppUsage(
+                day = LocalDate.ofEpochDay(row.day),
+                app = key,
+                network = network,
+                foreground = ByteCounts(row.foregroundReceived, row.foregroundSent),
+                background = ByteCounts(row.backgroundReceived, row.backgroundSent),
+            )
+        }
+    }
+
+    fun toDomain(row: DeviceDailyUsageEntity): DailyDeviceUsage? = network(row.network)?.let { network ->
+        DailyDeviceUsage(LocalDate.ofEpochDay(row.day), network, ByteCounts(row.received, row.sent))
+    }
+}

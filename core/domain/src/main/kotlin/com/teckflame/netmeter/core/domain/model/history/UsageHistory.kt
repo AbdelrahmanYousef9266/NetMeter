@@ -72,14 +72,18 @@ data class CopiedRange(val from: LocalDate, val through: LocalDate)
 /**
  * History settings (FR-APP-004, DataStore).
  *
- * @property historyStart set by delete all (OD-037): no day on or before its local date is ever copied again. It
- *   survives delete all by design.
+ * @property historyStart set by delete all (OD-037): stored days on or before its local date are deleted, and no such
+ *   day is ever copied again. It survives delete all by design.
+ * @property copyFloor set when the settings file was corrupt and replaced (fail-safe, OD-037): no day on or before its
+ *   local date is copied, but stored history is kept. Needed because a corrupt file also loses [historyStart], and
+ *   a lost cutoff must never let deleted days come back.
  * @property copied the days already examined by the copy, or null before the first copy.
  */
 data class HistorySettings(
     val retention: RetentionPeriod = RetentionPeriod.DEFAULT,
     val historyStart: Instant? = null,
     val copied: CopiedRange? = null,
+    val copyFloor: Instant? = null,
 )
 
 /** The periods the history screen shows (FR-TRAFFIC-006). */

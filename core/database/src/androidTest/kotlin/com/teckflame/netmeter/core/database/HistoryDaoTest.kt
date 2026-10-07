@@ -1,6 +1,8 @@
 package com.teckflame.netmeter.core.database
 
 import androidx.room3.Room
+import androidx.room3.useReaderConnection
+import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -91,14 +93,37 @@ class HistoryDaoTest {
         assertEquals(listOf(DAY + 2, DAY + 3), dao.deviceUsage(Long.MIN_VALUE, Long.MAX_VALUE).map { it.day })
     }
 
+    /** FR-APP-005: every row of both tables is deleted, whatever its day value (including the extremes). */
     @Test
-    fun deleteAllEmptiesBothTables(): Unit = runTest {
+    fun deleteAllEmptiesBothTablesForEveryDayValue(): Unit = runTest {
         dao.replaceDay(DAY, listOf(app(DAY, "pkg:a")), listOf(device(DAY)))
+        val extremes = listOf(Long.MIN_VALUE, -1L, 0L, Long.MAX_VALUE)
+        database.useWriterConnection { connection ->
+            extremes.forEach { day ->
+                connection.usePrepared(
+                    "INSERT INTO app_daily_usage VALUES ($day, 'pkg:x', 0, 1, 1, 1, 1)",
+                ) { it.step() }
+                connection.usePrepared("INSERT INTO device_daily_usage VALUES ($day, 0, 1, 1)") { it.step() }
+            }
+        }
+        assertEquals(5L to 5L, counts())
 
         dao.deleteAll()
 
-        assertEquals(emptyList<AppDailyUsageEntity>(), dao.appUsage(Long.MIN_VALUE, Long.MAX_VALUE))
-        assertEquals(emptyList<DeviceDailyUsageEntity>(), dao.deviceUsage(Long.MIN_VALUE, Long.MAX_VALUE))
+        assertEquals(0L to 0L, counts())
+    }
+
+    /** Row counts of (app_daily_usage, device_daily_usage), read with SQL so no day range can hide a row. */
+    private suspend fun counts(): Pair<Long, Long> = database.useReaderConnection { connection ->
+        val apps = connection.usePrepared("SELECT COUNT(*) FROM app_daily_usage") {
+            it.step()
+            it.getLong(0)
+        }
+        val device = connection.usePrepared("SELECT COUNT(*) FROM device_daily_usage") {
+            it.step()
+            it.getLong(0)
+        }
+        apps to device
     }
 
     private companion object {

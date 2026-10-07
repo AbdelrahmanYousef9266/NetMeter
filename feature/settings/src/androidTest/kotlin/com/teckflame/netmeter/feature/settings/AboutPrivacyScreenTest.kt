@@ -95,6 +95,7 @@ class AboutPrivacyScreenTest {
             "kotlinx.serialization",
             "javax.inject",
             "Guava ListenableFuture",
+            "Okio",
             "Annotation libraries",
             "Material Symbols",
         )

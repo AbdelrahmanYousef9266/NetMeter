@@ -44,8 +44,9 @@ sealed interface HistorySyncResult {
  * 2. **Usage Access** is checked; without it nothing is copied and stored days stay.
  * 3. **Day key:** the local date in the zone current at copy time; its range is that zone's real day (23 to 25
  *    hours), never a fixed 24 hours.
- * 4. **Window:** days from `max(day after the history-start cutoff's date, today − retention)` through yesterday.
- *    Today is never stored.
+ * 4. **Window:** days from `max(day after the history-start cutoff's date, day after the copy-only floor's date,
+ *    today − retention)` through yesterday. Today is never stored. The copy-only floor (set when a corrupt settings
+ *    file was replaced) blocks copying but deletes nothing.
  * 5. **Each day is examined once.** Days inside the copied range are not read again, so a second run the same day
  *    changes nothing. A day is written with [UsageHistoryRepository.replaceDay], so a day written by an interrupted
  *    run is replaced, never duplicated. After a time-zone change days are still keyed by date, so no date is copied
@@ -76,8 +77,10 @@ class SyncUsageHistoryUseCase @Inject constructor(
         val zone = clock.zone()
         val yesterday = clock.today().minusDays(1)
         val current = settings.current()
-        // The purge already applied retention and the history-start cutoff, so the window starts at its first kept day.
-        val windowStart = firstKept
+        // The purge applied retention and the history-start cutoff; the copy-only floor (after a corrupt settings
+        // file) blocks copying too, without deleting anything.
+        val afterFloor = current.copyFloor?.let { LocalDate.ofInstant(it, zone).plusDays(1) }
+        val windowStart = if (afterFloor == null) firstKept else maxOf(firstKept, afterFloor)
 
         val stored = mutableListOf<LocalDate>()
         val skipped = mutableListOf<LocalDate>()

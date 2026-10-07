@@ -61,7 +61,11 @@ Versions are the latest stable releases verified on 2026-10-04 and recorded in t
 | androidx.room3:room3-compiler, Gradle plugin `androidx.room3` | 3.0.3 | KSP code generation; schema export to `core/database/schemas/` | Apache-2.0 | build | None (build time) | Approved (OD-036) |
 | androidx.room3:room3-testing | 3.0.3 | `MigrationTestHelper` | Apache-2.0 | androidTest | None | Approved (OD-036) |
 
-Release runtime classpath change (measured in the spike, 2026-10-07): 121 → 131 coordinates; `androidx.annotation:annotation-experimental` 1.4.1 → 1.5.0. Notices: `core/database/THIRD_PARTY_NOTICES.md`. The in-app "AndroidX libraries" entry covers both groups and names Room and SQLite.
+| androidx.datastore:datastore-preferences (+ datastore, datastore-core, datastore-preferences-core, -proto, -external-protobuf, datastore-core-okio) | 1.2.1 | Settings file (FR-APP-004, OD-020) in `:core:data` | Apache-2.0 | runtime | Stores DC-1 settings in `files/datastore/netmeter_settings.preferences_pb`. No network. No manifest entry. | Approved (OD-020) |
+| com.squareup.okio:okio (transitive through DataStore) | 3.9.1 | File input and output for DataStore; NetMeter uses `OkioStorage` with `FileSystem.SYSTEM` directly (so writes replace the file atomically on every platform) | Apache-2.0 | runtime | File I/O only. No network (Square's HTTP clients stay denylisted). | **Approved** (Abdelrahman (sole developer), 2026-10-07): Apache-2.0, no networking, required by DataStore. Okio storage kept. |
+| org.jetbrains.kotlinx:kotlinx-serialization-json (transitive through DataStore) | 1.7.3 | Used internally by DataStore | Apache-2.0 | runtime | None | **Approved** (Abdelrahman (sole developer), 2026-10-07): Apache-2.0, no networking, required by DataStore. |
+
+Release runtime classpath change (measured in the spike, 2026-10-07): 121 → 131 coordinates with Room; 131 → 147 with DataStore (step 6); `androidx.annotation:annotation-experimental` 1.4.1 → 1.5.0. Notices: `core/database/THIRD_PARTY_NOTICES.md`. The in-app "AndroidX libraries" entry covers both groups and names Room and SQLite.
 
 ### V0.1 transitive runtime components
 
@@ -132,6 +136,7 @@ The hand-maintained list in `feature/settings/src/main/kotlin/com/teckflame/netm
 | kotlinx.serialization | org.jetbrains.kotlinx serialization |
 | javax.inject | javax.inject |
 | Guava ListenableFuture | com.google.guava:listenablefuture |
+| Okio (added 2026-10-07, V0.4 step 6) | com.squareup.okio |
 | Annotation libraries | org.jspecify, org.jetbrains:annotations, jakarta.inject, com.google.code.findbugs:jsr305 |
 | Material Symbols | icons bundled in `:core:designsystem` (not a Maven dependency) |
 

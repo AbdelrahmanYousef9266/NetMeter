@@ -18,6 +18,9 @@ class FakeAppUsageRepository : AppUsageRepository {
 
     /** When set, [usageAccess] throws it, the way a platform error would. */
     var accessFailure: Throwable? = null
+
+    /** When set, [usageAccess] waits for it, so tests can hold a caller (for example a running history copy). */
+    var accessGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     var uidUsage: DomainResult<List<UidUsage>> = DomainResult.Success(emptyList())
     var deviceUsage: DomainResult<DeviceUsage> = DomainResult.Success(DeviceUsage(ByteCounts.ZERO, ByteCounts.ZERO))
     var identities: Map<Int, AppIdentity> = emptyMap()
@@ -36,6 +39,7 @@ class FakeAppUsageRepository : AppUsageRepository {
 
     override suspend fun usageAccess(): UsageAccess {
         accessChecks++
+        accessGate?.await()
         accessFailure?.let { throw it }
         return access
     }

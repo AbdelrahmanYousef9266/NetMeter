@@ -15,9 +15,10 @@ abstract class HistoryDao {
     /** Replaces everything stored for [day] in one transaction, so a re-copied day is never duplicated. */
     @Transaction
     open suspend fun replaceDay(day: Long, apps: List<AppDailyUsageEntity>, device: List<DeviceDailyUsageEntity>) {
+        require(day < Long.MAX_VALUE) { "Not a stored day: $day" }
         require(apps.all { it.day == day } && device.all { it.day == day }) { "Rows must belong to day $day" }
-        deleteAppDay(day)
-        deleteDeviceDay(day)
+        deleteAppsIn(day, day + 1)
+        deleteDeviceIn(day, day + 1)
         insertApps(apps)
         insertDevice(device)
     }
@@ -25,14 +26,15 @@ abstract class HistoryDao {
     /** Deletes every day before [day] in one transaction (retention, FR-TRAFFIC-007). */
     @Transaction
     open suspend fun deleteBefore(day: Long) {
-        deleteAppsBefore(day)
-        deleteDeviceBefore(day)
+        deleteAppsIn(Long.MIN_VALUE, day)
+        deleteDeviceIn(Long.MIN_VALUE, day)
     }
 
-    /** Deletes all history in one transaction (FR-APP-005): every day is before `Long.MAX_VALUE`. */
+    /** Deletes every row of both tables, whatever its day value, in one transaction (FR-APP-005). */
     @Transaction
     open suspend fun deleteAll() {
-        deleteBefore(Long.MAX_VALUE)
+        deleteAllApps()
+        deleteAllDevice()
     }
 
     @Query("SELECT * FROM app_daily_usage WHERE day >= :from AND day < :toExclusive ORDER BY day, app_key, network")
@@ -47,15 +49,15 @@ abstract class HistoryDao {
     @Insert
     protected abstract suspend fun insertDevice(rows: List<DeviceDailyUsageEntity>)
 
-    @Query("DELETE FROM app_daily_usage WHERE day = :day")
-    protected abstract suspend fun deleteAppDay(day: Long)
+    @Query("DELETE FROM app_daily_usage WHERE day >= :from AND day < :toExclusive")
+    protected abstract suspend fun deleteAppsIn(from: Long, toExclusive: Long)
 
-    @Query("DELETE FROM device_daily_usage WHERE day = :day")
-    protected abstract suspend fun deleteDeviceDay(day: Long)
+    @Query("DELETE FROM device_daily_usage WHERE day >= :from AND day < :toExclusive")
+    protected abstract suspend fun deleteDeviceIn(from: Long, toExclusive: Long)
 
-    @Query("DELETE FROM app_daily_usage WHERE day < :day")
-    protected abstract suspend fun deleteAppsBefore(day: Long)
+    @Query("DELETE FROM app_daily_usage")
+    protected abstract suspend fun deleteAllApps()
 
-    @Query("DELETE FROM device_daily_usage WHERE day < :day")
-    protected abstract suspend fun deleteDeviceBefore(day: Long)
+    @Query("DELETE FROM device_daily_usage")
+    protected abstract suspend fun deleteAllDevice()
 }

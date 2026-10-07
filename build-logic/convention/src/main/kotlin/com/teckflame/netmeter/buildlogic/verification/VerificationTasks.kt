@@ -33,7 +33,10 @@ private fun failOrReport(report: RegularFileProperty, title: String, violations:
     throw GradleException(message)
 }
 
-/** SEC-CTRL-001, SEC-CTRL-002, SEC-CTRL-016, PRIV-CTRL-003, PRIV-CTRL-011: checks one variant's merged manifest. */
+/**
+ * SEC-CTRL-001, SEC-CTRL-002, SEC-CTRL-016, SEC-CTRL-017, SEC-CTRL-018, PRIV-CTRL-003, PRIV-CTRL-011: checks one
+ * variant's merged manifest.
+ */
 @CacheableTask
 abstract class VerifyMergedManifestTask : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
@@ -52,6 +55,18 @@ abstract class VerifyMergedManifestTask : DefaultTask() {
     /** Exported-component allowlist files. Release uses only the main file; debug adds the debug-only file. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val exportedAllowlists: ConfigurableFileCollection
+
+    /** SEC-CTRL-017 component allowlist files. Release uses only the main file; debug adds the debug-only file. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val componentAllowlists: ConfigurableFileCollection
+
+    /** AGP's manifest-merger blame report, if present; only used to name where a component came from. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergeBlameReport: ConfigurableFileCollection
+
+    /** Only used to print manifest paths relative to the repository root. */
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
 
     @get:Input
     abstract val applicationId: Property<String>
@@ -72,8 +87,13 @@ abstract class VerifyMergedManifestTask : DefaultTask() {
                 .fold(emptyMap()) { all, next -> all + next },
             requireNonDebuggable = requireNonDebuggable.get(),
             allowedQueryIntents = parseQueriesAllowlist(queriesAllowlist.get().asFile.readText()),
+            componentAllowlist = componentAllowlists.files.flatMap { parseComponentAllowlist(it.readText()) }.toSet(),
         )
-        val violations = mergedManifest.get().asFile.inputStream().use { verifyManifest(it, policy) }
+        val origins = mergeBlameReport.files.filter { it.isFile }
+            .fold(emptyMap<String, String>()) { all, file ->
+                all + parseManifestBlameOrigins(file.readText(), rootDirectory.get().asFile.path)
+            }
+        val violations = mergedManifest.get().asFile.inputStream().use { verifyManifest(it, policy, origins) }
         failOrReport(report, "Merged manifest check (${mergedManifest.get().asFile.name})", violations)
     }
 }
@@ -138,5 +158,32 @@ abstract class VerifyNoUsageEventsApiTask : DefaultTask() {
         if (files.isEmpty()) throw GradleException("Usage-events API check found no production sources to check.")
         val violations = files.flatMap { findForbiddenUsageApis(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
         failOrReport(report, "Usage-events API check (${files.size} files)", violations)
+    }
+}
+
+/**
+ * SEC-CTRL-018 (OD-036): production sources must not enable Room's multi-instance invalidation
+ * ([FORBIDDEN_ROOM_APIS]). Fails if no source files are found, so it cannot pass vacuously.
+ */
+@CacheableTask
+abstract class VerifyNoMultiInstanceInvalidationTask : DefaultTask() {
+    /** Kotlin and Java files under every module's `src/main`. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    /** Only used to print paths relative to the repository root. */
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val root = rootDirectory.get().asFile
+        val files = sources.asFileTree.files.sortedBy { it.path }
+        if (files.isEmpty()) throw GradleException("Room invalidation check found no production sources to check.")
+        val violations = files.flatMap { findForbiddenRoomApis(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
+        failOrReport(report, "Room multi-instance invalidation check (${files.size} files)", violations)
     }
 }

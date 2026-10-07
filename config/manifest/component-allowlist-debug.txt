@@ -1,0 +1,8 @@
+# Debug-only components (SEC-CTRL-017). Used ONLY for debug variants, together with component-allowlist.txt; the
+# release merged manifest is checked against component-allowlist.txt alone, so nothing listed here can ship.
+# Format as component-allowlist.txt.
+
+# Renders Compose @Preview from Android Studio (debugImplementation ui-tooling).
+androidx.compose.ui.tooling.PreviewActivity | androidx.compose.ui:ui-tooling-android (debugImplementation)
+# Host activity for Compose UI tests, createComposeRule (debugImplementation ui-test-manifest).
+androidx.activity.ComponentActivity | androidx.compose.ui:ui-test-manifest (debugImplementation)

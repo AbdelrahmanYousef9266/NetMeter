@@ -1,6 +1,7 @@
 // Root build file. Plugins are declared here with `apply false` so that every module
 // and the build-logic convention plugins resolve the same versions from the catalog.
 import com.teckflame.netmeter.buildlogic.verification.VerifyModuleGraphTask
+import com.teckflame.netmeter.buildlogic.verification.VerifyNoMultiInstanceInvalidationTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoUsageEventsApiTask
 import com.teckflame.netmeter.buildlogic.verification.toModuleInfo
 
@@ -42,9 +43,25 @@ val verifyNoUsageEventsApi = tasks.register<VerifyNoUsageEventsApiTask>("verifyN
     report.set(layout.buildDirectory.file("reports/verification/usage-events-api.txt"))
 }
 
+// SEC-CTRL-018 (OD-036): Room's multi-instance invalidation is never enabled in production sources.
+val verifyNoMultiInstanceInvalidation =
+    tasks.register<VerifyNoMultiInstanceInvalidationTask>("verifyNoMultiInstanceInvalidation") {
+        group = "verification"
+        description = "Fails if production sources enable Room multi-instance invalidation (SEC-CTRL-018)."
+        sources.from(
+            fileTree(layout.projectDirectory) {
+                include("**/src/main/**/*.kt", "**/src/main/**/*.java")
+                exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**")
+            },
+        )
+        rootDirectory.set(layout.projectDirectory)
+        report.set(layout.buildDirectory.file("reports/verification/room-multi-instance-invalidation.txt"))
+    }
+
 tasks.named("check") {
     dependsOn(verifyModuleGraph)
     dependsOn(verifyNoUsageEventsApi)
+    dependsOn(verifyNoMultiInstanceInvalidation)
     // Fixture tests of the verification rules live in the build-logic included build.
     dependsOn(gradle.includedBuild("build-logic").task(":convention:check"))
 }

@@ -24,7 +24,7 @@ internal fun Project.registerAppVerificationTasks() {
             val variantName = variant.name.replaceFirstChar { it.uppercase() }
             tasks.register<VerifyMergedManifestTask>("verify${variantName}MergedManifest") {
                 group = "verification"
-                description = "Checks the ${variant.name} merged manifest against the V0.1 allowlists."
+                description = "Checks the ${variant.name} merged manifest against the allowlists in config/manifest."
                 mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
                 applicationId.set(variant.applicationId)
                 requireNonDebuggable.set(variant.buildType == "release")
@@ -32,9 +32,20 @@ internal fun Project.registerAppVerificationTasks() {
                 forbiddenPermissions.set(manifestConfig.file("forbidden-permissions.txt"))
                 queriesAllowlist.set(manifestConfig.file("queries-allowlist.txt"))
                 exportedAllowlists.from(manifestConfig.file("exported-allowlist.txt"))
+                componentAllowlists.from(manifestConfig.file("component-allowlist.txt"))
                 if (variant.buildType != "release") {
                     exportedAllowlists.from(manifestConfig.file("exported-allowlist-debug.txt"))
+                    componentAllowlists.from(manifestConfig.file("component-allowlist-debug.txt"))
                 }
+                // Written by the same AGP task as the merged manifest; names the source of each component.
+                mergeBlameReport.from(
+                    layout.buildDirectory.file(
+                        "intermediates/manifest_merge_blame_file/${variant.name}/process${variantName}MainManifest/" +
+                            "manifest-merger-blame-${variant.name}-report.txt",
+                    ),
+                )
+                dependsOn("process${variantName}MainManifest")
+                rootDirectory.set(rootProject.layout.projectDirectory)
                 report.set(layout.buildDirectory.file("reports/verification/${variant.name}-merged-manifest.txt"))
             }
             if (variant.buildType == "release") {

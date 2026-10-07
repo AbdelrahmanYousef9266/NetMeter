@@ -2,11 +2,11 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-10-07
 
 V0.3 shows live device-wide traffic and, with Usage Access, how much data each app used, as recorded by Android. It reads only while a screen that shows it is visible, stores nothing, and still has no internet access.
 
-The date is set when `v0.3.0` is tagged. Release readiness: [V0.3 Release Readiness](docs/07-release/v0.3-release-readiness.md).
+Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 29, 33, and 36, including the network transition and Usage Access tests on API 29 and 33. Evidence: [V0.3 Test Plan](docs/06-testing/v0.3-test-plan.md#8-results-summary), [Traceability Matrix](docs/02-requirements/traceability-matrix.md#v03), and [V0.3 Release Readiness](docs/07-release/v0.3-release-readiness.md).
 
 ### Added
 
@@ -35,6 +35,7 @@ The date is set when `v0.3.0` is tagged. Release readiness: [V0.3 Release Readin
 - Apps in a work profile or Secure Folder are not in the per-app list.
 - Apps without a launcher icon are not named (launcher-only visibility, RISK-027).
 - Numbers can differ from the phone's own data-usage screen, which may use other periods (RISK-029).
+- Manual visual checks of the new screens on API 29 and 33 are deferred to V0.95 (waiver W-V03-001); the automated tests pass there.
 - **Known issue in 0.2.0:** the Network screen and dashboard card can stay on Loading if opened while a network is disconnecting, until a network connects again. Fixed in 0.3.0 (RISK-032).
 
 ## [0.2.0] - 2026-10-06

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 Each version lists its objective, features (by requirement group), dependencies, risks (from the [Risk Register](risk-register.md)), testing requirements, and exit criteria. Every version must also meet the [Definition of Done](definition-of-done.md). Platform limits behind these plans are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
 
@@ -73,12 +73,14 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Risks:** RISK-002 (Usage Access), RISK-006 (battery), bucket granularity.
 - **Testing:** Sampling-math unit tests. Lifecycle tests proving no background sampling. Accuracy against system values (NFR-PERF-003). Battery check.
 - **Exit criteria:** Live rates meet NFR-PERF-003. Zero background sampling. Clean degradation without Usage Access.
+- **Status:** *Done 2026-10-07.* All exit criteria met ([V0.3 Release Readiness](v0.3-release-readiness.md)); tagged as `v0.3.0` (pre-release) after the final documentation is merged. Waiver W-V03-001: manual visual checks on API 29 and 33 deferred to V0.95. Carried to V0.4: DataStore (OD-020), OD-002 and OD-014, RISK-030 (intermittent local Lint crash), RISK-028 (VPN double counting, untested on a real VPN).
 
 ### V0.4 — Traffic history and persistence
 
 - **Objective:** Local history with retention and user control over stored data.
 - **Features:** FR-TRAFFIC-006..008, FR-APP-004, FR-APP-005. DataStore for settings (moved from V0.2, OD-020). Room in `:core:database` with exported schemas. WorkManager retention purge. CSV export via `FileProvider`. Keystore and database protection per OD-002.
 - **Dependencies:** V0.3 data sources. OD-002 and OD-014 decided.
+- **Carried from V0.3:** RISK-030 (watch the Lint crash; report it if it reaches CI), RISK-028 (VPN, still untested), and W-V03-001 (manual API 29/33 checks of the V0.3 screens, due at V0.95).
 - **Risks:** RISK-018 (encryption decision), schema evolution, WorkManager scheduling limits.
 - **Testing:** DAO and migration tests. Retention purge with a fake clock. 90-day dataset performance (NFR-PERF-004). Delete-all test.
 - **Exit criteria:** Migrations tested. Retention enforced. Delete-all verified. Data inventory in the Privacy Architecture updated. Threat model revisited.

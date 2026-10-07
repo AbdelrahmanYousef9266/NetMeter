@@ -121,7 +121,7 @@ class TrafficTouchTargetTest {
         assertTrue("Open App info in $labels", "Open App info" in labels)
     }
 
-    /** UI-SCR-022: period buttons, previous/next, Set up in the copying-stopped note (TC-V04-012). */
+    /** UI-SCR-022: Export, period buttons, previous/next, Set up in the copying-stopped note (TC-V04-012). */
     @Test
     fun usageHistoryControls() {
         setContent {
@@ -155,9 +155,32 @@ class TrafficTouchTargetTest {
         }
 
         val labels = assertPlacedClickableSizes()
-        listOf("Day", "Week", "Month", "Previous period", "Next period", "Set up").forEach { label ->
+        listOf("Export", "Day", "Week", "Month", "Previous period", "Next period", "Set up").forEach { label ->
             assertTrue("$label in $labels", labels.any { it.contains(label) })
         }
+    }
+
+    /** OD-035: the export warning's buttons, both at least 48 dp. */
+    @Test
+    fun exportWarningButtons() {
+        setContent {
+            UsageHistoryScreen(
+                uiState = UsageHistoryUiState(content = UsageHistoryContent.Loading),
+                onNavigateUp = {},
+                onPeriodSelected = {},
+                onPrevious = {},
+                onNext = {},
+                onRetry = {},
+                onSetUpUsageAccess = {},
+                loadIcon = { _, _ -> null },
+                loadLabel = { null },
+                export = HistoryExportUiState(confirming = true),
+            )
+        }
+
+        val labels = assertPlacedClickableSizes()
+        assertTrue("Cancel in $labels", "Cancel" in labels)
+        assertTrue("two Export buttons (top bar and dialog) in $labels", labels.count { it == "Export" } == 2)
     }
 
     private companion object {

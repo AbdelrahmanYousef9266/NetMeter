@@ -9,6 +9,7 @@ import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
@@ -17,6 +18,7 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import java.util.jar.JarFile
 
 private fun failOrReport(report: RegularFileProperty, title: String, violations: List<String>) {
     val file = report.get().asFile
@@ -212,5 +214,66 @@ abstract class VerifyNoDestructiveMigrationTask : DefaultTask() {
         if (files.isEmpty()) throw GradleException("Destructive-migration check found no production sources to check.")
         val violations = files.flatMap { findDestructiveMigrations(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
         failOrReport(report, "Destructive-migration check (${files.size} files)", violations)
+    }
+}
+
+/**
+ * RISK-041: the classes of every pure-JVM module in the app must not use a `java.*` or `javax.*` class, method or
+ * field that Android does not have at [minSdk] ([findApiViolations]). Fails if `api-versions.xml` is missing or
+ * unreadable, or if there are no classes to check, so it cannot pass vacuously.
+ */
+@CacheableTask
+abstract class VerifyJvmModuleApiLevelTask : DefaultTask() {
+    /** The jars of the pure-JVM project modules on the app's runtime classpath (today `:core:domain`). */
+    @get:Classpath
+    abstract val moduleJars: ConfigurableFileCollection
+
+    /** Every jar on the app's runtime classpath; a `javax.*` class that Android lacks but a jar here has ships in the APK. */
+    @get:Classpath
+    abstract val libraryJars: ConfigurableFileCollection
+
+    /** `platforms/android-<compileSdk>/data/api-versions.xml`, next to the compile SDK's `android.jar`. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE)
+    abstract val apiVersions: ConfigurableFileCollection
+
+    @get:Input
+    abstract val minSdk: Property<Int>
+
+    /** Only used to print jar paths relative to the repository root. */
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val api = loadAndroidApiDatabase(apiVersions.files.singleOrNull())
+        val libraryClasses = libraryJars.files.filter { it.isFile && it.extension == "jar" }
+            .flatMap { jar -> JarFile(jar).use { file -> file.entries().toList().map { it.name } } }
+            .filter { it.endsWith(".class") }
+            .mapTo(mutableSetOf()) { it.removeSuffix(".class") }
+        val root = rootDirectory.get().asFile
+        val jars = moduleJars.files.filter { it.isFile && it.extension == "jar" }.sortedBy { it.path }
+        var classCount = 0
+        val violations = jars.flatMap { jar ->
+            JarFile(jar).use { file ->
+                file.entries().toList().filter { it.name.endsWith(".class") }.sortedBy { it.name }.flatMap { entry ->
+                    classCount++
+                    val references = readClassFileReferences(file.getInputStream(entry).use { it.readBytes() })
+                    val location = "${jar.relativeToOrSelf(root).invariantSeparatorsPath}!/${entry.name}"
+                    findApiViolations(location, references, api, ApiLevel(minSdk.get())) { it in libraryClasses }
+                }
+            }
+        }
+        if (classCount == 0) {
+            throw GradleException("Android API level check (RISK-041) found no pure-JVM module classes to check.")
+        }
+        failOrReport(
+            report,
+            "Android API level check of pure-JVM modules (minSdk ${minSdk.get()}, " +
+                "${jars.joinToString { it.name }}, $classCount classes)",
+            violations,
+        )
     }
 }

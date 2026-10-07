@@ -1,5 +1,7 @@
 package com.teckflame.netmeter.feature.traffic
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,8 +74,14 @@ internal fun UsageHistoryRoute(
     onSetUpUsageAccess: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: UsageHistoryViewModel = hiltViewModel(),
+    exportViewModel: HistoryExportViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val export by exportViewModel.uiState.collectAsStateWithLifecycle()
+    // OD-035: Android's file picker (ACTION_CREATE_DOCUMENT); needs no permission and adds nothing to the manifest.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(CSV_MIME_TYPE)) { uri ->
+        exportViewModel.onTargetChosen(uri?.toString())
+    }
     val locale = LocalConfiguration.current.locales[0]
     LaunchedEffect(viewModel, locale) {
         viewModel.onFirstDayOfWeek(WeekFields.of(locale).firstDayOfWeek)
@@ -93,8 +101,17 @@ internal fun UsageHistoryRoute(
         loadIcon = viewModel::icon,
         loadLabel = viewModel::label,
         modifier = modifier,
+        export = export,
+        exportActions = HistoryExportActions(
+            onExport = exportViewModel::onExport,
+            onDismiss = exportViewModel::onDismiss,
+            onConfirm = { picker.launch(exportViewModel.onConfirm()) },
+            onMessageShown = exportViewModel::onMessageShown,
+        ),
     )
 }
+
+private const val CSV_MIME_TYPE = "text/csv"
 
 @Composable
 internal fun UsageAccessRationaleRoute(

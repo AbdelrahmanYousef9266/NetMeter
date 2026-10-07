@@ -300,7 +300,7 @@ Top app bar "Usage history" with Up and an "Export" action (text button "Export"
 **Export (OD-035).** "Export" opens a dialog first:
 - Title: "Export usage history?"
 - Body: "The file lists the apps you use and how much data each one used on each day. Once saved, it is outside NetMeter's control: anyone or any app that can open the file can read it, and saving it to a cloud folder uploads it."
-- Buttons "Cancel" and "Export", same style and size ("Cancel" first). "Export" opens Android's file picker with the suggested name `netmeter-usage-history-{yyyy-MM-dd}.csv`; nothing is written if the user cancels the picker. After saving: a snackbar "Usage history exported."; if writing fails: "Couldn't export usage history."
+- Buttons "Cancel" and "Export", same style and size ("Cancel" first). "Export" opens Android's file picker with the suggested name `netmeter-usage-history-{yyyy-MM-dd}.csv` (today's local date); nothing is written if the user cancels the picker. *Built in step 8:* "Export" is disabled while there is no stored history and while a file is being written; names in the file are looked up at export time (the current label, else the package name, else the category label). After saving: a snackbar "Usage history exported."; if writing fails: "Couldn't export usage history."
 
 ### UI-SCR-023 Data management
 
@@ -317,6 +317,8 @@ Top app bar "Data management" with Up. Scrollable.
    - After deleting: a snackbar "All NetMeter data deleted."
 
 No warning colours; the delete actions use the standard error colour only for the confirming button, as Material 3 does for destructive actions.
+
+*Built in step 8, copy not in the approved list (to approve or change):* failure snackbars "Couldn't delete all data. Try again." and "Couldn't change the history period. Try again." The period rows are disabled until the stored setting is read and while a change is written.
 
 ## 4. Shared patterns (introduced later)
 

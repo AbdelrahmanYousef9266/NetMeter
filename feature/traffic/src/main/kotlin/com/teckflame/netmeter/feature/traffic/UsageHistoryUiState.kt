@@ -78,7 +78,7 @@ internal fun HistoryRow.toUi(): AppUsageRowUi {
 }
 
 /** The same honest labels as on App usage (FR-TRAFFIC-009). */
-private fun AppCategory.label(): Int = when (this) {
+internal fun AppCategory.label(): Int = when (this) {
     AppCategory.SYSTEM_COMPONENT -> R.string.feature_traffic_identity_system_component
     AppCategory.REMOVED_APP -> R.string.feature_traffic_identity_removed_app
     AppCategory.TETHERING -> R.string.feature_traffic_identity_tethering

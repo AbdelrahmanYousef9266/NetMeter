@@ -13,14 +13,18 @@ import javax.inject.Inject
  * warning; the caller writes the text, UTF-8 encoded, to the location the user picked (no copy is kept).
  *
  * @param nameOf the name shown for an app key: the current label for an installed app, otherwise the package name
- *   or the category label (labels are UI strings, so the caller provides them).
+ *   or the category label (labels are UI strings, so the caller provides them). Called once per distinct key.
  */
 class ExportUsageHistoryUseCase @Inject constructor(private val history: UsageHistoryRepository) {
-    suspend operator fun invoke(nameOf: (AppKey) -> String): String = UsageHistoryCsv.build(
-        apps = history.appUsage(LocalDate.MIN, LocalDate.MAX),
-        device = history.deviceUsage(LocalDate.MIN, LocalDate.MAX),
-        nameOf = nameOf,
-    )
+    suspend operator fun invoke(nameOf: suspend (AppKey) -> String): String {
+        val apps = history.appUsage(LocalDate.MIN, LocalDate.MAX)
+        val names = apps.map { it.app }.distinct().associateWith { nameOf(it) }
+        return UsageHistoryCsv.build(
+            apps = apps,
+            device = history.deviceUsage(LocalDate.MIN, LocalDate.MAX),
+            nameOf = names::getValue,
+        )
+    }
 }
 
 /**

@@ -130,4 +130,24 @@ class UsageHistoryCsvTest {
 
         assertEquals(listOf("2026-08-27", "2026-10-06"), lines(text).drop(1).map { it.substringBefore(",") })
     }
+
+    /** Names are looked up once per app (a label lookup per row would be slow), then used for every row. */
+    @Test
+    fun exportUseCaseLooksUpEachNameOnce() = runTest {
+        val history = FakeUsageHistoryRepository()
+        val a = AppKey.Package("a")
+        val removed = AppKey.Category(AppCategory.REMOVED_APP)
+        history.replaceDay(DayRecord(day, listOf(app(a), app(removed)), emptyList()))
+        history.replaceDay(DayRecord(day.minusDays(1), listOf(app(a).copy(day = day.minusDays(1))), emptyList()))
+        val lookups = mutableListOf<AppKey>()
+
+        val text = ExportUsageHistoryUseCase(history).invoke { key ->
+            lookups += key
+            if (key == a) "Browser" else "Removed app"
+        }
+
+        assertEquals(2, lookups.size)
+        assertEquals(setOf(a, removed), lookups.toSet())
+        assertEquals(listOf("Browser", "Browser", "Removed app"), lines(text).drop(1).map { it.split(",")[1] })
+    }
 }

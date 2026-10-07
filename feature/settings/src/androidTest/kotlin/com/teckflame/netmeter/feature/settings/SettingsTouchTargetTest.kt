@@ -1,14 +1,17 @@
 package com.teckflame.netmeter.feature.settings
 
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.unit.Dp
@@ -16,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
+import com.teckflame.netmeter.core.domain.model.history.RetentionPeriod
 import com.teckflame.netmeter.feature.settings.license.OpenSourceLicenses
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -47,10 +51,11 @@ class SettingsTouchTargetTest {
 
     /** Checks every placed clickable node and logs every clickable node. Returns the placed ones. */
     private fun assertPlacedClickableSizes(step: String): List<SemanticsNode> {
+        // Every root: an open dialog is a second root.
         Log.i(LOG_TAG, "=== $step: merged semantics tree")
-        composeRule.onRoot().printToLog(LOG_TAG)
+        composeRule.onAllNodes(isRoot()).printToLog(LOG_TAG)
         Log.i(LOG_TAG, "=== $step: unmerged semantics tree")
-        composeRule.onRoot(useUnmergedTree = true).printToLog(LOG_TAG)
+        composeRule.onAllNodes(isRoot(), useUnmergedTree = true).printToLog(LOG_TAG)
         val (placed, notPlaced) = composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
             .partition { it.layoutInfo.isPlaced && it.layoutInfo.isAttached }
         notPlaced.forEach {
@@ -97,8 +102,40 @@ class SettingsTouchTargetTest {
             }
         }
 
-        // Navigate up and the About & Privacy entry.
-        assertEquals(2, assertPlacedClickableSizes("settings").size)
+        // Navigate up, Data management, and About & Privacy.
+        assertEquals(3, assertPlacedClickableSizes("settings").size)
+    }
+
+    /** UI-SCR-023: Up, the three period rows, and Delete all data; then each dialog's two buttons. */
+    @Test
+    fun dataManagementClickableElementsAreAtLeast48dp() {
+        var state by mutableStateOf(DataManagementUiState(retention = RetentionPeriod.DAYS_90))
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                DataManagementScreen(uiState = state, actions = DataManagementActions())
+            }
+        }
+
+        composeRule.onNodeWithTag(DATA_MANAGEMENT_LIST_TAG).performScrollToNode(hasText("30 days"))
+        val top = assertPlacedClickableSizes("data management, top").map { it.label() }
+        listOf("30 days", "90 days", "1 year").forEach { label ->
+            assertTrue("$label in $top", top.any { it.contains(label) })
+        }
+        composeRule.onNodeWithTag(DATA_MANAGEMENT_LIST_TAG)
+            .performScrollToNode(hasText("Delete all data") and hasClickAction())
+        val bottom = assertPlacedClickableSizes("data management, bottom").map { it.label() }
+        assertTrue("Delete all data in $bottom", "Delete all data" in bottom)
+
+        state = state.copy(pendingRetention = RetentionPeriod.DAYS_30)
+        val retentionDialog = assertPlacedClickableSizes("retention dialog").map { it.label() }
+        assertTrue(
+            "dialog buttons in $retentionDialog",
+            "Cancel" in retentionDialog && "Delete older days" in retentionDialog,
+        )
+
+        state = state.copy(pendingRetention = null, confirmingDeleteAll = true)
+        val deleteDialog = assertPlacedClickableSizes("delete-all dialog").map { it.label() }
+        assertTrue("dialog buttons in $deleteDialog", "Cancel" in deleteDialog && "Delete" in deleteDialog)
     }
 
     @Test

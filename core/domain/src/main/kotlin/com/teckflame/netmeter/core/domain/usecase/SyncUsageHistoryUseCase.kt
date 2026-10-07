@@ -67,10 +67,11 @@ class SyncUsageHistoryUseCase @Inject constructor(
     private val settings: HistorySettingsRepository,
     private val purge: PurgeExpiredHistoryUseCase,
     private val clock: Clock,
+    private val writeLock: HistoryWriteLock = HistoryWriteLock(),
 ) {
-    suspend operator fun invoke(): HistorySyncResult {
+    suspend operator fun invoke(): HistorySyncResult = writeLock.withLock {
         val firstKept = purge()
-        return if (records.usageAccess() == UsageAccess.GRANTED) copy(firstKept) else HistorySyncResult.NotGranted
+        if (records.usageAccess() == UsageAccess.GRANTED) copy(firstKept) else HistorySyncResult.NotGranted
     }
 
     private suspend fun copy(firstKept: LocalDate): HistorySyncResult {

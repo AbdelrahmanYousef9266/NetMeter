@@ -3,7 +3,9 @@ package com.teckflame.netmeter.feature.traffic
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -24,7 +26,8 @@ import java.time.LocalDate
 
 /**
  * TC-V04-012 (UI-SCR-022, UI/UX spec §3c): every state with the approved copy, app names looked up at display time,
- * removed apps by package name, the copying-stopped note, and the period controls.
+ * removed apps by package name, the copying-stopped note, and the period controls. TC-V04-011 (OD-035): Export,
+ * its warning, and its results.
  */
 @RunWith(AndroidJUnit4::class)
 class UsageHistoryScreenTest {
@@ -70,6 +73,8 @@ class UsageHistoryScreenTest {
         onNext: () -> Unit = {},
         onRetry: () -> Unit = {},
         onSetUp: () -> Unit = {},
+        export: HistoryExportUiState = HistoryExportUiState(),
+        exportActions: HistoryExportActions = HistoryExportActions(),
     ) {
         composeRule.setContent {
             NetMeterTheme(dynamicColor = false) {
@@ -83,6 +88,8 @@ class UsageHistoryScreenTest {
                     onSetUpUsageAccess = onSetUp,
                     loadIcon = { _, _ -> null },
                     loadLabel = { packageName -> if (packageName == "com.example.browser") "Browser" else null },
+                    export = export,
+                    exportActions = exportActions,
                 )
             }
         }
@@ -183,5 +190,65 @@ class UsageHistoryScreenTest {
 
         assertEquals(listOf(HistoryPeriod.WEEK, HistoryPeriod.MONTH), selected)
         assertEquals(1, previous)
+    }
+
+    /** TC-V04-011, OD-035: "Export" asks first; the warning has the approved text and "Cancel" before "Export". */
+    @Test
+    fun exportOpensTheWarning() {
+        var exports = 0
+        history(UsageHistoryUiState(content = report()), exportActions = HistoryExportActions(onExport = { exports++ }))
+
+        composeRule.onNodeWithText("Export").assertIsEnabled().performClick()
+
+        assertEquals(1, exports)
+    }
+
+    @Test
+    fun exportWarningTextAndButtons() {
+        var dismissed = 0
+        var confirmed = 0
+        history(
+            UsageHistoryUiState(content = report()),
+            export = HistoryExportUiState(confirming = true),
+            exportActions = HistoryExportActions(onDismiss = { dismissed++ }, onConfirm = { confirmed++ }),
+        )
+
+        composeRule.onNodeWithText("Export usage history?").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "The file lists the apps you use and how much data each one used on each day. Once saved, it is " +
+                "outside NetMeter's control: anyone or any app that can open the file can read it, and saving it to " +
+                "a cloud folder uploads it.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNode(hasText("Export") and hasAnyAncestor(isDialog())).performClick()
+        assertEquals(1, dismissed)
+        assertEquals(1, confirmed)
+    }
+
+    @Test
+    fun exportIsDisabledWithoutHistory() {
+        history(UsageHistoryUiState(content = UsageHistoryContent.NoHistoryYet))
+
+        composeRule.onNodeWithText("Export").assertIsNotEnabled()
+    }
+
+    @Test
+    fun exportResultsAreShownOnce() {
+        var shown = 0
+        history(
+            UsageHistoryUiState(content = report()),
+            export = HistoryExportUiState(message = ExportMessage.EXPORTED),
+            exportActions = HistoryExportActions(onMessageShown = { shown++ }),
+        )
+
+        composeRule.onNodeWithText("Usage history exported.").assertIsDisplayed()
+        assertEquals(1, shown)
+    }
+
+    @Test
+    fun exportFailureIsShown() {
+        history(UsageHistoryUiState(content = report()), export = HistoryExportUiState(message = ExportMessage.FAILED))
+
+        composeRule.onNodeWithText("Couldn't export usage history.").assertIsDisplayed()
     }
 }

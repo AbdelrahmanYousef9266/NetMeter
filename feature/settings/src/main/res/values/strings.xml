@@ -6,6 +6,32 @@
     <string name="feature_settings_about_privacy">About &amp; Privacy</string>
     <string name="feature_settings_about_privacy_supporting">Version, privacy, and open-source licenses</string>
     <string name="feature_settings_theme_note">Theme follows your system setting.</string>
+    <string name="feature_settings_data_management">Data management</string>
+    <string name="feature_settings_data_management_supporting">History period and delete all data</string>
+
+    <!-- UI-SCR-023 Data management (V0.4, UI/UX spec §3c) -->
+    <string name="feature_settings_data_management_title">Data management</string>
+    <string name="feature_settings_retention_heading">Keep usage history for</string>
+    <string name="feature_settings_retention_30_days">30 days</string>
+    <string name="feature_settings_retention_90_days">90 days</string>
+    <string name="feature_settings_retention_1_year">1 year</string>
+    <string name="feature_settings_retention_supporting">Older days are removed when NetMeter is next opened.</string>
+    <string name="feature_settings_retention_year_note">Android keeps about 90 days of records. History fills without gaps only if you open NetMeter at least once in that time.</string>
+    <!-- %1$s is a period, for example "30 days". -->
+    <string name="feature_settings_retention_confirm_title">Keep history for %1$s?</string>
+    <string name="feature_settings_retention_confirm_body">Days older than %1$s will be deleted now.</string>
+    <string name="feature_settings_retention_confirm">Delete older days</string>
+    <string name="feature_settings_delete_all_heading">Delete all data</string>
+    <string name="feature_settings_delete_all_text">Deletes your stored usage history and resets your settings.</string>
+    <string name="feature_settings_delete_all_button">Delete all data</string>
+    <string name="feature_settings_delete_all_confirm_title">Delete all NetMeter data?</string>
+    <string name="feature_settings_delete_all_confirm_body">This deletes your stored usage history and resets your settings. History starts again from now. Android keeps its own usage records, which NetMeter can\'t delete.</string>
+    <string name="feature_settings_delete_all_confirm">Delete</string>
+    <string name="feature_settings_cancel">Cancel</string>
+    <string name="feature_settings_delete_all_done">All NetMeter data deleted.</string>
+    <!-- Not in the UI/UX spec: failure messages added in V0.4 step 8. -->
+    <string name="feature_settings_delete_all_failed">Couldn\'t delete all data. Try again.</string>
+    <string name="feature_settings_retention_failed">Couldn\'t change the history period. Try again.</string>
 
     <!-- UI-SCR-003 About & Privacy -->
     <string name="feature_settings_about_privacy_title">About &amp; Privacy</string>

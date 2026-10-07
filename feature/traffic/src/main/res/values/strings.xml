@@ -75,6 +75,14 @@
     <string name="feature_traffic_history_error">Couldn\'t read your history.</string>
     <!-- %1$s package name of an app that is no longer installed. -->
     <string name="feature_traffic_history_removed_package">%1$s (removed)</string>
+    <!-- UI-SCR-022 Export (OD-035, UI/UX spec §3c). -->
+    <string name="feature_traffic_history_export">Export</string>
+    <string name="feature_traffic_history_export_title">Export usage history?</string>
+    <string name="feature_traffic_history_export_body">The file lists the apps you use and how much data each one used on each day. Once saved, it is outside NetMeter\'s control: anyone or any app that can open the file can read it, and saving it to a cloud folder uploads it.</string>
+    <string name="feature_traffic_history_export_cancel">Cancel</string>
+    <string name="feature_traffic_history_export_confirm">Export</string>
+    <string name="feature_traffic_history_exported">Usage history exported.</string>
+    <string name="feature_traffic_history_export_failed">Couldn\'t export usage history.</string>
 
     <!-- UI-SCR-011 Usage Access rationale (FR-APP-006, FR-TRAFFIC-005, ADR-0013) -->
     <string name="feature_traffic_rationale_title">Allow Usage Access?</string>

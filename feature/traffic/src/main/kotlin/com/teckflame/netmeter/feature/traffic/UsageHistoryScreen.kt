@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,8 +24,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -51,10 +57,18 @@ import java.time.format.FormatStyle
 
 private val MinTouchTarget = 48.dp
 
+/** Export events of UI-SCR-022 (OD-035); the route connects them to [HistoryExportViewModel] and the file picker. */
+internal data class HistoryExportActions(
+    val onExport: () -> Unit = {},
+    val onDismiss: () -> Unit = {},
+    val onConfirm: () -> Unit = {},
+    val onMessageShown: () -> Unit = {},
+)
+
 /**
- * Stateless Usage history screen (UI-SCR-022, UI/UX spec §3c). Renders [uiState] and reports user events.
- * [loadIcon] and [loadLabel] look up an installed app off the main thread; tests pass lambdas. No business logic.
- * Export is added in V0.4 build step 8.
+ * Stateless Usage history screen (UI-SCR-022, UI/UX spec §3c). Renders [uiState] and [export] and reports user
+ * events. [loadIcon] and [loadLabel] look up an installed app off the main thread; tests pass lambdas. No business
+ * logic. "Export" is disabled while there is no stored history and while a file is being written.
  */
 @Composable
 internal fun UsageHistoryScreen(
@@ -68,15 +82,28 @@ internal fun UsageHistoryScreen(
     loadIcon: suspend (packageName: String, sizePx: Int) -> ImageBitmap?,
     loadLabel: suspend (packageName: String) -> String?,
     modifier: Modifier = Modifier,
+    export: HistoryExportUiState = HistoryExportUiState(),
+    exportActions: HistoryExportActions = HistoryExportActions(),
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    ExportMessageSnackbar(export.message, snackbarHostState, exportActions.onMessageShown)
+    if (export.confirming) ExportWarningDialog(exportActions.onDismiss, exportActions.onConfirm)
     Scaffold(
         modifier = modifier,
         topBar = {
             NetMeterTopAppBar(
                 title = stringResource(R.string.feature_traffic_history_title),
                 onNavigateUp = onNavigateUp,
+                actions = {
+                    TextButton(
+                        onClick = exportActions.onExport,
+                        enabled = uiState.content != UsageHistoryContent.NoHistoryYet && !export.inProgress,
+                        modifier = Modifier.heightIn(min = MinTouchTarget).widthIn(min = MinTouchTarget),
+                    ) { Text(stringResource(R.string.feature_traffic_history_export)) }
+                },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -98,6 +125,45 @@ internal fun UsageHistoryScreen(
                 item(key = "period") { PeriodSelector(uiState.period, onPeriodSelected) }
                 content(uiState.period, uiState.content, onPrevious, onNext, onRetry, loadIcon, loadLabel)
             }
+        }
+    }
+}
+
+/** OD-035: the warning before Android's file picker opens. "Cancel" first; both buttons the same style and size. */
+@Composable
+private fun ExportWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_traffic_history_export_title)) },
+        text = { Text(stringResource(R.string.feature_traffic_history_export_body)) },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = MinTouchTarget)) {
+                Text(stringResource(R.string.feature_traffic_history_export_cancel))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = MinTouchTarget)) {
+                Text(stringResource(R.string.feature_traffic_history_export_confirm))
+            }
+        },
+    )
+}
+
+/** Shows an export result once; it is marked shown first, so a rotation does not show it again. */
+@Composable
+private fun ExportMessageSnackbar(message: ExportMessage?, hostState: SnackbarHostState, onShown: () -> Unit) {
+    val text = message?.let {
+        stringResource(
+            when (it) {
+                ExportMessage.EXPORTED -> R.string.feature_traffic_history_exported
+                ExportMessage.FAILED -> R.string.feature_traffic_history_export_failed
+            },
+        )
+    }
+    LaunchedEffect(text) {
+        if (text != null) {
+            onShown()
+            hostState.showSnackbar(text)
         }
     }
 }

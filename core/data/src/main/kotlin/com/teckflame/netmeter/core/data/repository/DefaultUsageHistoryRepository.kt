@@ -3,6 +3,7 @@ package com.teckflame.netmeter.core.data.repository
 import com.teckflame.netmeter.core.database.AppDailyUsageEntity
 import com.teckflame.netmeter.core.database.DeviceDailyUsageEntity
 import com.teckflame.netmeter.core.database.HistoryDao
+import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.dispatcher.IoDispatcher
 import com.teckflame.netmeter.core.domain.model.history.AppCategory
 import com.teckflame.netmeter.core.domain.model.history.AppKey
@@ -25,6 +26,7 @@ import javax.inject.Inject
  * runs its queries there). Nothing is logged (OD-038).
  */
 internal class DefaultUsageHistoryRepository @Inject constructor(
+    private val database: NetMeterDatabase,
     private val dao: HistoryDao,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : UsageHistoryRepository {
@@ -37,8 +39,10 @@ internal class DefaultUsageHistoryRepository @Inject constructor(
         dao.deleteBefore(day.toEpochDay())
     }
 
+    /** Deletes every row, then erases the deleted data from the files (VACUUM, WAL truncated to 0 bytes). */
     override suspend fun deleteAll() = withContext(ioDispatcher) {
         dao.deleteAll()
+        database.eraseDeletedData()
     }
 
     override suspend fun appUsage(from: LocalDate, toExclusive: LocalDate): List<DailyAppUsage> =

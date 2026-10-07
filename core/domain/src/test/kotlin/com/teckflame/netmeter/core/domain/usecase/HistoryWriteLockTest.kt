@@ -2,6 +2,7 @@ package com.teckflame.netmeter.core.domain.usecase
 
 import com.teckflame.netmeter.core.domain.model.history.HistorySettings
 import com.teckflame.netmeter.core.domain.model.history.RetentionPeriod
+import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
 import com.teckflame.netmeter.core.testing.repository.FakeAppUsageRepository
 import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
@@ -14,9 +15,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.Instant
 
 /**
  * OD-037: one change to the stored history at a time ([HistoryWriteLock]). Delete all and a retention change wait
@@ -52,6 +55,26 @@ class HistoryWriteLockTest {
         gate.complete(Unit)
         advanceUntilIdle()
         assertEquals(clock.now, settings.value.historyStart)
+    }
+
+    /**
+     * PRIV-CTRL-005, OD-037: delete all writes the cutoff first and deletes the history (rows, then the files' deleted
+     * data in the Room repository) second, both while holding the lock.
+     */
+    @Test
+    fun deleteAllHoldsTheLockAndWritesTheCutoffFirst() = runTest {
+        var seenAtDelete: Pair<Instant?, Boolean>? = null
+        val observing = object : UsageHistoryRepository by history {
+            override suspend fun deleteAll() {
+                seenAtDelete = settings.value.historyStart to lock.isLocked
+                history.deleteAll()
+            }
+        }
+
+        DeleteAllDataUseCase(observing, settings, clock, lock)()
+
+        assertEquals("cutoff already written, lock held", clock.now to true, seenAtDelete)
+        assertFalse("released afterwards", lock.isLocked)
     }
 
     @Test

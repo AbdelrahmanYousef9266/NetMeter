@@ -17,7 +17,10 @@ interface UsageHistoryRepository {
     /** Deletes every day before [day] (retention, FR-TRAFFIC-007). */
     suspend fun deleteBefore(day: LocalDate)
 
-    /** Deletes all stored history (FR-APP-005). */
+    /**
+     * Deletes all stored history (FR-APP-005) and leaves none of it in the storage files (PRIV-CTRL-005): the Room
+     * implementation vacuums the database and truncates its write-ahead log to 0 bytes.
+     */
     suspend fun deleteAll()
 
     /** Stored per-app rows for days in `[from, toExclusive)`. */

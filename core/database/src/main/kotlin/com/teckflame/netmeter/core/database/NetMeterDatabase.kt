@@ -5,7 +5,9 @@ import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.room3.migration.Migration
+import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import kotlinx.coroutines.delay
 import kotlin.coroutines.CoroutineContext
 
 /**
@@ -25,12 +27,38 @@ import kotlin.coroutines.CoroutineContext
 abstract class NetMeterDatabase : RoomDatabase() {
     abstract fun historyDao(): HistoryDao
 
+    /**
+     * After delete all (FR-APP-005, PRIV-CTRL-005, OD-037): leaves no deleted data in the files. `VACUUM` rebuilds
+     * the database without the freed pages; `PRAGMA wal_checkpoint(TRUNCATE)` then copies everything into
+     * [NAME] and truncates the `-wal` file to 0 bytes. The files themselves remain. Runs on the writer connection,
+     * outside any transaction (`VACUUM` cannot run inside one). A checkpoint that a reader blocks is retried;
+     * if it stays blocked, this throws and delete all reports a failure.
+     */
+    suspend fun eraseDeletedData() {
+        useWriterConnection { connection ->
+            connection.usePrepared("VACUUM") { it.step() }
+            repeat(CHECKPOINT_ATTEMPTS) { attempt ->
+                // Result row: busy (1 if a reader blocked it), WAL frames, frames checkpointed.
+                val busy = connection.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") {
+                    it.step()
+                    it.getLong(0) != 0L
+                }
+                if (!busy) return@useWriterConnection
+                if (attempt < CHECKPOINT_ATTEMPTS - 1) delay(CHECKPOINT_RETRY_MILLIS)
+            }
+            error("The WAL checkpoint stayed blocked")
+        }
+    }
+
     companion object {
         /** The database file name, in `Context.getDatabasePath`. */
         const val NAME = "netmeter.db"
 
         /** The current schema version; `schemas/.../<VERSION>.json` must exist and be committed. */
         const val VERSION = 1
+
+        private const val CHECKPOINT_ATTEMPTS = 5
+        private const val CHECKPOINT_RETRY_MILLIS = 50L
 
         /** Every migration, oldest first. Version 1 has none. */
         val MIGRATIONS: List<Migration> = emptyList()

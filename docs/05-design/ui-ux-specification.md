@@ -318,7 +318,7 @@ Top app bar "Data management" with Up. Scrollable.
 
 No warning colours; the delete actions use the standard error colour only for the confirming button, as Material 3 does for destructive actions.
 
-*Built in step 8, copy not in the approved list (to approve or change):* failure snackbars "Couldn't delete all data. Try again." and "Couldn't change the history period. Try again." The period rows are disabled until the stored setting is read and while a change is written.
+Failure snackbars (*approved 2026-10-07*): "Couldn't delete all data. Try again." and "Couldn't change the history period. Try again." The period rows are disabled until the stored setting is read and while a change is written.
 
 ## 4. Shared patterns (introduced later)
 

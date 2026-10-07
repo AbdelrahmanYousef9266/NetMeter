@@ -15,5 +15,8 @@ import javax.inject.Singleton
 class HistoryWriteLock @Inject constructor() {
     private val mutex = Mutex()
 
+    /** Whether a change holds the lock now (for tests of the order of a change's steps). */
+    internal val isLocked: Boolean get() = mutex.isLocked
+
     suspend fun <T> withLock(block: suspend () -> T): T = mutex.withLock { block() }
 }

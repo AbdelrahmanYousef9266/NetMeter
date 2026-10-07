@@ -17,6 +17,10 @@ The date is set when `v0.3.0` is tagged. Release readiness: [V0.3 Release Readin
 - **Dashboard:** the Traffic card is available and shows the live rate, for example "↓ 1.2 MB/s · ↑ 80 kB/s".
 - Tests: domain, data, ViewModel, and presentation tests on the JVM; screen, touch-target, and navigation tests on the device; a platform probe; emulator-only Usage Access tests in CI.
 
+### Fixed
+
+- Network screen and dashboard card could stay on Loading if opened while a network was disconnecting (RISK-032).
+
 ### Security & Privacy
 
 - **Usage Access** (`PACKAGE_USAGE_STATS`, special access the user grants in Android's settings), used only for network data usage ([ADR-0013](docs/08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md)). A CI check fails the build if code reads app-use history (`UsageStatsManager`, usage events).
@@ -31,6 +35,7 @@ The date is set when `v0.3.0` is tagged. Release readiness: [V0.3 Release Readin
 - Apps in a work profile or Secure Folder are not in the per-app list.
 - Apps without a launcher icon are not named (launcher-only visibility, RISK-027).
 - Numbers can differ from the phone's own data-usage screen, which may use other periods (RISK-029).
+- **Known issue in 0.2.0:** the Network screen and dashboard card can stay on Loading if opened while a network is disconnecting, until a network connects again. Fixed in 0.3.0 (RISK-032).
 
 ## [0.2.0] - 2026-10-06
 

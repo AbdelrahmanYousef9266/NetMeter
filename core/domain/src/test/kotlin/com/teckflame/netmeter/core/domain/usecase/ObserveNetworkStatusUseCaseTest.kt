@@ -117,4 +117,23 @@ class ObserveNetworkStatusUseCaseTest {
         )
         assertEquals(NetworkStatus.Disconnected(airplaneModeOn = true), statuses[2])
     }
+
+    /**
+     * RISK-032: no status until every source has reported, so each data source must report its current state when
+     * collection starts. A source that stays silent (the registration race seen on the API 29 and 33 emulators)
+     * keeps the Network screen and the dashboard card loading.
+     */
+    @Test
+    fun noStatusUntilEverySourceHasReported() = runTest {
+        val statuses = mutableListOf<NetworkStatus>()
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) { useCase().toList(statuses) }
+
+        repository.sendDefaultNetwork(NetworkTestData.network(Transport.CELLULAR))
+        repository.sendAirplaneMode(false)
+        assertEquals(emptyList<NetworkStatus>(), statuses) // Wi-Fi source silent: nothing at all
+
+        repository.sendWifiConnection(null)
+        assertEquals(listOf(ConnectionType.CELLULAR), statuses.map { (it as NetworkStatus.Connected).type })
+        job.cancel()
+    }
 }

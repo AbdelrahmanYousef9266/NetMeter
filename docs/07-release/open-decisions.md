@@ -1,6 +1,6 @@
 # Open Decisions Log
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 Decisions that have not been made. None of these may be decided silently in code or docs. When one is decided, record the outcome here, set the status to **Decided**, and write an ADR if it is architectural.
 
@@ -45,3 +45,4 @@ Architectural decisions are also recorded as ADRs in [08-decisions](../08-decisi
 | OD-029 | NFR-PERF-003 test method | **Methods (a) and (b)** from the V0.3 Plan §3; the 5% value stays proposed under OD-010. | 2026-10-06 | NFR-PERF-003 |
 | OD-030 | Rationale form | **Full-screen** route (UI-SCR-011). | 2026-10-06 | FR-APP-006, UI/UX spec §3b |
 | OD-031 | V0.2 release record | `v0.2.0` tagged on `a2a78fa` and published as a GitHub pre-release with the merged manifest and release dependency report attached. The tagged build reports version 0.1.0 (100), and the final V0.2 docs were merged after the tag (recorded as deviations). | 2026-10-06 | [V0.2 Release Readiness](v0.2-release-readiness.md#4-release-record-od-031-recorded-2026-10-06) |
+| OD-032 | V0.3 completion and release | **V0.3 done.** All exit criteria met; ready to tag `v0.3.0` (pre-release) on the merge commit of the final documentation pull request, `versionName` 0.3.0, `versionCode` 300 (set before the tag, lesson from OD-031). Waiver W-V03-001 approved by Abdelrahman (sole developer): manual visual checks of the V0.3 screens on API 29 and 33 deferred to V0.95. Carried to V0.4: DataStore (OD-020), OD-002 and OD-014 (still open, needed before V0.4), RISK-030, RISK-028. | 2026-10-07 | [V0.3 Release Readiness](v0.3-release-readiness.md), [V0.3 Test Plan](../06-testing/v0.3-test-plan.md#6-waivers) |

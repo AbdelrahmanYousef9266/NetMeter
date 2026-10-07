@@ -1,0 +1,27 @@
+package com.teckflame.netmeter.core.domain.repository
+
+import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
+import com.teckflame.netmeter.core.domain.model.history.DailyDeviceUsage
+import com.teckflame.netmeter.core.domain.model.history.DayRecord
+import java.time.LocalDate
+
+/**
+ * NetMeter's stored usage history (Room, `:core:database`; ADR-0014). Implemented in `:core:data`.
+ * Nothing here reads Android's records: the copy uses [AppUsageRepository].
+ */
+interface UsageHistoryRepository {
+    /** Stores [record], replacing anything already stored for its day, in one transaction (idempotent). */
+    suspend fun replaceDay(record: DayRecord)
+
+    /** Deletes every day before [day] (retention, FR-TRAFFIC-007). */
+    suspend fun deleteBefore(day: LocalDate)
+
+    /** Deletes all stored history (FR-APP-005). */
+    suspend fun deleteAll()
+
+    /** Stored per-app rows for days in `[from, toExclusive)`. */
+    suspend fun appUsage(from: LocalDate, toExclusive: LocalDate): List<DailyAppUsage>
+
+    /** Stored whole-device rows for days in `[from, toExclusive)`. */
+    suspend fun deviceUsage(from: LocalDate, toExclusive: LocalDate): List<DailyDeviceUsage>
+}

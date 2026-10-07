@@ -22,6 +22,12 @@ class FakeAppUsageRepository : AppUsageRepository {
     var deviceUsage: DomainResult<DeviceUsage> = DomainResult.Success(DeviceUsage(ByteCounts.ZERO, ByteCounts.ZERO))
     var identities: Map<Int, AppIdentity> = emptyMap()
 
+    /** When set, answers [uidUsage] per interval instead of [uidUsage] (history copy tests). */
+    var uidUsageFor: ((TimeInterval) -> DomainResult<List<UidUsage>>)? = null
+
+    /** When set, answers [deviceUsage] per interval instead of [deviceUsage]. */
+    var deviceUsageFor: ((TimeInterval) -> DomainResult<DeviceUsage>)? = null
+
     var accessChecks = 0
         private set
     var queries = 0
@@ -37,12 +43,12 @@ class FakeAppUsageRepository : AppUsageRepository {
     override suspend fun uidUsage(interval: TimeInterval): DomainResult<List<UidUsage>> {
         queries++
         queriedIntervals += interval
-        return uidUsage
+        return uidUsageFor?.invoke(interval) ?: uidUsage
     }
 
     override suspend fun deviceUsage(interval: TimeInterval): DomainResult<DeviceUsage> {
         queries++
-        return deviceUsage
+        return deviceUsageFor?.invoke(interval) ?: deviceUsage
     }
 
     override suspend fun identify(uids: Set<Int>): Map<Int, AppIdentity> = identities.filterKeys { it in uids }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import java.net.Inet6Address
 import javax.inject.Inject
 
@@ -30,10 +31,14 @@ internal class AndroidConnectivityDataSource @Inject constructor(
 ) : ConnectivityDataSource {
     override fun defaultNetwork(): Flow<RawDefaultNetwork?> = callbackFlow {
         val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
-        val callback = DefaultNetworkCallback { trySend(it) }
+        val guard = SilentSourceGuard<RawDefaultNetwork?> { trySend(it) }
+        val callback = DefaultNetworkCallback(guard::send)
         // A default-network callback is silent while there is no network, so report "none" up front.
-        if (connectivityManager.activeNetwork == null) trySend(null)
+        if (connectivityManager.activeNetwork == null) guard.send(null)
         connectivityManager.registerDefaultNetworkCallback(callback)
+        // If the network seen above is torn down before Android processes the registration, the callback gets
+        // nothing and this source would stay silent (RISK-032); see SilentSourceGuard.
+        launch { guard.settle(none = null) { connectivityManager.activeNetwork == null } }
         awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 

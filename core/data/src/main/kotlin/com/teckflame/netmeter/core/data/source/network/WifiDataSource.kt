@@ -13,6 +13,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** The connected Wi-Fi network as Android reports it. An interface so the repository can be tested without Android. */
@@ -36,22 +37,26 @@ internal class AndroidWifiDataSource @Inject constructor(@param:ApplicationConte
     override fun wifiConnection(): Flow<RawWifiInfo?> = callbackFlow {
         val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
         val connected = linkedMapOf<Network, RawWifiInfo?>()
+        val guard = SilentSourceGuard<RawWifiInfo?> { trySend(it) }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) {
                 connected[network] = wifiInfo(networkCapabilities)
-                trySend(connected.values.lastOrNull())
+                guard.send(connected.values.lastOrNull())
             }
 
             override fun onLost(network: Network) {
                 connected.remove(network)
-                trySend(connected.values.lastOrNull())
+                guard.send(connected.values.lastOrNull())
             }
         }
         // The callback is silent while no Wi-Fi network is connected. Report "none" up front, unless Wi-Fi carries
         // the default network, in which case its details arrive at once and an early "none" would only flicker.
-        if (!defaultNetworkUsesWifi(connectivityManager)) trySend(null)
+        if (!defaultNetworkUsesWifi(connectivityManager)) guard.send(null)
         val request = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
         connectivityManager.registerNetworkCallback(request, callback)
+        // If Wi-Fi was the default network above but is torn down before Android processes the registration, the
+        // callback gets nothing and this source would stay silent (RISK-032); see SilentSourceGuard.
+        launch { guard.settle(none = null) { !defaultNetworkUsesWifi(connectivityManager) } }
         awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 

@@ -29,11 +29,15 @@ class DashboardViewModelTest {
     private val repository = FakeDashboardRepository()
     private val networkRepository = FakeNetworkRepository()
     private val trafficRepository = FakeTrafficRepository()
-    private val viewModel = DashboardViewModel(
-        GetDashboardModulesUseCase(repository),
-        ObserveNetworkStatusUseCase(networkRepository),
-        ObserveLiveTrafficUseCase(trafficRepository),
-    )
+
+    // Built on first use inside the test, after MainDispatcherRule has set Main (see its KDoc).
+    private val viewModel by lazy {
+        DashboardViewModel(
+            GetDashboardModulesUseCase(repository),
+            ObserveNetworkStatusUseCase(networkRepository),
+            ObserveLiveTrafficUseCase(trafficRepository),
+        )
+    }
 
     private val productAreas = ProductAreaId.entries.map { id ->
         ProductArea(id, Availability.Planned(ReleaseVersion(0, 2)))

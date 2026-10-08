@@ -2,13 +2,11 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
-## [Unreleased]
-
-Planned as **0.4.0**; the date is set when it is tagged.
+## [0.4.0] - 2026-10-08
 
 V0.4 keeps a daily history of data usage on the phone: per app (with Usage Access) and for the whole device. It copies each finished day from Android's own records when you open NetMeter, never in the background. You choose how long it is kept, can delete everything, and can export it as a CSV file. Still no internet access and no new permission.
 
-Verified on a Samsung Galaxy S22 Ultra (Android 16); CI on API 36; API 29 and 33 after merge. Evidence: [V0.4 Test Plan](docs/06-testing/v0.4-test-plan.md#8-results-summary), [Traceability Matrix](docs/02-requirements/traceability-matrix.md), and [V0.4 Release Readiness](docs/07-release/v0.4-release-readiness.md).
+Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 29, 33, and 36, including the new database and history tests and the network transition and Usage Access tests on API 29 and 33. Evidence: [V0.4 Test Plan](docs/06-testing/v0.4-test-plan.md#8-results-summary), [Traceability Matrix](docs/02-requirements/traceability-matrix.md), and [V0.4 Release Readiness](docs/07-release/v0.4-release-readiness.md).
 
 ### Added
 

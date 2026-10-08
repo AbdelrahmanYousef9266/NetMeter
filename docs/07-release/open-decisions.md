@@ -1,6 +1,6 @@
 # Open Decisions Log
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
 
 Decisions that have not been made. None of these may be decided silently in code or docs. When one is decided, record the outcome here, set the status to **Decided**, and write an ADR if it is architectural.
 
@@ -53,3 +53,4 @@ Architectural decisions are also recorded as ADRs in [08-decisions](../08-decisi
 | OD-037 | Delete all and backfill | **Keep a "history starts" cutoff that survives delete all.** Delete all removes every history row and every setting, then sets the cutoff to now, so the next open never copies deleted days back. Tested explicitly (TC-V04-009). | 2026-10-07 | [V0.4 Plan](v0.4-plan.md) §6, FR-APP-005 |
 | OD-038 | Stored history fields | **As proposed:** per day, package name or category, network, foreground/background received/sent bytes; plus whole-device daily totals. No UID, app names, icons, or anything finer than a day. Package names never in logs. | 2026-10-07 | [V0.4 Plan](v0.4-plan.md) §1.3, NFR-PRIVACY-007 |
 | OD-039 | History after Usage Access is revoked | **Keep showing stored days with a note; copying stops.** | 2026-10-07 | [V0.4 Plan](v0.4-plan.md) §1.3 |
+| OD-040 | V0.4 completion and release | **V0.4 done.** All exit criteria met; ready to tag `v0.4.0` (pre-release) on the merge commit of the final documentation pull request (`docs/v0.4-final`), `versionName` 0.4.0, `versionCode` 400 (set before the tag). PR #14 squash-merged as `8443ff0`; API 29 and 33 green on `main`; negative pull requests #15 and #16 failed as intended. Waiver W-V04-001 approved by Abdelrahman (sole developer): manual visual checks of the V0.4 screens on API 29 and 33 deferred to V0.95 (with W-V03-001). Carried to V0.5: RISK-030, RISK-028, RISK-039, the Gradle 9.8.1 upgrade (separate change), the `QUERY_ALL_PACKAGES` revisit (OD-023), OD-010 for the V0.5 targets. | 2026-10-08 | [V0.4 Release Readiness](v0.4-release-readiness.md), [V0.4 Test Plan](../06-testing/v0.4-test-plan.md#6-waivers) |

@@ -84,6 +84,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Risks:** RISK-018 (encryption decision), schema evolution, WorkManager scheduling limits.
 - **Testing:** DAO and migration tests. Retention purge with a fake clock. 90-day dataset performance (NFR-PERF-004). Delete-all test.
 - **Exit criteria:** Migrations tested. Retention enforced. Delete-all verified. Data inventory in the Privacy Architecture updated. Threat model revisited.
+- **Status:** *Done 2026-10-08.* All exit criteria met ([V0.4 Release Readiness](v0.4-release-readiness.md)); tagged as `v0.4.0` (pre-release) after the final documentation is merged. As built: no WorkManager (purge and copy at app open, OD-034), export through Android's file picker instead of `FileProvider` (OD-035), file-based encryption only (OD-002). Waivers W-V03-001 and W-V04-001: manual visual checks on API 29 and 33 deferred to V0.95. Carried to V0.5: RISK-030 (watch the local Lint crash), RISK-028 (VPN double counting, untested on a real VPN), RISK-039 (midnight split, known limitation), the Gradle 9.8.1 upgrade (a separate change after the tag, SHA-256 from gradle.org's published checksums), the `QUERY_ALL_PACKAGES` revisit (OD-023, RISK-001), and OD-010 for the V0.5 targets.
 
 ### V0.5 — App security scanner and shared Finding model
 

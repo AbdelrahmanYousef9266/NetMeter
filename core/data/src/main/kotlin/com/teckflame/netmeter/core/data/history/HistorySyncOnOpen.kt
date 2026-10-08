@@ -2,6 +2,7 @@ package com.teckflame.netmeter.core.data.history
 
 import com.teckflame.netmeter.core.data.di.ApplicationScope
 import com.teckflame.netmeter.core.domain.dispatcher.IoDispatcher
+import com.teckflame.netmeter.core.domain.time.Clock
 import com.teckflame.netmeter.core.domain.usecase.HistorySyncResult
 import com.teckflame.netmeter.core.domain.usecase.SyncUsageHistoryUseCase
 import kotlinx.coroutines.CancellationException
@@ -14,6 +15,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/**
+ * One finished copy: its [result] (null after an unexpected failure), how long it took including the purge
+ * ([durationMillis], elapsed real time), and its [number] since the process started. Counts and times only.
+ */
+data class HistorySyncRun(val result: HistorySyncResult?, val durationMillis: Long, val number: Int)
 
 /**
  * Runs the history copy and purge when NetMeter is opened (OD-033, OD-034), and only then: never on a schedule and
@@ -35,13 +42,19 @@ class HistorySyncOnOpen @Inject internal constructor(
     private val sync: SyncUsageHistoryUseCase,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val clock: Clock,
 ) {
     private val running = Mutex()
     private var inForeground = false
     private val result = MutableStateFlow<HistorySyncResult?>(null)
+    private val run = MutableStateFlow<HistorySyncRun?>(null)
+    private var runs = 0
 
     /** The result of the last copy, or null before the first one (or after an unexpected failure). */
     val lastResult: StateFlow<HistorySyncResult?> = result.asStateFlow()
+
+    /** The last finished copy with its duration, or null before the first one (debug timing, TC-V04-013). */
+    val lastRun: StateFlow<HistorySyncRun?> = run.asStateFlow()
 
     /** Call on the main thread from `Activity.onStart`. */
     fun onStarted() {
@@ -50,7 +63,10 @@ class HistorySyncOnOpen @Inject internal constructor(
         scope.launch(ioDispatcher) {
             if (!running.tryLock()) return@launch
             try {
-                result.value = runSync()
+                val started = clock.elapsedRealtimeMillis()
+                val finished = runSync()
+                result.value = finished
+                run.value = HistorySyncRun(finished, clock.elapsedRealtimeMillis() - started, ++runs)
             } finally {
                 running.unlock()
             }

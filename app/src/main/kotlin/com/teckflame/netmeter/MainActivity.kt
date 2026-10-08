@@ -20,6 +20,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Debug builds log each copy's counts and duration (TC-V04-013); release builds do nothing.
+        HistorySyncDiagnostics.watch(this, historySync)
         setContent {
             NetMeterTheme {
                 NetMeterNavHost(

@@ -65,10 +65,10 @@ abstract class NetMeterDatabase : RoomDatabase() {
 
         /**
          * Builds the database. [queryContext] is where Room runs every query and transaction (the I/O dispatcher),
-         * so callers on the main thread only suspend.
+         * so callers on the main thread only suspend. [name] is [NAME] in the app; tests may use their own file.
          */
-        fun build(context: Context, queryContext: CoroutineContext): NetMeterDatabase =
-            Room.databaseBuilder<NetMeterDatabase>(context, NAME)
+        fun build(context: Context, queryContext: CoroutineContext, name: String = NAME): NetMeterDatabase =
+            Room.databaseBuilder<NetMeterDatabase>(context, name)
                 .setDriver(AndroidSQLiteDriver())
                 .setQueryCoroutineContext(queryContext)
                 .addMigrations(*MIGRATIONS.toTypedArray())

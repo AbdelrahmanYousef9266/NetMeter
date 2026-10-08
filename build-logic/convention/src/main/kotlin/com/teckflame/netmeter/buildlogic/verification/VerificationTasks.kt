@@ -277,3 +277,43 @@ abstract class VerifyJvmModuleApiLevelTask : DefaultTask() {
         )
     }
 }
+
+/**
+ * PRIV-CTRL-003 / NFR-PRIVACY-004 (TC-V04-017): the backup rule files that the merged manifest names
+ * (`android:dataExtractionRules`, `android:fullBackupContent`, as `@xml/<name>`) must exclude every NetMeter file
+ * from cloud backup and device transfer ([verifyDataExtractionRules], [verifyFullBackupContent]).
+ */
+@CacheableTask
+abstract class VerifyBackupRulesTask : DefaultTask() {
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    /** The module's `src/main/res/xml` directory, where `@xml/<name>` resolves. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val xmlResources: ConfigurableFileCollection
+
+    @get:Internal
+    abstract val xmlDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val manifest = mergedManifest.get().asFile.readText()
+        val violations = mutableListOf<String>()
+        fun ruleFile(attribute: String): java.io.File? {
+            val reference = Regex("android:$attribute=\"@xml/([A-Za-z0-9_]+)\"").find(manifest)?.groupValues?.get(1)
+            if (reference == null) {
+                violations += "merged manifest: android:$attribute is not an @xml resource"
+                return null
+            }
+            val file = xmlDirectory.get().file("$reference.xml").asFile
+            if (!file.isFile) violations += "android:$attribute names @xml/$reference, but ${file.name} does not exist"
+            return file.takeIf { it.isFile }
+        }
+        ruleFile("dataExtractionRules")?.let { violations += verifyDataExtractionRules(it.name, it.readText()) }
+        ruleFile("fullBackupContent")?.let { violations += verifyFullBackupContent(it.name, it.readText()) }
+        failOrReport(report, "Backup rules check (PRIV-CTRL-003)", violations)
+    }
+}

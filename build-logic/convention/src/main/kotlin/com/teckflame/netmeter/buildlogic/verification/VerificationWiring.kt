@@ -61,6 +61,15 @@ internal fun Project.registerAppVerificationTasks() {
                 report.set(layout.buildDirectory.file("reports/verification/${variant.name}-merged-manifest.txt"))
             }
             if (variant.buildType == "release") {
+                // PRIV-CTRL-003 (TC-V04-017): the rule files the manifest names exclude every NetMeter file.
+                tasks.register<VerifyBackupRulesTask>("verify${variantName}BackupRules") {
+                    group = "verification"
+                    description = "Checks that the backup rules exclude all app data from backup and device transfer."
+                    mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+                    xmlDirectory.set(layout.projectDirectory.dir("src/main/res/xml"))
+                    xmlResources.from(layout.projectDirectory.dir("src/main/res/xml"))
+                    report.set(layout.buildDirectory.file("reports/verification/${variant.name}-backup-rules.txt"))
+                }
                 tasks.register<VerifyDependencyDenylistTask>("verify${variantName}DependencyDenylist") {
                     group = "verification"
                     description = "Fails if a denylisted dependency is on the ${variant.name} runtime classpath."
@@ -107,6 +116,7 @@ internal fun Project.registerAppVerificationTasks() {
             "verifyReleaseMergedManifest",
             "verifyReleaseDependencyDenylist",
             "verifyReleaseJvmModuleApiLevel",
+            "verifyReleaseBackupRules",
         )
     }
 }

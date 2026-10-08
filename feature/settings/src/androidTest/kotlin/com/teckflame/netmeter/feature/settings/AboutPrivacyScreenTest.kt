@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.feature.settings.license.OpenSourceLicenses
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,8 +50,9 @@ class AboutPrivacyScreenTest {
             "NetMeter is designed to work on your device. Information it reads about your network and apps " +
                 "is processed on this device and is not sent to us or anyone else.",
             "This version: NetMeter reads network details and data usage only while you view them. " +
-                "With Usage Access, it also reads how much data each app used, as recorded by Android. " +
-                "It does not read which apps you open or when. It stores nothing and has no internet access.",
+                "With Usage Access, it also reads how much data each app used, as recorded by Android, and keeps " +
+                "a daily total per app on this phone for as long as you choose (90 days by default). " +
+                "It does not read which apps you open or when, and has no internet access.",
             "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.",
         ).forEach { statement ->
             scrollToText(statement)
@@ -65,8 +67,9 @@ class AboutPrivacyScreenTest {
 
     /**
      * TC-V01-016 / FR-APP-003: the in-app list names exactly the components bundled in the release APK,
-     * in display order, each under the Apache License 2.0. A dependency change that adds, removes, or
-     * renames a component must update both the list and this test (and the dependency register).
+     * in display order, each under its license: the Apache License 2.0, except Protocol Buffers (BSD 3-Clause,
+     * repackaged inside DataStore, from V0.4). A dependency change that adds, removes, or renames a component must
+     * update both the list and this test (and the dependency register).
      */
     @Test
     fun licenseListCoversEveryBundledComponent() {
@@ -74,12 +77,16 @@ class AboutPrivacyScreenTest {
 
         assertEquals(EXPECTED_LICENSE_NAMES, OpenSourceLicenses.map { context.getString(it.name) })
         OpenSourceLicenses.forEach { license ->
+            val name = context.getString(license.name)
             assertEquals(
-                "License of ${context.getString(license.name)}",
-                "Apache License 2.0",
+                "License of $name",
+                if (name == "Protocol Buffers") "BSD 3-Clause License" else "Apache License 2.0",
                 context.getString(license.licenseName),
             )
         }
+        val bsd = context.getString(R.string.feature_settings_license_text_bsd_3_clause)
+        assertTrue(bsd.startsWith("Copyright 2008 Google Inc. All rights reserved."))
+        assertTrue(bsd.contains("Redistributions in binary form must reproduce the above copyright notice"))
     }
 
     private companion object {
@@ -95,6 +102,8 @@ class AboutPrivacyScreenTest {
             "kotlinx.serialization",
             "javax.inject",
             "Guava ListenableFuture",
+            "Okio",
+            "Protocol Buffers",
             "Annotation libraries",
             "Material Symbols",
         )

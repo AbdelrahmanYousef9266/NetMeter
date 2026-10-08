@@ -47,6 +47,21 @@ jobs:
       - name: Build and run all checks
         run: ./gradlew build --stacktrace
 
+      # Testing Strategy §8 (ADR-0014): the build exports Room schemas to core/database/schemas/. If it changed or
+      # added a schema file, the schema was changed in code but not committed, so migration tests would run
+      # against a stale schema. Fails with the changed files listed.
+      - name: Check that Room schemas are committed
+        run: |
+          changed=$(git status --porcelain -- core/database/schemas)
+          if [ -n "$changed" ]; then
+            echo "::error title=Room schema changed but not committed::The build changed or added files in core/database/schemas. Commit them (and add a migration and its test if the version changed)."
+            echo "$changed"
+            git diff -- core/database/schemas
+            exit 1
+          fi
+          git diff --exit-code -- core/database/schemas
+          echo "Room schemas match the committed files."
+
       - name: Write release runtime dependency report
         if: always()
         run: |

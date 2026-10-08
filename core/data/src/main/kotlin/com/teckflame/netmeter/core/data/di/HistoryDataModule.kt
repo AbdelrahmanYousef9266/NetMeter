@@ -1,0 +1,65 @@
+package com.teckflame.netmeter.core.data.di
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
+import com.teckflame.netmeter.core.data.repository.DefaultHistorySettingsRepository
+import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
+import com.teckflame.netmeter.core.data.repository.createHistorySettingsDataStore
+import com.teckflame.netmeter.core.database.HistoryDao
+import com.teckflame.netmeter.core.database.NetMeterDatabase
+import com.teckflame.netmeter.core.domain.dispatcher.IoDispatcher
+import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
+import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
+import com.teckflame.netmeter.core.domain.time.Clock
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import javax.inject.Singleton
+
+/**
+ * V0.4 history and settings (ADR-0014): one Room database and one DataStore for the whole process. Neither opens
+ * its file when created; the first query or read does, on the I/O dispatcher.
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class HistoryDataModule {
+    @Binds
+    @Singleton
+    abstract fun bindUsageHistoryRepository(repository: DefaultUsageHistoryRepository): UsageHistoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHistorySettingsRepository(repository: DefaultHistorySettingsRepository): HistorySettingsRepository
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideDatabase(
+            @ApplicationContext context: Context,
+            @IoDispatcher ioDispatcher: CoroutineDispatcher,
+        ): NetMeterDatabase = NetMeterDatabase.build(context, ioDispatcher)
+
+        @Provides
+        fun provideHistoryDao(database: NetMeterDatabase): HistoryDao = database.historyDao()
+
+        /** The only settings DataStore: two instances on one file would corrupt it. */
+        @Provides
+        @Singleton
+        fun provideSettingsDataStore(
+            @ApplicationContext context: Context,
+            @IoDispatcher ioDispatcher: CoroutineDispatcher,
+            clock: Clock,
+        ): DataStore<Preferences> = createHistorySettingsDataStore(
+            scope = CoroutineScope(SupervisorJob() + ioDispatcher),
+            now = clock::now,
+        ) { context.preferencesDataStoreFile(DefaultHistorySettingsRepository.DATASTORE_NAME) }
+    }
+}

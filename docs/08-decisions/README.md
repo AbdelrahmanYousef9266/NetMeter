@@ -19,3 +19,4 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0011](0011-application-id-and-package-namespace.md) | Application ID and package namespace | Accepted | 2026-10-04 |
 | [ADR-0012](0012-v0.2-network-permissions.md) | V0.2 network permissions (no location) | Accepted | 2026-10-05 |
 | [ADR-0013](0013-v0.3-usage-access-and-launcher-visibility.md) | V0.3 Usage Access and launcher-app visibility (no usage-events access) | Accepted | 2026-10-06 |
+| [ADR-0014](0014-v0.4-persistence.md) | V0.4 persistence: Room 3 history copied at app open, file-based encryption, file-picker export | Accepted | 2026-10-07 |

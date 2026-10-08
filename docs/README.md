@@ -77,7 +77,9 @@ This is the index of NetMeter's SDLC documentation. The project is in the docume
 | [V0.2 Plan](07-release/v0.2-plan.md) | Approved | Abdelrahman (sole developer) |
 | [V0.3 Release Readiness](07-release/v0.3-release-readiness.md) | Living | Abdelrahman (sole developer) |
 | [V0.3 Plan](07-release/v0.3-plan.md) | Approved | Abdelrahman (sole developer) |
-| [V0.3 Test Plan](06-testing/v0.3-test-plan.md) | In execution | Abdelrahman (sole developer) |
+| [V0.3 Test Plan](06-testing/v0.3-test-plan.md) | Executed 2026-10-07 | Abdelrahman (sole developer) |
+| [V0.4 Plan](07-release/v0.4-plan.md) | Approved | Abdelrahman (sole developer) |
+| [V0.4 Test Plan](06-testing/v0.4-test-plan.md) | Draft | Abdelrahman (sole developer) |
 
 ## 08 · Decisions
 

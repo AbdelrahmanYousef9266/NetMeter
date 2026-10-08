@@ -1,0 +1,695 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixture: these <class> entries are copied unchanged from the Android SDK platform 37.0
+     data/api-versions.xml (RISK-041 tests). -->
+<api version="4">
+	<class name="java/lang/invoke/MethodHandles" since="26">
+		<extends name="java/lang/Object"/>
+		<method name="arrayConstructor(Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="arrayElementGetter(Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="arrayElementSetter(Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="arrayElementVarHandle(Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;" since="33"/>
+		<method name="arrayLength(Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="byteArrayViewVarHandle(Ljava/lang/Class;Ljava/nio/ByteOrder;)Ljava/lang/invoke/VarHandle;" since="33"/>
+		<method name="byteBufferViewVarHandle(Ljava/lang/Class;Ljava/nio/ByteOrder;)Ljava/lang/invoke/VarHandle;" since="33"/>
+		<method name="catchException(Ljava/lang/invoke/MethodHandle;Ljava/lang/Class;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="collectArguments(Ljava/lang/invoke/MethodHandle;ILjava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="constant(Ljava/lang/Class;Ljava/lang/Object;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="countedLoop(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="countedLoop(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="doWhileLoop(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="dropArguments(Ljava/lang/invoke/MethodHandle;ILjava/util/List;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="dropArguments(Ljava/lang/invoke/MethodHandle;I[Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="dropArgumentsToMatch(Ljava/lang/invoke/MethodHandle;ILjava/util/List;I)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="dropReturn(Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="34"/>
+		<method name="empty(Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="exactInvoker(Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="explicitCastArguments(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="filterArguments(Ljava/lang/invoke/MethodHandle;I[Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="filterReturnValue(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="foldArguments(Ljava/lang/invoke/MethodHandle;ILjava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="foldArguments(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="guardWithTest(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="identity(Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="insertArguments(Ljava/lang/invoke/MethodHandle;I[Ljava/lang/Object;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="invoker(Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="iteratedLoop(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="lookup()Ljava/lang/invoke/MethodHandles$Lookup;"/>
+		<method name="loop([[Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="permuteArguments(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;[I)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="privateLookupIn(Ljava/lang/Class;Ljava/lang/invoke/MethodHandles$Lookup;)Ljava/lang/invoke/MethodHandles$Lookup;" since="33"/>
+		<method name="publicLookup()Ljava/lang/invoke/MethodHandles$Lookup;"/>
+		<method name="reflectAs(Ljava/lang/Class;Ljava/lang/invoke/MethodHandle;)Ljava/lang/reflect/Member;"/>
+		<method name="spreadInvoker(Ljava/lang/invoke/MethodType;I)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="tableSwitch(Ljava/lang/invoke/MethodHandle;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="34"/>
+		<method name="throwException(Ljava/lang/Class;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="tryFinally(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="varHandleExactInvoker(Ljava/lang/invoke/VarHandle$AccessMode;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="varHandleInvoker(Ljava/lang/invoke/VarHandle$AccessMode;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="whileLoop(Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="zero(Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;" since="33"/>
+	</class>
+	<class name="java/time/ZonedDateTime" since="26">
+		<extends name="java/lang/Object"/>
+		<implements name="java/io/Serializable"/>
+		<implements name="java/time/chrono/ChronoZonedDateTime"/>
+		<implements name="java/time/temporal/Temporal"/>
+		<method name="from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/ZonedDateTime;"/>
+		<method name="getDayOfMonth()I"/>
+		<method name="getDayOfWeek()Ljava/time/DayOfWeek;"/>
+		<method name="getDayOfYear()I"/>
+		<method name="getHour()I"/>
+		<method name="getMinute()I"/>
+		<method name="getMonth()Ljava/time/Month;"/>
+		<method name="getMonthValue()I"/>
+		<method name="getNano()I"/>
+		<method name="getSecond()I"/>
+		<method name="getYear()I"/>
+		<method name="minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;"/>
+		<method name="minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/ZonedDateTime;"/>
+		<method name="minusDays(J)Ljava/time/ZonedDateTime;"/>
+		<method name="minusHours(J)Ljava/time/ZonedDateTime;"/>
+		<method name="minusMinutes(J)Ljava/time/ZonedDateTime;"/>
+		<method name="minusMonths(J)Ljava/time/ZonedDateTime;"/>
+		<method name="minusNanos(J)Ljava/time/ZonedDateTime;"/>
+		<method name="minusSeconds(J)Ljava/time/ZonedDateTime;"/>
+		<method name="minusWeeks(J)Ljava/time/ZonedDateTime;"/>
+		<method name="minusYears(J)Ljava/time/ZonedDateTime;"/>
+		<method name="now()Ljava/time/ZonedDateTime;"/>
+		<method name="now(Ljava/time/Clock;)Ljava/time/ZonedDateTime;"/>
+		<method name="now(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="of(IIIIIIILjava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="of(Ljava/time/LocalDate;Ljava/time/LocalTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="of(Ljava/time/LocalDateTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="ofInstant(Ljava/time/LocalDateTime;Ljava/time/ZoneOffset;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="ofLocal(Ljava/time/LocalDateTime;Ljava/time/ZoneId;Ljava/time/ZoneOffset;)Ljava/time/ZonedDateTime;"/>
+		<method name="ofStrict(Ljava/time/LocalDateTime;Ljava/time/ZoneOffset;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="parse(Ljava/lang/CharSequence;)Ljava/time/ZonedDateTime;"/>
+		<method name="parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/ZonedDateTime;"/>
+		<method name="plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;"/>
+		<method name="plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/ZonedDateTime;"/>
+		<method name="plusDays(J)Ljava/time/ZonedDateTime;"/>
+		<method name="plusHours(J)Ljava/time/ZonedDateTime;"/>
+		<method name="plusMinutes(J)Ljava/time/ZonedDateTime;"/>
+		<method name="plusMonths(J)Ljava/time/ZonedDateTime;"/>
+		<method name="plusNanos(J)Ljava/time/ZonedDateTime;"/>
+		<method name="plusSeconds(J)Ljava/time/ZonedDateTime;"/>
+		<method name="plusWeeks(J)Ljava/time/ZonedDateTime;"/>
+		<method name="plusYears(J)Ljava/time/ZonedDateTime;"/>
+		<method name="toLocalDate()Ljava/time/LocalDate;"/>
+		<method name="toLocalDateTime()Ljava/time/LocalDateTime;"/>
+		<method name="toOffsetDateTime()Ljava/time/OffsetDateTime;"/>
+		<method name="truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;"/>
+		<method name="with(Ljava/time/temporal/TemporalAdjuster;)Ljava/time/ZonedDateTime;"/>
+		<method name="with(Ljava/time/temporal/TemporalField;J)Ljava/time/ZonedDateTime;"/>
+		<method name="withDayOfMonth(I)Ljava/time/ZonedDateTime;"/>
+		<method name="withDayOfYear(I)Ljava/time/ZonedDateTime;"/>
+		<method name="withEarlierOffsetAtOverlap()Ljava/time/ZonedDateTime;"/>
+		<method name="withFixedOffsetZone()Ljava/time/ZonedDateTime;"/>
+		<method name="withHour(I)Ljava/time/ZonedDateTime;"/>
+		<method name="withLaterOffsetAtOverlap()Ljava/time/ZonedDateTime;"/>
+		<method name="withMinute(I)Ljava/time/ZonedDateTime;"/>
+		<method name="withMonth(I)Ljava/time/ZonedDateTime;"/>
+		<method name="withNano(I)Ljava/time/ZonedDateTime;"/>
+		<method name="withSecond(I)Ljava/time/ZonedDateTime;"/>
+		<method name="withYear(I)Ljava/time/ZonedDateTime;"/>
+		<method name="withZoneSameInstant(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="withZoneSameLocal(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+	</class>
+	<class name="java/time/chrono/ChronoZonedDateTime" since="26">
+		<extends name="java/lang/Object"/>
+		<implements name="java/lang/Comparable"/>
+		<implements name="java/time/temporal/Temporal"/>
+		<method name="compareTo(Ljava/time/chrono/ChronoZonedDateTime;)I"/>
+		<method name="format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;"/>
+		<method name="from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="getChronology()Ljava/time/chrono/Chronology;"/>
+		<method name="getOffset()Ljava/time/ZoneOffset;"/>
+		<method name="getZone()Ljava/time/ZoneId;"/>
+		<method name="isAfter(Ljava/time/chrono/ChronoZonedDateTime;)Z"/>
+		<method name="isBefore(Ljava/time/chrono/ChronoZonedDateTime;)Z"/>
+		<method name="isEqual(Ljava/time/chrono/ChronoZonedDateTime;)Z"/>
+		<method name="minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="timeLineOrder()Ljava/util/Comparator;"/>
+		<method name="toEpochSecond()J"/>
+		<method name="toInstant()Ljava/time/Instant;"/>
+		<method name="toLocalDate()Ljava/time/chrono/ChronoLocalDate;"/>
+		<method name="toLocalDateTime()Ljava/time/chrono/ChronoLocalDateTime;"/>
+		<method name="toLocalTime()Ljava/time/LocalTime;"/>
+		<method name="with(Ljava/time/temporal/TemporalAdjuster;)Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="with(Ljava/time/temporal/TemporalField;J)Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="withEarlierOffsetAtOverlap()Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="withLaterOffsetAtOverlap()Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="withZoneSameInstant(Ljava/time/ZoneId;)Ljava/time/chrono/ChronoZonedDateTime;"/>
+		<method name="withZoneSameLocal(Ljava/time/ZoneId;)Ljava/time/chrono/ChronoZonedDateTime;"/>
+	</class>
+	<class name="java/io/Serializable" since="1">
+		<extends name="java/lang/Object"/>
+	</class>
+	<class name="java/lang/AutoCloseable" since="19">
+		<extends name="java/lang/Object"/>
+		<method name="close()V"/>
+	</class>
+	<class name="java/lang/CharSequence" since="1">
+		<extends name="java/lang/Object"/>
+		<method name="charAt(I)C"/>
+		<method name="chars()Ljava/util/stream/IntStream;" since="24"/>
+		<method name="codePoints()Ljava/util/stream/IntStream;" since="24"/>
+		<method name="compare(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)I" since="34"/>
+		<method name="getChars(II[CI)V" since="37.0"/>
+		<method name="isEmpty()Z" since="35"/>
+		<method name="length()I"/>
+		<method name="subSequence(II)Ljava/lang/CharSequence;"/>
+	</class>
+	<class name="java/lang/Cloneable" since="1">
+		<extends name="java/lang/Object"/>
+	</class>
+	<class name="java/lang/Comparable" since="1">
+		<extends name="java/lang/Object"/>
+		<method name="compareTo(Ljava/lang/Object;)I"/>
+	</class>
+	<class name="java/lang/Iterable" since="1">
+		<extends name="java/lang/Object"/>
+		<method name="forEach(Ljava/util/function/Consumer;)V" since="24"/>
+		<method name="iterator()Ljava/util/Iterator;"/>
+		<method name="spliterator()Ljava/util/Spliterator;" since="24"/>
+	</class>
+	<class name="java/lang/Object" since="1">
+		<method name="&lt;init>()V"/>
+		<method name="clone()Ljava/lang/Object;"/>
+		<method name="equals(Ljava/lang/Object;)Z"/>
+		<method name="finalize()V"/>
+		<method name="getClass()Ljava/lang/Class;"/>
+		<method name="hashCode()I"/>
+		<method name="notify()V"/>
+		<method name="notifyAll()V"/>
+		<method name="toString()Ljava/lang/String;"/>
+		<method name="wait()V"/>
+		<method name="wait(J)V"/>
+		<method name="wait(JI)V"/>
+	</class>
+	<class name="java/lang/String" since="1">
+		<extends name="java/lang/Object"/>
+		<implements name="java/io/Serializable"/>
+		<implements name="java/lang/CharSequence"/>
+		<implements name="java/lang/Comparable"/>
+		<method name="&lt;init>()V"/>
+		<method name="&lt;init>(Ljava/lang/String;)V"/>
+		<method name="&lt;init>(Ljava/lang/StringBuffer;)V"/>
+		<method name="&lt;init>(Ljava/lang/StringBuilder;)V"/>
+		<method name="&lt;init>([B)V"/>
+		<method name="&lt;init>([BI)V" deprecated="15"/>
+		<method name="&lt;init>([BII)V"/>
+		<method name="&lt;init>([BIII)V" deprecated="15"/>
+		<method name="&lt;init>([BIILjava/lang/String;)V"/>
+		<method name="&lt;init>([BIILjava/nio/charset/Charset;)V" since="9"/>
+		<method name="&lt;init>([BLjava/lang/String;)V"/>
+		<method name="&lt;init>([BLjava/nio/charset/Charset;)V" since="9"/>
+		<method name="&lt;init>([C)V"/>
+		<method name="&lt;init>([CII)V"/>
+		<method name="&lt;init>([III)V"/>
+		<method name="codePointAt(I)I"/>
+		<method name="codePointBefore(I)I"/>
+		<method name="codePointCount(II)I"/>
+		<method name="compareTo(Ljava/lang/String;)I"/>
+		<method name="compareToIgnoreCase(Ljava/lang/String;)I"/>
+		<method name="concat(Ljava/lang/String;)Ljava/lang/String;"/>
+		<method name="contains(Ljava/lang/CharSequence;)Z"/>
+		<method name="contentEquals(Ljava/lang/CharSequence;)Z"/>
+		<method name="contentEquals(Ljava/lang/StringBuffer;)Z"/>
+		<method name="copyValueOf([C)Ljava/lang/String;"/>
+		<method name="copyValueOf([CII)Ljava/lang/String;"/>
+		<method name="endsWith(Ljava/lang/String;)Z"/>
+		<method name="equalsIgnoreCase(Ljava/lang/String;)Z"/>
+		<method name="format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;"/>
+		<method name="format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;"/>
+		<method name="formatted([Ljava/lang/Object;)Ljava/lang/String;" since="34"/>
+		<method name="getBytes()[B"/>
+		<method name="getBytes(II[BI)V" deprecated="15"/>
+		<method name="getBytes(Ljava/lang/String;)[B"/>
+		<method name="getBytes(Ljava/nio/charset/Charset;)[B" since="9"/>
+		<method name="getChars(II[CI)V"/>
+		<method name="indent(I)Ljava/lang/String;" since="34"/>
+		<method name="indexOf(I)I"/>
+		<method name="indexOf(II)I"/>
+		<method name="indexOf(III)I" since="37.0"/>
+		<method name="indexOf(Ljava/lang/String;)I"/>
+		<method name="indexOf(Ljava/lang/String;I)I"/>
+		<method name="indexOf(Ljava/lang/String;II)I" since="37.0"/>
+		<method name="intern()Ljava/lang/String;"/>
+		<method name="isBlank()Z" since="33"/>
+		<method name="isEmpty()Z" since="9"/>
+		<method name="join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;" since="26"/>
+		<method name="join(Ljava/lang/CharSequence;[Ljava/lang/CharSequence;)Ljava/lang/String;" since="26"/>
+		<method name="lastIndexOf(I)I"/>
+		<method name="lastIndexOf(II)I"/>
+		<method name="lastIndexOf(Ljava/lang/String;)I"/>
+		<method name="lastIndexOf(Ljava/lang/String;I)I"/>
+		<method name="lines()Ljava/util/stream/Stream;" since="33"/>
+		<method name="matches(Ljava/lang/String;)Z"/>
+		<method name="offsetByCodePoints(II)I"/>
+		<method name="regionMatches(ILjava/lang/String;II)Z"/>
+		<method name="regionMatches(ZILjava/lang/String;II)Z"/>
+		<method name="repeat(I)Ljava/lang/String;" since="33"/>
+		<method name="replace(CC)Ljava/lang/String;"/>
+		<method name="replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;"/>
+		<method name="replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"/>
+		<method name="replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"/>
+		<method name="split(Ljava/lang/String;)[Ljava/lang/String;"/>
+		<method name="split(Ljava/lang/String;I)[Ljava/lang/String;"/>
+		<method name="splitWithDelimiters(Ljava/lang/String;I)[Ljava/lang/String;" since="37.0"/>
+		<method name="startsWith(Ljava/lang/String;)Z"/>
+		<method name="startsWith(Ljava/lang/String;I)Z"/>
+		<method name="strip()Ljava/lang/String;" since="33"/>
+		<method name="stripIndent()Ljava/lang/String;" since="34"/>
+		<method name="stripLeading()Ljava/lang/String;" since="33"/>
+		<method name="stripTrailing()Ljava/lang/String;" since="33"/>
+		<method name="substring(I)Ljava/lang/String;"/>
+		<method name="substring(II)Ljava/lang/String;"/>
+		<method name="toCharArray()[C"/>
+		<method name="toLowerCase()Ljava/lang/String;"/>
+		<method name="toLowerCase(Ljava/util/Locale;)Ljava/lang/String;"/>
+		<method name="toUpperCase()Ljava/lang/String;"/>
+		<method name="toUpperCase(Ljava/util/Locale;)Ljava/lang/String;"/>
+		<method name="transform(Ljava/util/function/Function;)Ljava/lang/Object;" since="34"/>
+		<method name="translateEscapes()Ljava/lang/String;" since="34"/>
+		<method name="trim()Ljava/lang/String;"/>
+		<method name="valueOf(C)Ljava/lang/String;"/>
+		<method name="valueOf(D)Ljava/lang/String;"/>
+		<method name="valueOf(F)Ljava/lang/String;"/>
+		<method name="valueOf(I)Ljava/lang/String;"/>
+		<method name="valueOf(J)Ljava/lang/String;"/>
+		<method name="valueOf(Ljava/lang/Object;)Ljava/lang/String;"/>
+		<method name="valueOf(Z)Ljava/lang/String;"/>
+		<method name="valueOf([C)Ljava/lang/String;"/>
+		<method name="valueOf([CII)Ljava/lang/String;"/>
+		<field name="CASE_INSENSITIVE_ORDER"/>
+	</class>
+	<class name="java/lang/invoke/CallSite" since="26">
+		<extends name="java/lang/Object"/>
+		<method name="dynamicInvoker()Ljava/lang/invoke/MethodHandle;"/>
+		<method name="getTarget()Ljava/lang/invoke/MethodHandle;"/>
+		<method name="setTarget(Ljava/lang/invoke/MethodHandle;)V"/>
+		<method name="type()Ljava/lang/invoke/MethodType;"/>
+	</class>
+	<class name="java/lang/invoke/MethodHandle" since="26">
+		<extends name="java/lang/Object"/>
+		<method name="asCollector(ILjava/lang/Class;I)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="asCollector(Ljava/lang/Class;I)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="asFixedArity()Ljava/lang/invoke/MethodHandle;"/>
+		<method name="asSpreader(ILjava/lang/Class;I)Ljava/lang/invoke/MethodHandle;" since="33"/>
+		<method name="asSpreader(Ljava/lang/Class;I)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="asType(Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="asVarargsCollector(Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="bindTo(Ljava/lang/Object;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="invoke([Ljava/lang/Object;)Ljava/lang/Object;"/>
+		<method name="invokeExact([Ljava/lang/Object;)Ljava/lang/Object;"/>
+		<method name="invokeWithArguments(Ljava/util/List;)Ljava/lang/Object;"/>
+		<method name="invokeWithArguments([Ljava/lang/Object;)Ljava/lang/Object;"/>
+		<method name="isVarargsCollector()Z"/>
+		<method name="type()Ljava/lang/invoke/MethodType;"/>
+		<method name="withVarargs(Z)Ljava/lang/invoke/MethodHandle;" since="33"/>
+	</class>
+	<class name="java/lang/invoke/MethodHandles$Lookup" since="26">
+		<extends name="java/lang/Object"/>
+		<method name="bind(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="findConstructor(Ljava/lang/Class;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="findGetter(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="findSetter(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="findSpecial(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="findStatic(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="findStaticGetter(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="findStaticSetter(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="findStaticVarHandle(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;" since="33"/>
+		<method name="findVarHandle(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/invoke/VarHandle;" since="33"/>
+		<method name="findVirtual(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="in(Ljava/lang/Class;)Ljava/lang/invoke/MethodHandles$Lookup;"/>
+		<method name="lookupClass()Ljava/lang/Class;"/>
+		<method name="lookupModes()I"/>
+		<method name="revealDirect(Ljava/lang/invoke/MethodHandle;)Ljava/lang/invoke/MethodHandleInfo;"/>
+		<method name="unreflect(Ljava/lang/reflect/Method;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="unreflectConstructor(Ljava/lang/reflect/Constructor;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="unreflectGetter(Ljava/lang/reflect/Field;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="unreflectSetter(Ljava/lang/reflect/Field;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="unreflectSpecial(Ljava/lang/reflect/Method;Ljava/lang/Class;)Ljava/lang/invoke/MethodHandle;"/>
+		<method name="unreflectVarHandle(Ljava/lang/reflect/Field;)Ljava/lang/invoke/VarHandle;" since="33"/>
+		<field name="PACKAGE"/>
+		<field name="PRIVATE"/>
+		<field name="PROTECTED"/>
+		<field name="PUBLIC"/>
+	</class>
+	<class name="java/lang/invoke/MethodType" since="26">
+		<extends name="java/lang/Object"/>
+		<implements name="java/io/Serializable"/>
+		<implements name="java/lang/invoke/TypeDescriptor$OfMethod" since="34"/>
+		<method name="appendParameterTypes(Ljava/util/List;)Ljava/lang/invoke/MethodType;"/>
+		<method name="appendParameterTypes([Ljava/lang/Class;)Ljava/lang/invoke/MethodType;"/>
+		<method name="changeParameterType(ILjava/lang/Class;)Ljava/lang/invoke/MethodType;"/>
+		<method name="changeReturnType(Ljava/lang/Class;)Ljava/lang/invoke/MethodType;"/>
+		<method name="dropParameterTypes(II)Ljava/lang/invoke/MethodType;"/>
+		<method name="erase()Ljava/lang/invoke/MethodType;"/>
+		<method name="fromMethodDescriptorString(Ljava/lang/String;Ljava/lang/ClassLoader;)Ljava/lang/invoke/MethodType;"/>
+		<method name="generic()Ljava/lang/invoke/MethodType;"/>
+		<method name="genericMethodType(I)Ljava/lang/invoke/MethodType;"/>
+		<method name="genericMethodType(IZ)Ljava/lang/invoke/MethodType;"/>
+		<method name="hasPrimitives()Z"/>
+		<method name="hasWrappers()Z"/>
+		<method name="insertParameterTypes(ILjava/util/List;)Ljava/lang/invoke/MethodType;"/>
+		<method name="insertParameterTypes(I[Ljava/lang/Class;)Ljava/lang/invoke/MethodType;"/>
+		<method name="lastParameterType()Ljava/lang/Class;" since="33"/>
+		<method name="methodType(Ljava/lang/Class;)Ljava/lang/invoke/MethodType;"/>
+		<method name="methodType(Ljava/lang/Class;Ljava/lang/Class;)Ljava/lang/invoke/MethodType;"/>
+		<method name="methodType(Ljava/lang/Class;Ljava/lang/Class;[Ljava/lang/Class;)Ljava/lang/invoke/MethodType;"/>
+		<method name="methodType(Ljava/lang/Class;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodType;"/>
+		<method name="methodType(Ljava/lang/Class;Ljava/util/List;)Ljava/lang/invoke/MethodType;"/>
+		<method name="methodType(Ljava/lang/Class;[Ljava/lang/Class;)Ljava/lang/invoke/MethodType;"/>
+		<method name="parameterArray()[Ljava/lang/Class;"/>
+		<method name="parameterCount()I"/>
+		<method name="parameterList()Ljava/util/List;"/>
+		<method name="parameterType(I)Ljava/lang/Class;"/>
+		<method name="returnType()Ljava/lang/Class;"/>
+		<method name="toMethodDescriptorString()Ljava/lang/String;"/>
+		<method name="unwrap()Ljava/lang/invoke/MethodType;"/>
+		<method name="wrap()Ljava/lang/invoke/MethodType;"/>
+	</class>
+	<class name="java/time/Instant" since="26">
+		<extends name="java/lang/Object"/>
+		<implements name="java/io/Serializable"/>
+		<implements name="java/lang/Comparable"/>
+		<implements name="java/time/temporal/Temporal"/>
+		<implements name="java/time/temporal/TemporalAdjuster"/>
+		<method name="atOffset(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;"/>
+		<method name="atZone(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="compareTo(Ljava/time/Instant;)I"/>
+		<method name="from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/Instant;"/>
+		<method name="getEpochSecond()J"/>
+		<method name="getNano()I"/>
+		<method name="isAfter(Ljava/time/Instant;)Z"/>
+		<method name="isBefore(Ljava/time/Instant;)Z"/>
+		<method name="minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;"/>
+		<method name="minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/Instant;"/>
+		<method name="minusMillis(J)Ljava/time/Instant;"/>
+		<method name="minusNanos(J)Ljava/time/Instant;"/>
+		<method name="minusSeconds(J)Ljava/time/Instant;"/>
+		<method name="now()Ljava/time/Instant;"/>
+		<method name="now(Ljava/time/Clock;)Ljava/time/Instant;"/>
+		<method name="ofEpochMilli(J)Ljava/time/Instant;"/>
+		<method name="ofEpochSecond(J)Ljava/time/Instant;"/>
+		<method name="ofEpochSecond(JJ)Ljava/time/Instant;"/>
+		<method name="parse(Ljava/lang/CharSequence;)Ljava/time/Instant;"/>
+		<method name="plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;"/>
+		<method name="plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/Instant;"/>
+		<method name="plusMillis(J)Ljava/time/Instant;"/>
+		<method name="plusNanos(J)Ljava/time/Instant;"/>
+		<method name="plusSeconds(J)Ljava/time/Instant;"/>
+		<method name="toEpochMilli()J"/>
+		<method name="truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/Instant;"/>
+		<method name="with(Ljava/time/temporal/TemporalAdjuster;)Ljava/time/Instant;"/>
+		<method name="with(Ljava/time/temporal/TemporalField;J)Ljava/time/Instant;"/>
+		<field name="EPOCH"/>
+		<field name="MAX"/>
+		<field name="MIN"/>
+	</class>
+	<class name="java/time/LocalDate" since="26">
+		<extends name="java/lang/Object"/>
+		<implements name="java/io/Serializable"/>
+		<implements name="java/time/chrono/ChronoLocalDate"/>
+		<implements name="java/time/temporal/Temporal"/>
+		<implements name="java/time/temporal/TemporalAdjuster"/>
+		<method name="atStartOfDay()Ljava/time/LocalDateTime;"/>
+		<method name="atStartOfDay(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;"/>
+		<method name="atTime(II)Ljava/time/LocalDateTime;"/>
+		<method name="atTime(III)Ljava/time/LocalDateTime;"/>
+		<method name="atTime(IIII)Ljava/time/LocalDateTime;"/>
+		<method name="atTime(Ljava/time/LocalTime;)Ljava/time/LocalDateTime;"/>
+		<method name="atTime(Ljava/time/OffsetTime;)Ljava/time/OffsetDateTime;"/>
+		<method name="datesUntil(Ljava/time/LocalDate;)Ljava/util/stream/Stream;" since="34"/>
+		<method name="datesUntil(Ljava/time/LocalDate;Ljava/time/Period;)Ljava/util/stream/Stream;" since="34"/>
+		<method name="from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/LocalDate;"/>
+		<method name="getChronology()Ljava/time/chrono/IsoChronology;"/>
+		<method name="getDayOfMonth()I"/>
+		<method name="getDayOfWeek()Ljava/time/DayOfWeek;"/>
+		<method name="getDayOfYear()I"/>
+		<method name="getMonth()Ljava/time/Month;"/>
+		<method name="getMonthValue()I"/>
+		<method name="getYear()I"/>
+		<method name="minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDate;"/>
+		<method name="minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDate;"/>
+		<method name="minusDays(J)Ljava/time/LocalDate;"/>
+		<method name="minusMonths(J)Ljava/time/LocalDate;"/>
+		<method name="minusWeeks(J)Ljava/time/LocalDate;"/>
+		<method name="minusYears(J)Ljava/time/LocalDate;"/>
+		<method name="now()Ljava/time/LocalDate;"/>
+		<method name="now(Ljava/time/Clock;)Ljava/time/LocalDate;"/>
+		<method name="now(Ljava/time/ZoneId;)Ljava/time/LocalDate;"/>
+		<method name="of(III)Ljava/time/LocalDate;"/>
+		<method name="of(ILjava/time/Month;I)Ljava/time/LocalDate;"/>
+		<method name="ofEpochDay(J)Ljava/time/LocalDate;"/>
+		<method name="ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/LocalDate;" since="34"/>
+		<method name="ofYearDay(II)Ljava/time/LocalDate;"/>
+		<method name="parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;"/>
+		<method name="parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDate;"/>
+		<method name="plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDate;"/>
+		<method name="plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDate;"/>
+		<method name="plusDays(J)Ljava/time/LocalDate;"/>
+		<method name="plusMonths(J)Ljava/time/LocalDate;"/>
+		<method name="plusWeeks(J)Ljava/time/LocalDate;"/>
+		<method name="plusYears(J)Ljava/time/LocalDate;"/>
+		<method name="toEpochSecond(Ljava/time/LocalTime;Ljava/time/ZoneOffset;)J" since="34"/>
+		<method name="until(Ljava/time/chrono/ChronoLocalDate;)Ljava/time/Period;"/>
+		<method name="with(Ljava/time/temporal/TemporalAdjuster;)Ljava/time/LocalDate;"/>
+		<method name="with(Ljava/time/temporal/TemporalField;J)Ljava/time/LocalDate;"/>
+		<method name="withDayOfMonth(I)Ljava/time/LocalDate;"/>
+		<method name="withDayOfYear(I)Ljava/time/LocalDate;"/>
+		<method name="withMonth(I)Ljava/time/LocalDate;"/>
+		<method name="withYear(I)Ljava/time/LocalDate;"/>
+		<field name="EPOCH" since="34"/>
+		<field name="MAX"/>
+		<field name="MIN"/>
+	</class>
+	<class name="java/time/ZoneId" since="26">
+		<extends name="java/lang/Object"/>
+		<implements name="java/io/Serializable"/>
+		<method name="from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/ZoneId;"/>
+		<method name="getAvailableZoneIds()Ljava/util/Set;"/>
+		<method name="getDisplayName(Ljava/time/format/TextStyle;Ljava/util/Locale;)Ljava/lang/String;"/>
+		<method name="getId()Ljava/lang/String;"/>
+		<method name="getRules()Ljava/time/zone/ZoneRules;"/>
+		<method name="normalized()Ljava/time/ZoneId;"/>
+		<method name="of(Ljava/lang/String;)Ljava/time/ZoneId;"/>
+		<method name="of(Ljava/lang/String;Ljava/util/Map;)Ljava/time/ZoneId;"/>
+		<method name="ofOffset(Ljava/lang/String;Ljava/time/ZoneOffset;)Ljava/time/ZoneId;"/>
+		<method name="systemDefault()Ljava/time/ZoneId;"/>
+		<field name="SHORT_IDS"/>
+	</class>
+	<class name="java/time/chrono/ChronoLocalDate" since="26">
+		<extends name="java/lang/Object"/>
+		<implements name="java/lang/Comparable"/>
+		<implements name="java/time/temporal/Temporal"/>
+		<implements name="java/time/temporal/TemporalAdjuster"/>
+		<method name="atTime(Ljava/time/LocalTime;)Ljava/time/chrono/ChronoLocalDateTime;"/>
+		<method name="compareTo(Ljava/time/chrono/ChronoLocalDate;)I"/>
+		<method name="format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;"/>
+		<method name="from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/chrono/ChronoLocalDate;"/>
+		<method name="getChronology()Ljava/time/chrono/Chronology;"/>
+		<method name="getEra()Ljava/time/chrono/Era;"/>
+		<method name="isAfter(Ljava/time/chrono/ChronoLocalDate;)Z"/>
+		<method name="isBefore(Ljava/time/chrono/ChronoLocalDate;)Z"/>
+		<method name="isEqual(Ljava/time/chrono/ChronoLocalDate;)Z"/>
+		<method name="isLeapYear()Z"/>
+		<method name="lengthOfMonth()I"/>
+		<method name="lengthOfYear()I"/>
+		<method name="minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/chrono/ChronoLocalDate;"/>
+		<method name="minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/chrono/ChronoLocalDate;"/>
+		<method name="plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/chrono/ChronoLocalDate;"/>
+		<method name="plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/chrono/ChronoLocalDate;"/>
+		<method name="timeLineOrder()Ljava/util/Comparator;"/>
+		<method name="toEpochDay()J"/>
+		<method name="until(Ljava/time/chrono/ChronoLocalDate;)Ljava/time/chrono/ChronoPeriod;"/>
+		<method name="with(Ljava/time/temporal/TemporalAdjuster;)Ljava/time/chrono/ChronoLocalDate;"/>
+		<method name="with(Ljava/time/temporal/TemporalField;J)Ljava/time/chrono/ChronoLocalDate;"/>
+	</class>
+	<class name="java/time/temporal/Temporal" since="26">
+		<extends name="java/lang/Object"/>
+		<implements name="java/time/temporal/TemporalAccessor"/>
+		<method name="isSupported(Ljava/time/temporal/TemporalUnit;)Z"/>
+		<method name="minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/temporal/Temporal;"/>
+		<method name="minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/temporal/Temporal;"/>
+		<method name="plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/temporal/Temporal;"/>
+		<method name="plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/temporal/Temporal;"/>
+		<method name="until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J"/>
+		<method name="with(Ljava/time/temporal/TemporalAdjuster;)Ljava/time/temporal/Temporal;"/>
+		<method name="with(Ljava/time/temporal/TemporalField;J)Ljava/time/temporal/Temporal;"/>
+	</class>
+	<class name="java/time/temporal/TemporalAccessor" since="26">
+		<extends name="java/lang/Object"/>
+		<method name="get(Ljava/time/temporal/TemporalField;)I"/>
+		<method name="getLong(Ljava/time/temporal/TemporalField;)J"/>
+		<method name="isSupported(Ljava/time/temporal/TemporalField;)Z"/>
+		<method name="query(Ljava/time/temporal/TemporalQuery;)Ljava/lang/Object;"/>
+		<method name="range(Ljava/time/temporal/TemporalField;)Ljava/time/temporal/ValueRange;"/>
+	</class>
+	<class name="java/time/temporal/TemporalAdjuster" since="26">
+		<extends name="java/lang/Object"/>
+		<method name="adjustInto(Ljava/time/temporal/Temporal;)Ljava/time/temporal/Temporal;"/>
+	</class>
+	<class name="java/util/AbstractCollection" since="1">
+		<extends name="java/lang/Object"/>
+		<implements name="java/util/Collection"/>
+		<method name="&lt;init>()V"/>
+	</class>
+	<class name="java/util/AbstractList" since="1">
+		<extends name="java/util/AbstractCollection"/>
+		<implements name="java/util/List"/>
+		<method name="&lt;init>()V"/>
+		<method name="removeRange(II)V"/>
+		<field name="modCount"/>
+	</class>
+	<class name="java/util/ArrayList" since="1">
+		<extends name="java/util/AbstractList"/>
+		<implements name="java/io/Serializable"/>
+		<implements name="java/lang/Cloneable"/>
+		<implements name="java/util/RandomAccess"/>
+		<method name="&lt;init>()V"/>
+		<method name="&lt;init>(I)V"/>
+		<method name="&lt;init>(Ljava/util/Collection;)V"/>
+		<method name="ensureCapacity(I)V"/>
+		<method name="trimToSize()V"/>
+	</class>
+	<class name="java/util/Collection" since="1">
+		<extends name="java/lang/Object"/>
+		<implements name="java/lang/Iterable"/>
+		<method name="add(Ljava/lang/Object;)Z"/>
+		<method name="addAll(Ljava/util/Collection;)Z"/>
+		<method name="clear()V"/>
+		<method name="contains(Ljava/lang/Object;)Z"/>
+		<method name="containsAll(Ljava/util/Collection;)Z"/>
+		<method name="isEmpty()Z"/>
+		<method name="parallelStream()Ljava/util/stream/Stream;" since="24"/>
+		<method name="remove(Ljava/lang/Object;)Z"/>
+		<method name="removeAll(Ljava/util/Collection;)Z"/>
+		<method name="removeIf(Ljava/util/function/Predicate;)Z" since="24"/>
+		<method name="retainAll(Ljava/util/Collection;)Z"/>
+		<method name="size()I"/>
+		<method name="stream()Ljava/util/stream/Stream;" since="24"/>
+		<method name="toArray()[Ljava/lang/Object;"/>
+		<method name="toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;" since="33"/>
+		<method name="toArray([Ljava/lang/Object;)[Ljava/lang/Object;"/>
+	</class>
+	<class name="java/util/List" since="1">
+		<extends name="java/lang/Object"/>
+		<implements name="java/util/Collection"/>
+		<implements name="java/util/SequencedCollection" since="35"/>
+		<method name="add(ILjava/lang/Object;)V"/>
+		<method name="addAll(ILjava/util/Collection;)Z"/>
+		<method name="copyOf(Ljava/util/Collection;)Ljava/util/List;" since="31"/>
+		<method name="get(I)Ljava/lang/Object;"/>
+		<method name="indexOf(Ljava/lang/Object;)I"/>
+		<method name="lastIndexOf(Ljava/lang/Object;)I"/>
+		<method name="listIterator()Ljava/util/ListIterator;"/>
+		<method name="listIterator(I)Ljava/util/ListIterator;"/>
+		<method name="of()Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="of([Ljava/lang/Object;)Ljava/util/List;" since="30"/>
+		<method name="remove(I)Ljava/lang/Object;"/>
+		<method name="replaceAll(Ljava/util/function/UnaryOperator;)V" since="24"/>
+		<method name="reversed()Ljava/util/List;" since="35"/>
+		<method name="set(ILjava/lang/Object;)Ljava/lang/Object;"/>
+		<method name="sort(Ljava/util/Comparator;)V" since="24"/>
+		<method name="subList(II)Ljava/util/List;"/>
+	</class>
+	<class name="java/util/RandomAccess" since="1">
+		<extends name="java/lang/Object"/>
+	</class>
+	<class name="java/util/SequencedCollection" since="35">
+		<extends name="java/lang/Object"/>
+		<implements name="java/util/Collection"/>
+		<method name="addFirst(Ljava/lang/Object;)V"/>
+		<method name="addLast(Ljava/lang/Object;)V"/>
+		<method name="getFirst()Ljava/lang/Object;"/>
+		<method name="getLast()Ljava/lang/Object;"/>
+		<method name="removeFirst()Ljava/lang/Object;"/>
+		<method name="removeLast()Ljava/lang/Object;"/>
+		<method name="reversed()Ljava/util/SequencedCollection;"/>
+	</class>
+	<class name="java/util/function/Supplier" since="24">
+		<extends name="java/lang/Object"/>
+		<method name="get()Ljava/lang/Object;"/>
+	</class>
+	<class name="java/util/stream/BaseStream" since="24">
+		<extends name="java/lang/Object"/>
+		<implements name="java/lang/AutoCloseable"/>
+		<method name="isParallel()Z"/>
+		<method name="iterator()Ljava/util/Iterator;"/>
+		<method name="onClose(Ljava/lang/Runnable;)Ljava/util/stream/BaseStream;"/>
+		<method name="parallel()Ljava/util/stream/BaseStream;"/>
+		<method name="sequential()Ljava/util/stream/BaseStream;"/>
+		<method name="spliterator()Ljava/util/Spliterator;"/>
+		<method name="unordered()Ljava/util/stream/BaseStream;"/>
+	</class>
+	<class name="java/util/stream/Stream" since="24">
+		<extends name="java/lang/Object"/>
+		<implements name="java/util/stream/BaseStream"/>
+		<method name="allMatch(Ljava/util/function/Predicate;)Z"/>
+		<method name="anyMatch(Ljava/util/function/Predicate;)Z"/>
+		<method name="builder()Ljava/util/stream/Stream$Builder;"/>
+		<method name="collect(Ljava/util/function/Supplier;Ljava/util/function/BiConsumer;Ljava/util/function/BiConsumer;)Ljava/lang/Object;"/>
+		<method name="collect(Ljava/util/stream/Collector;)Ljava/lang/Object;"/>
+		<method name="concat(Ljava/util/stream/Stream;Ljava/util/stream/Stream;)Ljava/util/stream/Stream;"/>
+		<method name="count()J"/>
+		<method name="distinct()Ljava/util/stream/Stream;"/>
+		<method name="dropWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;" since="34"/>
+		<method name="empty()Ljava/util/stream/Stream;"/>
+		<method name="filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;"/>
+		<method name="findAny()Ljava/util/Optional;"/>
+		<method name="findFirst()Ljava/util/Optional;"/>
+		<method name="flatMap(Ljava/util/function/Function;)Ljava/util/stream/Stream;"/>
+		<method name="flatMapToDouble(Ljava/util/function/Function;)Ljava/util/stream/DoubleStream;"/>
+		<method name="flatMapToInt(Ljava/util/function/Function;)Ljava/util/stream/IntStream;"/>
+		<method name="flatMapToLong(Ljava/util/function/Function;)Ljava/util/stream/LongStream;"/>
+		<method name="forEach(Ljava/util/function/Consumer;)V"/>
+		<method name="forEachOrdered(Ljava/util/function/Consumer;)V"/>
+		<method name="gather(Ljava/util/stream/Gatherer;)Ljava/util/stream/Stream;" since="36.1"/>
+		<method name="generate(Ljava/util/function/Supplier;)Ljava/util/stream/Stream;"/>
+		<method name="iterate(Ljava/lang/Object;Ljava/util/function/Predicate;Ljava/util/function/UnaryOperator;)Ljava/util/stream/Stream;" since="34"/>
+		<method name="iterate(Ljava/lang/Object;Ljava/util/function/UnaryOperator;)Ljava/util/stream/Stream;"/>
+		<method name="limit(J)Ljava/util/stream/Stream;"/>
+		<method name="map(Ljava/util/function/Function;)Ljava/util/stream/Stream;"/>
+		<method name="mapMulti(Ljava/util/function/BiConsumer;)Ljava/util/stream/Stream;" since="34"/>
+		<method name="mapMultiToDouble(Ljava/util/function/BiConsumer;)Ljava/util/stream/DoubleStream;" since="34"/>
+		<method name="mapMultiToInt(Ljava/util/function/BiConsumer;)Ljava/util/stream/IntStream;" since="34"/>
+		<method name="mapMultiToLong(Ljava/util/function/BiConsumer;)Ljava/util/stream/LongStream;" since="34"/>
+		<method name="mapToDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/DoubleStream;"/>
+		<method name="mapToInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;"/>
+		<method name="mapToLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/LongStream;"/>
+		<method name="max(Ljava/util/Comparator;)Ljava/util/Optional;"/>
+		<method name="min(Ljava/util/Comparator;)Ljava/util/Optional;"/>
+		<method name="noneMatch(Ljava/util/function/Predicate;)Z"/>
+		<method name="of(Ljava/lang/Object;)Ljava/util/stream/Stream;"/>
+		<method name="of([Ljava/lang/Object;)Ljava/util/stream/Stream;"/>
+		<method name="ofNullable(Ljava/lang/Object;)Ljava/util/stream/Stream;" since="34"/>
+		<method name="peek(Ljava/util/function/Consumer;)Ljava/util/stream/Stream;"/>
+		<method name="reduce(Ljava/lang/Object;Ljava/util/function/BiFunction;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;"/>
+		<method name="reduce(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;"/>
+		<method name="reduce(Ljava/util/function/BinaryOperator;)Ljava/util/Optional;"/>
+		<method name="skip(J)Ljava/util/stream/Stream;"/>
+		<method name="sorted()Ljava/util/stream/Stream;"/>
+		<method name="sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;"/>
+		<method name="takeWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;" since="34"/>
+		<method name="toArray()[Ljava/lang/Object;"/>
+		<method name="toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;"/>
+		<method name="toList()Ljava/util/List;" since="34"/>
+	</class>
+</api>

@@ -7,8 +7,8 @@ android {
 
     defaultConfig {
         applicationId = "com.teckflame.netmeter"
-        versionCode = 300
-        versionName = "0.3.0"
+        versionCode = 400
+        versionName = "0.4.0"
 
         testInstrumentationRunner = "com.teckflame.netmeter.HiltTestRunner"
     }
@@ -34,7 +34,8 @@ android {
     lint {
         // targetSdk 36 is deliberately below the newest SDK (compileSdk 37).
         // Decided in ADR-0004; the move to targetSdk 37 is tracked as OD-007.
-        // Only this check is disabled, only in :app. No baseline, no other suppressions.
+        // Only this check is disabled, only in :app, besides the shared publication-dependent checks
+        // (QualityConfiguration.kt, RISK-042). No baseline, no other suppressions.
         disable += "OldTargetApi"
     }
 }

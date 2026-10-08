@@ -1,0 +1,15 @@
+# Component allowlist (SEC-CTRL-017, V0.4; Security Architecture "Component allowlist").
+# EVERY activity, activity-alias, service, receiver, and provider in the merged manifest, exported or not, must be
+# listed here. This file applies to release AND debug; debug-only tooling goes in component-allowlist-debug.txt.
+# Format: <fully qualified component name> | <where it comes from>. Only the name is checked.
+# Adding an entry needs a security review (pull request) and a reason. Exported components must ALSO be in
+# exported-allowlist.txt with their protecting permission (SEC-CTRL-002).
+# Banned regardless of this file (SEC-CTRL-018): androidx.room3.MultiInstanceInvalidationService.
+
+# Launcher activity (exported). NetMeter's own manifest.
+com.teckflame.netmeter.MainActivity | app/src/main/AndroidManifest.xml
+# Startup provider (not exported). Declared by AndroidX Startup; re-declared in app/src/main/AndroidManifest.xml to
+# remove the EmojiCompat initializer (PRIV-CTRL-011). Runs ProcessLifecycleInitializer and ProfileInstallerInitializer.
+androidx.startup.InitializationProvider | androidx.startup:startup-runtime (re-declared in app/src/main/AndroidManifest.xml)
+# Baseline-profile receiver (exported, protected by android.permission.DUMP).
+androidx.profileinstaller.ProfileInstallReceiver | androidx.profileinstaller:profileinstaller

@@ -9,7 +9,7 @@
     <string name="feature_dashboard_error_retry">Try again</string>
 
     <string name="feature_dashboard_privacy_banner_title">All data stays on this device</string>
-    <string name="feature_dashboard_privacy_banner_body">NetMeter reads your network details and data usage to show them to you. It stores nothing and has no internet access.</string>
+    <string name="feature_dashboard_privacy_banner_body">NetMeter reads your network details and data usage to show them to you. It keeps a daily usage history on this phone only and has no internet access.</string>
 
     <string name="feature_dashboard_section_product_areas">Product areas</string>
 

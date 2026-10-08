@@ -1,0 +1,189 @@
+package com.teckflame.netmeter.core.data.history
+
+import android.content.Context
+import android.os.SystemClock
+import androidx.room3.useWriterConnection
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
+import com.teckflame.netmeter.core.database.NetMeterDatabase
+import com.teckflame.netmeter.core.domain.model.history.AppKey
+import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
+import com.teckflame.netmeter.core.domain.model.history.DailyDeviceUsage
+import com.teckflame.netmeter.core.domain.model.history.DayRecord
+import com.teckflame.netmeter.core.domain.model.history.HistorySettings
+import com.teckflame.netmeter.core.domain.model.history.RetentionPeriod
+import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
+import com.teckflame.netmeter.core.domain.model.traffic.UsageNetwork
+import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
+import com.teckflame.netmeter.core.domain.time.Clock
+import com.teckflame.netmeter.core.domain.usecase.PurgeExpiredHistoryUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * TC-V04-009 and TC-V04-004 (FR-APP-005, FR-TRAFFIC-007, PRIV-CTRL-005): after delete all, and after a retention
+ * purge, no deleted data is left in the database files. Rows with unique marker package names are stored in a real
+ * file database (this test APK's own `databases/` directory), deleted through the repository, and then the raw
+ * bytes of `netmeter.db` and `netmeter.db-wal` are searched: the deleted markers are gone, kept rows stay, and the
+ * WAL is 0 bytes. The files themselves remain (decision 2026-10-07). Also checks that `secure_delete` is on.
+ */
+@RunWith(AndroidJUnit4::class)
+class DeleteAllErasesDataTest {
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var database: NetMeterDatabase
+    private lateinit var repository: DefaultUsageHistoryRepository
+
+    private val databaseFile: File get() = context.getDatabasePath(NetMeterDatabase.NAME)
+    private val walFile: File get() = File(databaseFile.path + "-wal")
+
+    @Before
+    fun open() {
+        context.deleteDatabase(NetMeterDatabase.NAME)
+        database = NetMeterDatabase.build(context, Dispatchers.IO)
+        repository = DefaultUsageHistoryRepository(database, database.historyDao(), Dispatchers.IO)
+    }
+
+    @After
+    fun close() {
+        database.close()
+        context.deleteDatabase(NetMeterDatabase.NAME)
+    }
+
+    private fun bytesOf(file: File): ByteArray = if (file.exists()) file.readBytes() else ByteArray(0)
+
+    private fun ByteArray.contains(marker: ByteArray): Boolean =
+        (0..size - marker.size).any { start -> marker.indices.all { this[start + it] == marker[it] } }
+
+    private fun markerInFiles(): Boolean = bytesOf(databaseFile).contains(MARKER) || bytesOf(walFile).contains(MARKER)
+
+    private fun inFiles(marker: String): Boolean {
+        val bytes = marker.toByteArray(Charsets.UTF_8)
+        return bytesOf(databaseFile).contains(bytes) || bytesOf(walFile).contains(bytes)
+    }
+
+    private suspend fun storeDays(days: List<LocalDate>, marker: String) {
+        days.forEach { day ->
+            val apps = (0 until APPS_PER_DAY).map { index ->
+                DailyAppUsage(
+                    day = day,
+                    app = AppKey.Package("$marker.$index"),
+                    network = UsageNetwork.WIFI,
+                    foreground = ByteCounts(1, 1),
+                    background = ByteCounts.ZERO,
+                )
+            }
+            repository.replaceDay(DayRecord(day, apps, emptyList()))
+        }
+    }
+
+    /** PRIV-CTRL-005: set when the database opens, on the connection that writes. */
+    @Test
+    fun secureDeleteIsOn(): Unit = runBlocking {
+        val value = database.useWriterConnection { connection ->
+            connection.usePrepared("PRAGMA secure_delete") {
+                it.step()
+                it.getLong(0)
+            }
+        }
+        assertEquals("PRAGMA secure_delete", 1L, value)
+    }
+
+    /**
+     * Retention 30 days: the purged days' marker is gone from both files, the kept days' marker and rows stay, the
+     * WAL is 0 bytes. The old days are checkpointed into `netmeter.db` first (as SQLite does over time), so the
+     * purge must also erase them there, not only in the WAL.
+     */
+    @Test
+    fun purgeLeavesNoPurgedDataInTheFiles(): Unit = runBlocking {
+        val today = LocalDate.of(2026, 10, 8)
+        val zone = ZoneId.systemDefault()
+        val clock = object : Clock {
+            override fun elapsedRealtimeMillis(): Long = SystemClock.elapsedRealtime()
+
+            override fun now(): Instant = today.atStartOfDay(zone).plusHours(NOON_HOURS).toInstant()
+
+            override fun zone(): ZoneId = zone
+        }
+        val settings = MemorySettings(HistorySettings(retention = RetentionPeriod.DAYS_30))
+        storeDays((OLD_FROM downTo OLD_TO).map { today.minusDays(it) }, PURGED_MARKER)
+        assertTrue(database.truncateWal()) // the old days now live in netmeter.db
+        storeDays((KEPT_FROM downTo 1L).map { today.minusDays(it) }, KEPT_MARKER)
+        assertTrue("both markers stored before the purge", inFiles(PURGED_MARKER) && inFiles(KEPT_MARKER))
+
+        PurgeExpiredHistoryUseCase(repository, settings, clock)()
+
+        assertFalse("purged marker found in the files", inFiles(PURGED_MARKER))
+        assertTrue("kept marker missing from the files", inFiles(KEPT_MARKER))
+        val keptDays = repository.appUsage(LocalDate.MIN, LocalDate.MAX).map { it.day }.distinct()
+        assertEquals(KEPT_FROM.toInt(), keptDays.size)
+        assertEquals("netmeter.db-wal length", 0L, if (walFile.exists()) walFile.length() else 0L)
+    }
+
+    private class MemorySettings(initial: HistorySettings) : HistorySettingsRepository {
+        private val state = MutableStateFlow(initial)
+
+        override fun settings(): Flow<HistorySettings> = state
+
+        override suspend fun current(): HistorySettings = state.value
+
+        override suspend fun update(transform: (HistorySettings) -> HistorySettings) = state.update(transform)
+    }
+
+    @Test
+    fun deleteAllLeavesNoDeletedDataInTheFiles(): Unit = runBlocking {
+        // 60 days with many rows each, so the data fills many pages in both the WAL and the database file.
+        val first = LocalDate.of(2026, 8, 1)
+        repeat(DAYS) { offset ->
+            val day = first.plusDays(offset.toLong())
+            val apps = (0 until APPS_PER_DAY).map { index ->
+                DailyAppUsage(
+                    day = day,
+                    app = AppKey.Package("$MARKER_TEXT.$index"),
+                    network = UsageNetwork.WIFI,
+                    foreground = ByteCounts(1_000L + index, 10),
+                    background = ByteCounts.ZERO,
+                )
+            }
+            repository.replaceDay(
+                DayRecord(day, apps, listOf(DailyDeviceUsage(day, UsageNetwork.WIFI, ByteCounts(5_000, 50)))),
+            )
+        }
+        assertTrue("the marker must be found before deleting, or the search proves nothing", markerInFiles())
+
+        repository.deleteAll()
+
+        assertTrue(repository.appUsage(LocalDate.MIN, LocalDate.MAX).isEmpty())
+        assertTrue("the database file remains", databaseFile.exists())
+        assertFalse("marker found in netmeter.db", bytesOf(databaseFile).contains(MARKER))
+        assertFalse("marker found in netmeter.db-wal", bytesOf(walFile).contains(MARKER))
+        assertEquals("netmeter.db-wal length", 0L, if (walFile.exists()) walFile.length() else 0L)
+    }
+
+    private companion object {
+        const val MARKER_TEXT = "zz.deleteall.marker"
+        val MARKER = MARKER_TEXT.toByteArray(Charsets.UTF_8)
+        const val DAYS = 60
+        const val APPS_PER_DAY = 40
+        const val PURGED_MARKER = "zz.purged.marker"
+        const val KEPT_MARKER = "zz.kept.marker"
+        const val OLD_FROM = 90L
+        const val OLD_TO = 40L
+        const val KEPT_FROM = 20L
+        const val NOON_HOURS = 12L
+    }
+}

@@ -137,7 +137,7 @@ class DashboardScreenTest {
         }
     }
 
-    /** TC-V01-007, TC-V02-010, TC-V03-017: privacy banner with the approved V0.3 copy. */
+    /** TC-V01-007, TC-V02-010, TC-V03-017, TC-V04-014: privacy banner with the approved V0.4 copy. */
     @Test
     fun showsPrivacyBanner() {
         setContent(DashboardUiState.Content(productAreas))
@@ -145,7 +145,7 @@ class DashboardScreenTest {
         composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
         composeRule.onNodeWithText(
             "NetMeter reads your network details and data usage to show them to you. " +
-                "It stores nothing and has no internet access.",
+                "It keeps a daily usage history on this phone only and has no internet access.",
         )
             .assertIsDisplayed()
     }

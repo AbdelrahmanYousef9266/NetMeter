@@ -2,6 +2,40 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
+## [Unreleased]
+
+Planned as **0.4.0**; the date is set when it is tagged.
+
+V0.4 keeps a daily history of data usage on the phone: per app (with Usage Access) and for the whole device. It copies each finished day from Android's own records when you open NetMeter, never in the background. You choose how long it is kept, can delete everything, and can export it as a CSV file. Still no internet access and no new permission.
+
+Verified on a Samsung Galaxy S22 Ultra (Android 16); CI on API 36; API 29 and 33 after merge. Evidence: [V0.4 Test Plan](docs/06-testing/v0.4-test-plan.md#8-results-summary), [Traceability Matrix](docs/02-requirements/traceability-matrix.md), and [V0.4 Release Readiness](docs/07-release/v0.4-release-readiness.md).
+
+### Added
+
+- Version 0.4.0 (version code 400).
+- **Usage history** (Traffic › Usage history): data used by day, week, or month, for the whole device and per app (Wi-Fi and mobile data, foreground and background), with previous and next period. Opens on yesterday; weeks start on your locale's first day. Uninstalled apps are shown by package name with "(removed)". If Usage Access is turned off, copying stops and the stored days stay visible, with a note.
+- **History copy at app open:** each completed day not yet stored is copied from Android's records (about 90 days on first use; 89 days in about 6 s on the reference phone). Today is never stored.
+- **Export:** a CSV file of all stored days, saved where you pick in Android's file picker, after a warning that the file lists the apps you use. Spreadsheet formulas in app names are neutralised. "Export" shows progress and cannot be started twice.
+- **Settings › Data management:** keep history for 30 days, 90 days (default), or 1 year; a shorter period asks before deleting older days. "Delete all data" deletes the history and resets the settings; deleted days are never copied back.
+- Open-source licenses: Room, SQLite, DataStore, Okio, and Protocol Buffers (BSD 3-Clause, inside DataStore).
+- Tests: DAO and migration tests, history copy and purge with a fake clock, screen and touch-target tests, a 90-day and 365-day performance test (on the reference phone, the median load of a 90-day history is under 100 ms), and tests that deleted data is gone from the database files.
+
+### Security & Privacy
+
+- History is stored in NetMeter's private storage (Android's file-based encryption), excluded from backup and device transfer. Daily totals only: no UID and nothing finer than a day. Package names are never logged.
+- Deleting is thorough: SQLite's secure delete is on, and after a purge or delete all no deleted row remains in the database file or its write-ahead log (truncated to 0 bytes).
+- No background work, no WorkManager, no new permission; the merged manifest is unchanged from 0.3.0 apart from the version. New CI gates: every manifest component allowlisted, Room's multi-instance invalidation service banned, no destructive migration, Room schemas committed, Java APIs above API 29 banned in pure-JVM modules, and backup rules checked.
+- Banner, About & Privacy, and the Usage Access explanation say what is stored.
+
+### Known limitations
+
+- Usage near midnight can be counted on the neighbouring day, because Android records per-app usage in 2-hour blocks (RISK-039).
+- History fills only if NetMeter is opened within Android's window (about 90 days); missing days are shown as missing (RISK-035).
+- If the settings file is ever found corrupted, days between the last copy and that moment are not copied (stored days are kept).
+- Exporting a year of history takes a few seconds.
+- Delete all cannot delete Android's own usage records, and keeps the time of the deletion so those days are not copied back.
+- Manual visual checks of the new screens on API 29 and 33 are deferred to V0.95 (waiver W-V04-001); the automated tests run there.
+
 ## [0.3.0] - 2026-10-07
 
 V0.3 shows live device-wide traffic and, with Usage Access, how much data each app used, as recorded by Android. It reads only while a screen that shows it is visible, stores nothing, and still has no internet access.

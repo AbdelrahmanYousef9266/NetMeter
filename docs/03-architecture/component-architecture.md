@@ -1,6 +1,6 @@
 # Component Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The application ID and root package are `com.teckflame.netmeter` ([ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md)). Each module's Gradle namespace equals its root package in the table below.
 
@@ -35,7 +35,7 @@ Each is added only in the version that needs it.
 |---|---|---|---|---|
 | CMP-FEAT-NETWORK | `:feature:network` | Android library | V0.2 | Network information screen. |
 | CMP-FEAT-TRAFFIC | `:feature:traffic` | Android library | V0.3 | Traffic screens. |
-| CMP-DATABASE | `:core:database` | Android library | V0.4 | Room entities, DAOs, migrations. Kept separate so schema and migration tests have one home. |
+| CMP-DATABASE | `:core:database` | Android library | V0.4 | Room entities, DAOs, migrations. Kept separate so schema and migration tests have one home. **Active from V0.4 (ADR-0014):** Room 3.0.3 with `androidx.sqlite:sqlite-framework` (`AndroidSQLiteDriver`); `room3-runtime` is `api`, because the DAO and database types it exposes to `:core:data` are Room types; only `:core:data` depends on it (features never do, module rule); schemas in `core/database/schemas/`; the Room invalidation service removed (SEC-CTRL-018). DataStore (settings) lives in `:core:data`, not a separate module. |
 | CMP-FEAT-APPSECURITY | `:feature:appsecurity` | Android library | V0.5 | App Security screens. |
 | CMP-FEAT-PRIVACY | `:feature:privacy` | Android library | V0.5 | Privacy Monitor screens. |
 | CMP-FEAT-NETSECURITY | `:feature:networksecurity` | Android library | V0.6 | Network Security screens. |

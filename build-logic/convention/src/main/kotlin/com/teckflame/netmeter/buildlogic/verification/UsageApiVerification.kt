@@ -20,18 +20,24 @@ val FORBIDDEN_USAGE_APIS: List<String> = listOf(
     "USAGE_STATS_SERVICE",
 )
 
-private val FORBIDDEN_PATTERNS: List<Pair<String, Regex>> =
-    FORBIDDEN_USAGE_APIS.map { it to Regex("\\b${Regex.escape(it)}\\b") }
-
 /**
  * Returns one violation per forbidden reference in [source] (Kotlin or Java), as `path:line: …`. Comments are
  * ignored, so documentation may explain the rule; string literals are checked.
  */
 fun findForbiddenUsageApis(path: String, source: String): List<String> =
-    withoutComments(source).lines().flatMapIndexed { index, line ->
-        FORBIDDEN_PATTERNS.filter { (_, pattern) -> pattern.containsMatchIn(line) }
-            .map { (name, _) -> "$path:${index + 1}: forbidden usage-events API reference: $name" }
+    findForbiddenReferences(path, source, FORBIDDEN_USAGE_APIS, "forbidden usage-events API reference")
+
+/**
+ * Shared by the source checks: one violation per whole-word reference to one of [names] in [source], as
+ * `path:line: <label>: <name>`, ignoring comments.
+ */
+fun findForbiddenReferences(path: String, source: String, names: List<String>, label: String): List<String> {
+    val patterns = names.map { it to Regex("\\b${Regex.escape(it)}\\b") }
+    return withoutComments(source).lines().flatMapIndexed { index, line ->
+        patterns.filter { (_, pattern) -> pattern.containsMatchIn(line) }
+            .map { (name, _) -> "$path:${index + 1}: $label: $name" }
     }
+}
 
 /**
  * [source] with every comment replaced by spaces (line breaks kept, so line numbers stay right). Understands line

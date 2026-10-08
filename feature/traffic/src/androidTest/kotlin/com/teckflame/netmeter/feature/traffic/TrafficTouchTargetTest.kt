@@ -59,7 +59,7 @@ class TrafficTouchTargetTest {
     @Test
     fun trafficScreenWithSetUp() {
         setContent {
-            TrafficScreen(TrafficUiState(usageAccess = UsageAccess.NOT_GRANTED), {}, {}, {}, {})
+            TrafficScreen(TrafficUiState(usageAccess = UsageAccess.NOT_GRANTED), {}, {}, {}, {}, {})
         }
         composeRule.onNodeWithTag(TrafficTestTags.LIST).performScrollToNode(hasText("Set up"))
 
@@ -70,7 +70,7 @@ class TrafficTouchTargetTest {
     @Test
     fun trafficScreenWithAppUsageItem() {
         setContent {
-            TrafficScreen(TrafficUiState(usageAccess = UsageAccess.GRANTED), {}, {}, {}, {})
+            TrafficScreen(TrafficUiState(usageAccess = UsageAccess.GRANTED), {}, {}, {}, {}, {})
         }
         composeRule.onNodeWithTag(TrafficTestTags.LIST).performScrollToNode(hasText("App usage"))
 
@@ -79,7 +79,7 @@ class TrafficTouchTargetTest {
 
     @Test
     fun trafficScreenErrorRetry() {
-        setContent { TrafficScreen(TrafficUiState(live = LiveSection.Error), {}, {}, {}, {}) }
+        setContent { TrafficScreen(TrafficUiState(live = LiveSection.Error), {}, {}, {}, {}, {}) }
 
         val labels = assertPlacedClickableSizes()
         assertTrue("Try again in $labels", "Try again" in labels)
@@ -119,6 +119,90 @@ class TrafficTouchTargetTest {
 
         val labels = assertPlacedClickableSizes()
         assertTrue("Open App info in $labels", "Open App info" in labels)
+    }
+
+    /** UI-SCR-022: Export, period buttons, previous/next, Set up in the copying-stopped note (TC-V04-012). */
+    @Test
+    fun usageHistoryControls() {
+        setContent {
+            UsageHistoryScreen(
+                uiState = UsageHistoryUiState(
+                    content = UsageHistoryContent.Report(
+                        from = java.time.LocalDate.of(2026, 10, 6),
+                        toExclusive = java.time.LocalDate.of(2026, 10, 7),
+                        device = com.teckflame.netmeter.core.domain.model.traffic.DeviceUsage(
+                            com.teckflame.netmeter.core.domain.model.traffic.ByteCounts(1, 1),
+                            com.teckflame.netmeter.core.domain.model.traffic.ByteCounts.ZERO,
+                        ),
+                        rows = emptyList(),
+                        hasData = true,
+                        canGoBack = true,
+                        canGoForward = true,
+                    ),
+                    copyStatus = com.teckflame.netmeter.core.domain.model.history.HistoryCopyStatus.Stopped(
+                        java.time.LocalDate.of(2026, 10, 7),
+                    ),
+                ),
+                onNavigateUp = {},
+                onPeriodSelected = {},
+                onPrevious = {},
+                onNext = {},
+                onRetry = {},
+                onSetUpUsageAccess = {},
+                loadIcon = { _, _ -> null },
+                loadLabel = { null },
+            )
+        }
+
+        val labels = assertPlacedClickableSizes()
+        listOf("Export", "Day", "Week", "Month", "Previous period", "Next period", "Set up").forEach { label ->
+            assertTrue("$label in $labels", labels.any { it.contains(label) })
+        }
+    }
+
+    /** Export while the file is written (with its progress indicator) keeps its 48 dp size. */
+    @Test
+    fun exportInProgress() {
+        setContent {
+            UsageHistoryScreen(
+                uiState = UsageHistoryUiState(content = UsageHistoryContent.Loading),
+                onNavigateUp = {},
+                onPeriodSelected = {},
+                onPrevious = {},
+                onNext = {},
+                onRetry = {},
+                onSetUpUsageAccess = {},
+                loadIcon = { _, _ -> null },
+                loadLabel = { null },
+                export = HistoryExportUiState(inProgress = true),
+            )
+        }
+
+        val labels = assertPlacedClickableSizes()
+        assertTrue("Export in $labels", labels.any { it.contains("Export") })
+    }
+
+    /** OD-035: the export warning's buttons, both at least 48 dp. */
+    @Test
+    fun exportWarningButtons() {
+        setContent {
+            UsageHistoryScreen(
+                uiState = UsageHistoryUiState(content = UsageHistoryContent.Loading),
+                onNavigateUp = {},
+                onPeriodSelected = {},
+                onPrevious = {},
+                onNext = {},
+                onRetry = {},
+                onSetUpUsageAccess = {},
+                loadIcon = { _, _ -> null },
+                loadLabel = { null },
+                export = HistoryExportUiState(confirming = true),
+            )
+        }
+
+        val labels = assertPlacedClickableSizes()
+        assertTrue("Cancel in $labels", "Cancel" in labels)
+        assertTrue("two Export buttons (top bar and dialog) in $labels", labels.count { it == "Export" } == 2)
     }
 
     private companion object {

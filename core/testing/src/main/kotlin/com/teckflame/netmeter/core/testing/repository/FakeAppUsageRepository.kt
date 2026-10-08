@@ -18,9 +18,18 @@ class FakeAppUsageRepository : AppUsageRepository {
 
     /** When set, [usageAccess] throws it, the way a platform error would. */
     var accessFailure: Throwable? = null
+
+    /** When set, [usageAccess] waits for it, so tests can hold a caller (for example a running history copy). */
+    var accessGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     var uidUsage: DomainResult<List<UidUsage>> = DomainResult.Success(emptyList())
     var deviceUsage: DomainResult<DeviceUsage> = DomainResult.Success(DeviceUsage(ByteCounts.ZERO, ByteCounts.ZERO))
     var identities: Map<Int, AppIdentity> = emptyMap()
+
+    /** When set, answers [uidUsage] per interval instead of [uidUsage] (history copy tests). */
+    var uidUsageFor: ((TimeInterval) -> DomainResult<List<UidUsage>>)? = null
+
+    /** When set, answers [deviceUsage] per interval instead of [deviceUsage]. */
+    var deviceUsageFor: ((TimeInterval) -> DomainResult<DeviceUsage>)? = null
 
     var accessChecks = 0
         private set
@@ -30,6 +39,7 @@ class FakeAppUsageRepository : AppUsageRepository {
 
     override suspend fun usageAccess(): UsageAccess {
         accessChecks++
+        accessGate?.await()
         accessFailure?.let { throw it }
         return access
     }
@@ -37,12 +47,12 @@ class FakeAppUsageRepository : AppUsageRepository {
     override suspend fun uidUsage(interval: TimeInterval): DomainResult<List<UidUsage>> {
         queries++
         queriedIntervals += interval
-        return uidUsage
+        return uidUsageFor?.invoke(interval) ?: uidUsage
     }
 
     override suspend fun deviceUsage(interval: TimeInterval): DomainResult<DeviceUsage> {
         queries++
-        return deviceUsage
+        return deviceUsageFor?.invoke(interval) ?: deviceUsage
     }
 
     override suspend fun identify(uids: Set<Int>): Map<Int, AppIdentity> = identities.filterKeys { it in uids }

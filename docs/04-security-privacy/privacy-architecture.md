@@ -1,6 +1,6 @@
 # Privacy Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
 
 NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md)). This document defines how data is classified, where it may go, and the controls that enforce this. The requirements are NFR-PRIVACY-001..009 in [Non-Functional Requirements](../02-requirements/non-functional-requirements.md#nfr-privacy).
 
@@ -20,9 +20,14 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | Product-area status | DC-1 | Static, in app | V0.1 | No | — | No |
 | Network state, IP, DNS, Wi-Fi signal and link details | DC-2 | ConnectivityManager, WifiInfo | V0.2 | No (read only while the screen is visible; never logged) | — | No |
 | SSID, BSSID | DC-4 | Wi-Fi APIs, location permission | Not read in V0.2 (OD-019); revisit at V0.6 | No | — | No |
-| Settings | DC-1 | User | V0.4 (moved from V0.2, OD-020) | Yes (DataStore) | Until deleted | No |
+| Settings (retention period, copied range) | DC-1 | User, app | V0.4 (moved from V0.2, OD-020) | Yes: DataStore file `netmeter_settings.preferences_pb` in the app's private `files/datastore/` directory, `/data/user/0/com.teckflame.netmeter/files/datastore/` (one instance; excluded from backup; a corrupt file is replaced fail-safe by defaults plus a copy-only floor of now, so deleted days can never be copied back and stored history is kept, OD-037) | Until delete all | No |
+| History start time ("history starts" cutoff, set by delete all) | DC-1 | App | V0.4 (OD-037) | Yes (same DataStore file) | Survives delete all by design: it only records when the user last deleted everything, so deleted days are never copied back | No |
 | Live device rates and session totals | DC-2 | TrafficStats | V0.3 | No (in memory while a screen shows them; never logged) | — | No |
-| Per-app usage | DC-3 | NetworkStatsManager (Usage Access) | V0.3 | No in V0.3 (shown only); stored from V0.4 | User-set from V0.4 (OD-014) | Only by user export (V0.4) |
+| Per-app usage (live view: today, last 24 hours) | DC-3 | NetworkStatsManager (Usage Access) | V0.3 | No (shown only) | — | No |
+| Per-app daily usage history: day, package name or category, network, foreground and background received and sent bytes | DC-3 | Copied from NetworkStatsManager when NetMeter is opened (OD-033, OD-038) | V0.4 | Yes: Room database file `netmeter.db` (with SQLite's `netmeter.db-wal` and `netmeter.db-shm`) in the app's private `databases/` directory, `/data/user/0/com.teckflame.netmeter/databases/` (`:core:database`; credential-encrypted storage, excluded from backup and device transfer; OD-002) | 30 days, 90 days (default), or 1 year (OD-014); removed when NetMeter is next opened (with `secure_delete` on, the rows are overwritten with zeros, and the WAL is truncated to 0 bytes after the purge); delete all (the rows are deleted, then `VACUUM` and a WAL checkpoint that truncates `netmeter.db-wal` to 0 bytes leave no deleted data in the files; the files remain) | Only by user export (CSV through Android's file picker, OD-035) |
+| Whole-device daily usage history: day, network, received and sent bytes | DC-3 | As above | V0.4 | Yes (as above) | As above | Only by user export (as above) |
+| Exported usage history (CSV file the user saves) | DC-3 | `ExportUsageHistoryUseCase`, only after the export warning (OD-035) | V0.4 | Not by NetMeter: written once, only to the document the user picks in Android's file picker; NetMeter keeps no copy and cannot delete it | Up to the user (outside NetMeter's control, as the warning says) | Only where the user saves it (for example a cloud folder) |
+| Database helper files `netmeter.db-journal` and `netmeter.db.lck` (same `databases/` directory) | — (no user data) | SQLite and AndroidX SQLite (Room 3) | V0.4 | Yes: `-journal` is SQLite's rollback journal (empty while the database runs in write-ahead-log mode); `.lck` is an empty lock file AndroidX SQLite uses to coordinate access to the database. Both 0 bytes on the phone (2026-10-07). | Not removed: they hold no user data (delete all leaves `netmeter.db` and its helper files in place, without deleted data) | No |
 | App names and icons for per-app rows | DC-3 | PackageManager, launcher apps only (ADR-0013) | V0.3 | No (shown only; never logged) | — | No |
 | App-use history (which apps were opened, when) | DC-3 | UsageStatsManager | **Not read** (banned by PRIV-CTRL-012) | No | — | No |
 | App inventory and capabilities | DC-3 | PackageManager and related APIs | V0.5 | Yes | While app installed | No |
@@ -38,9 +43,9 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 |---|---|---|---|
 | PRIV-CTRL-001 | No INTERNET permission until an ADR introduces it (planned V0.6). | NFR-PRIVACY-003 | CI manifest check (SEC-CTRL-001). Instrumented socket test. |
 | PRIV-CTRL-002 | No analytics, ads, telemetry, attribution, remote config, or crash SDKs. | NFR-PRIVACY-002 | Dependency denylist in CI. [Dependency register](third-party-dependencies.md) review. |
-| PRIV-CTRL-003 | Backup and device transfer disabled: `allowBackup=false`, `dataExtractionRules` excluding all domains for cloud backup and device transfer (API 31+), `fullBackupContent` excluding all for API 29–30. | NFR-PRIVACY-004 | Merged-manifest inspection. `adb` backup test. |
-| PRIV-CTRL-004 | Data classification and retention applied to every stored data type. | NFR-PRIVACY-007/008 | Privacy review in DoD. Retention tests (V0.4). |
-| PRIV-CTRL-005 | Delete all data. | FR-APP-005 | Test (V0.4). |
+| PRIV-CTRL-003 | Backup and device transfer disabled: `allowBackup=false`, `dataExtractionRules` excluding all domains for cloud backup and device transfer (API 31+), `fullBackupContent` excluding all for API 29–30. | NFR-PRIVACY-004 | Merged-manifest inspection. From V0.4, CI gate `verifyReleaseBackupRules` checks the rule files' contents (every domain holding NetMeter data excluded, no `<include>`). `adb` backup test (TC-V04-017). |
+| PRIV-CTRL-004 | Data classification and retention applied to every stored data type. V0.4: daily history only, with the fields listed in the inventory; retention purge when NetMeter is opened (OD-014, OD-034). | NFR-PRIVACY-007/008 | Privacy review in DoD. Retention tests (TC-V04-004). |
+| PRIV-CTRL-005 | Delete all data: the settings are replaced by defaults plus a history start time of now, then the history is deleted, so deleted days are never copied back, also after an interrupted delete all (OD-037). The deleted rows are then erased from the files: `VACUUM`, then `PRAGMA wal_checkpoint(TRUNCATE)` (the WAL is 0 bytes afterwards); the database files remain but contain no deleted data (decision 2026-10-07). Delete all runs inside the history write lock, so a running copy cannot store old days afterwards. The retention purge erases too (step 10a, 2026-10-08): the database runs with `PRAGMA secure_delete = ON` (deleted rows and freed pages are overwritten with zeros), and after a purge that deleted rows the WAL is truncated to 0 bytes (`wal_checkpoint(TRUNCATE)`, inside the write lock); a truncation blocked by a reader never undoes the purge and is retried at the next purge and once at every process start. Measured on the phone (TC-V04-013, 365 days × 300 rows): before this change the purge 365 → 30 days left a 9.7 MB WAL; with it the WAL is 0 B after the purge (median 337 ms instead of 249 ms), and `DeleteAllErasesDataTest` finds no purged marker in either file (2026-10-08). If the settings file is later found corrupt, it is replaced by defaults plus a copy-only floor of now, so a lost cutoff cannot bring deleted days back either. | FR-APP-005 | Test (TC-V04-009: `DeleteAllErasesDataTest` delete all and purge marker tests, `secureDeleteIsOn`). |
 | PRIV-CTRL-006 | External transmission gate (below). | NFR-PRIVACY-005 | ADR review. |
 | PRIV-CTRL-007 | Visible monitoring: any monitoring outside a visible screen runs in a foreground service with a persistent notification and a stop action. | NFR-PRIVACY-006 | Demonstration (V0.8). |
 | PRIV-CTRL-008 | Privacy statement review: About screen, dashboard banner, Data Safety, and privacy policy are checked against this inventory every release. | NFR-PRIVACY-009 | Release checklist. |
@@ -48,6 +53,7 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | PRIV-CTRL-010 | Permission rationale before every runtime or special permission. | FR-APP-006 | UI tests (V0.3+, UI-SCR-011). |
 | PRIV-CTRL-011 | No library may trigger a network fetch on NetMeter's behalf. The AndroidX EmojiCompat startup initializer is removed from the merged manifest (see below). | NFR-PRIVACY-001, NFR-PRIVACY-003 | Merged-manifest check (SEC-CTRL-001 task). |
 | PRIV-CTRL-012 | **No app-use history.** Usage Access is used for network data usage only. Production code must not reference `UsageStatsManager`, `UsageEvents`, `UsageStats`, `queryUsageStats`, `queryEvents`, `queryEventStats`, `queryAndAggregateUsageStats`, or `USAGE_STATS_SERVICE`; `NetworkStatsManager` is allowed. The Usage Access explanation screen says so. | FR-TRAFFIC-005, NFR-PRIVACY-001 | `verifyNoUsageEventsApi` in `./gradlew build` with fixture tests ([ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md)). |
+| PRIV-CTRL-013 | **No silent destructive migration.** Production code must not call Room's `fallbackToDestructiveMigration*`; a destructive schema change needs an ADR, a user-visible notice, and re-copying from Android's records. Package names and usage values are never logged (OD-038). | NFR-PRIVACY-008 | CI source check with fixtures (TC-V04-008); inspection and logcat check (TC-V04-020). |
 
 ### Library initializers (PRIV-CTRL-011)
 
@@ -56,6 +62,9 @@ AndroidX registers some components to start automatically through `androidx.star
 **Decision (2026-10-04):** `androidx.emoji2.text.EmojiCompatInitializer` is removed from the merged manifest with `tools:node="remove"`. Emoji are rendered with the system font. NetMeter V0.1 shows no user-generated text, so nothing is lost. The merged-manifest check fails if this initializer reappears, for example after a library upgrade. The other startup initializers (`ProcessLifecycleInitializer`, `ProfileInstallerInitializer`) do no network access and are kept.
 
 ### Android backup
+
+V0.4 (ADR-0014): the history database and the DataStore file are covered by the same exclusions; TC-V04-017 checks it.
+
 
 `android:allowBackup="false"` alone does not stop device-to-device transfer for apps targeting API 31+. PRIV-CTRL-003 therefore requires both the backup flag and data-extraction rules that exclude everything from cloud backup and from device transfer.
 
@@ -69,7 +78,7 @@ Any feature that would send data off the device, including to a server operated 
 4. In-app disclosure, and consent where required by law or Google Play policy. Consent is required for DC-3 and DC-4 data.
 5. An ADR recording the decision, the endpoint, the retention on the receiving side, and the update to the Data Safety declaration.
 
-User-initiated sharing (for example CSV export through the share sheet, FR-TRAFFIC-008) does not pass through this gate, because the user chooses the destination. It still requires an explicit confirmation that the data is leaving NetMeter.
+User-initiated sharing (for example the CSV export through Android's file picker, FR-TRAFFIC-008, OD-035) does not pass through this gate, because the user chooses the destination. It still requires an explicit confirmation that the data is leaving NetMeter (the export warning on UI-SCR-022).
 
 ## Network egress controls from V0.6
 

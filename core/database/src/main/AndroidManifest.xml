@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  :core:database (ADR-0014). Room 3 declares MultiInstanceInvalidationService in its library manifest. NetMeter is a
+  single process and never enables multi-instance invalidation, so the service is removed: the merged release
+  manifest stays identical to 0.3.0 (OD-036). SEC-CTRL-018 fails the build if it reappears.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <service
+            android:name="androidx.room3.MultiInstanceInvalidationService"
+            tools:node="remove" />
+    </application>
+</manifest>

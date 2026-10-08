@@ -13,6 +13,19 @@ val ALWAYS_FORBIDDEN_PERMISSIONS: Set<String> = setOf("android.permission.INTERN
 /** Library startup initializers that must not be present (PRIV-CTRL-011). */
 val FORBIDDEN_STARTUP_INITIALIZERS: Set<String> = setOf("androidx.emoji2.text.EmojiCompatInitializer")
 
+/**
+ * Components that must never be in the merged manifest, with the reason (SEC-CTRL-018, OD-036). Hard-coded, like
+ * INTERNET, so a configuration edit cannot allow them. NetMeter is single-process and never enables Room's
+ * multi-instance invalidation; Room 3 (and Room 2) declare this service in their library manifests.
+ */
+val FORBIDDEN_COMPONENTS: Map<String, String> = mapOf(
+    "androidx.room3.MultiInstanceInvalidationService" to
+        "Room multi-instance invalidation is not used (single process); remove it with tools:node=\"remove\" " +
+        "in :core:database's manifest",
+    "androidx.room.MultiInstanceInvalidationService" to
+        "Room multi-instance invalidation is not used (single process); remove it with tools:node=\"remove\"",
+)
+
 /** One allowed `<queries>` `<intent>`: exactly one action, at most one category, no data (SEC-CTRL-016). */
 data class QueryIntent(val action: String, val category: String?)
 
@@ -22,6 +35,8 @@ data class QueryIntent(val action: String, val category: String?)
  * @property exportedAllowlist component name → required `android:permission`, or null for none.
  * @property requireNonDebuggable true for release variants.
  * @property allowedQueryIntents the only `<queries>` intents allowed; `<package>` and `<provider>` never are.
+ * @property componentAllowlist SEC-CTRL-017: every activity, activity-alias, service, receiver, and provider,
+ *   exported or not, must be in this set. Null skips the check (fixture tests of the other rules).
  */
 data class ManifestPolicy(
     val permissionAllowlist: Set<String>,
@@ -29,13 +44,23 @@ data class ManifestPolicy(
     val exportedAllowlist: Map<String, String?>,
     val requireNonDebuggable: Boolean,
     val allowedQueryIntents: Set<QueryIntent> = emptySet(),
+    val componentAllowlist: Set<String>? = null,
 )
 
 private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
 private val COMPONENT_TAGS = listOf("activity", "activity-alias", "service", "receiver", "provider")
 
-/** Returns every policy violation in [manifest]. An empty list means the manifest is compliant. */
-fun verifyManifest(manifest: InputStream, policy: ManifestPolicy): List<String> {
+/**
+ * Returns every policy violation in [manifest]. An empty list means the manifest is compliant.
+ *
+ * @param componentOrigins component name → where it came from (from the manifest-merger blame report, see
+ *   [parseManifestBlameOrigins]), used only to make component violations actionable.
+ */
+fun verifyManifest(
+    manifest: InputStream,
+    policy: ManifestPolicy,
+    componentOrigins: Map<String, String> = emptyMap(),
+): List<String> {
     val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
     val root = factory.newDocumentBuilder().parse(manifest).documentElement
     val violations = mutableListOf<String>()
@@ -103,6 +128,21 @@ fun verifyManifest(manifest: InputStream, policy: ManifestPolicy): List<String> 
         }
     }
 
+    // SEC-CTRL-018 and SEC-CTRL-017: banned components, then every component (exported or not) allowlisted.
+    COMPONENT_TAGS.flatMap { application.children(it) }.forEach { component ->
+        val name = component.androidAttr("name").orEmpty()
+        val description = "${component.tagName} $name (exported=${component.androidAttr("exported") ?: "unset"}), " +
+            "added by ${componentOrigins[name] ?: "an unknown manifest (no merger blame report)"}"
+        when {
+            name in FORBIDDEN_COMPONENTS ->
+                violations += "Forbidden component present (SEC-CTRL-018): $description. ${FORBIDDEN_COMPONENTS[name]}."
+            policy.componentAllowlist != null && name !in policy.componentAllowlist ->
+                violations += "Component not on the allowlist (SEC-CTRL-017): $description. Review it; then add it " +
+                    "to config/manifest/component-allowlist.txt with its source and reason, or remove it with " +
+                    "tools:node=\"remove\"."
+        }
+    }
+
     // PRIV-CTRL-011: forbidden startup initializers.
     application.children("provider").flatMap { it.children("meta-data") }
         .mapNotNull { it.androidAttr("name") }
@@ -144,3 +184,34 @@ private fun Element.children(tag: String): List<Element> {
 }
 
 private fun Element.androidAttr(name: String): String? = if (hasAttributeNS(ANDROID_NS, name)) getAttributeNS(ANDROID_NS, name) else null
+
+private val BLAME_NAME = Regex("""^\d+\s+android:name="([^"]+)"""")
+private val BLAME_SOURCE = Regex("""^\d+-->(.*)$""")
+private val LINE_SUFFIX = Regex(""":\d+:\d+(-\d+(:\d+)?)?$""")
+
+/**
+ * Component name → origin, from AGP's manifest-merger blame report (`manifest-merger-blame-<variant>-report.txt`):
+ * each `android:name="…"` line is followed by a `-->` line naming its source. The origin is the library coordinate
+ * (`[group:module:version]`), a manifest path relative to [rootPath], or "the manifest merger" for injected lines.
+ * The first occurrence of each name wins. Unknown formats give no entry, never an error.
+ */
+fun parseManifestBlameOrigins(report: String, rootPath: String? = null): Map<String, String> {
+    val lines = report.lines()
+    val origins = linkedMapOf<String, String>()
+    lines.forEachIndexed { index, line ->
+        val name = BLAME_NAME.find(line)?.groupValues?.get(1) ?: return@forEachIndexed
+        val source = lines.getOrNull(index + 1)?.let { BLAME_SOURCE.find(it)?.groupValues?.get(1) } ?: return@forEachIndexed
+        origins.putIfAbsent(name, simplifyOrigin(source.trim(), rootPath))
+    }
+    return origins
+}
+
+private fun simplifyOrigin(source: String, rootPath: String?): String = when {
+    source.startsWith("[") -> source.substringBefore("]") + "]"
+    source == "INJECTED" -> "the manifest merger"
+    else -> {
+        val path = source.replace(LINE_SUFFIX, "").replace('\\', '/')
+        val root = rootPath?.replace('\\', '/')?.trimEnd('/')
+        if (root != null && path.startsWith("$root/", ignoreCase = true)) path.substring(root.length + 1) else path
+    }
+}

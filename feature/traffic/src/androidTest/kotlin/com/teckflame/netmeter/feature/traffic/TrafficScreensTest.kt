@@ -44,6 +44,7 @@ class TrafficScreensTest {
         onOpenAppUsage: () -> Unit = {},
         onSetUp: () -> Unit = {},
         onRetry: () -> Unit = {},
+        onOpenUsageHistory: () -> Unit = {},
     ) {
         composeRule.setContent {
             NetMeterTheme(dynamicColor = false) {
@@ -52,6 +53,7 @@ class TrafficScreensTest {
                     onNavigateUp = {},
                     onRetry = onRetry,
                     onOpenAppUsage = onOpenAppUsage,
+                    onOpenUsageHistory = onOpenUsageHistory,
                     onSetUpUsageAccess = onSetUp,
                 )
             }
@@ -126,6 +128,16 @@ class TrafficScreensTest {
         composeRule.onNodeWithText("Per-app data usage").assertIsDisplayed()
         composeRule.onNodeWithText("Set up").performClick()
         assertEquals(1, setUp)
+    }
+
+    /** UI-SCR-020 (V0.4): "Usage history" is shown with or without Usage Access (OD-039) and opens UI-SCR-022. */
+    @Test
+    fun usageHistoryEntryIsAlwaysShownAndOpensTheHistory() {
+        var opened = 0
+        traffic(TrafficUiState(usageAccess = UsageAccess.NOT_GRANTED), onOpenUsageHistory = { opened++ })
+        scrollToTrafficText("By day, week, and month")
+        composeRule.onNodeWithText("Usage history").performClick()
+        assertEquals(1, opened)
     }
 
     @Test
@@ -328,7 +340,9 @@ class TrafficScreensTest {
             "How much data each app used on Wi-Fi and mobile data, as recorded by Android.",
             "What NetMeter won't read",
             "NetMeter reads only network data usage. It does not read which apps you open or when.",
-            "What is stored", "Nothing. NetMeter shows the numbers and keeps nothing.",
+            "What is stored",
+            "A daily total per app, on this phone only, for as long as you choose (90 days by default). You can " +
+                "delete it at any time in Settings.",
             "Where it goes", "Nowhere. NetMeter has no internet access.",
             "How to turn it off",
             "Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without " +

@@ -9,7 +9,9 @@ import com.teckflame.netmeter.feature.dashboard.navigation.dashboardScreen
 import com.teckflame.netmeter.feature.network.navigation.navigateToNetwork
 import com.teckflame.netmeter.feature.network.navigation.networkScreen
 import com.teckflame.netmeter.feature.settings.navigation.aboutPrivacyScreen
+import com.teckflame.netmeter.feature.settings.navigation.dataManagementScreen
 import com.teckflame.netmeter.feature.settings.navigation.navigateToAboutPrivacy
+import com.teckflame.netmeter.feature.settings.navigation.navigateToDataManagement
 import com.teckflame.netmeter.feature.settings.navigation.navigateToSettings
 import com.teckflame.netmeter.feature.settings.navigation.settingsScreen
 import com.teckflame.netmeter.feature.traffic.navigation.navigateToTraffic
@@ -40,7 +42,9 @@ fun NetMeterNavHost(versionName: String, versionCode: Long, modifier: Modifier =
         settingsScreen(
             onNavigateUp = navController::navigateUp,
             onOpenAboutPrivacy = navController::navigateToAboutPrivacy,
+            onOpenDataManagement = navController::navigateToDataManagement,
         )
+        dataManagementScreen(onNavigateUp = navController::navigateUp)
         aboutPrivacyScreen(
             versionName = versionName,
             versionCode = versionCode,

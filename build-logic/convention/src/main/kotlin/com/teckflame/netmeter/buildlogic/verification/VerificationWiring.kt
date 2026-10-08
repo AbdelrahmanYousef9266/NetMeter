@@ -6,10 +6,14 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.ExternalModuleDependency
 import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.attributes.Attribute
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.register
+
+private val ARTIFACT_TYPE: Attribute<String> = Attribute.of("artifactType", String::class.java)
 
 /**
  * Registers the merged-manifest checks (debug and release) and the release dependency denylist check
@@ -19,12 +23,20 @@ internal fun Project.registerAppVerificationTasks() {
     val manifestConfig = rootProject.layout.projectDirectory.dir("config/manifest")
     val denylistFile = rootProject.layout.projectDirectory.file("config/dependencies/denylist.txt")
 
+    // Read when the release runtime classpath is resolved, after every project is configured.
+    val pureJvmProjects by lazy {
+        rootProject.subprojects
+            .filter { it.pluginManager.hasPlugin("java") && !it.pluginManager.hasPlugin("com.android.base") }
+            .map { it.path }
+            .toSet()
+    }
+
     extensions.configure<ApplicationAndroidComponentsExtension> {
         onVariants { variant ->
             val variantName = variant.name.replaceFirstChar { it.uppercase() }
             tasks.register<VerifyMergedManifestTask>("verify${variantName}MergedManifest") {
                 group = "verification"
-                description = "Checks the ${variant.name} merged manifest against the V0.1 allowlists."
+                description = "Checks the ${variant.name} merged manifest against the allowlists in config/manifest."
                 mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
                 applicationId.set(variant.applicationId)
                 requireNonDebuggable.set(variant.buildType == "release")
@@ -32,12 +44,32 @@ internal fun Project.registerAppVerificationTasks() {
                 forbiddenPermissions.set(manifestConfig.file("forbidden-permissions.txt"))
                 queriesAllowlist.set(manifestConfig.file("queries-allowlist.txt"))
                 exportedAllowlists.from(manifestConfig.file("exported-allowlist.txt"))
+                componentAllowlists.from(manifestConfig.file("component-allowlist.txt"))
                 if (variant.buildType != "release") {
                     exportedAllowlists.from(manifestConfig.file("exported-allowlist-debug.txt"))
+                    componentAllowlists.from(manifestConfig.file("component-allowlist-debug.txt"))
                 }
+                // Written by the same AGP task as the merged manifest; names the source of each component.
+                mergeBlameReport.from(
+                    layout.buildDirectory.file(
+                        "intermediates/manifest_merge_blame_file/${variant.name}/process${variantName}MainManifest/" +
+                            "manifest-merger-blame-${variant.name}-report.txt",
+                    ),
+                )
+                dependsOn("process${variantName}MainManifest")
+                rootDirectory.set(rootProject.layout.projectDirectory)
                 report.set(layout.buildDirectory.file("reports/verification/${variant.name}-merged-manifest.txt"))
             }
             if (variant.buildType == "release") {
+                // PRIV-CTRL-003 (TC-V04-017): the rule files the manifest names exclude every NetMeter file.
+                tasks.register<VerifyBackupRulesTask>("verify${variantName}BackupRules") {
+                    group = "verification"
+                    description = "Checks that the backup rules exclude all app data from backup and device transfer."
+                    mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+                    xmlDirectory.set(layout.projectDirectory.dir("src/main/res/xml"))
+                    xmlResources.from(layout.projectDirectory.dir("src/main/res/xml"))
+                    report.set(layout.buildDirectory.file("reports/verification/${variant.name}-backup-rules.txt"))
+                }
                 tasks.register<VerifyDependencyDenylistTask>("verify${variantName}DependencyDenylist") {
                     group = "verification"
                     description = "Fails if a denylisted dependency is on the ${variant.name} runtime classpath."
@@ -49,12 +81,43 @@ internal fun Project.registerAppVerificationTasks() {
                     denylist.set(denylistFile)
                     report.set(layout.buildDirectory.file("reports/verification/${variant.name}-dependency-denylist.txt"))
                 }
+                // RISK-041: Lint's NewApi never checks pure-JVM modules, so their classes are checked against the
+                // compile SDK's api-versions.xml. Every pure-JVM project on the release runtime classpath is included
+                // automatically; Android libraries are left to Lint.
+                fun runtimeJars(pureJvmProjectsOnly: Boolean) = variant.runtimeConfiguration.incoming.artifactView {
+                    attributes { attribute(ARTIFACT_TYPE, "jar") }
+                    lenient(true)
+                    if (pureJvmProjectsOnly) {
+                        componentFilter { it is ProjectComponentIdentifier && it.projectPath in pureJvmProjects }
+                    }
+                }.files
+                tasks.register<VerifyJvmModuleApiLevelTask>("verify${variantName}JvmModuleApiLevel") {
+                    group = "verification"
+                    description = "Fails if a pure-JVM module uses a Java API newer than minSdk (RISK-041)."
+                    moduleJars.from(runtimeJars(pureJvmProjectsOnly = true))
+                    libraryJars.from(runtimeJars(pureJvmProjectsOnly = false))
+                    apiVersions.from(
+                        sdkComponents.bootClasspath.map { files ->
+                            files.map { it.asFile }.filter { it.name == "android.jar" }
+                                .map { it.parentFile.resolve("data/api-versions.xml") }
+                        },
+                    )
+                    minSdk.set(variant.minSdk.apiLevel)
+                    rootDirectory.set(rootProject.layout.projectDirectory)
+                    report.set(layout.buildDirectory.file("reports/verification/${variant.name}-jvm-module-api-level.txt"))
+                }
             }
         }
     }
 
     tasks.named("check").configure {
-        dependsOn("verifyDebugMergedManifest", "verifyReleaseMergedManifest", "verifyReleaseDependencyDenylist")
+        dependsOn(
+            "verifyDebugMergedManifest",
+            "verifyReleaseMergedManifest",
+            "verifyReleaseDependencyDenylist",
+            "verifyReleaseJvmModuleApiLevel",
+            "verifyReleaseBackupRules",
+        )
     }
 }
 

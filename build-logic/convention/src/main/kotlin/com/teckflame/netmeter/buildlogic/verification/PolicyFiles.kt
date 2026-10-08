@@ -23,3 +23,11 @@ fun parseExportedAllowlist(text: String): Map<String, String?> =
         require(parts.size == 2 && parts[0].isNotEmpty()) { "Invalid exported-allowlist line: \"$line\"" }
         parts[0] to parts[1].takeUnless { it == "-" }
     }
+
+/** Component allowlist lines (SEC-CTRL-017): `component | where it comes from`; only the name is used. */
+fun parseComponentAllowlist(text: String): Set<String> =
+    policyLines(text).map { line ->
+        val name = line.substringBefore("|").trim()
+        require(name.isNotEmpty()) { "Invalid component-allowlist line: \"$line\"" }
+        name
+    }.toSet()

@@ -32,10 +32,39 @@ internal fun Project.configureDetekt() {
     }
 }
 
-/** NFR-MAINT-001: Android Lint fails on warnings too. No baseline (Testing Strategy). */
+/**
+ * Lint checks whose result depends on what has been published on the internet today, not on NetMeter's code: each
+ * reports that a newer version of something exists. With warnings as errors they turned the build red when Gradle
+ * 9.8.1 was released, with no change in the repository (RISK-042). Dependency and toolchain upgrades are deliberate
+ * changes, reviewed and recorded through the dependency register (docs/04-security-privacy/third-party-dependencies.md),
+ * not triggered by lint.
+ *
+ * - `AndroidGradlePluginVersion`: a newer Android Gradle Plugin or Gradle has been released.
+ * - `GradleDependency`: a newer version of a library has been released (Google Maven index).
+ * - `NewerVersionAvailable`: a newer version of a library is on Maven Central (off by default; kept off).
+ * - `KtxExtensionAvailable`: a `-ktx` artifact has been published (Google Maven index).
+ *
+ * Kept on, although their data also comes from outside: the Google Play SDK Index checks (`PlaySdkIndexVulnerability`,
+ * `PlaySdkIndexNonCompliant`, `PlaySdkIndexGenericIssues`, `PlaySdkIndexDeprecated`, `OutdatedLibrary`,
+ * `RiskyLibrary`) and `ExpiringTargetSdkVersion` / `ExpiredTargetSdkVersion`. They report a problem with what NetMeter
+ * ships (a flagged library version, a Play targetSdk deadline), which should stop the build even when it appears
+ * without a code change.
+ */
+private val PUBLICATION_DEPENDENT_LINT_CHECKS = setOf(
+    "AndroidGradlePluginVersion",
+    "GradleDependency",
+    "NewerVersionAvailable",
+    "KtxExtensionAvailable",
+)
+
+/**
+ * NFR-MAINT-001: Android Lint fails on warnings too. No baseline (Testing Strategy). Every check stays on except
+ * [PUBLICATION_DEPENDENT_LINT_CHECKS], so the result depends only on the repository.
+ */
 internal fun Lint.configureLintAsErrors() {
     warningsAsErrors = true
     abortOnError = true
+    disable += PUBLICATION_DEPENDENT_LINT_CHECKS
 }
 
 /** Line-coverage minimums (NFR-MAINT-002). Detection engine (≥ 90%) is added with `:core:detection` in V0.7. */

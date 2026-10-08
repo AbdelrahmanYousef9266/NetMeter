@@ -1,6 +1,6 @@
 # Third-Party Notices: `:core:data`
 
-Libraries this module adds to NetMeter in V0.4 (settings, FR-APP-004, OD-020). All are licensed under the **Apache License 2.0** (https://www.apache.org/licenses/LICENSE-2.0). Register entries: `docs/04-security-privacy/third-party-dependencies.md` ("V0.4 runtime"). In-app attribution: the open-source licenses list on About & Privacy (UI-SCR-003): "AndroidX libraries" (names DataStore), "Okio", and "kotlinx.serialization".
+Libraries this module adds to NetMeter in V0.4 (settings, FR-APP-004, OD-020). All are licensed under the **Apache License 2.0** (https://www.apache.org/licenses/LICENSE-2.0), except `androidx.datastore:datastore-preferences-external-protobuf`, a repackaged copy of **Protocol Buffers** (Copyright 2008 Google Inc.), under the **BSD 3-Clause License** (https://opensource.org/licenses/BSD-3-Clause; full text in the app's open-source licenses and in the artifact's `META-INF/.../LICENSE.txt`). Register entries: `docs/04-security-privacy/third-party-dependencies.md` ("V0.4 runtime"). In-app attribution: the open-source licenses list on About & Privacy (UI-SCR-003): "AndroidX libraries" (names DataStore), "Okio", and "kotlinx.serialization".
 
 ## Shipped in the app (release runtime classpath)
 

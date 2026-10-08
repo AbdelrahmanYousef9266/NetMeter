@@ -61,7 +61,7 @@ Versions are the latest stable releases verified on 2026-10-04 and recorded in t
 | androidx.room3:room3-compiler, Gradle plugin `androidx.room3` | 3.0.3 | KSP code generation; schema export to `core/database/schemas/` | Apache-2.0 | build | None (build time) | Approved (OD-036) |
 | androidx.room3:room3-testing | 3.0.3 | `MigrationTestHelper` | Apache-2.0 | androidTest | None | Approved (OD-036) |
 
-| androidx.datastore:datastore-preferences (+ datastore, datastore-core, datastore-preferences-core, -proto, -external-protobuf, datastore-core-okio) | 1.2.1 | Settings file (FR-APP-004, OD-020) in `:core:data` | Apache-2.0 | runtime | Stores DC-1 settings in `files/datastore/netmeter_settings.preferences_pb`. No network. No manifest entry. | Approved (OD-020) |
+| androidx.datastore:datastore-preferences (+ datastore, datastore-core, datastore-preferences-core, -proto, -external-protobuf, datastore-core-okio) | 1.2.1 | Settings file (FR-APP-004, OD-020) in `:core:data` | Apache-2.0, except `datastore-preferences-external-protobuf`: **BSD-3-Clause** (a repackaged copy of Protocol Buffers; its POM and bundled `LICENSE.txt` say so; corrected in V0.4 step 11, 2026-10-08) | runtime | Stores DC-1 settings in `files/datastore/netmeter_settings.preferences_pb`. No network. No manifest entry. | Approved (OD-020) |
 | com.squareup.okio:okio (transitive through DataStore) | 3.9.1 | File input and output for DataStore; NetMeter uses `OkioStorage` with `FileSystem.SYSTEM` directly (so writes replace the file atomically on every platform) | Apache-2.0 | runtime | File I/O only. No network (Square's HTTP clients stay denylisted). | **Approved** (Abdelrahman (sole developer), 2026-10-07): Apache-2.0, no networking, required by DataStore. Okio storage kept. |
 | org.jetbrains.kotlinx:kotlinx-serialization-json (transitive through DataStore) | 1.7.3 | Used internally by DataStore | Apache-2.0 | runtime | None | **Approved** (Abdelrahman (sole developer), 2026-10-07): Apache-2.0, no networking, required by DataStore. |
 
@@ -125,7 +125,7 @@ Pulled in by the dependencies above and bundled in the APK. Verified on the rele
 
 ### In-app license list check (TC-V01-016, FR-APP-003, 2026-10-04)
 
-The hand-maintained list in `feature/settings/src/main/kotlin/com/teckflame/netmeter/feature/settings/license/OpenSourceLicense.kt` has 9 entries, all Apache-2.0. Every group on the release runtime classpath above maps to exactly one entry, and every entry maps to at least one bundled component:
+The hand-maintained list in `feature/settings/src/main/kotlin/com/teckflame/netmeter/feature/settings/license/OpenSourceLicense.kt` has 11 entries (V0.4): all Apache-2.0 except Protocol Buffers (BSD-3-Clause). Every group on the release runtime classpath above maps to exactly one entry, and every entry maps to at least one bundled component:
 
 | In-app entry | Covers |
 |---|---|
@@ -137,10 +137,13 @@ The hand-maintained list in `feature/settings/src/main/kotlin/com/teckflame/netm
 | javax.inject | javax.inject |
 | Guava ListenableFuture | com.google.guava:listenablefuture |
 | Okio (added 2026-10-07, V0.4 step 6) | com.squareup.okio |
+| Protocol Buffers (added 2026-10-08, V0.4 step 11; BSD 3-Clause License with Google's copyright line) | androidx.datastore:datastore-preferences-external-protobuf (repackaged Protocol Buffers) |
 | Annotation libraries | org.jspecify, org.jetbrains:annotations, jakarta.inject, com.google.code.findbugs:jsr305 |
 | Material Symbols | icons bundled in `:core:designsystem` (not a Maven dependency) |
 
 **Result: no missing entry and no extra entry.** The list is grouped by project, not one line per artifact. The instrumented test `licenseListCoversEveryBundledComponent` (strengthened 2026-10-04) asserts these exact 9 names in this order, each under the Apache License 2.0. It cannot see the classpath, so this manual comparison must still be repeated after any dependency change, and the test updated with it.
+
+**V0.4 license check (step 11, 2026-10-08).** The release runtime classpath of 0.4.0 was compared with 0.3.0's (both resolved with `:app:dependencies --configuration releaseRuntimeClasspath`, 0.3.0 from `git archive v0.3.0`): 122 → 148 coordinates. Added: Room 3.0.3 (4), AndroidX SQLite 2.7.1 (6), DataStore 1.2.1 (13), Okio 3.9.1 (2), kotlinx-serialization-json 1.7.3 (2), and `annotation-experimental` 1.4.1 → 1.5.0; nothing else. The license in each added module's POM: Apache-2.0 for all except `androidx.datastore:datastore-preferences-external-protobuf`, which is **BSD-3-Clause**. That component was registered as Apache-2.0 and had no in-app entry; both are corrected (the in-app list now has "Protocol Buffers" with the BSD 3-Clause License text from the artifact's `LICENSE.txt`, preceded by Protocol Buffers' copyright line "Copyright 2008 Google Inc. All rights reserved.", since the bundled text has none). The artifact's `LICENSE.txt` is also packaged in the APK under `META-INF/`. The test `licenseListCoversEveryBundledComponent` now expects 11 entries and the BSD license for Protocol Buffers. All approved; no new dependency.
 
 ### V0.1 test
 

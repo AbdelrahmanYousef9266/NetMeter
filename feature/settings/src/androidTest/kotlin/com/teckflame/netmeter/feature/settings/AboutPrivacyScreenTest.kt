@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.feature.settings.license.OpenSourceLicenses
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,8 +67,9 @@ class AboutPrivacyScreenTest {
 
     /**
      * TC-V01-016 / FR-APP-003: the in-app list names exactly the components bundled in the release APK,
-     * in display order, each under the Apache License 2.0. A dependency change that adds, removes, or
-     * renames a component must update both the list and this test (and the dependency register).
+     * in display order, each under its license: the Apache License 2.0, except Protocol Buffers (BSD 3-Clause,
+     * repackaged inside DataStore, from V0.4). A dependency change that adds, removes, or renames a component must
+     * update both the list and this test (and the dependency register).
      */
     @Test
     fun licenseListCoversEveryBundledComponent() {
@@ -75,12 +77,16 @@ class AboutPrivacyScreenTest {
 
         assertEquals(EXPECTED_LICENSE_NAMES, OpenSourceLicenses.map { context.getString(it.name) })
         OpenSourceLicenses.forEach { license ->
+            val name = context.getString(license.name)
             assertEquals(
-                "License of ${context.getString(license.name)}",
-                "Apache License 2.0",
+                "License of $name",
+                if (name == "Protocol Buffers") "BSD 3-Clause License" else "Apache License 2.0",
                 context.getString(license.licenseName),
             )
         }
+        val bsd = context.getString(R.string.feature_settings_license_text_bsd_3_clause)
+        assertTrue(bsd.startsWith("Copyright 2008 Google Inc. All rights reserved."))
+        assertTrue(bsd.contains("Redistributions in binary form must reproduce the above copyright notice"))
     }
 
     private companion object {
@@ -97,6 +103,7 @@ class AboutPrivacyScreenTest {
             "javax.inject",
             "Guava ListenableFuture",
             "Okio",
+            "Protocol Buffers",
             "Annotation libraries",
             "Material Symbols",
         )

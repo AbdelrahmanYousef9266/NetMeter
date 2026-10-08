@@ -26,6 +26,7 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | Per-app usage (live view: today, last 24 hours) | DC-3 | NetworkStatsManager (Usage Access) | V0.3 | No (shown only) | — | No |
 | Per-app daily usage history: day, package name or category, network, foreground and background received and sent bytes | DC-3 | Copied from NetworkStatsManager when NetMeter is opened (OD-033, OD-038) | V0.4 | Yes: Room database file `netmeter.db` (with SQLite's `netmeter.db-wal` and `netmeter.db-shm`) in the app's private `databases/` directory, `/data/user/0/com.teckflame.netmeter/databases/` (`:core:database`; credential-encrypted storage, excluded from backup and device transfer; OD-002) | 30 days, 90 days (default), or 1 year (OD-014); removed when NetMeter is next opened; delete all (the rows are deleted, then `VACUUM` and a WAL checkpoint that truncates `netmeter.db-wal` to 0 bytes leave no deleted data in the files; the files remain) | Only by user export (CSV through Android's file picker, OD-035) |
 | Whole-device daily usage history: day, network, received and sent bytes | DC-3 | As above | V0.4 | Yes (as above) | As above | Only by user export (as above) |
+| Exported usage history (CSV file the user saves) | DC-3 | `ExportUsageHistoryUseCase`, only after the export warning (OD-035) | V0.4 | Not by NetMeter: written once, only to the document the user picks in Android's file picker; NetMeter keeps no copy and cannot delete it | Up to the user (outside NetMeter's control, as the warning says) | Only where the user saves it (for example a cloud folder) |
 | Database helper files `netmeter.db-journal` and `netmeter.db.lck` (same `databases/` directory) | — (no user data) | SQLite and AndroidX SQLite (Room 3) | V0.4 | Yes: `-journal` is SQLite's rollback journal (empty while the database runs in write-ahead-log mode); `.lck` is an empty lock file AndroidX SQLite uses to coordinate access to the database. Both 0 bytes on the phone (2026-10-07). | Not removed: they hold no user data (delete all leaves `netmeter.db` and its helper files in place, without deleted data) | No |
 | App names and icons for per-app rows | DC-3 | PackageManager, launcher apps only (ADR-0013) | V0.3 | No (shown only; never logged) | — | No |
 | App-use history (which apps were opened, when) | DC-3 | UsageStatsManager | **Not read** (banned by PRIV-CTRL-012) | No | — | No |
@@ -77,7 +78,7 @@ Any feature that would send data off the device, including to a server operated 
 4. In-app disclosure, and consent where required by law or Google Play policy. Consent is required for DC-3 and DC-4 data.
 5. An ADR recording the decision, the endpoint, the retention on the receiving side, and the update to the Data Safety declaration.
 
-User-initiated sharing (for example CSV export through the share sheet, FR-TRAFFIC-008) does not pass through this gate, because the user chooses the destination. It still requires an explicit confirmation that the data is leaving NetMeter.
+User-initiated sharing (for example the CSV export through Android's file picker, FR-TRAFFIC-008, OD-035) does not pass through this gate, because the user chooses the destination. It still requires an explicit confirmation that the data is leaving NetMeter (the export warning on UI-SCR-022).
 
 ## Network egress controls from V0.6
 

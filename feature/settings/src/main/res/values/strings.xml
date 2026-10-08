@@ -42,7 +42,7 @@
     <string name="feature_settings_privacy_header">Privacy</string>
     <string name="feature_settings_privacy_local_first">NetMeter is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else.</string>
     <!-- Must stay accurate for the installed version (PRIV-CTRL-008). -->
-    <string name="feature_settings_privacy_this_version">This version: NetMeter reads network details and data usage only while you view them. With Usage Access, it also reads how much data each app used, as recorded by Android. It does not read which apps you open or when. It stores nothing and has no internet access.</string>
+    <string name="feature_settings_privacy_this_version">This version: NetMeter reads network details and data usage only while you view them. With Usage Access, it also reads how much data each app used, as recorded by Android, and keeps a daily total per app on this phone for as long as you choose (90 days by default). It does not read which apps you open or when, and has no internet access.</string>
     <string name="feature_settings_privacy_backup">Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.</string>
 
     <string name="feature_settings_licenses_header">Open-source licenses</string>

@@ -92,7 +92,7 @@
     <!-- Enforced by the CI check verifyNoUsageEventsApi (PRIV-CTRL-012). -->
     <string name="feature_traffic_rationale_wont_read">NetMeter reads only network data usage. It does not read which apps you open or when.</string>
     <string name="feature_traffic_rationale_stored_heading">What is stored</string>
-    <string name="feature_traffic_rationale_stored">Nothing. NetMeter shows the numbers and keeps nothing.</string>
+    <string name="feature_traffic_rationale_stored">A daily total per app, on this phone only, for as long as you choose (90 days by default). You can delete it at any time in Settings.</string>
     <string name="feature_traffic_rationale_goes_heading">Where it goes</string>
     <string name="feature_traffic_rationale_goes">Nowhere. NetMeter has no internet access.</string>
     <string name="feature_traffic_rationale_turn_off_heading">How to turn it off</string>

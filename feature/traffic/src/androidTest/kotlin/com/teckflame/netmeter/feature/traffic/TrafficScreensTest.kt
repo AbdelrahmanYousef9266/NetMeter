@@ -340,7 +340,9 @@ class TrafficScreensTest {
             "How much data each app used on Wi-Fi and mobile data, as recorded by Android.",
             "What NetMeter won't read",
             "NetMeter reads only network data usage. It does not read which apps you open or when.",
-            "What is stored", "Nothing. NetMeter shows the numbers and keeps nothing.",
+            "What is stored",
+            "A daily total per app, on this phone only, for as long as you choose (90 days by default). You can " +
+                "delete it at any time in Settings.",
             "Where it goes", "Nowhere. NetMeter has no internet access.",
             "How to turn it off",
             "Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without " +

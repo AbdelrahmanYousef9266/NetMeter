@@ -34,7 +34,7 @@ Verified on a Samsung Galaxy S22 Ultra (Android 16); CI on API 36; API 29 and 33
 - If the settings file is ever found corrupted, days between the last copy and that moment are not copied (stored days are kept).
 - Exporting a year of history takes a few seconds.
 - Delete all cannot delete Android's own usage records, and keeps the time of the deletion so those days are not copied back.
-- Manual visual checks of the new screens on API 29 and 33: proposed waiver W-V04-001 (V0.95).
+- Manual visual checks of the new screens on API 29 and 33 are deferred to V0.95 (waiver W-V04-001); the automated tests run there.
 
 ## [0.3.0] - 2026-10-07
 

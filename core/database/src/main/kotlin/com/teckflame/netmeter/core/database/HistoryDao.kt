@@ -24,12 +24,11 @@ abstract class HistoryDao {
         insertDevice(device)
     }
 
-    /** Deletes every day before [day] in one transaction (retention, FR-TRAFFIC-007). */
+    /** Deletes every day before [day] in one transaction (retention, FR-TRAFFIC-007); returns the rows deleted. */
     @Transaction
-    open suspend fun deleteBefore(day: Long) {
-        if (day == Long.MIN_VALUE) return
-        deleteAppsIn(Long.MIN_VALUE, day - 1)
-        deleteDeviceIn(Long.MIN_VALUE, day - 1)
+    open suspend fun deleteBefore(day: Long): Int {
+        if (day == Long.MIN_VALUE) return 0
+        return deleteAppsIn(Long.MIN_VALUE, day - 1) + deleteDeviceIn(Long.MIN_VALUE, day - 1)
     }
 
     /**
@@ -63,8 +62,8 @@ abstract class HistoryDao {
 
     /** Deletes the days from [from] to [toInclusive], both included. */
     @Query("DELETE FROM app_daily_usage WHERE day >= :from AND day <= :toInclusive")
-    protected abstract suspend fun deleteAppsIn(from: Long, toInclusive: Long)
+    protected abstract suspend fun deleteAppsIn(from: Long, toInclusive: Long): Int
 
     @Query("DELETE FROM device_daily_usage WHERE day >= :from AND day <= :toInclusive")
-    protected abstract suspend fun deleteDeviceIn(from: Long, toInclusive: Long)
+    protected abstract suspend fun deleteDeviceIn(from: Long, toInclusive: Long): Int
 }

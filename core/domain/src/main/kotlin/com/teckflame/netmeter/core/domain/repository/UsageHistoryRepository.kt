@@ -14,7 +14,11 @@ interface UsageHistoryRepository {
     /** Stores [record], replacing anything already stored for its day, in one transaction (idempotent). */
     suspend fun replaceDay(record: DayRecord)
 
-    /** Deletes every day before [day] (retention, FR-TRAFFIC-007). */
+    /**
+     * Deletes every day before [day] (retention, FR-TRAFFIC-007). The Room implementation also erases the deleted
+     * rows from its files (PRIV-CTRL-005); an erase that cannot finish is retried at the next purge and never undoes
+     * the deletion.
+     */
     suspend fun deleteBefore(day: LocalDate)
 
     /**

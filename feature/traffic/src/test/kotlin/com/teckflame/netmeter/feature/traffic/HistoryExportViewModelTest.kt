@@ -11,6 +11,7 @@ import com.teckflame.netmeter.core.domain.usecase.ExportUsageHistoryUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.time.FakeClock
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -39,6 +40,7 @@ class HistoryExportViewModelTest {
     private val history = FakeUsageHistoryRepository()
     private val written = mutableListOf<Pair<String, String>>()
     private var writeFailure: Exception? = null
+    private var writeGate: CompletableDeferred<Unit>? = null
     private var savedState = SavedStateHandle()
     private val viewModel by lazy {
         HistoryExportViewModel(
@@ -52,6 +54,7 @@ class HistoryExportViewModelTest {
                 }
             },
             writer = { target, text ->
+                writeGate?.await()
                 writeFailure?.let { throw it }
                 written += target to text
             },
@@ -152,6 +155,30 @@ class HistoryExportViewModelTest {
 
         assertEquals(ExportMessage.FAILED, viewModel.uiState.value.message)
         assertTrue(written.isEmpty())
+    }
+
+    /** While the file is written: busy, a second document or a second Export is ignored; then done. */
+    @Test
+    fun anExportCannotBeStartedTwice() = runTest {
+        store()
+        val gate = CompletableDeferred<Unit>()
+        writeGate = gate
+
+        viewModel.onTargetChosen("content://picked/first")
+        advanceUntilIdle()
+        assertTrue("busy while writing", viewModel.uiState.value.inProgress)
+
+        viewModel.onTargetChosen("content://picked/second")
+        viewModel.onExport()
+        advanceUntilIdle()
+        assertFalse("no warning while busy", viewModel.uiState.value.confirming)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf("content://picked/first"), written.map { it.first })
+        assertFalse(viewModel.uiState.value.inProgress)
+        assertEquals(ExportMessage.EXPORTED, viewModel.uiState.value.message)
     }
 
     /** The warning is still shown after process death. */

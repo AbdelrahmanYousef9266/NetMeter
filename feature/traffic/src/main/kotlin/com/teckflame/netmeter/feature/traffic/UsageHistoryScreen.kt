@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -56,6 +59,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 private val MinTouchTarget = 48.dp
+private val ExportProgressSize = 16.dp
 
 /** Export events of UI-SCR-022 (OD-035); the route connects them to [HistoryExportViewModel] and the file picker. */
 internal data class HistoryExportActions(
@@ -95,11 +99,11 @@ internal fun UsageHistoryScreen(
                 title = stringResource(R.string.feature_traffic_history_title),
                 onNavigateUp = onNavigateUp,
                 actions = {
-                    TextButton(
-                        onClick = exportActions.onExport,
-                        enabled = uiState.content != UsageHistoryContent.NoHistoryYet && !export.inProgress,
-                        modifier = Modifier.heightIn(min = MinTouchTarget).widthIn(min = MinTouchTarget),
-                    ) { Text(stringResource(R.string.feature_traffic_history_export)) }
+                    ExportAction(
+                        enabled = uiState.content != UsageHistoryContent.NoHistoryYet,
+                        inProgress = export.inProgress,
+                        onExport = exportActions.onExport,
+                    )
                 },
             )
         },
@@ -126,6 +130,32 @@ internal fun UsageHistoryScreen(
                 content(uiState.period, uiState.content, onPrevious, onNext, onRetry, loadIcon, loadLabel)
             }
         }
+    }
+}
+
+/**
+ * The top bar's "Export" (OD-035). While the file is written (about 2 s for a year of history on the reference
+ * phone), it is disabled and shows a small progress indicator described as "Exporting usage history", so an export
+ * cannot be started twice.
+ */
+@Composable
+private fun ExportAction(enabled: Boolean, inProgress: Boolean, onExport: () -> Unit) {
+    TextButton(
+        onClick = onExport,
+        enabled = enabled && !inProgress,
+        modifier = Modifier.heightIn(min = MinTouchTarget).widthIn(min = MinTouchTarget),
+    ) {
+        if (inProgress) {
+            val description = stringResource(R.string.feature_traffic_history_exporting)
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .size(ExportProgressSize)
+                    .semantics { contentDescription = description },
+                strokeWidth = 2.dp,
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+        Text(stringResource(R.string.feature_traffic_history_export))
     }
 }
 

@@ -81,6 +81,8 @@
     <string name="feature_traffic_history_export_body">The file lists the apps you use and how much data each one used on each day. Once saved, it is outside NetMeter\'s control: anyone or any app that can open the file can read it, and saving it to a cloud folder uploads it.</string>
     <string name="feature_traffic_history_export_cancel">Cancel</string>
     <string name="feature_traffic_history_export_confirm">Export</string>
+    <!-- Content description of the progress indicator in "Export" while the file is written. -->
+    <string name="feature_traffic_history_exporting">Exporting usage history</string>
     <string name="feature_traffic_history_exported">Usage history exported.</string>
     <string name="feature_traffic_history_export_failed">Couldn\'t export usage history.</string>
 

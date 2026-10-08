@@ -160,6 +160,28 @@ class TrafficTouchTargetTest {
         }
     }
 
+    /** Export while the file is written (with its progress indicator) keeps its 48 dp size. */
+    @Test
+    fun exportInProgress() {
+        setContent {
+            UsageHistoryScreen(
+                uiState = UsageHistoryUiState(content = UsageHistoryContent.Loading),
+                onNavigateUp = {},
+                onPeriodSelected = {},
+                onPrevious = {},
+                onNext = {},
+                onRetry = {},
+                onSetUpUsageAccess = {},
+                loadIcon = { _, _ -> null },
+                loadLabel = { null },
+                export = HistoryExportUiState(inProgress = true),
+            )
+        }
+
+        val labels = assertPlacedClickableSizes()
+        assertTrue("Export in $labels", labels.any { it.contains("Export") })
+    }
+
     /** OD-035: the export warning's buttons, both at least 48 dp. */
     @Test
     fun exportWarningButtons() {

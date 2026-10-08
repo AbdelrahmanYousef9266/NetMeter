@@ -107,8 +107,9 @@ internal class HistoryExportViewModel @Inject constructor(
             HistoryExportUiState(confirming, current.inProgress, current.message)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, HistoryExportUiState())
 
-    /** "Export" in the top app bar: shows the warning. */
+    /** "Export" in the top app bar: shows the warning; ignored while an export is being written. */
     fun onExport() {
+        if (progress.value.inProgress) return
         savedState[KEY_CONFIRMING] = true
     }
 
@@ -123,7 +124,10 @@ internal class HistoryExportViewModel @Inject constructor(
         return suggestedFileName()
     }
 
-    /** The picker's result: the picked document, or null if the user cancelled (nothing is written). */
+    /**
+     * The picker's result: the picked document, or null if the user cancelled (nothing is written). A second
+     * document while one is being written is ignored, so the history is never written twice at once.
+     */
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // any write failure is shown as "Couldn't export"
     fun onTargetChosen(target: String?) {
         if (target == null || progress.value.inProgress) return

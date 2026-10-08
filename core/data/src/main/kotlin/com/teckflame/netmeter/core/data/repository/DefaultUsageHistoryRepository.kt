@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 /**
@@ -35,8 +36,17 @@ internal class DefaultUsageHistoryRepository @Inject constructor(
         dao.replaceDay(day, record.apps.map(HistoryMappers::toEntity), record.device.map(HistoryMappers::toEntity))
     }
 
+    // True at process start, so the first purge also finishes an erase that an earlier process could not finish.
+    private val erasePending = AtomicBoolean(true)
+
+    /**
+     * Retention purge (PRIV-CTRL-005): deletes the rows (secure_delete overwrites them with zeros), then truncates
+     * the WAL so no earlier version of them stays in `-wal`. A truncation blocked by a reader never undoes the purge;
+     * it is retried at the next purge (the next open, and once at every process start).
+     */
     override suspend fun deleteBefore(day: LocalDate) = withContext(ioDispatcher) {
-        dao.deleteBefore(day.toEpochDay())
+        val deleted = dao.deleteBefore(day.toEpochDay())
+        if (deleted > 0 || erasePending.get()) erasePending.set(!database.truncateWal())
     }
 
     /** Deletes every row, then erases the deleted data from the files (VACUUM, WAL truncated to 0 bytes). */

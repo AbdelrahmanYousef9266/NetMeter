@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -243,6 +244,21 @@ class UsageHistoryScreenTest {
 
         composeRule.onNodeWithText("Usage history exported.").assertIsDisplayed()
         assertEquals(1, shown)
+    }
+
+    /** While the file is written, Export shows progress and cannot be pressed. */
+    @Test
+    fun exportShowsProgressWhileWriting() {
+        var exports = 0
+        history(
+            UsageHistoryUiState(content = report()),
+            export = HistoryExportUiState(inProgress = true),
+            exportActions = HistoryExportActions(onExport = { exports++ }),
+        )
+
+        composeRule.onNodeWithContentDescription("Exporting usage history", useUnmergedTree = true).assertExists()
+        composeRule.onNode(hasText("Export") and hasClickAction()).assertIsNotEnabled().performClick()
+        assertEquals(0, exports)
     }
 
     @Test

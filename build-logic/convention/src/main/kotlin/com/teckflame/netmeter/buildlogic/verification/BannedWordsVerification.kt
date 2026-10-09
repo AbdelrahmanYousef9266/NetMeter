@@ -3,7 +3,8 @@ package com.teckflame.netmeter.buildlogic.verification
 /**
  * CI gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008; Testing Strategy §5; V0.5 Plan §4.3): words and phrases that
  * no user-facing text may contain. The keys are the plan's 16 words and phrases; each maps to the explicit list of
- * its real English forms (plural, -ed, -ing, -ly) that are also banned (decided 2026-10-09). No stemming, prefix, or
+ * its real English forms (plural, -ed, -ing, -ly), derived nouns and verbs, and contractions with both the straight
+ * (') and the curly (’) apostrophe, all also banned (decided 2026-10-09, steps 6b and 6c). No stemming, prefix, or
  * substring matching: only these exact forms, as whole words. Hard-coded, like INTERNET in the manifest check, so it
  * cannot be weakened by editing a configuration file. **No exceptions:** there is no allowlist, suppression comment,
  * or baseline; a text that trips the gate is reworded.
@@ -13,17 +14,39 @@ val BANNED_WORD_FORMS: Map<String, List<String>> = linkedMapOf(
     "malware" to listOf("malware"),
     "spyware" to listOf("spyware"),
     "stalkerware" to listOf("stalkerware"),
-    "infected" to listOf("infect", "infects", "infected", "infecting"),
+    "infected" to listOf("infect", "infects", "infected", "infecting", "infection", "infections"),
     "hacked" to listOf("hack", "hacks", "hacked", "hacking"),
     "hacker" to listOf("hacker", "hackers"),
     "spying" to listOf("spy", "spies", "spied", "spying"),
-    "threat" to listOf("threat", "threats"),
+    "threat" to listOf("threat", "threats", "threaten", "threatens", "threatened", "threatening"),
     "dangerous" to listOf("dangerous", "dangerously"),
     "danger" to listOf("danger", "dangers"),
-    "attack" to listOf("attack", "attacks", "attacked", "attacking"),
+    "attack" to listOf("attack", "attacks", "attacked", "attacking", "attacker", "attackers"),
     "compromised" to listOf("compromise", "compromises", "compromised", "compromising"),
-    "is safe" to listOf("is safe", "are safe"),
-    "is secure" to listOf("is secure", "are secure"),
+    "is safe" to listOf(
+        "is safe",
+        "are safe",
+        "it's safe",
+        "it’s safe",
+        "that's safe",
+        "that’s safe",
+        "they're safe",
+        "they’re safe",
+        "you're safe",
+        "you’re safe",
+    ),
+    "is secure" to listOf(
+        "is secure",
+        "are secure",
+        "it's secure",
+        "it’s secure",
+        "that's secure",
+        "that’s secure",
+        "they're secure",
+        "they’re secure",
+        "you're secure",
+        "you’re secure",
+    ),
     "protected" to listOf("protect", "protects", "protected", "protecting"),
 )
 
@@ -50,11 +73,24 @@ val KOTLIN_TEXT_FILES: List<String> = listOf(
 /**
  * One violation per banned form in a `strings.xml` [content], as `path:line: banned word: <form> (<plan word>)`.
  * Matching is case-insensitive and whole-word: a word boundary is anything that is not a letter or a digit, so
- * `threat` matches "Threat." and `_threat_` in a resource name but not "threatening"; the words of a phrase may be
- * separated by any whitespace, including a line break. String names and values are checked; XML comments
- * (developer notes, never shown) are not.
+ * `threat` matches "Threat." and `_threat_` in a resource name, and `spy` does not match "spyglass"; the words of a
+ * phrase may be separated by any whitespace, including a line break. String names and values are checked; XML
+ * comments (developer notes, never shown) are not. Escaped apostrophes are read as apostrophes ([xmlApostrophes]).
  */
-fun findBannedWords(path: String, content: String): List<String> = findBannedForms(path, withoutXmlComments(content))
+fun findBannedWords(path: String, content: String): List<String> =
+    findBannedForms(path, xmlApostrophes(withoutXmlComments(content)))
+
+/**
+ * [xml] with Android's escaped apostrophe (`\'`) and the XML apostrophe references read as apostrophes, so a
+ * contraction such as `it\'s safe` in `strings.xml` matches "it's safe". Line breaks are unchanged.
+ */
+internal fun xmlApostrophes(xml: String): String = xml
+    .replace("\\'", "'")
+    .replace("&apos;", "'")
+    .replace("&#39;", "'")
+    .replace("&#x27;", "'")
+    .replace("&#8217;", "’")
+    .replace("&#x2019;", "’")
 
 /**
  * The same check on the **string literals** of a Kotlin [source] (one of [KOTLIN_TEXT_FILES]): comments,
@@ -116,7 +152,7 @@ private class LiteralMasker(private val code: String) {
         mask(quote.length)
         while (i < code.length && !code.startsWith(quote, i)) {
             when {
-                quote == "\"" && code[i] == '\\' -> mask(2)
+                quote == "\"" && code[i] == '\\' -> escape()
                 code.startsWith("\${", i) -> template()
                 code[i] == '$' && code.getOrNull(i + 1)?.isJavaIdentifierStart() == true -> {
                     mask(1)
@@ -126,6 +162,17 @@ private class LiteralMasker(private val code: String) {
             }
         }
         mask(quote.length)
+    }
+
+    /** An escape sequence: an apostrophe (`\'`, `\u0027`, `\u2019`) is kept as one, anything else is masked. */
+    private fun escape() {
+        val apostrophe = APOSTROPHE_ESCAPES.entries.firstOrNull { code.startsWith(it.key, i) }
+        if (apostrophe == null) {
+            mask(2)
+        } else {
+            out.append(apostrophe.value)
+            i += apostrophe.key.length
+        }
     }
 
     /** `${ … }` inside a string: code, masked up to the matching brace. */
@@ -161,5 +208,6 @@ private class LiteralMasker(private val code: String) {
 
     private companion object {
         const val RAW_QUOTES = "\"\"\""
+        val APOSTROPHE_ESCAPES = mapOf("\\'" to "'", "\\u0027" to "'", "\\u2019" to "’")
     }
 }

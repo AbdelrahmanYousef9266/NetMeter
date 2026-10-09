@@ -9,7 +9,8 @@ import org.junit.Test
  * `banned-words/` are test resources only. `strings.xml`: `clean/` passes; `banned/` (a phrase in a value) and
  * `banned-name/` (a word in a string name) fail. Kotlin: a banned form in a regular or raw string literal fails; the
  * same words only in comments, identifiers, and template expressions pass; a missing named file fails. Every form of
- * every word is checked in three casings (decided 2026-10-09).
+ * every word is checked in three casings (decided 2026-10-09, steps 6b and 6c), and contractions with the straight
+ * and the curly apostrophe, also as Android and XML escape them.
  */
 class BannedWordsVerificationTest {
     private fun fixture(path: String): String =
@@ -73,12 +74,49 @@ class BannedWordsVerificationTest {
             "antivirus",
             "spyglass",
             "hackathon",
-            "threatening",
-            "attackers",
-            "infection",
         ).forEach { text ->
             assertTrue(text, findBannedWords("strings.xml", strings(text)).isEmpty())
         }
+    }
+
+    @Test
+    fun derivedNounsAndVerbsFail() {
+        listOf(
+            "infection" to "infected",
+            "infections" to "infected",
+            "attacker" to "attack",
+            "attackers" to "attack",
+            "threaten" to "threat",
+            "threatening" to "threat",
+        ).forEach { (form, word) ->
+            val expected = listOf("strings.xml:2: banned word: $form ($word)")
+            assertEquals(form, expected, findBannedWords("strings.xml", strings("An $form here.")))
+        }
+    }
+
+    /** Both apostrophes; in `strings.xml` also Android's `\'` escape and the XML references. */
+    @Test
+    fun contractionsWithEitherApostropheFail() {
+        val written = listOf(
+            "It's safe.",
+            "It’s safe.",
+            "It\\'s   safe.",
+            "It&apos;s safe.",
+            "It&#8217;s safe.",
+            "They\\'re\n        secure.",
+        )
+        written.forEach { text ->
+            assertEquals(text, 1, findBannedWords("strings.xml", strings(text)).size)
+        }
+        val kotlin = "val a = \"It\\'s safe\"\nval b = \"you\\u2019re secure\"\nval c = \"That’s safe\"\n"
+        assertEquals(
+            listOf(
+                "K.kt:1: banned word: it's safe (is safe)",
+                "K.kt:2: banned word: you’re secure (is secure)",
+                "K.kt:3: banned word: that’s safe (is safe)",
+            ),
+            findBannedWordsInKotlin("K.kt", kotlin),
+        )
     }
 
     @Test

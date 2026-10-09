@@ -1,6 +1,6 @@
 # Functional Requirements
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
 
 Conventions (ID format, priority, verification codes) are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Priority: M/S/C/W. Verification: T/I/A/D.
 
@@ -57,9 +57,9 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| FR-APPSEC-001 | The app shall build an on-device inventory of installed apps with their requested and granted permissions, installer source, debuggable flag, and target SDK, for the apps Android makes visible to it (launcher apps and apps offering an accessibility service, notification listener, device admin, or VPN service; OD-041, ADR-0015). The screens shall state which apps are not checked. *(Refined 2026-10-08.)* | Basis for app security and privacy findings. | V0.5 | M | T |
+| FR-APPSEC-001 | The app shall build an on-device inventory of installed apps with their requested and granted permissions, installer source, debuggable flag, and target SDK, for the apps Android makes visible to it (launcher apps and apps offering an accessibility service, notification listener, device admin, or VPN service; OD-041, ADR-0015). The screens shall state which apps are not checked. The installer source is shown as a category: app store, pre-installed or phone maker/carrier, restored from another phone (original source unknown), web app, installed from a file or by another app, or unknown (OD-053). *(Refined 2026-10-08 and 2026-10-09.)* | Basis for app security and privacy findings. | V0.5 | M | T |
 | FR-APPSEC-002 | The app shall identify apps holding special access: accessibility service, device admin, notification access, VPN service, Usage Access, and overlay, to the extent Android exposes it. | These capabilities are commonly abused by stalkerware and banking malware. | V0.5 | M | T |
-| FR-APPSEC-003 | The app shall evaluate the inventory with versioned detection rules (for example: sideloaded app with accessibility access, debuggable app, very old target SDK) and report results as findings. | Actionable output, not raw lists. | V0.5 | M | T |
+| FR-APPSEC-003 | The app shall evaluate the inventory with versioned detection rules (for example: sideloaded app with accessibility access, debuggable app, very old target SDK) and report results as findings. Only the SIDELOADED install-source category counts as "not from an app store"; restored and unknown sources never do (OD-053). *(Refined 2026-10-09.)* | Actionable output, not raw lists. | V0.5 | M | T |
 | FR-APPSEC-004 | Inventory and findings shall be computed on the device only, at each scan. Only the user's "reviewed" / "dismissed" marks are stored, on the device, each tied to the app's signing certificate and the evidence it covered (OD-046). *(Refined 2026-10-08.)* | Installed-app inventory is DC-3 data. | V0.5 | M | I |
 | FR-APPSEC-005 | Each app finding shall link to the app's system settings page so the user can review or revoke access. | The user, not NetMeter, takes action. | V0.5 | S | T |
 

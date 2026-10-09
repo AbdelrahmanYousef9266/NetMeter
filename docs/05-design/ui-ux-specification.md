@@ -330,6 +330,7 @@ Shown on UI-SCR-030 and UI-SCR-040 as a card "What NetMeter checks", always visi
 1. "Apps in Secure Folder or a work profile aren't checked."
 2. "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are always checked."
 3. "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see." (approved 2026-10-08)
+4. "Android's own core components aren't listed." (approved 2026-10-09: capability lists leave out core system packages with UID below 10 000)
 
 ### UI-SCR-001 Dashboard (V0.5 change)
 
@@ -355,7 +356,7 @@ Top app bar "App security" with Up and a "Check again" icon button (refresh icon
 | No findings at all | "No findings from the checks NetMeter can perform." and the visible-limits card. |
 | Error | "Couldn't check your apps." and a "Try again" button. |
 
-**App detail** (same screen module, own route): app icon and name; package name; "Version {name}"; install source: "Installed from {store}", "Not installed from an app store (installed from a file)" / "(installed by {installer})" / "(installed by a computer over USB)", or "Pre-installed"; "Installed on {date}", "Updated on {date}"; "Signing certificate SHA-256: {first 16 hex}…" (full value on tap, selectable); its findings (rows as above, tap opens UI-SCR-031); "Access this app has": each special access and granted permission group (accessibility and notification access as "turned on", never "running": NetMeter reads the setting, not whether the app is running; probe P12), or "Not available on this device" for a row Android does not let NetMeter read; button "Open app info" (FR-APPSEC-005).
+**App detail** (same screen module, own route): app icon and name; package name; "Version {name}"; install source by category (OD-053): "Installed from {store}" (APP_STORE), "Pre-installed or installed by the phone maker or carrier" (PREINSTALLED_OR_OEM), "Restored from another phone — original source unknown" (RESTORED), "Web app installed by {browser}" (WEB_APP), "Installed from a file or by another app" with "({installer})" or "(from a computer over USB)" when known (SIDELOADED), "Install source unknown" (UNKNOWN); "Installed on {date}", "Updated on {date}"; "Signing certificate SHA-256: {first 16 hex}…" (full value on tap, selectable); its findings (rows as above, tap opens UI-SCR-031); "Access this app has": each special access and granted permission group (accessibility and notification access as "turned on", never "running": NetMeter reads the setting, not whether the app is running; probe P12), or "Not available on this device" for a row Android does not let NetMeter read; button "Open app info" (FR-APPSEC-005).
 
 ### UI-SCR-031 Finding detail
 

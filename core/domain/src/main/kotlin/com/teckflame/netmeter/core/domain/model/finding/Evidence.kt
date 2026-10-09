@@ -1,0 +1,120 @@
+package com.teckflame.netmeter.core.domain.model.finding
+
+import java.time.Instant
+
+/*
+ * Shared Finding model (FR-DETECT-001..003, -008; Component Architecture § Finding model; OD-043). Classification
+ * (severity) and evidence level (strength of evidence) are separate; the evidence level caps the classification.
+ */
+
+/** How serious a finding is. Declared in increasing order: [compareTo] follows severity. */
+enum class Classification { NORMAL, INFORMATIONAL, SUSPICIOUS, HIGH_RISK, CONFIRMED_THREAT }
+
+/**
+ * How strong the evidence is, 1 to 4, and the highest [Classification] it allows ([ceiling]). Level 4 is
+ * intentionally unreachable while [AdmissibleSources] is empty (FR-DETECT-008, OD-008).
+ */
+@Suppress("MagicNumber") // The ranks are the documented evidence levels 1-4 themselves.
+enum class EvidenceLevel(val rank: Int, val ceiling: Classification) {
+    /** The app is able to do something, for example it holds a permission or special access. */
+    CAPABILITY(1, Classification.SUSPICIOUS),
+
+    /** Something was observed happening, possibly unattributed. */
+    OBSERVED_BEHAVIOR(2, Classification.SUSPICIOUS),
+
+    /** Several indicators coincide in a way a rule documents as suspicious. */
+    SUSPICIOUS_CORRELATION(3, Classification.HIGH_RISK),
+
+    /** An admissible source shows malicious behaviour. */
+    MALICIOUS_EVIDENCE(4, Classification.CONFIRMED_THREAT),
+}
+
+/** What a finding is about. [key] is stable and goes into the finding's id. */
+sealed interface Subject {
+    val key: String
+
+    data class App(val packageName: String) : Subject {
+        override val key: String get() = "app:$packageName"
+    }
+
+    data class Network(val identifier: String) : Subject {
+        override val key: String get() = "network:$identifier"
+    }
+
+    data object Device : Subject {
+        override val key: String get() = "device"
+    }
+}
+
+/** The kind of one evidence item. V0.5 needs capability kinds only; later versions add behaviour kinds. */
+enum class EvidenceKind {
+    PERMISSION_GRANTED,
+    SPECIAL_ACCESS_ENABLED,
+    INSTALL_SOURCE,
+    TARGET_SDK,
+    DEBUGGABLE,
+    MONITORING_TOOL_DECLARED,
+}
+
+/** The Android data source an evidence item came from. None of them is admissible for level 4. */
+enum class EvidenceSource {
+    PACKAGE_MANAGER,
+    APP_OPS,
+    ACCESSIBILITY_SETTING,
+    NOTIFICATION_LISTENER_SETTING,
+    DEVICE_POLICY,
+    POWER_MANAGER,
+}
+
+/**
+ * Sources whose evidence may count at level 4. **Empty by design** (FR-DETECT-008): until a real, admissible source
+ * is approved (OD-004 for the source, OD-008 for what qualifies), no level-4 item and no Confirmed Threat can exist.
+ */
+object AdmissibleSources {
+    val levelFour: Set<EvidenceSource> = emptySet()
+}
+
+/** When an evidence item was observed: one moment ([at]) or a range. */
+data class ObservationWindow(val start: Instant, val end: Instant) {
+    init {
+        require(!end.isBefore(start)) { "Observation window ends before it starts" }
+    }
+
+    companion object {
+        fun at(instant: Instant) = ObservationWindow(instant, instant)
+    }
+}
+
+/** One piece of evidence. [detail] holds structured values (no free text), for example the special access's name. */
+data class EvidenceItem(
+    val kind: EvidenceKind,
+    val level: EvidenceLevel,
+    val source: EvidenceSource,
+    val window: ObservationWindow,
+    val detail: Map<String, String> = emptyMap(),
+)
+
+/**
+ * A text the feature modules turn into words: a string key and its arguments. The domain holds no user-facing text
+ * (Component Architecture §1); explanations are generated from the rule and the evidence (FR-DETECT-007).
+ */
+data class TextKey(val key: String, val args: Map<String, String> = emptyMap())
+
+/** Where the user can act: always one of Android's own settings pages (FR-APPSEC-005; NetMeter changes nothing). */
+enum class UserAction {
+    APP_INFO,
+    ACCESSIBILITY_SETTINGS,
+    NOTIFICATION_ACCESS_SETTINGS,
+    INSTALL_UNKNOWN_APPS_SETTINGS,
+}
+
+/** Why a finding exists, in keys. [whatThisDoesNotProve] is required below Confirmed Threat (invariant 5). */
+data class Explanation(
+    val summary: TextKey,
+    val whyClassified: TextKey,
+    val whatThisDoesNotProve: TextKey?,
+    val recommendedActions: List<UserAction>,
+)
+
+/** The user's handling of a finding (OD-046). */
+enum class FindingStatus { ACTIVE, REVIEWED, DISMISSED, RESOLVED }

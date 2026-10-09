@@ -6,3 +6,9 @@
 
 # V0.3: name and icon of apps with a launcher icon in per-app data usage (FR-TRAFFIC-009).
 android.intent.action.MAIN | android.intent.category.LAUNCHER
+
+# V0.5 (ADR-0015, OD-041 option b): the app scanner sees apps offering one of these components (FR-APPSEC-001, -002).
+android.accessibilityservice.AccessibilityService | -
+android.service.notification.NotificationListenerService | -
+android.app.action.DEVICE_ADMIN_ENABLED | -
+android.net.VpnService | -

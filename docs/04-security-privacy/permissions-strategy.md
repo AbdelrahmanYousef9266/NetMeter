@@ -1,6 +1,6 @@
 # Permissions Strategy
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
 
 ## Policy
 
@@ -23,7 +23,7 @@ Platform behaviour is described in [Android Platform Constraints](../03-architec
 | `NEARBY_WIFI_DEVICES` (API 33+) | Runtime | — | — | — | — | **Not needed.** Verified 2026-10-05: it covers hotspot, Wi-Fi Aware, P2P, and RTT APIs only and does not unlock SSID/BSSID. Stays forbidden. |
 | `PACKAGE_USAGE_STATS` (Usage Access) | Special access (user grants it in Settings) | V0.3 | FR-TRAFFIC-003..005 | No declaration form found (re-check at Play testing, RISK-002) | Live device-wide data only; per-app section shows "Set up" | **Approved** ([ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md)). `tools:ignore="ProtectedPermissions"` with a documented reason. Used for `NetworkStatsManager` only: `UsageStatsManager` and usage events are banned by a CI check (PRIV-CTRL-012). Restricted setting for sideloaded installs on Android 15+ (RISK-026). |
 | `<queries>`: launcher apps (`MAIN` + `LAUNCHER` intent) | Package visibility declaration (no permission) | V0.3 | FR-TRAFFIC-009 | No | Unnamed rows get honest labels | **Approved** ([ADR-0013](../08-decisions/0013-v0.3-usage-access-and-launcher-visibility.md), OD-023 option A). Any other `<queries>` entry fails CI (SEC-CTRL-016). |
-| `<queries>`: apps offering an accessibility service, notification listener, device-admin receiver, or VPN service (four intent actions) | Package visibility declaration (no permission) | V0.5 | FR-APPSEC-001, -002, FR-PRIVACY-001 | No | — | **Approved** ([ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md), OD-041 option b); added in build step 8. The screens state which apps are not checked. |
+| `<queries>`: apps offering an accessibility service, notification listener, device-admin receiver, or VPN service (four intent actions) | Package visibility declaration (no permission) | V0.5 | FR-APPSEC-001, -002, FR-PRIVACY-001 | No | — | **Approved** ([ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md), OD-041 option b); in the manifest since build step 8 (2026-10-09). The screens state which apps are not checked. |
 | `QUERY_ALL_PACKAGES` | Normal, Play-restricted | — | FR-APPSEC-001 | **Declaration required** | Targeted `<queries>` (above) | **Not requested in V0.5** (OD-041): the targeted intents are the narrower method Play prefers. Stays on the forbidden list. Declaration draft kept (V0.5 Plan §10.3); revisit if probe P11 finds user-installed apps outside the targeted set, or at V0.95 with a Play account (OD-006). |
 | `INTERNET` | Normal | V0.6 | FR-NETSEC-003 | No | LAN discovery unavailable | Planned. Needs ADR and egress controls. |
 | Local network access (API 36 opt-in, enforced at target 37) | Runtime | V0.6 | FR-NETSEC-003 | No | LAN discovery unavailable | To verify |

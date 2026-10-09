@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import com.teckflame.netmeter.core.domain.model.ProductAreaId
 import com.teckflame.netmeter.core.domain.repository.DashboardRepository
+import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
 import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -34,6 +35,10 @@ class HiltGraphTest {
     @Inject
     lateinit var dashboardRepository: DashboardRepository
 
+    /** V0.5 (ADR-0015, step 8): the app-scanner repository resolves to the data layer. */
+    @Inject
+    lateinit var installedAppsRepository: InstalledAppsRepository
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -42,6 +47,7 @@ class HiltGraphTest {
     @Test
     fun repositoryBindingIsTheDataLayerImplementation() {
         assertTrue(dashboardRepository::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
+        assertTrue(installedAppsRepository::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
     }
 
     @Test

@@ -322,14 +322,14 @@ Failure snackbars (*approved 2026-10-07*): "Couldn't delete all data. Try again.
 
 ## 3d. V0.5 screens
 
-Approved scope: [V0.5 Plan](../07-release/v0.5-plan.md) (2026-10-08, OD-041..052) and [ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md). No new permission. Wording rules (plan §4.3, §5, §17): describe what an app *can* do and how Android lets the user allow it; never say an app *is* doing it; never "virus", "malware", "spyware", "stalkerware", "threat", "infected", "hacked", "dangerous", "attack", "compromised", "protected", or a safety claim (banned-word gate, Testing Strategy gate 14; the one reviewed exception is the sentence "No findings doesn't mean the phone is safe."). Labels: "For your information" (Informational) and "Review recommended" (Suspicious), always as text, in neutral and tertiary tonal colours; no red, no warning icons, no counters in the error colour. High Risk and Confirmed Threat cannot occur in V0.5 and have no text. Copy below is final for build; changes go through this section.
+Approved scope: [V0.5 Plan](../07-release/v0.5-plan.md) (2026-10-08, OD-041..052) and [ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md). No new permission. Wording rules (plan §4.3, §5, §17): describe what an app *can* do and how Android lets the user allow it; never say an app *is* doing it; never "virus", "malware", "spyware", "stalkerware", "threat", "infected", "hacked", "dangerous", "attack", "compromised", "protected", or a safety claim (banned-word gate, Testing Strategy gate 14, which has no allowlisted phrases). Labels: "For your information" (Informational) and "Review recommended" (Suspicious), always as text, in neutral and tertiary tonal colours; no red, no warning icons, no counters in the error colour. High Risk and Confirmed Threat cannot occur in V0.5 and have no text. Copy below is final for build; changes go through this section.
 
 ### Visible limits (approval addition 1, RISK-043)
 
 Shown on UI-SCR-030 and UI-SCR-040 as a card "What NetMeter checks", always visible (above the lists; collapsible after the first view, the choice kept in `SavedStateHandle`):
 1. "Apps in Secure Folder or a work profile aren't checked."
 2. "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are always checked."
-3. "No findings doesn't mean the phone is safe. NetMeter can only check what Android lets it see."
+3. "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see." (approved 2026-10-08)
 
 ### UI-SCR-001 Dashboard (V0.5 change)
 

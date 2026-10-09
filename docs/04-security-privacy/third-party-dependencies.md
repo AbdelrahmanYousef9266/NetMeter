@@ -1,6 +1,6 @@
 # Third-Party Dependency Policy and Register
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
 
 ## Policy
 
@@ -162,7 +162,7 @@ Transitive test-only components (not in the APK): androidx.test:monitor 1.8.0, a
 
 | Tool | Version | Purpose | License | Status |
 |---|---|---|---|---|
-| Gradle (wrapper) | 9.8.0 | Build | Apache-2.0 | Approved |
+| Gradle (wrapper) | 9.8.1 (from 9.8.0, 2026-10-08, V0.5 step 1; `distributionSha256Sum` `dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f` and wrapper JAR SHA-256 `3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98`, both as published on https://gradle.org/release-checksums/) | Build | Apache-2.0 | Approved |
 | Android Gradle Plugin | 9.4.1 | Build. Kotlin support is built in, so `org.jetbrains.kotlin.android` is not applied. | Apache-2.0 | Approved |
 | Kotlin Gradle plugin (JVM modules) + Compose compiler plugin | 2.4.20 | Build | Apache-2.0 | Approved |
 | kotlinx-serialization Gradle plugin | 2.4.20 | Generates serializers for type-safe navigation routes | Apache-2.0 | Approved (2026-10-04) |

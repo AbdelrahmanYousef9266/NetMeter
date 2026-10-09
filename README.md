@@ -28,7 +28,7 @@ NetMeter is an Android app for understanding your device's network activity, dat
 |---|---|---|
 | JDK | 21 (Temurin is used locally and in CI) | Runs Gradle. The code is compiled to Java 17 bytecode. |
 | Android SDK | Platform **android-37.0** (API 37) and Build-Tools **36.0.0** | Install both with the Android Studio SDK Manager. Platform-Tools gives you `adb`. |
-| Gradle | none to install | Use the wrapper (`./gradlew`), which downloads Gradle 9.8.0 and checks its SHA-256. |
+| Gradle | none to install | Use the wrapper (`./gradlew`), which downloads Gradle 9.8.1 and checks its SHA-256. |
 | Git | any recent version | |
 
 Gradle finds the SDK through `local.properties` (`sdk.dir=...`, not committed) or the `ANDROID_HOME` environment variable. The commands below set both variables for the current PowerShell session only, without changing machine settings:

@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-06
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
 
 An ADR records one decision that has actually been made. Undecided questions belong in the [Open Decisions log](../07-release/open-decisions.md), not here. New ADRs copy the [template](adr-template.md), take the next number, and are never deleted. A reversed decision is marked *Superseded* by the new ADR.
 
@@ -18,5 +18,6 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0010](0010-english-only-through-v1.md) | English only through V1.0 | Accepted | 2026-10-04 |
 | [ADR-0011](0011-application-id-and-package-namespace.md) | Application ID and package namespace | Accepted | 2026-10-04 |
 | [ADR-0012](0012-v0.2-network-permissions.md) | V0.2 network permissions (no location) | Accepted | 2026-10-05 |
-| [ADR-0013](0013-v0.3-usage-access-and-launcher-visibility.md) | V0.3 Usage Access and launcher-app visibility (no usage-events access) | Accepted | 2026-10-06 |
+| [ADR-0013](0013-v0.3-usage-access-and-launcher-visibility.md) | V0.3 Usage Access and launcher-app visibility (no usage-events access) | Accepted (`<queries>` extended by ADR-0015) | 2026-10-06 |
 | [ADR-0014](0014-v0.4-persistence.md) | V0.4 persistence: Room 3 history copied at app open, file-based encryption, file-picker export | Accepted | 2026-10-07 |
+| [ADR-0015](0015-v0.5-app-scanning-and-package-visibility.md) | V0.5 app scanning: targeted package visibility, level-1 findings, acknowledgements only | Accepted | 2026-10-08 |

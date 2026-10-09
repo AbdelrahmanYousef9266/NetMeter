@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -151,20 +151,36 @@ Planned in build step 0 (2026-10-07). Test IDs and procedures: [V0.4 Test Plan](
 | NFR-BATTERY-001 (V0.4 part) | — | OD-034 | `HistorySyncOnOpen` from `MainActivity.onStart`/`onStop`: once per foreground, one at a time, application scope on I/O; no WorkManager, alarm, service, or `ProcessLifecycleOwner` | `HistorySyncOnOpenTest` (JVM ✓ 5); TC-V04-019 (M ✓ 2026-10-07: nothing after Home, CPU +0.12 s; StrictMode clean of NetMeter/Room/SQLite/DataStore frames); TC-V04-019 re-checked in the manual pass 2026-10-08 (no job, no alarm) | `v0.4.0` | Verified |
 | PRIV-CTRL-013 | — | Privacy Architecture | `verifyNoDestructiveMigration` (prefix `fallbackToDestructiveMigration`) | TC-V04-008 (CI ✓, fixtures; green on PR #14 and on `main`) | `v0.4.0` | Verified |
 
-## V0.5 – V1.0
+## V0.5
+
+Planned in build step 0 (2026-10-08). Test IDs and procedures: [V0.5 Test Plan](../06-testing/v0.5-test-plan.md); design: [V0.5 Plan](../07-release/v0.5-plan.md), [ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md). Implementation and results are filled in as the build order proceeds. Marks as in the V0.3 section.
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-APPSEC-001 | US-013, UC-05 | CMP-DATA, ADR-0015, OD-041, OD-042 | Planned (steps 5, 8) | TC-V05-007, -008, -020 (P11–P13) | | Planned |
+| FR-APPSEC-002 | US-011 | CMP-DATA, OD-042 | Planned (step 8) | TC-V05-008, -020 (P12) | | Planned |
+| FR-APPSEC-003 | US-013 | `:core:domain` rules R-01..R-09, OD-044 | Planned (step 5) | TC-V05-003, -004, -019 | | Planned |
+| FR-APPSEC-004 | — | OD-046, PRIV-CTRL-014 | Planned (steps 5, 9) | TC-V05-009, -017; inspection | | Planned |
+| FR-APPSEC-005 | US-013 | UI-SCR-030, UI-SCR-031 | Planned (step 10) | TC-V05-014 | | Planned |
+| FR-DETECT-001..003, -008 | US-012 | Finding model (Component Architecture), OD-043 | Planned (step 4) | TC-V05-001, -002, -004, -005 | | Planned |
+| FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040, OD-048 | Planned (step 11) | TC-V05-012, -013 | | Planned |
+| FR-PRIVACY-007, -008 | US-012 | UI-SCR-031, Design Principles, OD-044, OD-045 | Planned (steps 6, 10) | TC-V05-005, -006, -012 | | Planned |
+| NFR-TRUST-001 (V0.5) | — | Language rules, banned-word gate (gate 14) | Planned (step 6) | TC-V05-006 | | Planned |
+| NFR-PERF-007 | — | OD-047 | Planned (step 8) | TC-V05-018 | | Planned |
+| NFR-BATTERY-001 (V0.5 part) | — | OD-047 | Planned (steps 8, 10) | TC-V05-016 | | Planned |
+| NFR-PRIVACY-008 (V0.5) | — | OD-046, PRIV-CTRL-005 | Planned (step 9) | TC-V05-009, -010, -011 | | Planned |
+| NFR-PERM-002 (V0.5) | — | ADR-0015, SEC-CTRL-016 | Planned (step 8) | TC-V05-015 | | Planned |
+
+## V0.6 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-APPSEC-001..005 | US-011, US-013, UC-05 | CMP-FEAT-APPSECURITY, UI-SCR-030 | TBD | TBD (V0.5) | | Draft |
-| FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040 | TBD | TBD (V0.5) | | Draft |
-| FR-PRIVACY-007, -008 | US-012 | Finding model, UI-SCR-031, design principles | TBD | TBD (V0.5) | | Draft |
 | FR-PRIVACY-003, -004 | US-017 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
 | FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (V0.8) | | Draft |
 | FR-PRIVACY-006 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | FR-NETSEC-001..004 | US-014, US-015, UC-06 | CMP-FEAT-NETSECURITY, UI-SCR-050, SEC-CTRL-014 | TBD | TBD (V0.6) | | Draft |
-| FR-DETECT-001..003, -008 | US-012 | Finding model | TBD | TBD (V0.5) | | Draft |
 | FR-DETECT-004..007 | US-016 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-001..003 | US-016, UC-07 | CMP-FEAT-ALERTS, UI-SCR-060 | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |

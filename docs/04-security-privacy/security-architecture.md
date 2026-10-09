@@ -1,6 +1,6 @@
 # Security Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
 
 This document lists NetMeter's security controls and the version that introduces each. The threats they address are in the [Threat Model](threat-model.md). Privacy-specific controls are in the [Privacy Architecture](privacy-architecture.md#privacy-controls).
 
@@ -23,7 +23,7 @@ This document lists NetMeter's security controls and the version that introduces
 | SEC-CTRL-013 | **VPN service protection.** The VpnService is protected by `BIND_VPN_SERVICE`, is not otherwise exported, and parses packets defensively with bounds checks and fuzz tests. | V0.8 | FR-VPN | TM-010 |
 | SEC-CTRL-014 | **LAN scan limits.** User-initiated only, ownership confirmation, rate limiting, private address ranges only. | V0.6 | FR-NETSEC-003 | TM-011 |
 | SEC-CTRL-015 | **StrictMode in debug builds** to detect main-thread I/O and leaked resources. | V0.1 | NFR-PERF-006 | — |
-| SEC-CTRL-016 | **Package-visibility check.** CI fails if the merged manifest contains a `<queries>` entry other than the launcher intent (`android.intent.action.MAIN` + `android.intent.category.LAUNCHER`), such as a `<package>` or `<provider>` query or another intent. `QUERY_ALL_PACKAGES` stays forbidden. | V0.3 | FR-TRAFFIC-009, NFR-PERM-001 | TM-005 |
+| SEC-CTRL-016 | **Package-visibility check.** CI fails if the merged manifest contains a `<queries>` entry that is not on `config/manifest/queries-allowlist.txt`, such as a `<package>` or `<provider>` query or another intent. V0.3: the launcher intent (`android.intent.action.MAIN` + `android.intent.category.LAUNCHER`) only. *From V0.5 (OD-041, ADR-0015, build step 8):* also the four intents of the app scanner (below). `QUERY_ALL_PACKAGES` stays forbidden. | V0.3 | FR-TRAFFIC-009, NFR-PERM-001 | TM-005 |
 | SEC-CTRL-017 | **Component allowlist.** CI fails if any activity, activity-alias, service, receiver, or provider in the merged manifest, **exported or not**, is missing from `config/manifest/component-allowlist.txt` (release and debug) or `component-allowlist-debug.txt` (debug only). The message names the component and, where the merged-manifest blame report has it, the library or manifest it came from. Catches libraries that add hidden components (RISK-040). | V0.4 | NFR-PERM-002 | TM-002, TM-005 |
 | SEC-CTRL-018 | **Room multi-instance invalidation banned.** CI fails if `androidx.room3.MultiInstanceInvalidationService` is in the merged manifest or `enableMultiInstanceInvalidation` appears in NetMeter's sources. NetMeter is single-process; the service is removed with `tools:node="remove"` in `:core:database` (OD-036). | V0.4 | NFR-PERM-002 | TM-002 |
 
@@ -60,6 +60,17 @@ Decided under OD-009. These lists are the single source of truth for the CI chec
 ### Package-visibility allowlist (V0.3, SEC-CTRL-016)
 
 `config/manifest/queries-allowlist.txt` lists the only `<queries>` intents allowed in the merged manifest. V0.3: `android.intent.action.MAIN | android.intent.category.LAUNCHER` (ADR-0013). `<package>` and `<provider>` queries are never allowed.
+
+**V0.5 (OD-041, ADR-0015; added in build step 8 with the data sources):** one action each, no category, no data:
+
+| Intent action | Makes visible | Why |
+|---|---|---|
+| `android.accessibilityservice.AccessibilityService` | Apps offering an accessibility service | FR-APPSEC-002: accessibility is the access monitoring apps rely on most. |
+| `android.service.notification.NotificationListenerService` | Apps offering notification access | FR-APPSEC-002 |
+| `android.app.action.DEVICE_ADMIN_ENABLED` | Apps with a device-admin receiver | FR-APPSEC-002 |
+| `android.net.VpnService` | Apps offering a VPN service | FR-APPSEC-002, FR-PRIVACY-001 |
+
+What stays invisible, and is said on the screens: apps in Secure Folder, work profiles, or other users; apps without a launcher icon and none of these services. Probe P11 measures the gap against `pm list packages -3 --user 0`.
 
 ### Exported-component allowlist
 

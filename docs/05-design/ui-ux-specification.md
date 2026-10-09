@@ -1,6 +1,6 @@
 # Initial UI/UX Specification
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
 
 This specification defines the V0.1 screens in detail and lists later screens at inventory level. Principles and wording rules are in [Design Principles](design-principles.md). All copy below is English and lives in string resources (NFR-L10N-001).
 
@@ -320,6 +320,75 @@ No warning colours; the delete actions use the standard error colour only for th
 
 Failure snackbars (*approved 2026-10-07*): "Couldn't delete all data. Try again." and "Couldn't change the history period. Try again." The period rows are disabled until the stored setting is read and while a change is written.
 
+## 3d. V0.5 screens
+
+Approved scope: [V0.5 Plan](../07-release/v0.5-plan.md) (2026-10-08, OD-041..052) and [ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md). No new permission. Wording rules (plan §4.3, §5, §17): describe what an app *can* do and how Android lets the user allow it; never say an app *is* doing it; never "virus", "malware", "spyware", "stalkerware", "threat", "infected", "hacked", "dangerous", "attack", "compromised", "protected", or a safety claim (banned-word gate, Testing Strategy gate 14; the one reviewed exception is the sentence "No findings doesn't mean the phone is safe."). Labels: "For your information" (Informational) and "Review recommended" (Suspicious), always as text, in neutral and tertiary tonal colours; no red, no warning icons, no counters in the error colour. High Risk and Confirmed Threat cannot occur in V0.5 and have no text. Copy below is final for build; changes go through this section.
+
+### Visible limits (approval addition 1, RISK-043)
+
+Shown on UI-SCR-030 and UI-SCR-040 as a card "What NetMeter checks", always visible (above the lists; collapsible after the first view, the choice kept in `SavedStateHandle`):
+1. "Apps in Secure Folder or a work profile aren't checked."
+2. "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are always checked."
+3. "No findings doesn't mean the phone is safe. NetMeter can only check what Android lets it see."
+
+### UI-SCR-001 Dashboard (V0.5 change)
+
+- **App Security** card becomes available (opens UI-SCR-030); chip "Planned for V0.5" replaced by a summary from the last scan in this process: "{n} apps to review" (Review recommended), "{n} findings for your information", "No findings from NetMeter's checks", or, before any scan, "Check the access your apps have". The dashboard never starts a scan (OD-047).
+- **Privacy Monitor** card becomes available (opens UI-SCR-040): "See which apps can use your camera, microphone, and more".
+- Banner (copy approved in build step 12; proposal): "NetMeter reads your network details, data usage, and the access your apps have, to show them to you. It keeps a daily usage history on this phone only and has no internet access."
+
+### UI-SCR-030 App Security list and app detail
+
+**Requirements:** FR-APPSEC-001..005, FR-DETECT-001. **Component:** CMP-FEAT-APPSECURITY.
+
+Top app bar "App security" with Up and a "Check again" icon button (refresh icon, at least 48 × 48 dp). A scan runs each time the screen becomes visible (OD-047).
+
+1. Card "What NetMeter checks" (visible limits above).
+2. Section "Review recommended ({n})", then "For your information ({n})": one row per app, icon, name, the summary of its highest finding, the label as text. Tap opens the app detail.
+3. Collapsed sections: "No findings ({n} apps)", "Reviewed ({n})", "Dismissed ({n})"; at the end of "Dismissed": text button "Reset reviewed findings" (dialog: "Reset reviewed findings? Findings you marked as reviewed or dismissed will show again." Buttons "Cancel" and "Reset", equal size).
+4. Pre-installed apps are listed within the sections with the supporting text "Pre-installed".
+
+| State | Presentation |
+|---|---|
+| Loading | "Checking your apps…" with a progress indicator. |
+| Content | As above. |
+| No findings at all | "No findings from the checks NetMeter can perform." and the visible-limits card. |
+| Error | "Couldn't check your apps." and a "Try again" button. |
+
+**App detail** (same screen module, own route): app icon and name; package name; "Version {name}"; install source: "Installed from {store}", "Not installed from an app store (installed from a file)" / "(installed by {installer})" / "(installed by a computer over USB)", or "Pre-installed"; "Installed on {date}", "Updated on {date}"; "Signing certificate SHA-256: {first 16 hex}…" (full value on tap, selectable); its findings (rows as above, tap opens UI-SCR-031); "Access this app has": each special access and granted permission group, or "Not available on this device" for a row Android does not let NetMeter read; button "Open app info" (FR-APPSEC-005).
+
+### UI-SCR-031 Finding detail
+
+**Requirements:** FR-DETECT-001, FR-PRIVACY-007, -008. Sections, in order:
+1. Label ("Review recommended" / "For your information") and the summary (plan §4.2).
+2. **Why you're seeing this:** the rule's reason and the evidence level in words: "Based on what this app is allowed to do. NetMeter didn't observe what the app does."
+3. **What NetMeter found:** the evidence items, each with where it came from ("Android accessibility settings", "Android package information") and the scan time.
+4. **What this doesn't show:** "Having this access doesn't show that {App} misuses it. NetMeter can't see what {App} does with it."
+5. **What you can do:** buttons opening the matching Android settings (Accessibility, Notification access, App info, "Install unknown apps" for this app); fallback App info.
+6. **Safety note** (rules R-01 and R-09 only): "If you think someone else installed this app to monitor you, think about your safety before removing it: removing it or turning off its access may alert the person who installed it. You can get advice from a support service first."
+7. Actions "Mark as reviewed" and "Dismiss" (text buttons, equal size). After marking: "You marked this as {reviewed / dismissed} on {date}. It shows again if the app's access or signing certificate changes." with "Undo".
+
+### UI-SCR-040 Privacy Monitor capabilities
+
+**Requirements:** FR-PRIVACY-001, -002. **Component:** CMP-FEAT-PRIVACY.
+
+Top app bar "Privacy Monitor" with Up. A scan runs when the screen becomes visible.
+1. Header text (FR-PRIVACY-002): "These apps are allowed to use these features. Being allowed doesn't mean an app is using them. To see which apps actually used the camera, microphone, or location, open Android's Privacy dashboard in Settings." (the last sentence on Android 12 and later only).
+2. Card "What NetMeter checks" (visible limits).
+3. Group "Special access": Accessibility · Notification access · Device admin · VPN · Usage Access · Display over other apps · Install unknown apps · Unrestricted battery use. Group "Permissions": Camera · Microphone · Location · Contacts · SMS · Call logs · Phone · Calendar · Nearby devices · Physical activity · Body sensors · Photos and videos · Music and audio · Files · Notifications (rows shown only where the API level has the permission). Each row: name, "{n} apps", tap → list of apps (icon, name; "Location in the background" noted for background location; pre-installed apps in a collapsed "Pre-installed apps ({n})" section), each app opening the UI-SCR-030 app detail.
+4. A row Android does not let NetMeter read: "Not available on this device" and one line why.
+5. Each capability list has a button to the matching Android settings page (plan §8.4), falling back to App info. NetMeter changes nothing itself.
+
+| State | Presentation |
+|---|---|
+| Loading | "Checking your apps…" |
+| Content | As above. |
+| Error | "Couldn't check your apps." and "Try again". |
+
+### UI-SCR-003 About & Privacy (V0.5 change)
+
+- New Privacy line (copy approved in build step 12; proposal): "App Security and Privacy Monitor read which apps are installed and what access they have, on this phone only, while you view them. NetMeter stores only which findings you marked as reviewed or dismissed."
+
 ## 4. Shared patterns (introduced later)
 
 | Pattern | Version | Specification |
@@ -328,7 +397,7 @@ Failure snackbars (*approved 2026-10-07*): "Couldn't delete all data. Try again.
 | Unavailable state | V0.2 | Icon, one-sentence reason ("Not available on this device" or "Needs permission"), and an action if one exists. |
 | Finding card | V0.5 | Classification badge (text + icon + colour), evidence level line ("Based on: capability"), one-sentence summary. |
 | Finding detail | V0.5 | Sections: What we found · Evidence (items with source and time) · Why it's classified this way · What this does not prove · What you can do (with a link to app settings). |
-| Classification badge | V0.5 | Normal and Informational: neutral. Suspicious: warning tone. High Risk and Confirmed Threat: error tone. Always labelled with text. |
+| Classification badge | V0.5 | Normal and Informational: neutral. Suspicious: warning tone. High Risk and Confirmed Threat: error tone. Always labelled with text. *V0.5 (OD-043, §3d):* text labels "For your information" and "Review recommended" in neutral and tertiary tonal colours, no warning or error tone; High Risk and Confirmed Threat do not occur. |
 
 ## 5. Screen inventory
 

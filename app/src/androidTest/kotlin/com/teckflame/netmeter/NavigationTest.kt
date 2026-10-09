@@ -47,7 +47,7 @@ class NavigationTest {
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
 
         composeRule.onNodeWithText("About & Privacy").performClick()
-        composeRule.onNodeWithText("Version 0.4.0 (400)").assertIsDisplayed()
+        composeRule.onNodeWithText("Version 0.5.0 (500)").assertIsDisplayed()
 
         pressSystemBack()
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()

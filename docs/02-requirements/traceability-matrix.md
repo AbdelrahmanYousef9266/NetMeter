@@ -157,18 +157,18 @@ Planned in build step 0 (2026-10-08). Test IDs and procedures: [V0.5 Test Plan](
 
 | Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-APPSEC-001 | US-013, UC-05 | CMP-DATA, ADR-0015, OD-041, OD-042, OD-053 | Domain (step 5): `InstalledApp`, `InstallSourceClassifier`, `InstalledAppsRepository` port; data (step 8): `AndroidPackageInventorySource`, `DefaultInstalledAppsRepository`, `AppSecurityMappers`, `AppSecurityDataModule`; `<queries>` launcher + four targeted intents | TC-V05-007 (JVM ✓ 9 + replay ✓), -008 (JVM ✓ 16; instrumented CI pending; phone §5b), -020 (P ✓ P11–P13) | | In progress |
+| FR-APPSEC-001 | US-013, UC-05 | CMP-DATA, ADR-0015, OD-041, OD-042, OD-053 | Domain (step 5): `InstalledApp`, `InstallSourceClassifier`, `InstalledAppsRepository` port; data (step 8): `AndroidPackageInventorySource`, `DefaultInstalledAppsRepository`, `AppSecurityMappers`, `AppSecurityDataModule`; `<queries>` launcher + four targeted intents | TC-V05-007 (JVM ✓ 9 + replay ✓), -008 (JVM ✓ 16; Device ✓ phone 2026-10-09; instrumented CI pending), -020 (P ✓ P11–P13) | | In progress |
 | FR-APPSEC-002 | US-011 | CMP-DATA, OD-042 | `AndroidSpecialAccessSource` (accessibility via `Settings.Secure`, notification listeners, device admins, VPN services, effective app-op modes, battery exemption; refusals → NOT_AVAILABLE) (step 8) | TC-V05-008 (JVM ✓; instrumented pending), -020 (P ✓ P12) | | In progress |
 | FR-APPSEC-003 | US-013 | `:core:domain` rules R-01..R-09, OD-044, OD-053 | `AppSecurityRules`, `Rules.kt` (R-01..R-09), `ScanAppsUseCase` (step 5) | TC-V05-003 (JVM ✓ 16), -004 (JVM ✓), -019 (step 13) | | Implemented |
-| FR-APPSEC-004 | — | OD-046, PRIV-CTRL-014 | Marks logic (step 5): `FindingMark`, `applyMarks`, `evidenceFingerprint`, `UpdateFindingMarksUseCase`, `FindingMarkRepository` port; Room storage later | TC-V05-009 (JVM ✓ logic), -017; inspection | | In progress |
+| FR-APPSEC-004 | — | OD-046, PRIV-CTRL-014 | Marks logic (step 5); storage (step 9): `finding_acknowledgement` (schema 2), `FindingMarkDao`, `DefaultFindingMarkRepository`, Hilt binding | TC-V05-009 (JVM ✓ logic and repository; instrumented pending), -017; inspection | | In progress |
 | FR-APPSEC-005 | US-013 | UI-SCR-030, UI-SCR-031 | Planned (step 10) | TC-V05-014 | | Planned |
 | FR-DETECT-001..003, -008 | US-012 | Finding model (Component Architecture), OD-043 | `:core:domain` `model/finding/`: `Finding.create` / `escalate`, `FindingViolation`, `AdmissibleSources` (empty) (step 4) | TC-V05-001 (JVM ✓ 18), -002 (JVM ✓ 3); -004, -005 with the rules (step 5) | | Implemented |
 | FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040, OD-048 | `GetCapabilityViewUseCase` (step 5); screen in step 11 | TC-V05-012, -013 (JVM ✓ domain part) | | In progress |
 | FR-PRIVACY-007, -008 | US-012 | UI-SCR-031, Design Principles, OD-044, OD-045 | Planned (steps 6, 10) | TC-V05-005, -006, -012 | | Planned |
 | NFR-TRUST-001 (V0.5) | — | Language rules, banned-word gate (gate 14) | Planned (step 6) | TC-V05-006 | | Planned |
-| NFR-PERF-007 | — | OD-047 | `AppScanPerformanceTest` (opt-in) (step 8) | TC-V05-018 (P15 probe 317 ms; real scan on the phone pending) | | In progress |
+| NFR-PERF-007 | — | OD-047 | `AppScanPerformanceTest` (opt-in) (step 8) | TC-V05-018 (Device ✓ phone 2026-10-09: cold 984 ms, warm median 363 ms) | | Verified |
 | NFR-BATTERY-001 (V0.5 part) | — | OD-047 | Planned (steps 8, 10) | TC-V05-016 | | Planned |
-| NFR-PRIVACY-008 (V0.5) | — | OD-046, PRIV-CTRL-005 | Planned (step 9) | TC-V05-009, -010, -011 | | Planned |
+| NFR-PRIVACY-008 (V0.5) | — | OD-046, PRIV-CTRL-005, RISK-049 | `DeleteAllDataUseCase` removes every mark (cutoff → marks → history, then VACUUM and WAL truncation); migration 1 → 2 (step 9) | TC-V05-009, -010, -011, -023 (JVM ✓; instrumented pending; phone §5c) | | In progress |
 | NFR-PERM-002 (V0.5) | — | ADR-0015, SEC-CTRL-016 | `<queries>` in `:core:data` manifest; `queries-allowlist.txt` four lines (step 8) | TC-V05-015 (CI ✓ locally: manifest diff vs 0.4.0 = version + four intents; fixture tests) | | In progress |
 
 ## V0.6 – V1.0

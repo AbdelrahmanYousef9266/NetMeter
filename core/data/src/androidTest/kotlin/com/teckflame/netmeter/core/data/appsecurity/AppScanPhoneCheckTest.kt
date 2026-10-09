@@ -132,14 +132,20 @@ class AppScanPhoneCheckTest {
         val names = apps.map { it.app.packageName }.toSet()
         val truth = output.map { it.substringBefore(" ") }.toSet() intersect names
         val on = apps.filter { it.app.isOn(access) }
-        val explained = on.count { app ->
+        val byPermission = on.filter { app ->
             app.app.packageName !in truth && permission != null && permission in app.app.grantedPermissions
         }
+        val explained = byPermission.size
+        val explainedUser = byPermission.count { !it.app.preinstalled }
         val onNames = on.map { it.app.packageName }.toSet()
         report(
             "CAPABILITY $access scan_on=${on.size} truth_allow=${truth.size} match=${(onNames intersect truth).size} " +
                 "only_scan_default_with_permission=$explained only_scan_other=${(onNames - truth).size - explained} " +
                 "only_truth=${(truth - onNames).size} query_lines=${output.size}",
+        )
+        // Step 9 follow-up 0b: where Android's "default" plus the permission gives access, split by app kind.
+        report(
+            "DEFAULT_WITH_PERMISSION $access user_installed=$explainedUser preinstalled=${explained - explainedUser}",
         )
     }
 

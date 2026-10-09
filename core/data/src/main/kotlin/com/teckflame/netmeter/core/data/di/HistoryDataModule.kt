@@ -7,6 +7,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.teckflame.netmeter.core.data.repository.DefaultHistorySettingsRepository
 import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
 import com.teckflame.netmeter.core.data.repository.createHistorySettingsDataStore
+import com.teckflame.netmeter.core.database.FindingMarkDao
 import com.teckflame.netmeter.core.database.HistoryDao
 import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.dispatcher.IoDispatcher
@@ -49,6 +50,10 @@ internal abstract class HistoryDataModule {
 
         @Provides
         fun provideHistoryDao(database: NetMeterDatabase): HistoryDao = database.historyDao()
+
+        /** Finding marks (V0.5, OD-046): the same database file as the history, so Delete all erases both. */
+        @Provides
+        fun provideFindingMarkDao(database: NetMeterDatabase): FindingMarkDao = database.findingMarkDao()
 
         /** The only settings DataStore: two instances on one file would corrupt it. */
         @Provides

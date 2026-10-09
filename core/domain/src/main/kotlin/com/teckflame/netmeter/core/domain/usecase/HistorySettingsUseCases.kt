@@ -2,6 +2,7 @@ package com.teckflame.netmeter.core.domain.usecase
 
 import com.teckflame.netmeter.core.domain.model.history.HistorySettings
 import com.teckflame.netmeter.core.domain.model.history.RetentionPeriod
+import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
 import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
 import com.teckflame.netmeter.core.domain.time.Clock
@@ -36,22 +37,27 @@ class SetRetentionUseCase @Inject constructor(
  * cannot delete.
  *
  * Order, for crash safety (history and settings are separate stores): **first** the settings are replaced, in one
- * write, by defaults plus a history-start cutoff of now; **then** all stored history is deleted.
+ * write, by defaults plus a history-start cutoff of now; **then** every finding mark is deleted (V0.5, OD-046,
+ * RISK-049); **last** all stored history is deleted, which also erases the deleted rows of both from the database
+ * files (`VACUUM`, WAL truncated to 0 bytes; marks and history share the file).
  * - Interrupted before the settings write: nothing has changed; delete all can be retried.
  * - Interrupted after it: the cutoff exists, so the next open deletes every remaining day on or before it
- *   ([PurgeExpiredHistoryUseCase]) and never copies those days back ([SyncUsageHistoryUseCase]).
+ *   ([PurgeExpiredHistoryUseCase]) and never copies those days back ([SyncUsageHistoryUseCase]). Marks that were not
+ *   deleted yet stay until delete all is run again; no mark is ever written by delete all.
  *
  * A copy running at the same time finishes first ([HistoryWriteLock]), so it cannot store old days afterwards.
  */
 class DeleteAllDataUseCase @Inject constructor(
     private val history: UsageHistoryRepository,
     private val settings: HistorySettingsRepository,
+    private val marks: FindingMarkRepository,
     private val clock: Clock,
     private val writeLock: HistoryWriteLock = HistoryWriteLock(),
 ) {
     suspend operator fun invoke() = writeLock.withLock {
         val now = clock.now()
         settings.update { HistorySettings(historyStart = now) }
+        marks.removeAll()
         history.deleteAll()
     }
 }

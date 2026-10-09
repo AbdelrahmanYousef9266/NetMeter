@@ -1,25 +1,27 @@
 package com.teckflame.netmeter.core.data.di
 
+import com.teckflame.netmeter.core.data.repository.DefaultFindingMarkRepository
 import com.teckflame.netmeter.core.data.repository.DefaultInstalledAppsRepository
 import com.teckflame.netmeter.core.data.source.appsecurity.AndroidPackageInventorySource
 import com.teckflame.netmeter.core.data.source.appsecurity.AndroidSpecialAccessSource
 import com.teckflame.netmeter.core.data.source.appsecurity.PackageInventorySource
 import com.teckflame.netmeter.core.data.source.appsecurity.SpecialAccessSource
+import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Binds the V0.5 app-scanner data layer (ADR-0015). The finding-mark repository is bound with its Room storage in
- * V0.5 build step 9 (RISK-049), not here.
- */
+/** Binds the V0.5 app-scanner data layer (ADR-0015): installed apps (step 8) and finding marks in Room (step 9). */
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class AppSecurityDataModule {
     @Binds
     abstract fun bindInstalledAppsRepository(repository: DefaultInstalledAppsRepository): InstalledAppsRepository
+
+    @Binds
+    abstract fun bindFindingMarkRepository(repository: DefaultFindingMarkRepository): FindingMarkRepository
 
     @Binds
     abstract fun bindPackageInventorySource(source: AndroidPackageInventorySource): PackageInventorySource

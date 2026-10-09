@@ -16,6 +16,7 @@ import com.teckflame.netmeter.core.domain.model.traffic.UsageState
 import com.teckflame.netmeter.core.domain.result.DomainError
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.testing.repository.FakeAppUsageRepository
+import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.time.FakeClock
@@ -270,7 +271,7 @@ class SyncUsageHistoryUseCaseTest {
     @Test
     fun deleteAllThenCopyNeverBringsBackDeletedDays() = runTest {
         sync()
-        DeleteAllDataUseCase(history, settings, clock)()
+        DeleteAllDataUseCase(history, settings, FakeFindingMarkRepository(), clock)()
 
         assertEquals(emptyList<LocalDate>(), history.storedDays)
         assertEquals(HistorySettings(historyStart = clock.now), settings.value)
@@ -293,7 +294,7 @@ class SyncUsageHistoryUseCaseTest {
     fun deleteAllInterruptedAfterTheCutoffWriteIsFinishedByTheNextOpen() = runTest {
         sync()
         history.failNextDeleteAll = IllegalStateException("process killed")
-        val deleteAll = DeleteAllDataUseCase(history, settings, clock)
+        val deleteAll = DeleteAllDataUseCase(history, settings, FakeFindingMarkRepository(), clock)
 
         val crash = runCatching { deleteAll() }
 
@@ -318,7 +319,7 @@ class SyncUsageHistoryUseCaseTest {
         val before = settings.value
         val stored = history.storedDays
         settings.failNextUpdate = IllegalStateException("process killed")
-        val deleteAll = DeleteAllDataUseCase(history, settings, clock)
+        val deleteAll = DeleteAllDataUseCase(history, settings, FakeFindingMarkRepository(), clock)
 
         val crash = runCatching { deleteAll() }
 
@@ -335,7 +336,7 @@ class SyncUsageHistoryUseCaseTest {
     @Test
     fun cutoffSurvivesALongerRetention() = runTest {
         sync()
-        DeleteAllDataUseCase(history, settings, clock)()
+        DeleteAllDataUseCase(history, settings, FakeFindingMarkRepository(), clock)()
         SetRetentionUseCase(settings, purge)(RetentionPeriod.DAYS_365)
         clock.now = clock.now.plus(Duration.ofDays(3))
 

@@ -4,6 +4,7 @@ import com.teckflame.netmeter.core.domain.model.history.HistorySettings
 import com.teckflame.netmeter.core.domain.model.history.RetentionPeriod
 import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
 import com.teckflame.netmeter.core.testing.repository.FakeAppUsageRepository
+import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.time.FakeClock
@@ -48,7 +49,7 @@ class HistoryWriteLockTest {
     fun deleteAllWaitsForARunningCopy() = runTest {
         val gate = runningCopy()
 
-        launch { DeleteAllDataUseCase(history, settings, clock, lock)() }
+        launch { DeleteAllDataUseCase(history, settings, FakeFindingMarkRepository(), clock, lock)() }
         advanceUntilIdle()
         assertNull("delete all must not start while the copy runs", settings.value.historyStart)
 
@@ -71,7 +72,7 @@ class HistoryWriteLockTest {
             }
         }
 
-        DeleteAllDataUseCase(observing, settings, clock, lock)()
+        DeleteAllDataUseCase(observing, settings, FakeFindingMarkRepository(), clock, lock)()
 
         assertEquals("cutoff already written, lock held", clock.now to true, seenAtDelete)
         assertFalse("released afterwards", lock.isLocked)

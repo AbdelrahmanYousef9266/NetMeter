@@ -22,12 +22,15 @@ import kotlin.coroutines.CoroutineContext
  * multi-instance invalidation (SEC-CTRL-018).
  */
 @Database(
-    entities = [AppDailyUsageEntity::class, DeviceDailyUsageEntity::class],
+    entities = [AppDailyUsageEntity::class, DeviceDailyUsageEntity::class, FindingMarkEntity::class],
     version = NetMeterDatabase.VERSION,
     exportSchema = true,
 )
 abstract class NetMeterDatabase : RoomDatabase() {
     abstract fun historyDao(): HistoryDao
+
+    /** Finding marks (schema version 2, OD-046). */
+    abstract fun findingMarkDao(): FindingMarkDao
 
     /**
      * After delete all (FR-APP-005, PRIV-CTRL-005, OD-037): leaves no deleted data in the files. `VACUUM` rebuilds
@@ -63,8 +66,11 @@ abstract class NetMeterDatabase : RoomDatabase() {
         /** The database file name, in `Context.getDatabasePath`. */
         const val NAME = "netmeter.db"
 
-        /** The current schema version; `schemas/.../<VERSION>.json` must exist and be committed. */
-        const val VERSION = 1
+        /**
+         * The current schema version; `schemas/.../<VERSION>.json` must exist and be committed. Version 2 (V0.5)
+         * adds the finding-marks table ([MIGRATION_1_2]).
+         */
+        const val VERSION = 2
 
         private const val CHECKPOINT_ATTEMPTS = 5
         private const val CHECKPOINT_RETRY_MILLIS = 50L
@@ -81,8 +87,24 @@ abstract class NetMeterDatabase : RoomDatabase() {
             }
         }
 
-        /** Every migration, oldest first. Version 1 has none. */
-        val MIGRATIONS: List<Migration> = emptyList()
+        /**
+         * 1 → 2 (V0.5, OD-046): adds the empty `finding_acknowledgement` table; the history tables are not touched.
+         * Hand-written, so the change is reviewed in code; the SQL is the one Room exports in `schemas/.../2.json`
+         * (`DatabaseMigrationTest` validates the result against it).
+         */
+        val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `finding_acknowledgement` (`finding_id` TEXT NOT NULL, " +
+                        "`status` INTEGER NOT NULL, `signer_digest` TEXT NOT NULL, " +
+                        "`evidence_fingerprint` TEXT NOT NULL, `marked_on` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`finding_id`))",
+                )
+            }
+        }
+
+        /** Every migration, oldest first. */
+        val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2)
 
         /**
          * Builds the database. [queryContext] is where Room runs every query and transaction (the I/O dispatcher),

@@ -1,0 +1,152 @@
+package com.teckflame.netmeter.core.data.appsecurity
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.teckflame.netmeter.core.data.repository.DefaultFindingMarkRepository
+import com.teckflame.netmeter.core.data.time.AndroidClock
+import com.teckflame.netmeter.core.database.NetMeterDatabase
+import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
+import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
+import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
+import com.teckflame.netmeter.core.domain.model.appsecurity.InstallerInfo
+import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
+import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
+import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
+import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
+import com.teckflame.netmeter.core.domain.result.DomainResult
+import com.teckflame.netmeter.core.domain.usecase.MarkChange
+import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * TC-V05-009 (Room part; FR-APPSEC-004, OD-046): marks stored in the real database (its own file) through
+ * [DefaultFindingMarkRepository] and the domain use cases. A mark keeps its finding's status at the next scan; undo
+ * removes it; a new signer or new evidence resets it and removes the row; a removed app's mark is removed.
+ */
+@RunWith(AndroidJUnit4::class)
+class FindingMarkStorageTest {
+    private lateinit var database: NetMeterDatabase
+    private lateinit var marks: DefaultFindingMarkRepository
+    private val apps = AppsOnDevice()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Before
+    fun open() {
+        context.deleteDatabase(TEST_DB)
+        database = NetMeterDatabase.build(context, Dispatchers.IO, name = TEST_DB)
+        marks = DefaultFindingMarkRepository(database.findingMarkDao(), Dispatchers.IO)
+    }
+
+    @After
+    fun close() {
+        database.close()
+        context.deleteDatabase(TEST_DB)
+    }
+
+    private suspend fun scan(): AppScan = (ScanAppsUseCase(apps, marks, AndroidClock())() as DomainResult.Success).value
+
+    private suspend fun markTheOnlyFinding(status: MarkStatus) {
+        val app = scan().apps.single()
+        UpdateFindingMarksUseCase(marks, AndroidClock())(MarkChange.Mark(app, app.findings.single(), status))
+    }
+
+    @Test
+    fun markSurvivesTheNextScanAndUndoRemovesIt() = runBlocking {
+        markTheOnlyFinding(MarkStatus.DISMISSED)
+
+        assertEquals(FindingStatus.DISMISSED, scan().apps.single().findings.single().status)
+        assertEquals(1, database.findingMarkDao().count())
+
+        UpdateFindingMarksUseCase(marks, AndroidClock())(MarkChange.Unmark(scan().apps.single().findings.single().id))
+        assertEquals(FindingStatus.ACTIVE, scan().apps.single().findings.single().status)
+        assertEquals(0, database.findingMarkDao().count())
+    }
+
+    @Test
+    fun newSignerResetsTheMark() = runBlocking {
+        markTheOnlyFinding(MarkStatus.REVIEWED)
+
+        apps.signer = OTHER_SIGNER
+
+        assertEquals(FindingStatus.ACTIVE, scan().apps.single().findings.single().status)
+        assertEquals(0, database.findingMarkDao().count())
+    }
+
+    @Test
+    fun newEvidenceResetsTheMark() = runBlocking {
+        markTheOnlyFinding(MarkStatus.REVIEWED)
+
+        apps.installer = GALAXY_STORE // still an app store, but a different installer: different evidence
+
+        assertEquals(FindingStatus.ACTIVE, scan().apps.single().findings.single().status)
+        assertEquals(0, database.findingMarkDao().count())
+    }
+
+    @Test
+    fun removedAppLosesItsMark() = runBlocking {
+        markTheOnlyFinding(MarkStatus.REVIEWED)
+
+        apps.installed = false
+
+        assertTrue(scan().apps.isEmpty())
+        assertEquals(0, database.findingMarkDao().count())
+    }
+
+    @Test
+    fun resetRemovesEveryMark() = runBlocking {
+        markTheOnlyFinding(MarkStatus.REVIEWED)
+
+        UpdateFindingMarksUseCase(marks, AndroidClock())(MarkChange.ResetAll)
+
+        assertEquals(0, database.findingMarkDao().count())
+    }
+
+    /** One app with accessibility turned on, from an app store: rule R-03 gives exactly one finding. */
+    private class AppsOnDevice : InstalledAppsRepository {
+        var installed = true
+        var signer = SIGNER
+        var installer = PLAY
+
+        override val ownPackageName = "com.teckflame.netmeter"
+
+        override suspend fun installedApps(): List<InstalledApp> = if (!installed) {
+            emptyList()
+        } else {
+            listOf(
+                InstalledApp(
+                    packageName = "com.example.helper",
+                    uid = 10_400,
+                    preinstalled = false,
+                    installer = InstallerInfo(installer, installer, null, true),
+                    signerDigests = listOf(signer),
+                    targetSdk = 35,
+                    debuggable = false,
+                    grantedPermissions = emptySet(),
+                    specialAccess = SpecialAccess.entries.associateWith {
+                        if (it == SpecialAccess.ACCESSIBILITY) AccessState.ON else AccessState.OFF
+                    },
+                    monitoringTool = null,
+                    firstInstalled = null,
+                    lastUpdated = null,
+                ),
+            )
+        }
+    }
+
+    private companion object {
+        const val TEST_DB = "finding-mark-storage-test.db"
+        const val SIGNER = "1111111111111111111111111111111111111111111111111111111111111111"
+        const val OTHER_SIGNER = "2222222222222222222222222222222222222222222222222222222222222222"
+        const val PLAY = "com.android.vending"
+        const val GALAXY_STORE = "com.sec.android.app.samsungapps"
+    }
+}

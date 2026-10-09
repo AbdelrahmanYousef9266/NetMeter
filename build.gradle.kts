@@ -1,6 +1,7 @@
 // Root build file. Plugins are declared here with `apply false` so that every module
 // and the build-logic convention plugins resolve the same versions from the catalog.
 import com.teckflame.netmeter.buildlogic.verification.VerifyModuleGraphTask
+import com.teckflame.netmeter.buildlogic.verification.VerifyNoBannedWordsTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoDestructiveMigrationTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoMultiInstanceInvalidationTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoUsageEventsApiTask
@@ -74,11 +75,27 @@ val verifyNoDestructiveMigration = tasks.register<VerifyNoDestructiveMigrationTa
     report.set(layout.buildDirectory.file("reports/verification/destructive-migration.txt"))
 }
 
+// Gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008): no user-facing string may contain a banned word or phrase
+// (BANNED_WORDS in build-logic). Every strings.xml of every module, source set, and locale. No exceptions.
+val verifyNoBannedWords = tasks.register<VerifyNoBannedWordsTask>("verifyNoBannedWords") {
+    group = "verification"
+    description = "Fails if any strings.xml contains a banned word or phrase (gate 14)."
+    sources.from(
+        fileTree(layout.projectDirectory) {
+            include("**/src/*/res/values*/strings.xml")
+            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**")
+        },
+    )
+    rootDirectory.set(layout.projectDirectory)
+    report.set(layout.buildDirectory.file("reports/verification/banned-words.txt"))
+}
+
 tasks.named("check") {
     dependsOn(verifyModuleGraph)
     dependsOn(verifyNoDestructiveMigration)
     dependsOn(verifyNoUsageEventsApi)
     dependsOn(verifyNoMultiInstanceInvalidation)
+    dependsOn(verifyNoBannedWords)
     // Fixture tests of the verification rules live in the build-logic included build.
     dependsOn(gradle.includedBuild("build-logic").task(":convention:check"))
 }

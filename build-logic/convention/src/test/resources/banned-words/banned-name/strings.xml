@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banned fixture: a banned word in a string's name (an explanation key). Must fail gate 14. -->
+<resources>
+    <string name="appsec_threat_summary">%1$s can read your notifications.</string>
+</resources>

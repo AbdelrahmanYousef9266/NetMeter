@@ -10,8 +10,9 @@ import java.io.File
 
 /**
  * TC-V05-007 replay (OD-053, decided 2026-10-09): classifies the 177 user-installed apps of probe P13 with the real
- * classifier. Reads the local, uncommitted probe output in `Claude outputs/v05-probe/` (P13 install sources, P11
- * pre-installed flags); **skipped** when it is absent (CI, other machines), never failed. Prints counts and
+ * classifier. Reads the local, uncommitted probe output (P13 install sources, P11 pre-installed flags) in
+ * `Claude outputs/v05-probe/`, or in the folder given with `-Pnetmeter.probeDir=<path>`; **skipped** when it is
+ * absent (CI, other machines), never failed. Prints counts and
  * categories only: no package name leaves this test, and no probe data is copied into the repository.
  *
  * "The 33 named cases" (V0.5 Plan §9.1) are the apps installed neither by an app store, nor by the package
@@ -76,12 +77,17 @@ class InstallSourceReplayTest {
         return text.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.trim().split("\t") }
     }
 
-    /** `Claude outputs/v05-probe` in the repository root, found from the test's working directory. */
-    private fun probeDir(): File? = generateSequence(File("").absoluteFile) { it.parentFile }
-        .firstOrNull { File(it, "settings.gradle.kts").isFile }
-        ?.resolve("Claude outputs/v05-probe")
+    /**
+     * The probe folder: the system property [PROBE_DIR_PROPERTY] if set (Gradle passes `-Pnetmeter.probeDir=<path>`
+     * on), otherwise `Claude outputs/v05-probe` in the repository root, found from the test's working directory.
+     */
+    private fun probeDir(): File? = System.getProperty(PROBE_DIR_PROPERTY)?.let(::File)
+        ?: generateSequence(File("").absoluteFile) { it.parentFile }
+            .firstOrNull { File(it, "settings.gradle.kts").isFile }
+            ?.resolve("Claude outputs/v05-probe")
 
     private companion object {
+        const val PROBE_DIR_PROPERTY = "netmeter.probeDir"
         val EXPECTED = mapOf(
             InstallSourceCategory.APP_STORE to 139,
             InstallSourceCategory.RESTORED to 19,

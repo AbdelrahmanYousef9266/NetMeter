@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clean fixture: must pass gate 14. Comments are never shown, so a banned word here is allowed: threat, virus. -->
+<resources>
+    <string name="appsec_r03_summary">%1$s can see what\'s on your screen and act for you.</string>
+    <string name="appsec_does_not_prove">Having this access doesn\'t show that %1$s misuses it.</string>
+    <string name="limits_profiles">Apps in Secure Folder or a work profile aren\'t checked.</string>
+    <string name="limits_none">No findings doesn\'t mean nothing is wrong. NetMeter can only check what Android lets it see.</string>
+    <string name="safety_note">Think about your safety before removing it.</string>
+    <string name="settings_secure">Open Settings › Security and privacy.</string>
+</resources>

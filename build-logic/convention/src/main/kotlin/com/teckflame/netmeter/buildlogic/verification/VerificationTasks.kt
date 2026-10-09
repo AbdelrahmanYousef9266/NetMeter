@@ -167,6 +167,33 @@ abstract class VerifyNoUsageEventsApiTask : DefaultTask() {
  * SEC-CTRL-018 (OD-036): production sources must not enable Room's multi-instance invalidation
  * ([FORBIDDEN_ROOM_APIS]). Fails if no source files are found, so it cannot pass vacuously.
  */
+/**
+ * CI gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008): no `strings.xml` of any module contains a word or phrase on
+ * [BANNED_WORDS]. No exceptions. Fails if no `strings.xml` is found, so it cannot pass vacuously.
+ */
+@CacheableTask
+abstract class VerifyNoBannedWordsTask : DefaultTask() {
+    /** Every `strings.xml` in a `res/values` or `res/values-<qualifier>` folder of every module and source set. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    /** Only used to print paths relative to the repository root. */
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val root = rootDirectory.get().asFile
+        val files = sources.asFileTree.files.sortedBy { it.path }
+        if (files.isEmpty()) throw GradleException("Banned-word check found no strings.xml to check.")
+        val violations = files.flatMap { findBannedWords(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
+        failOrReport(report, "Banned-word check, gate 14 (${files.size} strings.xml files)", violations)
+    }
+}
+
 @CacheableTask
 abstract class VerifyNoMultiInstanceInvalidationTask : DefaultTask() {
     /** Kotlin and Java files under every module's `src/main`. */

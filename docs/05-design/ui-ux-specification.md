@@ -1,6 +1,6 @@
 # Initial UI/UX Specification
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
 
 This specification defines the V0.1 screens in detail and lists later screens at inventory level. Principles and wording rules are in [Design Principles](design-principles.md). All copy below is English and lives in string resources (NFR-L10N-001).
 
@@ -355,7 +355,7 @@ Top app bar "App security" with Up and a "Check again" icon button (refresh icon
 | No findings at all | "No findings from the checks NetMeter can perform." and the visible-limits card. |
 | Error | "Couldn't check your apps." and a "Try again" button. |
 
-**App detail** (same screen module, own route): app icon and name; package name; "Version {name}"; install source: "Installed from {store}", "Not installed from an app store (installed from a file)" / "(installed by {installer})" / "(installed by a computer over USB)", or "Pre-installed"; "Installed on {date}", "Updated on {date}"; "Signing certificate SHA-256: {first 16 hex}…" (full value on tap, selectable); its findings (rows as above, tap opens UI-SCR-031); "Access this app has": each special access and granted permission group, or "Not available on this device" for a row Android does not let NetMeter read; button "Open app info" (FR-APPSEC-005).
+**App detail** (same screen module, own route): app icon and name; package name; "Version {name}"; install source: "Installed from {store}", "Not installed from an app store (installed from a file)" / "(installed by {installer})" / "(installed by a computer over USB)", or "Pre-installed"; "Installed on {date}", "Updated on {date}"; "Signing certificate SHA-256: {first 16 hex}…" (full value on tap, selectable); its findings (rows as above, tap opens UI-SCR-031); "Access this app has": each special access and granted permission group (accessibility and notification access as "turned on", never "running": NetMeter reads the setting, not whether the app is running; probe P12), or "Not available on this device" for a row Android does not let NetMeter read; button "Open app info" (FR-APPSEC-005).
 
 ### UI-SCR-031 Finding detail
 

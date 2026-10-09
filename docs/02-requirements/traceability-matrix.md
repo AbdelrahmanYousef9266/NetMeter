@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -157,13 +157,13 @@ Planned in build step 0 (2026-10-08). Test IDs and procedures: [V0.5 Test Plan](
 
 | Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-APPSEC-001 | US-013, UC-05 | CMP-DATA, ADR-0015, OD-041, OD-042 | Planned (steps 5, 8) | TC-V05-007, -008, -020 (P11–P13) | | Planned |
+| FR-APPSEC-001 | US-013, UC-05 | CMP-DATA, ADR-0015, OD-041, OD-042, OD-053 | Domain (step 5): `InstalledApp`, `InstallSourceClassifier`, `InstalledAppsRepository` port; data source in step 8 | TC-V05-007 (JVM ✓ 9 + replay ✓), -008 (step 8), -020 (P ✓ P11–P13) | | In progress |
 | FR-APPSEC-002 | US-011 | CMP-DATA, OD-042 | Planned (step 8) | TC-V05-008, -020 (P12) | | Planned |
-| FR-APPSEC-003 | US-013 | `:core:domain` rules R-01..R-09, OD-044 | Planned (step 5) | TC-V05-003, -004, -019 | | Planned |
-| FR-APPSEC-004 | — | OD-046, PRIV-CTRL-014 | Planned (steps 5, 9) | TC-V05-009, -017; inspection | | Planned |
+| FR-APPSEC-003 | US-013 | `:core:domain` rules R-01..R-09, OD-044, OD-053 | `AppSecurityRules`, `Rules.kt` (R-01..R-09), `ScanAppsUseCase` (step 5) | TC-V05-003 (JVM ✓ 16), -004 (JVM ✓), -019 (step 13) | | Implemented |
+| FR-APPSEC-004 | — | OD-046, PRIV-CTRL-014 | Marks logic (step 5): `FindingMark`, `applyMarks`, `evidenceFingerprint`, `UpdateFindingMarksUseCase`, `FindingMarkRepository` port; Room storage later | TC-V05-009 (JVM ✓ logic), -017; inspection | | In progress |
 | FR-APPSEC-005 | US-013 | UI-SCR-030, UI-SCR-031 | Planned (step 10) | TC-V05-014 | | Planned |
 | FR-DETECT-001..003, -008 | US-012 | Finding model (Component Architecture), OD-043 | `:core:domain` `model/finding/`: `Finding.create` / `escalate`, `FindingViolation`, `AdmissibleSources` (empty) (step 4) | TC-V05-001 (JVM ✓ 18), -002 (JVM ✓ 3); -004, -005 with the rules (step 5) | | Implemented |
-| FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040, OD-048 | Planned (step 11) | TC-V05-012, -013 | | Planned |
+| FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040, OD-048 | `GetCapabilityViewUseCase` (step 5); screen in step 11 | TC-V05-012, -013 (JVM ✓ domain part) | | In progress |
 | FR-PRIVACY-007, -008 | US-012 | UI-SCR-031, Design Principles, OD-044, OD-045 | Planned (steps 6, 10) | TC-V05-005, -006, -012 | | Planned |
 | NFR-TRUST-001 (V0.5) | — | Language rules, banned-word gate (gate 14) | Planned (step 6) | TC-V05-006 | | Planned |
 | NFR-PERF-007 | — | OD-047 | Planned (step 8) | TC-V05-018 | | Planned |

@@ -130,11 +130,14 @@ data class Finding private constructor(
         }
 
         /** SHA-256 of "ruleId|subject key", in lowercase hex. */
-        fun stableId(ruleId: String, subject: Subject): String = MessageDigest.getInstance("SHA-256")
-            .digest("$ruleId|${subject.key}".toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
+        fun stableId(ruleId: String, subject: Subject): String = sha256Hex("$ruleId|${subject.key}")
     }
 }
+
+/** SHA-256 of [text] (UTF-8), in lowercase hex. Finding ids and evidence fingerprints use it. */
+fun sha256Hex(text: String): String = MessageDigest.getInstance("SHA-256")
+    .digest(text.toByteArray(Charsets.UTF_8))
+    .joinToString("") { "%02x".format(it) }
 
 /** The fields the invariants are checked on, before a [Finding] exists. */
 private class Draft(

@@ -1,6 +1,6 @@
 # Component Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
 
 This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The application ID and root package are `com.teckflame.netmeter` ([ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md)). Each module's Gradle namespace equals its root package in the table below.
 
@@ -131,5 +131,6 @@ Enforced in the model's factory function (construction fails otherwise) and cove
 4. `CONFIRMED_THREAT` requires an evidence item at level 4 whose source is on the admissible list. The list is empty by design (FR-DETECT-008), so `CONFIRMED_THREAT` cannot be constructed today. The enum value exists so the model does not change when a source is approved. A test asserts that the list is empty and that construction fails.
 5. `explanation.whyClassified` is non-empty, and `whatThisDoesNotProve` is non-empty unless the classification is `CONFIRMED_THREAT`.
 6. Escalation of an existing finding requires at least one new evidence item (FR-DETECT-006).
+7. Every finding offers at least one user action (added 2026-10-09, V0.5 Test Plan §3.1).
 
 The wording rules for explanations are in [Design Principles](../05-design/design-principles.md#language-rules).

@@ -10,13 +10,17 @@ import androidx.room3.Query
 
 /**
  * Schema version 2 (V0.5, OD-046, ADR-0015): the user's "reviewed" / "dismissed" marks on app-security findings, the
- * only app-security data NetMeter stores. DC-3 (a mark shows that some app had a finding), so the table lives in the
- * same protected file as the history and Delete all removes it (FR-APP-005, PRIV-CTRL-005). No package name, label,
- * or free text: the finding id is already a SHA-256 of the rule id and the app (`Finding.stableId`).
+ * only app-security data NetMeter stores. DC-3, so the table lives in the same protected file as the history and
+ * Delete all removes it (FR-APP-005, PRIV-CTRL-005). No label or free text.
  *
- * @property findingId the finding's stable id (64 hex characters).
+ * The finding id is SHA-256 of the rule id and the app's package name (`Finding.stableId`): **pseudonymous, not
+ * anonymous**. Package names can be listed, so anyone who can read this table can recompute the id for each package
+ * and tell which app a mark belongs to. The signer digest identifies the app publisher's signing certificate.
+ *
+ * @property findingId the finding's stable id (64 hex characters; see above).
  * @property status 0 reviewed, 1 dismissed (the only two marks, OD-046).
- * @property signerDigest the app's signing-certificate digests when marked; a different signer resets the mark.
+ * @property signerDigest the SHA-256 digests of the app's signing certificates when marked (they identify the
+ *   publisher); a different signer resets the mark.
  * @property evidenceFingerprint SHA-256 of the evidence when marked; different evidence resets the mark.
  * @property markedOn the local day of the mark, as `LocalDate.toEpochDay()`.
  */

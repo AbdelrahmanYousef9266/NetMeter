@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.teckflame.netmeter.core.data.repository.DefaultHistorySettingsRepository
 import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
+import com.teckflame.netmeter.core.data.repository.WalTruncation
 import com.teckflame.netmeter.core.data.repository.createHistorySettingsDataStore
 import com.teckflame.netmeter.core.database.FindingMarkDao
 import com.teckflame.netmeter.core.database.HistoryDao
@@ -54,6 +55,10 @@ internal abstract class HistoryDataModule {
         /** Finding marks (V0.5, OD-046): the same database file as the history, so Delete all erases both. */
         @Provides
         fun provideFindingMarkDao(database: NetMeterDatabase): FindingMarkDao = database.findingMarkDao()
+
+        /** The WAL truncation after "Reset reviewed findings" (V0.5 step 9b, PRIV-CTRL-005). */
+        @Provides
+        fun provideWalTruncation(database: NetMeterDatabase): WalTruncation = WalTruncation { database.truncateWal() }
 
         /** The only settings DataStore: two instances on one file would corrupt it. */
         @Provides

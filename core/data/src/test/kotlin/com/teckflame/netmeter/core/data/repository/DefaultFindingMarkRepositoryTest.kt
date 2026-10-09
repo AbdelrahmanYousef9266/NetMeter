@@ -17,13 +17,18 @@ import java.time.LocalDate
  */
 class DefaultFindingMarkRepositoryTest {
     private val dao = FakeFindingMarkDao()
+    private var truncations = 0
+    private val wal = WalTruncation {
+        truncations++
+        true
+    }
 
     private fun mark(id: String, status: MarkStatus) =
         FindingMark(id, status, "signer", "evidence", LocalDate.of(2026, 10, 9))
 
     @Test
     fun marksRoundTrip() = runTest {
-        val repository = DefaultFindingMarkRepository(dao, StandardTestDispatcher(testScheduler))
+        val repository = DefaultFindingMarkRepository(dao, wal, StandardTestDispatcher(testScheduler))
 
         repository.save(mark("a", MarkStatus.REVIEWED))
         repository.save(mark("b", MarkStatus.DISMISSED))
@@ -37,12 +42,12 @@ class DefaultFindingMarkRepositoryTest {
     fun unknownStatusIsIgnored() = runTest {
         dao.rows["x"] = FindingMarkEntity("x", status = 7, "signer", "evidence", 0)
 
-        assertTrue(DefaultFindingMarkRepository(dao, StandardTestDispatcher(testScheduler)).marks().isEmpty())
+        assertTrue(DefaultFindingMarkRepository(dao, wal, StandardTestDispatcher(testScheduler)).marks().isEmpty())
     }
 
     @Test
     fun manyIdsAreRemovedInChunks() = runTest {
-        val repository = DefaultFindingMarkRepository(dao, StandardTestDispatcher(testScheduler))
+        val repository = DefaultFindingMarkRepository(dao, wal, StandardTestDispatcher(testScheduler))
         val ids = (0 until 1_201).map { "id$it" }
         ids.forEach { dao.rows[it] = FindingMarkEntity(it, 0, "s", "e", 0) }
 
@@ -52,11 +57,23 @@ class DefaultFindingMarkRepositoryTest {
         assertEquals(listOf(500, 500, 201), dao.removeCalls)
     }
 
+    /** Step 9b: reset deletes every row, then truncates the WAL once. */
     @Test
-    fun removeAllEmptiesTheTable() = runTest {
+    fun removeAllEmptiesTheTableThenTruncatesTheWal() = runTest {
         dao.rows["a"] = FindingMarkEntity("a", 0, "s", "e", 0)
 
-        DefaultFindingMarkRepository(dao, StandardTestDispatcher(testScheduler)).removeAll()
+        DefaultFindingMarkRepository(dao, wal, StandardTestDispatcher(testScheduler)).removeAll()
+
+        assertTrue(dao.rows.isEmpty())
+        assertEquals(1, truncations)
+    }
+
+    /** A blocked checkpoint does not undo the reset. */
+    @Test
+    fun blockedTruncationStillDeletesTheRows() = runTest {
+        dao.rows["a"] = FindingMarkEntity("a", 0, "s", "e", 0)
+
+        DefaultFindingMarkRepository(dao, { false }, StandardTestDispatcher(testScheduler)).removeAll()
 
         assertTrue(dao.rows.isEmpty())
     }

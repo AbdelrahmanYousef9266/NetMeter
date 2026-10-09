@@ -184,7 +184,7 @@ class DeleteAllErasesDataTest {
     /** TC-V05-023: marks and history together, through the use case the app uses. */
     @Test
     fun deleteAllRemovesFindingMarksAndLeavesNoneInTheFiles(): Unit = runBlocking {
-        val marks = DefaultFindingMarkRepository(database.findingMarkDao(), Dispatchers.IO)
+        val marks = DefaultFindingMarkRepository(database.findingMarkDao(), { database.truncateWal() }, Dispatchers.IO)
         storeDays((1L..MARKED_DAYS).map { LocalDate.of(2026, 9, 1).plusDays(it) }, MARKER_TEXT)
         repeat(MARKS) { index ->
             marks.save(

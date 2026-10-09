@@ -25,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /**
  * TC-V05-009 (Room part; FR-APPSEC-004, OD-046): marks stored in the real database (its own file) through
@@ -43,7 +44,7 @@ class FindingMarkStorageTest {
     fun open() {
         context.deleteDatabase(TEST_DB)
         database = NetMeterDatabase.build(context, Dispatchers.IO, name = TEST_DB)
-        marks = DefaultFindingMarkRepository(database.findingMarkDao(), Dispatchers.IO)
+        marks = DefaultFindingMarkRepository(database.findingMarkDao(), { database.truncateWal() }, Dispatchers.IO)
     }
 
     @After
@@ -101,13 +102,17 @@ class FindingMarkStorageTest {
         assertEquals(0, database.findingMarkDao().count())
     }
 
+    /** Step 9b: "Reset reviewed findings" removes every mark and leaves the WAL at 0 bytes (no VACUUM). */
     @Test
-    fun resetRemovesEveryMark() = runBlocking {
+    fun resetRemovesEveryMarkAndTruncatesTheWal() = runBlocking {
         markTheOnlyFinding(MarkStatus.REVIEWED)
+        val wal = File(context.getDatabasePath(TEST_DB).path + "-wal")
+        assertTrue("the mark is written to the WAL first", wal.exists() && wal.length() > 0)
 
         UpdateFindingMarksUseCase(marks, AndroidClock())(MarkChange.ResetAll)
 
         assertEquals(0, database.findingMarkDao().count())
+        assertEquals("WAL length after reset", 0L, if (wal.exists()) wal.length() else 0L)
     }
 
     /** One app with accessibility turned on, from an app store: rule R-03 gives exactly one finding. */

@@ -49,10 +49,12 @@ jobs:
 
       # Testing Strategy §8 (ADR-0014): the build exports Room schemas to core/database/schemas/. If it changed or
       # added a schema file, the schema was changed in code but not committed, so migration tests would run
-      # against a stale schema. Fails with the changed files listed.
+      # against a stale schema. Fails with the changed files listed. --porcelain lists modified files and untracked
+      # (new, never committed) files ("??"); --untracked-files=all lists each untracked file even when a whole new
+      # folder is untracked, and overrides any status.showUntrackedFiles setting (V0.5 step 9b).
       - name: Check that Room schemas are committed
         run: |
-          changed=$(git status --porcelain -- core/database/schemas)
+          changed=$(git status --porcelain --untracked-files=all -- core/database/schemas)
           if [ -n "$changed" ]; then
             echo "::error title=Room schema changed but not committed::The build changed or added files in core/database/schemas. Commit them (and add a migration and its test if the version changed)."
             echo "$changed"
@@ -208,6 +210,43 @@ jobs:
             exit 1
           fi
           echo "$avail_gb GB free on / (need $MIN_FREE_DISK_GB GB)"
+
+      # The emulator runner downloads the system image itself, once, and continues after a failed download: on the
+      # manual runs of 2026-10-09 the API 33 google_apis image failed twice with "Error on ZipFile unknown
+      # archive", and the emulator then never started ("could not connect to TCP port 5554"). The package on
+      # Google's repository is intact (revision 17, x86_64-33_r17.zip: size, ZIP structure and SHA-1 checked on
+      # 2026-10-09; V0.5 test plan §4), so the download failed, not the package. This step installs the image
+      # first, up to 3 attempts. Between attempts it deletes the partial download (sdkmanager's temp and
+      # intermediate folders and ~/.android/cache) and the half-installed image folder. Success is judged from the
+      # installed files, because sdkmanager exits 0 even after "An error occurred while preparing". The runner
+      # then finds the image installed and does not download it again (RISK-051).
+      - name: Install the emulator system image
+        env:
+          API_LEVEL: ${{ matrix.api-level }}
+        run: |
+          SYSTEM_IMAGE="system-images;android-$API_LEVEL;$EMULATOR_TARGET;x86_64"
+          IMAGE_DIR="$ANDROID_HOME/system-images/android-$API_LEVEL/$EMULATOR_TARGET/x86_64"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$sdkmanager" ] || sdkmanager="$(command -v sdkmanager)"
+          echo "sdkmanager: $sdkmanager"
+          installed() { [ -f "$IMAGE_DIR/source.properties" ] && [ -f "$IMAGE_DIR/system.img" ]; }
+          for attempt in 1 2 3; do
+            echo "::group::Attempt $attempt of 3: sdkmanager --install '$SYSTEM_IMAGE' --channel=0 --verbose"
+            yes | "$sdkmanager" --install "$SYSTEM_IMAGE" --channel=0 --verbose || echo "sdkmanager exit code $?"
+            echo "::endgroup::"
+            if installed; then
+              echo "Installed $SYSTEM_IMAGE:"
+              grep -E '^(Pkg\.Revision|Pkg\.Desc|SystemImage\.TagId|AndroidVersion\.ApiLevel)' "$IMAGE_DIR/source.properties"
+              du -sh "$IMAGE_DIR"
+              exit 0
+            fi
+            echo "::warning title=System image not installed (attempt $attempt)::$SYSTEM_IMAGE is missing after sdkmanager; removing the partial download and retrying."
+            rm -rf "$IMAGE_DIR" "$ANDROID_HOME/.temp" "$ANDROID_HOME/temp" "$ANDROID_HOME/.downloadIntermediates" "$HOME/.android/cache"
+            df -h /
+            [ "$attempt" -lt 3 ] && sleep $(( attempt * 20 ))
+          done
+          echo "::error title=System image could not be installed::$SYSTEM_IMAGE failed 3 times (see the --verbose output above). If the package itself is broken on Google's repository, switch this API level to another target (V0.5 test plan §4, RISK-051)."
+          exit 1
 
       - name: Run instrumented tests on the emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0

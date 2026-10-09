@@ -1,6 +1,6 @@
 # Definition of Done
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
 
 ## Change level (every pull request)
 
@@ -12,6 +12,7 @@
 - [ ] No business logic in composables. ViewModel state exposed as `StateFlow` (NFR-MAINT-004).
 - [ ] No new interface, module, or wrapper without a stated purpose (NFR-MAINT-006).
 - [ ] User-facing strings in resources and compliant with the [language rules](../05-design/design-principles.md#language-rules).
+- [ ] New user-facing Kotlin text must be added to gate 14's file list (`KOTLIN_TEXT_FILES` in build-logic `BannedWordsVerification.kt`; Testing Strategy §5 gate 14).
 - [ ] Merged manifest contains no permission and no exported component outside the documented [CI allowlists](../04-security-privacy/security-architecture.md#v01-manifest-allowlists). INTERNET and dangerous, special-access, or sensitive permissions appear only in a version whose ADR introduces them. Any allowlist change states its reason in the pull request and in the Security Architecture.
 - [ ] Any new permission or SDK has a register entry ([permissions](../04-security-privacy/permissions-strategy.md), [dependencies](../04-security-privacy/third-party-dependencies.md)) and an ADR.
 - [ ] [Privacy impact review checklist](../04-security-privacy/privacy-architecture.md#privacy-impact-review-checklist) completed when the change adds data, a permission, a dependency, or a component.

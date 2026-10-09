@@ -168,8 +168,10 @@ abstract class VerifyNoUsageEventsApiTask : DefaultTask() {
  * ([FORBIDDEN_ROOM_APIS]). Fails if no source files are found, so it cannot pass vacuously.
  */
 /**
- * CI gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008): no `strings.xml` of any module contains a word or phrase on
- * [BANNED_WORDS]. No exceptions. Fails if no `strings.xml` is found, so it cannot pass vacuously.
+ * CI gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008): no `strings.xml` of any module, and no string literal in the
+ * named Kotlin text files ([KOTLIN_TEXT_FILES]), contains a banned word or one of its forms ([BANNED_WORD_FORMS]).
+ * No exceptions. Fails if no `strings.xml` is found, so it cannot pass vacuously, and if a named Kotlin file is
+ * missing.
  */
 @CacheableTask
 abstract class VerifyNoBannedWordsTask : DefaultTask() {
@@ -177,7 +179,15 @@ abstract class VerifyNoBannedWordsTask : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
 
-    /** Only used to print paths relative to the repository root. */
+    /** The named Kotlin text files, as files (so a change or a deletion reruns the check). */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val kotlinSources: ConfigurableFileCollection
+
+    /** The named Kotlin text files, relative to [rootDirectory] ([KOTLIN_TEXT_FILES]). */
+    @get:Input
+    abstract val kotlinFiles: ListProperty<String>
+
+    /** Resolves [kotlinFiles] and prints paths relative to the repository root. */
     @get:Internal
     abstract val rootDirectory: DirectoryProperty
 
@@ -189,8 +199,12 @@ abstract class VerifyNoBannedWordsTask : DefaultTask() {
         val root = rootDirectory.get().asFile
         val files = sources.asFileTree.files.sortedBy { it.path }
         if (files.isEmpty()) throw GradleException("Banned-word check found no strings.xml to check.")
-        val violations = files.flatMap { findBannedWords(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
-        failOrReport(report, "Banned-word check, gate 14 (${files.size} strings.xml files)", violations)
+        val named = kotlinFiles.get()
+        val violations = files.flatMap { findBannedWords(it.relativeTo(root).invariantSeparatorsPath, it.readText()) } +
+            missingKotlinTextFiles({ root.resolve(it).isFile }, named) +
+            named.filter { root.resolve(it).isFile }.flatMap { findBannedWordsInKotlin(it, root.resolve(it).readText()) }
+        val title = "Banned-word check, gate 14 (${files.size} strings.xml files, ${named.size} Kotlin text files)"
+        failOrReport(report, title, violations)
     }
 }
 

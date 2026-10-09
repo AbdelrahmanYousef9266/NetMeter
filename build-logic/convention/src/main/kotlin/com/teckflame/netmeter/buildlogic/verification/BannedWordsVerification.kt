@@ -2,52 +2,164 @@ package com.teckflame.netmeter.buildlogic.verification
 
 /**
  * CI gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008; Testing Strategy §5; V0.5 Plan §4.3): words and phrases that
- * no user-facing text may contain. The list is the plan's, hard-coded like INTERNET in the manifest check so it
- * cannot be weakened by editing a configuration file. **No exceptions:** there is no allowlist, suppression
- * comment, or baseline; a text that trips the gate is reworded.
+ * no user-facing text may contain. The keys are the plan's 16 words and phrases; each maps to the explicit list of
+ * its real English forms (plural, -ed, -ing, -ly) that are also banned (decided 2026-10-09). No stemming, prefix, or
+ * substring matching: only these exact forms, as whole words. Hard-coded, like INTERNET in the manifest check, so it
+ * cannot be weakened by editing a configuration file. **No exceptions:** there is no allowlist, suppression comment,
+ * or baseline; a text that trips the gate is reworded.
  */
-val BANNED_WORDS: List<String> = listOf(
-    "virus",
-    "malware",
-    "spyware",
-    "stalkerware",
-    "infected",
-    "hacked",
-    "hacker",
-    "spying",
-    "threat",
-    "dangerous",
-    "danger",
-    "attack",
-    "compromised",
-    "is safe",
-    "is secure",
-    "protected",
+val BANNED_WORD_FORMS: Map<String, List<String>> = linkedMapOf(
+    "virus" to listOf("virus", "viruses"),
+    "malware" to listOf("malware"),
+    "spyware" to listOf("spyware"),
+    "stalkerware" to listOf("stalkerware"),
+    "infected" to listOf("infect", "infects", "infected", "infecting"),
+    "hacked" to listOf("hack", "hacks", "hacked", "hacking"),
+    "hacker" to listOf("hacker", "hackers"),
+    "spying" to listOf("spy", "spies", "spied", "spying"),
+    "threat" to listOf("threat", "threats"),
+    "dangerous" to listOf("dangerous", "dangerously"),
+    "danger" to listOf("danger", "dangers"),
+    "attack" to listOf("attack", "attacks", "attacked", "attacking"),
+    "compromised" to listOf("compromise", "compromises", "compromised", "compromising"),
+    "is safe" to listOf("is safe", "are safe"),
+    "is secure" to listOf("is secure", "are secure"),
+    "protected" to listOf("protect", "protects", "protected", "protecting"),
+)
+
+/** The plan's 16 words and phrases (the keys of [BANNED_WORD_FORMS]). */
+val BANNED_WORDS: List<String> = BANNED_WORD_FORMS.keys.toList()
+
+/**
+ * Kotlin files that hold user-facing text or explanation keys (decided 2026-10-09, option a): their string literals
+ * are checked like `strings.xml`. Paths are relative to the repository root. **A named file that is missing fails the
+ * gate**, so a moved or renamed file must be updated here. New user-facing Kotlin text must be added to this list
+ * (Definition of Done, change level).
+ */
+val KOTLIN_TEXT_FILES: List<String> = listOf(
+    // CSV export: the header row and the "Whole device" label (FR-TRAFFIC-008).
+    "core/domain/src/main/kotlin/com/teckflame/netmeter/core/domain/usecase/ExportUsageHistoryUseCase.kt",
+    // App-security rules R-01..R-09: rule ids and explanation argument values (FR-APPSEC-003).
+    "core/domain/src/main/kotlin/com/teckflame/netmeter/core/domain/appsecurity/Rules.kt",
+    // Explanation keys (`appsec_<rule>_summary`, why and does-not-prove keys) used by every finding (FR-DETECT-007).
+    "core/domain/src/main/kotlin/com/teckflame/netmeter/core/domain/appsecurity/RuleSupport.kt",
+    // The export file name suggested in Android's file picker (`netmeter-usage-history-<date>.csv`, OD-035).
+    "feature/traffic/src/main/kotlin/com/teckflame/netmeter/feature/traffic/HistoryExport.kt",
 )
 
 /**
- * One violation per banned word or phrase in a `strings.xml` [content], as `path:line: banned word: <word>`.
+ * One violation per banned form in a `strings.xml` [content], as `path:line: banned word: <form> (<plan word>)`.
  * Matching is case-insensitive and whole-word: a word boundary is anything that is not a letter or a digit, so
- * `threat` matches "Threat." and `_threat_` in a resource name but not "threats"; the words of a phrase may be
+ * `threat` matches "Threat." and `_threat_` in a resource name but not "threatening"; the words of a phrase may be
  * separated by any whitespace, including a line break. String names and values are checked; XML comments
  * (developer notes, never shown) are not.
  */
-fun findBannedWords(path: String, content: String): List<String> {
-    val text = withoutXmlComments(content)
+fun findBannedWords(path: String, content: String): List<String> = findBannedForms(path, withoutXmlComments(content))
+
+/**
+ * The same check on the **string literals** of a Kotlin [source] (one of [KOTLIN_TEXT_FILES]): comments,
+ * identifiers, and template expressions (`$name`, `${…}`) are not checked; literal text is, in regular and raw
+ * strings. Line numbers are kept.
+ */
+fun findBannedWordsInKotlin(path: String, source: String): List<String> =
+    findBannedForms(path, kotlinStringLiteralsOnly(source))
+
+/** The named Kotlin text files that do not exist (each fails the gate). */
+fun missingKotlinTextFiles(exists: (String) -> Boolean, files: List<String> = KOTLIN_TEXT_FILES): List<String> =
+    files.filterNot(exists).map { "$it: named in gate 14's Kotlin file list but missing (moved or renamed?)" }
+
+private fun findBannedForms(path: String, text: String): List<String> {
     val lineStarts = listOf(0) + text.indices.filter { text[it] == '\n' }.map { it + 1 }
-    return BANNED_WORDS.flatMap { word ->
-        bannedPattern(word).findAll(text).map { match ->
-            val line = lineStarts.indexOfLast { it <= match.range.first } + 1
-            line to "$path:$line: banned word: $word"
+    return BANNED_WORD_FORMS.flatMap { (word, forms) ->
+        forms.flatMap { form ->
+            bannedPattern(form).findAll(text).map { match ->
+                val line = lineStarts.indexOfLast { it <= match.range.first } + 1
+                line to "$path:$line: banned word: $form ($word)"
+            }
         }
     }.sortedBy { it.first }.map { it.second }
 }
 
-private fun bannedPattern(word: String): Regex {
-    val body = word.split(" ").joinToString("\\s+") { Regex.escape(it) }
+private fun bannedPattern(form: String): Regex {
+    val body = form.split(" ").joinToString("\\s+") { Regex.escape(it) }
     return Regex("(?<![\\p{L}\\p{N}])$body(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
 }
 
 /** [xml] with every `<!-- ... -->` comment replaced by spaces, line breaks kept so line numbers stay right. */
 internal fun withoutXmlComments(xml: String): String = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
     .replace(xml) { match -> match.value.map { if (it == '\n') '\n' else ' ' }.joinToString("") }
+
+/**
+ * Only the literal text of the string literals in a Kotlin [source]; everything else (code, comments, character
+ * literals, quotes, escape sequences, and template expressions) becomes spaces, and line breaks are kept.
+ */
+internal fun kotlinStringLiteralsOnly(source: String): String = LiteralMasker(withoutComments(source)).run()
+
+private class LiteralMasker(private val code: String) {
+    private val out = StringBuilder(code.length)
+    private var i = 0
+
+    fun run(): String {
+        while (i < code.length) {
+            when {
+                code.startsWith(RAW_QUOTES, i) -> string(RAW_QUOTES)
+                code[i] == '"' -> string("\"")
+                code[i] == '\'' -> charLiteral()
+                else -> mask(1)
+            }
+        }
+        return out.toString()
+    }
+
+    /** A string literal from its opening [quote]: literal text kept, everything else masked. */
+    private fun string(quote: String) {
+        mask(quote.length)
+        while (i < code.length && !code.startsWith(quote, i)) {
+            when {
+                quote == "\"" && code[i] == '\\' -> mask(2)
+                code.startsWith("\${", i) -> template()
+                code[i] == '$' && code.getOrNull(i + 1)?.isJavaIdentifierStart() == true -> {
+                    mask(1)
+                    while (i < code.length && code[i].isJavaIdentifierPart()) mask(1)
+                }
+                else -> keep()
+            }
+        }
+        mask(quote.length)
+    }
+
+    /** `${ … }` inside a string: code, masked up to the matching brace. */
+    private fun template() {
+        mask(2)
+        var depth = 1
+        while (i < code.length && depth > 0) {
+            if (code[i] == '{') depth++
+            if (code[i] == '}') depth--
+            mask(1)
+        }
+    }
+
+    private fun charLiteral() {
+        mask(1)
+        while (i < code.length && code[i] != '\'') mask(if (code[i] == '\\') 2 else 1)
+        mask(1)
+    }
+
+    private fun keep() {
+        out.append(code[i])
+        i++
+    }
+
+    private fun mask(count: Int) {
+        repeat(count) {
+            if (i < code.length) {
+                out.append(if (code[i] == '\n') '\n' else ' ')
+                i++
+            }
+        }
+    }
+
+    private companion object {
+        const val RAW_QUOTES = "\"\"\""
+    }
+}

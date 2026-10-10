@@ -14,6 +14,8 @@ internal fun DashboardRoute(
     onOpenNetwork: () -> Unit,
     onOpenTraffic: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenAppSecurity: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -26,6 +28,8 @@ internal fun DashboardRoute(
             when (id) {
                 ProductAreaId.NETWORK -> onOpenNetwork()
                 ProductAreaId.TRAFFIC -> onOpenTraffic()
+                ProductAreaId.APP_SECURITY -> onOpenAppSecurity()
+                ProductAreaId.PRIVACY_MONITOR -> onOpenPrivacy()
                 else -> Unit // Planned areas are not clickable.
             }
         },

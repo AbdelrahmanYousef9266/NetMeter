@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.feature.appsecurity
 
+import com.teckflame.netmeter.core.designsystem.component.VisibleLimits
 import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
@@ -28,13 +29,14 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.teckflame.netmeter.core.designsystem.R as DesignR
 
 /**
  * TC-V05-005 (key-to-string part), TC-V05-012 (logic), TC-V05-014 (links): every finding any V0.5 rule can make
  * has words for its summary, reason, and what it does not show, a label (only "For your information" and "Review
  * recommended" exist), and at least one action that opens Android's settings with App info as the fallback; the
- * list's sections; install sources by category (OD-053); access in words ("turned on", never stated for an
- * unconfirmed default); the four visible-limit lines.
+ * list's sections; install sources by category (OD-053); access in words ("turned on"; "default" with the
+ * permission is allowed, OD-054); the four visible-limit lines.
  */
 class AppSecurityPresentationTest {
     private val restored = InstallerInfo("com.sec.android.easyMover", "com.sec.android.easyMover", null, true)
@@ -231,7 +233,7 @@ class AppSecurityPresentationTest {
     }
 
     @Test
-    fun accessLinesNeverStateAnUnconfirmedDefaultAsOn() {
+    fun accessLinesShowDefaultWithPermissionAsAllowed() {
         val states = access(SpecialAccess.ACCESSIBILITY) +
             (SpecialAccess.OVERLAY to AccessState.DEFAULT_WITH_PERMISSION) +
             (SpecialAccess.USAGE_ACCESS to AccessState.NOT_AVAILABLE)
@@ -246,7 +248,7 @@ class AppSecurityPresentationTest {
             listOf(
                 AccessLine.On(SpecialAccess.ACCESSIBILITY),
                 AccessLine.NotAvailable(SpecialAccess.USAGE_ACCESS),
-                AccessLine.NotAvailable(SpecialAccess.OVERLAY),
+                AccessLine.On(SpecialAccess.OVERLAY),
                 AccessLine.Permission(PermissionGroup.CAMERA),
                 AccessLine.Permission(PermissionGroup.BACKGROUND_LOCATION),
             ),
@@ -317,12 +319,12 @@ class AppSecurityPresentationTest {
     fun visibleLimitsAreExactlyTheFourApprovedLines() {
         assertEquals(
             listOf(
-                R.string.feature_appsecurity_limits_profiles,
-                R.string.feature_appsecurity_limits_visibility,
-                R.string.feature_appsecurity_limits_no_findings,
-                R.string.feature_appsecurity_limits_core,
+                DesignR.string.core_designsystem_limits_profiles,
+                DesignR.string.core_designsystem_limits_visibility,
+                DesignR.string.core_designsystem_limits_no_findings,
+                DesignR.string.core_designsystem_limits_core,
             ),
-            LIMIT_LINES,
+            VisibleLimits.lines,
         )
     }
 

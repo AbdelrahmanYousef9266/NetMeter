@@ -51,15 +51,15 @@ class StateRestorationTest {
         pressSystemBack()
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
         pressSystemBack()
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
     }
 
     @Test
     fun dashboardContentSurvivesRecreation() {
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
 
         recreateActivity()
 
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
     }
 }

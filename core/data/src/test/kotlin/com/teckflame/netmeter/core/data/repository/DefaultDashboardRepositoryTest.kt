@@ -30,9 +30,9 @@ class DefaultDashboardRepositoryTest {
         val expected = mapOf(
             ProductAreaId.NETWORK to Availability.Available,
             ProductAreaId.TRAFFIC to Availability.Available,
-            ProductAreaId.APP_SECURITY to Availability.Planned(ReleaseVersion(0, 5)),
+            ProductAreaId.APP_SECURITY to Availability.Available,
             ProductAreaId.NETWORK_SECURITY to Availability.Planned(ReleaseVersion(0, 6)),
-            ProductAreaId.PRIVACY_MONITOR to Availability.Planned(ReleaseVersion(0, 5)),
+            ProductAreaId.PRIVACY_MONITOR to Availability.Available,
             ProductAreaId.SECURITY_ALERTS to Availability.Planned(ReleaseVersion(0, 7)),
         )
         assertEquals(expected, areas.associate { it.id to it.availability })
@@ -47,11 +47,16 @@ class DefaultDashboardRepositoryTest {
     }
 
     @Test
-    fun networkAndTrafficAreAvailableInV03() = testScope.runTest {
+    fun networkTrafficAppSecurityAndPrivacyAreAvailableInV05() = testScope.runTest {
         val areas = (repository.observeProductAreas().toList().single() as DomainResult.Success).value
 
         assertEquals(
-            listOf(ProductAreaId.NETWORK, ProductAreaId.TRAFFIC),
+            listOf(
+                ProductAreaId.NETWORK,
+                ProductAreaId.TRAFFIC,
+                ProductAreaId.APP_SECURITY,
+                ProductAreaId.PRIVACY_MONITOR,
+            ),
             areas.filter { it.availability == Availability.Available }.map { it.id },
         )
     }

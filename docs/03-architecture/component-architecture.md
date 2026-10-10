@@ -1,6 +1,6 @@
 # Component Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
 
 This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The application ID and root package are `com.teckflame.netmeter` ([ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md)). Each module's Gradle namespace equals its root package in the table below.
 
@@ -11,7 +11,7 @@ This document defines modules (components), their contents and dependency rules,
 | CMP-APP | `:app` | Android application | `@HiltAndroidApp` Application, `MainActivity`, navigation host and graph, manifest, Hilt bindings that span modules. | `com.teckflame.netmeter` |
 | CMP-DOMAIN | `:core:domain` | Pure Kotlin/JVM | Domain models, repository interfaces, use cases, domain result types. | `com.teckflame.netmeter.core.domain` (`model/`, `repository/`, `usecase/`) |
 | CMP-DATA | `:core:data` | Android library | Repository implementations, data sources, Hilt modules binding them. | `com.teckflame.netmeter.core.data` (`repository/`, `source/`, `di/`) |
-| CMP-DESIGNSYSTEM | `:core:designsystem` | Android library | Material 3 theme (light, dark, dynamic color), tokens, shared composables, icons. | `com.teckflame.netmeter.core.designsystem` (`theme/`, `component/`, `icon/`) |
+| CMP-DESIGNSYSTEM | `:core:designsystem` | Android library | Material 3 theme (light, dark, dynamic color), tokens, shared composables, icons. *V0.5 step 11:* `VisibleLimitsCard` ("What NetMeter checks", the four approved lines) and `ExpandableHeading`, used by App Security and Privacy Monitor. | `com.teckflame.netmeter.core.designsystem` (`theme/`, `component/`, `icon/`) |
 | CMP-TESTING | `:core:testing` | Pure Kotlin/JVM | Shared test fakes of repository interfaces, `MainDispatcherRule`, test dispatchers. Used only as a test dependency. | `com.teckflame.netmeter.core.testing` |
 | CMP-FEAT-DASHBOARD | `:feature:dashboard` | Android library | Dashboard route, screen, ViewModel, UI state, navigation entry. | `com.teckflame.netmeter.feature.dashboard` |
 | CMP-FEAT-SETTINGS | `:feature:settings` | Android library | Settings and About & Privacy screens, license list. | `com.teckflame.netmeter.feature.settings` |
@@ -37,7 +37,7 @@ Each is added only in the version that needs it.
 | CMP-FEAT-TRAFFIC | `:feature:traffic` | Android library | V0.3 | Traffic screens. |
 | CMP-DATABASE | `:core:database` | Android library | V0.4 | Room entities, DAOs, migrations. Kept separate so schema and migration tests have one home. **Active from V0.4 (ADR-0014):** Room 3.0.3 with `androidx.sqlite:sqlite-framework` (`AndroidSQLiteDriver`); `room3-runtime` is `api`, because the DAO and database types it exposes to `:core:data` are Room types; only `:core:data` depends on it (features never do, module rule); schemas in `core/database/schemas/`; the Room invalidation service removed (SEC-CTRL-018). DataStore (settings) lives in `:core:data`, not a separate module. |
 | CMP-FEAT-APPSECURITY | `:feature:appsecurity` | Android library | V0.5 | App Security screens (UI-SCR-030, -031). *V0.5 (ADR-0015):* explanation keys mapped to strings here. *Step 10:* the process's one in-memory scan is `AppScanSession` in `:core:domain` (a singleton: one scan at a time, on the I/O dispatcher, started only by a visible screen and cancelled when it leaves; marks applied in memory at once), so `:feature:privacy` and the dashboard (step 11) share it without depending on this module. |
-| CMP-FEAT-PRIVACY | `:feature:privacy` | Android library | V0.5 | Privacy Monitor screens (UI-SCR-040). Opens the app detail through a route registered in `:app`. |
+| CMP-FEAT-PRIVACY | `:feature:privacy` | Android library | V0.5 | Privacy Monitor screens (UI-SCR-040). Opens the app detail through a route registered in `:app`. *Step 11:* reads the same `AppScanSession` scan as App Security (no second scan); capability list per special access and permission group. |
 | CMP-FEAT-NETSECURITY | `:feature:networksecurity` | Android library | V0.6 | Network Security screens. |
 | CMP-DETECTION | `:core:detection` | Pure Kotlin/JVM | V0.7 | Rule engine, explanation generation, baseline (V0.9). |
 | CMP-FEAT-ALERTS | `:feature:alerts` | Android library | V0.7 | Alert center. |

@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -163,8 +163,9 @@ Planned in build step 0 (2026-10-08). Test IDs and procedures: [V0.5 Test Plan](
 | FR-APPSEC-004 | — | OD-046, PRIV-CTRL-014 | Marks logic (step 5); storage (step 9): `finding_acknowledgement` (schema 2), `FindingMarkDao`, `DefaultFindingMarkRepository`, Hilt binding; UI (step 10): mark, dismiss, undo, reset; `AppScanSession` keeps the scan in memory only | TC-V05-009 (JVM ✓ logic, repository, UI; instrumented ✓ CI), -017; inspection | | Implemented |
 | FR-APPSEC-005 | US-013 | UI-SCR-030, UI-SCR-031 | `:feature:appsecurity` (step 10): app detail "Open app info" and finding actions; `SettingsLink` (Accessibility, Notification access, Install unknown apps, each falling back to App info) | TC-V05-014 (JVM ✓ links; phone P16 ✓; screens with step 11), -012 (instrumented compiled, CI) | | Implemented |
 | FR-DETECT-001..003, -008 | US-012 | Finding model (Component Architecture), OD-043 | `:core:domain` `model/finding/`: `Finding.create` / `escalate`, `FindingViolation`, `AdmissibleSources` (empty) (step 4) | TC-V05-001 (JVM ✓ 18), -002 (JVM ✓ 3); -004, -005 with the rules (step 5) | | Implemented |
-| FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040, OD-048 | `GetCapabilityViewUseCase` (step 5); screen in step 11 | TC-V05-012, -013 (JVM ✓ domain part) | | In progress |
+| FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040, OD-048 | `GetCapabilityViewUseCase` (step 5); `:feature:privacy` (step 11): `PrivacyScreen` (header, groups, counts, "not available" rows), `CapabilityAppsScreen` (apps, pre-installed section, Android's settings page); the same `AppScanSession` scan as App Security | TC-V05-013 (JVM ✓ 12; instrumented compiled, CI; phone §18.6), -012 | | Implemented |
 | FR-PRIVACY-007, -008 | US-012 | UI-SCR-031, Design Principles, OD-044, OD-045 | Gate 14 (step 6); UI-SCR-031 finding detail in `:feature:appsecurity` (step 10): evidence items with source and time, what this doesn't show, label as text, safety note for R-01 and R-09 | TC-V05-005 (JVM ✓ every rule output has words), -006 (gate ✓), -012 (JVM ✓; instrumented CI) | | In progress |
+| FR-DASH-005 (V0.5) | US-013, US-011 | UI-SCR-001 (V0.5) | `StaticProductAreaSource` (App Security and Privacy Monitor Available); `AppSecurityCardSummary` from `AppScanSession.latest` (no scan by the dashboard, OD-047); Privacy Monitor card line (step 11) | TC-V05-013 (JVM ✓ `AppSecurityCardSummaryTest` 4, `DashboardViewModelTest`; instrumented `DashboardScreenTest`, `NavigationTest`, CI) | | Implemented |
 | NFR-TRUST-001 (V0.5) | — | Language rules, banned-word gate (gate 14) | Planned (step 6) | TC-V05-006 | | Planned |
 | NFR-PERF-007 | — | OD-047 | `AppScanPerformanceTest` (opt-in) (step 8) | TC-V05-018 (Device ✓ phone 2026-10-09: cold 984 ms, warm median 363 ms) | | Verified |
 | NFR-BATTERY-001 (V0.5 part) | — | OD-047 | Scans only on demand (step 8); App Security scans at resume and cancels at pause, `AppScanSession` (step 10); no worker, alarm, or receiver | TC-V05-016 (JVM ✓; phone at step 15) | | In progress |

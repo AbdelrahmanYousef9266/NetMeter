@@ -189,4 +189,26 @@ class AppSecurityUseCasesTest {
         assertTrue(view.specialAccess.all { it.readable && it.apps.isEmpty() })
         assertTrue(view.permissions.all { it.apps.isEmpty() })
     }
+
+    /** OD-054 (decided 2026-10-10): "default" with the permission counts as allowed, and stays its own state. */
+    @Test
+    fun defaultWithPermissionIsAllowedAndListed() = runTest {
+        val states = access() + (SpecialAccess.OVERLAY to AccessState.DEFAULT_WITH_PERMISSION) +
+            (SpecialAccess.USAGE_ACCESS to AccessState.DEFAULT_WITH_PERMISSION)
+        installed.apps = listOf(camera.copy(specialAccess = states))
+
+        val scan = scanned()
+        val app = scan.apps.single().app
+        val view = capabilityView(scan)
+
+        assertTrue(app.isOn(SpecialAccess.OVERLAY))
+        assertTrue(app.isOn(SpecialAccess.USAGE_ACCESS))
+        assertEquals(AccessState.DEFAULT_WITH_PERMISSION, app.access(SpecialAccess.OVERLAY))
+        assertFalse(app.isOn(SpecialAccess.INSTALL_UNKNOWN_APPS))
+        listOf(SpecialAccess.OVERLAY, SpecialAccess.USAGE_ACCESS).forEach { access ->
+            val entry = view.specialAccess.single { it.access == access }
+            assertEquals(listOf("com.example.camera"), entry.apps.map { it.app.packageName })
+        }
+        assertTrue("No rule uses overlay or Usage Access", scan.apps.single().findings.isEmpty())
+    }
 }

@@ -41,9 +41,10 @@ import java.time.LocalDate
 
 /**
  * TC-V05-012, -014 (UI-SCR-030, -031; UI/UX spec §3d): every state with the approved copy; the "What NetMeter
- * checks" card with exactly its four lines; labels as text; accessibility "turned on"; an unconfirmed overlay never
- * stated as allowed (follow-up 0d); every finding shows at least one action; the safety note only for R-01 and
- * R-09; marks and "Undo". No rendered text contains a banned word (gate 14 checks the strings themselves).
+ * checks" card with exactly its four lines; labels as text; accessibility "turned on"; an overlay allowed through
+ * "default" with the permission shown as allowed (OD-054); every finding shows at least one action; the safety
+ * note only for R-01 and R-09; marks and "Undo". No rendered text contains a banned word (gate 14 checks the
+ * strings themselves).
  */
 @RunWith(AndroidJUnit4::class)
 class AppSecurityScreensTest {
@@ -227,11 +228,11 @@ class AppSecurityScreensTest {
             "Access this app has",
             "Accessibility: turned on",
             "Notification access: turned on",
-            "Display over other apps: Not available on this device",
+            "Display over other apps: allowed",
             "Camera: allowed",
         ).forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         composeRule.onAllNodesWithText("running", substring = true).assertCountEquals(0)
-        composeRule.onAllNodesWithText("Display over other apps: allowed").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Not available on this device", substring = true).assertCountEquals(0)
         assertNoBannedWords()
 
         composeRule.onNodeWithText("Open app info").performScrollTo().performClick()

@@ -50,9 +50,10 @@ enum class AccessState {
 
     /**
      * Android's stored app-op setting is "default" and the app holds the matching permission (Usage Access,
-     * overlay). Android's own rule then allows the access, but on the reference phone this has not yet been checked
-     * against Android's Settings (V0.5 build step 10, follow-up 0d), so it is **not** treated as [ON]: no list or
-     * rule counts it, and the screens show it like an unverified value ("Not available on this device").
+     * overlay); Android's own rule then allows the access. **Counts as allowed** (OD-054, decided 2026-10-10: the 5
+     * user-installed apps in this state on the reference phone were all shown as allowed in Android's Settings).
+     * Kept as its own state so the rule stays traceable; [InstalledApp.isOn] is true for it. Install unknown apps
+     * never has this state: "default" stays OFF there.
      */
     DEFAULT_WITH_PERMISSION,
 }
@@ -91,7 +92,9 @@ data class InstalledApp(
 ) {
     fun access(access: SpecialAccess): AccessState = specialAccess[access] ?: AccessState.NOT_AVAILABLE
 
-    fun isOn(access: SpecialAccess): Boolean = access(access) == AccessState.ON
+    /** Whether the app holds [access]: ON, or allowed through "default" with the permission (OD-054). */
+    fun isOn(access: SpecialAccess): Boolean =
+        access(access).let { it == AccessState.ON || it == AccessState.DEFAULT_WITH_PERMISSION }
 
     /** One value for all current signers, independent of order; part of what a finding mark is tied to (OD-046). */
     val signerDigest: String get() = signerDigests.sorted().joinToString(",")

@@ -31,10 +31,13 @@ internal data class FindingDetailDestination(val packageName: String, val findin
 
 fun NavController.navigateToAppSecurity() = navigate(AppSecurityDestination)
 
+/** Opens one app's detail (UI-SCR-030); Privacy Monitor's app lists use it through `:app` (step 11). */
+fun NavController.navigateToAppDetail(packageName: String) = navigate(AppDetailDestination(packageName))
+
 /**
  * Registers the App Security screens: the list, an app's detail (UI-SCR-030), and a finding (UI-SCR-031). The
  * route arguments (package name, finding id) are kept by navigation across process death (TC-V05-021). The
- * dashboard card that opens the list comes with build step 11.
+ * dashboard's App Security card opens the list (step 11).
  */
 fun NavGraphBuilder.appSecurityScreens(navController: NavController) {
     composable<AppSecurityDestination> {

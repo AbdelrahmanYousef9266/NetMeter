@@ -47,6 +47,7 @@ dependencies {
     implementation(project(":feature:appsecurity"))
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:network"))
+    implementation(project(":feature:privacy"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:traffic"))
 

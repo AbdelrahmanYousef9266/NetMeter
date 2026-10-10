@@ -129,14 +129,15 @@ class AppScanPhoneCheckTest {
 
     /**
      * App-op ground truth: packages whose stored mode is "allow". A stored "default" with the permission granted
-     * (Android's own rule) is the separate state DEFAULT_WITH_PERMISSION since step 10 (follow-up 0d); those are
-     * counted separately, not as mismatches, and must all hold [permission].
+     * (Android's own rule) is the separate state DEFAULT_WITH_PERMISSION since step 10, counted as allowed since
+     * OD-054 (2026-10-10); those are counted separately, not as mismatches, and must all hold [permission].
      */
     private fun appOp(access: SpecialAccess, apps: List<ScannedApp>, op: String, permission: String?) {
         val output = shell("cmd appops query-op --user 0 $op allow").map { it.trim() }.filter { it.isNotEmpty() }
         val names = apps.map { it.app.packageName }.toSet()
         val truth = output.map { it.substringBefore(" ") }.toSet() intersect names
-        val on = apps.filter { it.app.isOn(access) }
+        // Compared with "allow" only; DEFAULT_WITH_PERMISSION (allowed too, OD-054) is counted on its own.
+        val on = apps.filter { it.app.access(access) == AccessState.ON }
         val byPermission = apps.filter { it.app.access(access) == AccessState.DEFAULT_WITH_PERMISSION }
         val explained = byPermission.count { it.app.packageName !in truth && permission in it.app.grantedPermissions }
         val explainedUser = byPermission.filter { !it.app.preinstalled }

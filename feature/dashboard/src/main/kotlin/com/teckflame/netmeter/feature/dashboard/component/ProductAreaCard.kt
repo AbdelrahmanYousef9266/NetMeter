@@ -37,8 +37,10 @@ import com.teckflame.netmeter.feature.dashboard.presentation
 
 /**
  * One product area (UI-SCR-001). Shows identity and availability, and for an available area a factual summary
- * from real data (FR-DASH-005): no scores, counts, or status colours (FR-DASH-002). A Planned card is not
- * clickable; an available card opens its screen through [onClick]. TalkBack reads the card as a single item.
+ * from real data (FR-DASH-005): no scores or status colours, and no monitoring value of any kind for a planned
+ * area (FR-DASH-002). From V0.5 the App Security summary has counts that match App Security's list sections.
+ * A Planned card is not clickable; an available card opens its screen through [onClick]. TalkBack reads the card
+ * as a single item.
  *
  * @param summaryParts the resolved summary, for example ["Wi-Fi", "Internet access verified"]; empty for none.
  * @param spokenSummary what TalkBack reads instead of [summaryParts], when it differs (units in words).

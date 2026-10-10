@@ -8,14 +8,21 @@ import com.teckflame.netmeter.core.domain.model.ReleaseVersion
 import com.teckflame.netmeter.core.domain.model.network.Transport
 import com.teckflame.netmeter.core.domain.result.DomainError
 import com.teckflame.netmeter.core.domain.result.DomainResult
+import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveLiveTrafficUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
+import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
+import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.network.NetworkTestData
 import com.teckflame.netmeter.core.testing.repository.FakeDashboardRepository
+import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
+import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeTrafficRepository
+import com.teckflame.netmeter.core.testing.time.FakeClock
 import com.teckflame.netmeter.core.testing.traffic.TrafficTestData
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -36,6 +43,19 @@ class DashboardViewModelTest {
             GetDashboardModulesUseCase(repository),
             ObserveNetworkStatusUseCase(networkRepository),
             ObserveLiveTrafficUseCase(trafficRepository),
+            session,
+        )
+    }
+
+    private val installedApps = FakeInstalledAppsRepository()
+    private val marks = FakeFindingMarkRepository()
+    private val clock = FakeClock()
+    private val session by lazy {
+        AppScanSession(
+            ScanAppsUseCase(installedApps, marks, clock),
+            UpdateFindingMarksUseCase(marks, clock),
+            clock,
+            mainDispatcherRule.testDispatcher,
         )
     }
 
@@ -137,6 +157,29 @@ class DashboardViewModelTest {
                 TrafficCardSummary.Live(downloadBytesPerSecond = 1_200_000.0, uploadBytesPerSecond = 80_000.0),
                 (awaitItem() as DashboardUiState.Content).trafficSummary,
             )
+        }
+    }
+
+    /**
+     * TC-V05-013 (dashboard part), OD-047: the App Security card follows the process's last scan, and the dashboard
+     * never starts one.
+     */
+    @Test
+    fun appSecuritySummaryFollowsTheLastScanAndTheDashboardNeverScans() = runTest {
+        installedApps.apps = listOf(AppSecurityTestData.app(packageName = "com.example.debug", debuggable = true))
+        viewModel.uiState.test {
+            assertEquals(DashboardUiState.Loading, awaitItem())
+            repository.emit(DomainResult.Success(productAreas))
+            val before = awaitItem() as DashboardUiState.Content
+            assertEquals(AppSecurityCardSummary.NotChecked, before.appSecuritySummary)
+            assertEquals("The dashboard read no apps", 0, installedApps.scans)
+
+            session.scan() // As App Security does while it is visible.
+
+            val after = expectMostRecentItem() as DashboardUiState.Content
+            assertEquals(AppSecurityCardSummary.Counts(0, 1, 0), after.appSecuritySummary)
+            assertEquals(1, installedApps.scans)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 }

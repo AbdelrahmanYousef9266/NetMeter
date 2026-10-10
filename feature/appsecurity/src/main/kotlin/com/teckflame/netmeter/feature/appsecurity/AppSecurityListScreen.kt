@@ -26,7 +26,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 
 /**
@@ -65,7 +67,13 @@ internal fun AppSecurityListScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                item(key = "limits") { LimitsCard(uiState.limitsExpanded, actions.onToggleLimits) }
+                item(key = "limits") {
+                    VisibleLimitsCard(
+                        expanded = uiState.limitsExpanded,
+                        onToggle = actions.onToggleLimits,
+                        modifier = Modifier.testTag(AppSecurityTestTags.LIMITS),
+                    )
+                }
                 listContent(uiState, actions, display)
             }
         }
@@ -179,7 +187,7 @@ private fun LazyListScope.collapsible(
 ) {
     val open = section in expanded
     item(key = "section:${section.name}") {
-        ExpandableHeader(text = title(), expanded = open, onToggle = { actions.onToggleSection(section) })
+        ExpandableHeading(text = title(), expanded = open, onToggle = { actions.onToggleSection(section) })
     }
     if (open) content()
 }

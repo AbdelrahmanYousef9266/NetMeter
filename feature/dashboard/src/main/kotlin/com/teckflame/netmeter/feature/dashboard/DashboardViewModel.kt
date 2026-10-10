@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.result.DomainResult
+import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveLiveTrafficUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
@@ -28,12 +29,17 @@ import javax.inject.Inject
  * device-wide rate (FR-DASH-006, OD-026). Both are observed only while the dashboard collects:
  * [SharingStarted.WhileSubscribed] releases the network callbacks and stops the shared 2 s sampler 5 s after the
  * dashboard stops being visible (NFR-BATTERY-001). The Traffic screen shares the same sampler.
+ *
+ * V0.5: the App Security card's summary comes from [AppScanSession.latest], the last scan of this process. The
+ * dashboard **never starts a scan** (OD-047); before App Security or Privacy Monitor has been opened, the card says
+ * "Check the access your apps have".
  */
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val getDashboardModules: GetDashboardModulesUseCase,
     private val observeNetworkStatus: ObserveNetworkStatusUseCase,
     private val observeLiveTraffic: ObserveLiveTrafficUseCase,
+    private val appScanSession: AppScanSession,
 ) : ViewModel() {
     /** Incremented on every retry; each value restarts loading. */
     private val loadRequests = MutableStateFlow(0)
@@ -41,8 +47,13 @@ class DashboardViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<DashboardUiState> = loadRequests
         .flatMapLatest {
-            combine(getDashboardModules(), networkSummaries(), trafficSummaries()) { result, network, traffic ->
-                result.toUiState(network, traffic)
+            combine(
+                getDashboardModules(),
+                networkSummaries(),
+                trafficSummaries(),
+                appScanSession.latest,
+            ) { result, network, traffic, scan ->
+                result.toUiState(network, traffic, AppSecurityCardSummary.of(scan))
             }
                 .onStart { emit(DashboardUiState.Loading) }
         }
@@ -77,7 +88,8 @@ class DashboardViewModel @Inject constructor(
 private fun DomainResult<List<ProductArea>>.toUiState(
     networkSummary: NetworkCardSummary?,
     trafficSummary: TrafficCardSummary?,
+    appSecuritySummary: AppSecurityCardSummary,
 ): DashboardUiState = when (this) {
-    is DomainResult.Success -> DashboardUiState.Content(value, networkSummary, trafficSummary)
+    is DomainResult.Success -> DashboardUiState.Content(value, networkSummary, trafficSummary, appSecuritySummary)
     is DomainResult.Failure -> DashboardUiState.Error
 }

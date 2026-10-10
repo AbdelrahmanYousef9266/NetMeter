@@ -41,7 +41,7 @@ class NavigationTest {
 
     @Test
     fun navigatesForwardAndBack() {
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
 
         composeRule.onNodeWithContentDescription("Settings").performClick()
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
@@ -53,7 +53,7 @@ class NavigationTest {
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
 
         pressSystemBack()
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
     }
 
     /** TC-V02-009: the available Network card opens the Network screen; back returns to the dashboard. */
@@ -70,7 +70,7 @@ class NavigationTest {
         composeRule.onNodeWithContentDescription("Navigate up").assertIsDisplayed()
 
         pressSystemBack()
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
     }
 
     /**
@@ -89,7 +89,41 @@ class NavigationTest {
         composeRule.onNodeWithText("Now").assertIsDisplayed()
 
         pressSystemBack()
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
+    }
+
+    private fun openCard(id: ProductAreaId) {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag(DashboardTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
+        }
+        val tag = DashboardTestTags.productAreaCard(id)
+        composeRule.onNodeWithTag(DashboardTestTags.LIST).performScrollToNode(hasTestTag(tag))
+        composeRule.onNodeWithTag(tag).performClick()
+    }
+
+    /** V0.5 step 11 (UI-SCR-001 V0.5): the App Security card opens App Security; back returns to the dashboard. */
+    @Test
+    fun appSecurityCardOpensAppSecurityAndBackReturns() {
+        openCard(ProductAreaId.APP_SECURITY)
+
+        composeRule.onNodeWithText("App security").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+
+        pressSystemBack()
+        composeRule.assertDashboardBannerDisplayed()
+    }
+
+    /** V0.5 step 11: the Privacy Monitor card opens UI-SCR-040; back returns to the dashboard. */
+    @Test
+    fun privacyCardOpensPrivacyMonitorAndBackReturns() {
+        openCard(ProductAreaId.PRIVACY_MONITOR)
+
+        composeRule.onNodeWithText(
+            "These apps are allowed to use these features. Being allowed doesn't mean an app is using them.",
+        ).assertIsDisplayed()
+
+        pressSystemBack()
+        composeRule.assertDashboardBannerDisplayed()
     }
 
     @Test
@@ -97,6 +131,6 @@ class NavigationTest {
         composeRule.onNodeWithContentDescription("Settings").performClick()
         composeRule.onNodeWithContentDescription("Navigate up").performClick()
 
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
     }
 }

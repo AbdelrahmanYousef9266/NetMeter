@@ -7,91 +7,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.domain.model.finding.Finding
-
-/** The four approved "What NetMeter checks" lines (approval addition 1, RISK-043; UI/UX spec §3d). */
-internal val LIMIT_LINES: List<Int> = listOf(
-    R.string.feature_appsecurity_limits_profiles,
-    R.string.feature_appsecurity_limits_visibility,
-    R.string.feature_appsecurity_limits_no_findings,
-    R.string.feature_appsecurity_limits_core,
-)
-
-/**
- * "What NetMeter checks" (RISK-043): always shown above the lists; its title stays when the user collapses it.
- * The title row is one button of at least 48 dp, announced with its expanded or collapsed state.
- */
-@Composable
-internal fun LimitsCard(expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth().testTag(AppSecurityTestTags.LIMITS)) {
-        Column(modifier = Modifier.padding(bottom = if (expanded) 16.dp else 0.dp)) {
-            ExpandableHeader(
-                text = stringResource(R.string.feature_appsecurity_limits_title),
-                expanded = expanded,
-                onToggle = onToggle,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            if (expanded) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    LIMIT_LINES.forEach { line ->
-                        Text(text = stringResource(line), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** A heading that expands or collapses what follows: one button, at least 48 dp tall, with its state. */
-@Composable
-internal fun ExpandableHeader(text: String, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val state = stringResource(
-        if (expanded) R.string.feature_appsecurity_expanded else R.string.feature_appsecurity_collapsed,
-    )
-    val action = stringResource(if (expanded) R.string.feature_appsecurity_hide else R.string.feature_appsecurity_show)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = MinTouchTarget)
-            .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle)
-            .semantics {
-                heading()
-                stateDescription = state
-            }
-            .then(modifier),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(
-            painter = painterResource(if (expanded) NetMeterIcons.ExpandLess else NetMeterIcons.ExpandMore),
-            contentDescription = null,
-        )
-    }
-}
 
 /**
  * One app: icon, name, the summary of its most serious active finding, and its label as text; "Pre-installed"

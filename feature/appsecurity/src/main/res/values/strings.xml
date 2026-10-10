@@ -12,16 +12,7 @@
     <string name="feature_appsecurity_try_again">Try again</string>
     <string name="feature_appsecurity_no_findings_at_all">No findings from the checks NetMeter can perform.</string>
 
-    <!-- Visible limits (approval addition 1, RISK-043): exactly these four lines. -->
-    <string name="feature_appsecurity_limits_title">What NetMeter checks</string>
-    <string name="feature_appsecurity_limits_profiles">Apps in Secure Folder or a work profile aren\'t checked.</string>
-    <string name="feature_appsecurity_limits_visibility">Without access to the full list of apps, NetMeter can\'t see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are always checked.</string>
-    <string name="feature_appsecurity_limits_no_findings">No findings doesn\'t mean nothing is wrong. NetMeter can only check what Android lets it see.</string>
-    <string name="feature_appsecurity_limits_core">Android\'s own core components aren\'t listed.</string>
-    <string name="feature_appsecurity_show">Show</string>
-    <string name="feature_appsecurity_hide">Hide</string>
-    <string name="feature_appsecurity_expanded">Expanded</string>
-    <string name="feature_appsecurity_collapsed">Collapsed</string>
+    <!-- The "What NetMeter checks" card and expandable headings are in :core:designsystem (one source, step 11). -->
 
     <!-- Sections of the list. -->
     <string name="feature_appsecurity_section_review">Review recommended (%1$d)</string>

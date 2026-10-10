@@ -107,13 +107,13 @@ internal data class AppDetailUiState(
 
 /** One line of "Access this app has". */
 internal sealed interface AccessLine {
-    /** A special access that is on ("Accessibility: turned on"). */
+    /**
+     * A special access that is on ("Accessibility: turned on"), including an app-op allowed through "default" with
+     * the permission (DEFAULT_WITH_PERMISSION, OD-054: "Display over other apps: allowed").
+     */
     data class On(val access: SpecialAccess) : AccessLine
 
-    /**
-     * A special access NetMeter could not read, or one it read but has not confirmed (DEFAULT_WITH_PERMISSION,
-     * follow-up 0d): "{access}: Not available on this device", never stated as on.
-     */
+    /** A special access NetMeter could not read: "{access}: Not available on this device". */
     data class NotAvailable(val access: SpecialAccess) : AccessLine
 
     /** A granted runtime-permission group ("Camera: allowed"). */
@@ -129,8 +129,8 @@ internal fun AppScan.detailOf(packageName: String): AppDetail? {
     val findings = scanned.activeFindings() + scanned.findings.filter { it.status != FindingStatus.ACTIVE }
     val special = SpecialAccess.entries.mapNotNull { access ->
         when (scanned.app.access(access)) {
-            AccessState.ON -> AccessLine.On(access)
-            AccessState.NOT_AVAILABLE, AccessState.DEFAULT_WITH_PERMISSION -> AccessLine.NotAvailable(access)
+            AccessState.ON, AccessState.DEFAULT_WITH_PERMISSION -> AccessLine.On(access)
+            AccessState.NOT_AVAILABLE -> AccessLine.NotAvailable(access)
             AccessState.OFF -> null
         }
     }

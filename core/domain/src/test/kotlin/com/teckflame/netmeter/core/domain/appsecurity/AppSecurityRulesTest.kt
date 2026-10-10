@@ -111,11 +111,15 @@ class AppSecurityRulesTest {
     }
 
     @Test
-    fun r06TargetSdkBelow29() {
-        assertEquals("28", findings(app(targetSdk = 28)).getValue("R-06").explanation.summary.args["targetSdk"])
-        // Boundary: 29 (Android 10) is not reported; pre-installed apps are not reported.
-        assertFalse("R-06" in rules(app(targetSdk = AppSecurityRules.OLD_TARGET_SDK_BELOW)))
-        assertFalse("R-06" in rules(app(targetSdk = 23, preinstalled = true)))
+    fun r06TargetSdkBelow23() {
+        // OD-055 (2026-10-10): the boundary is API 23, Android 6 (runtime permissions).
+        assertEquals(23, AppSecurityRules.OLD_TARGET_SDK_BELOW)
+        assertEquals("22", findings(app(targetSdk = 22)).getValue("R-06").explanation.summary.args["targetSdk"])
+        assertEquals("20", findings(app(targetSdk = 20)).getValue("R-06").explanation.summary.args["targetSdk"])
+        // Boundary: 23 is not reported, nor 28 (reported before OD-055); pre-installed apps are not reported.
+        assertFalse("R-06" in rules(app(targetSdk = 23)))
+        assertFalse("R-06" in rules(app(targetSdk = 28)))
+        assertFalse("R-06" in rules(app(targetSdk = 20, preinstalled = true)))
     }
 
     @Test
@@ -158,7 +162,7 @@ class AppSecurityRulesTest {
         accessSets.flatMap { on ->
             listOf(false, true).flatMap { preinstalled ->
                 listOf(false, true).flatMap { debuggable ->
-                    listOf(28, 29).flatMap { target ->
+                    listOf(22, 23).flatMap { target ->
                         listOf(null, "other").flatMap { monitoring ->
                             val app = app(
                                 preinstalled = preinstalled,

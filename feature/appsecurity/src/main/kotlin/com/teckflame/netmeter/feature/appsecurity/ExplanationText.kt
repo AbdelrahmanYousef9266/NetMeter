@@ -91,14 +91,11 @@ private fun olderAndroid(targetSdk: Int): UiText {
     }
 }
 
-/** Android version names of the API levels R-06 can report (below 29); older levels are shown as API levels. */
+/**
+ * Android version names of the API levels R-06 can report (below 23 since OD-055); older levels are shown as API
+ * levels.
+ */
 private val ANDROID_VERSIONS = mapOf(
-    28 to "9",
-    27 to "8.1",
-    26 to "8.0",
-    25 to "7.1",
-    24 to "7.0",
-    23 to "6.0",
     22 to "5.1",
     21 to "5.0",
 )

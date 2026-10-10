@@ -83,7 +83,7 @@ internal object AppSecurityFixtures {
         scanned(app("r03", fromPlay, access(SpecialAccess.ACCESSIBILITY))),
         scanned(app("r04", fromPlay, access(SpecialAccess.NOTIFICATION_ACCESS))),
         scanned(app("r05", fromPlay, access(SpecialAccess.DEVICE_ADMIN))),
-        scanned(app("r06", targetSdk = 26)),
+        scanned(app("r06", targetSdk = 22)),
         scanned(app("r07", fromPlay, access(SpecialAccess.INSTALL_UNKNOWN_APPS))),
         debug,
         scanned(app("r09", monitoringTool = "child_monitoring")),

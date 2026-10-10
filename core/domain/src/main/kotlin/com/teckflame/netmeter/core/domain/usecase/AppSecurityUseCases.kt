@@ -29,7 +29,8 @@ import javax.inject.Inject
  * nothing here schedules work or runs in the background (TC-V03-011).
  *
  * Logic (ADR-0002 amendment):
- * - Android's core components (UID below 10 000) are left out at this boundary and only counted (2026-10-09).
+ * - Android's core components (UID below 10 000) are left out and only counted (2026-10-09); since step 13b the
+ *   repository leaves them out before their per-package reads ([InstalledAppsRepository.inventory]).
  * - Each app's install source is classified (OD-053); the rule set runs for every app except NetMeter itself.
  * - Stored marks are applied (OD-046); marks that no longer apply (signer or evidence changed, app removed, rule no
  *   longer triggers) are removed.
@@ -42,15 +43,16 @@ class ScanAppsUseCase @Inject constructor(
 ) {
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // any read failure is shown; nothing is logged
     suspend operator fun invoke(): DomainResult<AppScan> {
-        val all = try {
-            installedApps.installedApps()
+        val inventory = try {
+            installedApps.inventory()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
             return DomainResult.Failure(DomainError.DataUnavailable)
         }
         val scannedAt = clock.now()
-        val (core, visible) = all.partition { it.isCoreComponent }
+        // Defensive: a repository's inventory never lists core components, but they must never be evaluated.
+        val (core, visible) = inventory.apps.partition { it.isCoreComponent }
         val classified = visible.map { app ->
             val source = InstallSourceClassifier.classify(app)
             val findings = if (app.packageName == installedApps.ownPackageName) {
@@ -69,7 +71,7 @@ class ScanAppsUseCase @Inject constructor(
             ScannedApp(app, source, findings.map { byId.getValue(it.id) })
         }
         val markedOn = stored.filter { it.findingId !in marked.staleMarkIds }.associate { it.findingId to it.markedOn }
-        return DomainResult.Success(AppScan(scannedAt, apps, core.size, markedOn))
+        return DomainResult.Success(AppScan(scannedAt, apps, inventory.coreComponentsLeftOut + core.size, markedOn))
     }
 }
 

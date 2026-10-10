@@ -1,6 +1,7 @@
 package com.teckflame.netmeter.core.data.repository
 
 import com.teckflame.netmeter.core.data.source.appsecurity.AppSecurityMappers
+import com.teckflame.netmeter.core.data.source.appsecurity.ListedPackage
 import com.teckflame.netmeter.core.data.source.appsecurity.PackageInventorySource
 import com.teckflame.netmeter.core.data.source.appsecurity.RawAppPackage
 import com.teckflame.netmeter.core.data.source.appsecurity.RawInstallSource
@@ -94,7 +95,7 @@ class DefaultInstalledAppsRepositoryTest {
 
         val names = repository(StandardTestDispatcher(testScheduler)).installedApps().map { it.packageName }
 
-        assertEquals(listOf(INSTALLER, OWN, CORE), names)
+        assertEquals("core components are counted, not returned (step 13b)", listOf(INSTALLER, OWN), names)
     }
 
     @Test
@@ -134,9 +135,16 @@ class DefaultInstalledAppsRepositoryTest {
 
         override val ownPackageName = OWN
 
-        override fun packageNames(): List<String> {
+        override fun packages(): List<ListedPackage> {
             listReads++
-            return names
+            return names.map { name ->
+                when (name) {
+                    SIDELOADED -> ListedPackage(name, 10_123, AppSecurityMappers.FLAG_DEBUGGABLE)
+                    CORE -> ListedPackage(name, 1_000, AppSecurityMappers.FLAG_SYSTEM)
+                    INSTALLER -> ListedPackage(name, 10_050, AppSecurityMappers.FLAG_SYSTEM)
+                    else -> ListedPackage(name, 10_300, 0)
+                }
+            }
         }
 
         override fun appPackage(packageName: String): RawAppPackage? {
@@ -154,6 +162,12 @@ class DefaultInstalledAppsRepositoryTest {
                     firstInstallTime = 1_000,
                     lastUpdateTime = 0,
                     monitoringTool = "other",
+                    requestedPermissions = setOf(
+                        "android.permission.CAMERA",
+                        "android.permission.PACKAGE_USAGE_STATS",
+                        "android.permission.SYSTEM_ALERT_WINDOW",
+                        "android.permission.REQUEST_INSTALL_PACKAGES",
+                    ),
                 )
 
                 CORE -> raw(CORE, uid = 1_000, flags = AppSecurityMappers.FLAG_SYSTEM)

@@ -57,7 +57,7 @@ class AppSecurityPresentationTest {
             val on = toggles.filterIndexed { index, _ -> mask and (1 shl index) != 0 }.toTypedArray()
             for (installer in installers) {
                 for (debuggable in listOf(false, true)) {
-                    for (sdk in listOf(20, 28, 35)) {
+                    for (sdk in listOf(20, 22, 35)) {
                         for (tool in MONITORING_VALUES) {
                             add(
                                 app(
@@ -131,9 +131,9 @@ class AppSecurityPresentationTest {
 
     @Test
     fun r06NamesTheAndroidVersionOrTheApiLevel() {
-        val old = scanned(app(targetSdk = 28)).let { app -> app.findings.single().summaryText(app)!! }
+        val old = scanned(app(targetSdk = 22)).let { app -> app.findings.single().summaryText(app)!! }
         assertEquals(R.string.feature_appsecurity_r06_summary, old.id)
-        assertEquals(TextArg.Plain("9"), old.args[1])
+        assertEquals(TextArg.Plain("5.1"), old.args[1])
 
         val older = scanned(app(targetSdk = 20)).let { app -> app.findings.single().summaryText(app)!! }
         assertEquals(R.string.feature_appsecurity_r06_summary_api, older.id)
@@ -203,7 +203,7 @@ class AppSecurityPresentationTest {
         )
         val informational = scanned(app(packageName = "com.example.a", debuggable = true))
         val none = scanned(app(packageName = "com.example.c"))
-        val reviewedFinding = scanned(app(packageName = "com.example.d", targetSdk = 28)).let { app ->
+        val reviewedFinding = scanned(app(packageName = "com.example.d", targetSdk = 22)).let { app ->
             app.copy(findings = app.findings.map { it.withStatus(FindingStatus.REVIEWED) })
         }
         val dismissedFinding = scanned(app(packageName = "com.example.e", debuggable = true)).let { app ->
@@ -273,11 +273,11 @@ class AppSecurityPresentationTest {
 
     @Test
     fun evidenceItemsInWords() {
-        val app = scanned(app(targetSdk = 28, debuggable = true, monitoringTool = "other"))
+        val app = scanned(app(targetSdk = 22, debuggable = true, monitoringTool = "other"))
         val byKind = app.findings.flatMap { it.evidence }.associateBy { it.kind }
 
         assertEquals(
-            UiText(R.string.feature_appsecurity_evidence_target_sdk, listOf(TextArg.Plain("28"))),
+            UiText(R.string.feature_appsecurity_evidence_target_sdk, listOf(TextArg.Plain("22"))),
             byKind.getValue(EvidenceKind.TARGET_SDK).text(app),
         )
         assertEquals(

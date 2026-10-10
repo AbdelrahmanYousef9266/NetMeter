@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.core.domain.repository
 
+import com.teckflame.netmeter.core.domain.model.appsecurity.AppInventory
 import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
 
@@ -12,11 +13,21 @@ interface InstalledAppsRepository {
     val ownPackageName: String
 
     /**
-     * Every app visible through NetMeter's `<queries>`, with the fields of the V0.5 Plan §2, including Android's core
-     * components (the scan leaves them out). A special access Android does not let NetMeter read is
-     * `NOT_AVAILABLE`, never guessed. Throws if the package list itself cannot be read.
+     * Apps visible through NetMeter's `<queries>`, with the fields of the V0.5 Plan §2. A special access Android does
+     * not let NetMeter read is `NOT_AVAILABLE`, never guessed. Throws if the package list itself cannot be read.
+     * Android's core components (UID below 10 000) may be included; [inventory] separates them.
      */
     suspend fun installedApps(): List<InstalledApp>
+
+    /**
+     * What the scan uses (V0.5 step 13b, RISK-050): the visible apps without Android's core components, and how many
+     * core components were left out. The default separates them from [installedApps]; the data layer overrides it
+     * to leave core components out **before** their per-package reads, which gives the same result faster.
+     */
+    suspend fun inventory(): AppInventory {
+        val (core, apps) = installedApps().partition { it.isCoreComponent }
+        return AppInventory(apps, core.size)
+    }
 }
 
 /**

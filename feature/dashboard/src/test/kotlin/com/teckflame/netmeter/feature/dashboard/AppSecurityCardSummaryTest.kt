@@ -34,7 +34,7 @@ class AppSecurityCardSummaryTest {
         ),
     )
     private val info = scanned(app(packageName = "com.example.debug", debuggable = true))
-    private val oldTarget = scanned(app(packageName = "com.example.old", targetSdk = 28))
+    private val oldTarget = scanned(app(packageName = "com.example.old", targetSdk = 22))
     private val plain = scanned(app(packageName = "com.example.plain"))
 
     private fun ScannedApp.marked(status: FindingStatus) = copy(findings = findings.map { it.withStatus(status) })

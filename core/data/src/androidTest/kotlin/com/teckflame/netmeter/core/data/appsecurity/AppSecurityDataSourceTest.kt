@@ -35,7 +35,7 @@ class AppSecurityDataSourceTest {
 
     @Test
     fun ownPackageIsVisibleWithItsFields() {
-        assertTrue(own in inventory.packageNames())
+        assertTrue(own in inventory.packages().map { it.packageName })
         val raw = requireNotNull(inventory.appPackage(own))
 
         assertTrue(raw.uid >= FIRST_APPLICATION_UID)

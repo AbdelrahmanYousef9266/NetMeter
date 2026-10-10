@@ -93,7 +93,7 @@ internal object R05 : AppSecurityRule {
     }
 }
 
-/** R-06: built for an Android version older than Android 10 (target SDK below 29), not pre-installed. */
+/** R-06: built for an Android version older than Android 6 (target SDK below 23, OD-055), not pre-installed. */
 internal object R06 : AppSecurityRule {
     override val id = "R-06"
 

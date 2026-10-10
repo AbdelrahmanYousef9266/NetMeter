@@ -24,7 +24,16 @@ internal data class RawAppPackage(
     val lastUpdateTime: Long,
     /** `isMonitoringTool` from `<application>` meta-data; the `<manifest>` placement is not visible (probe P14). */
     val monitoringTool: String?,
+    /** Every permission the app requests (granted or not); app-ops are read only for apps that request them. */
+    val requestedPermissions: Set<String> = grantedPermissions,
 )
+
+/**
+ * One package of the visible-package list (`getInstalledPackages(0)`, already read for the list): its UID and
+ * `ApplicationInfo.flags`, so core components (UID below 10 000) can be left out before any per-package read, and
+ * the pre-installed flag of every package (installers included) is known without one (V0.5 step 13b, RISK-050).
+ */
+internal data class ListedPackage(val packageName: String, val uid: Int, val flags: Int)
 
 /**
  * The raw install-source reading of one package (V0.5 Plan §2 row 12; probe P13). [sdkInt] says which fields Android

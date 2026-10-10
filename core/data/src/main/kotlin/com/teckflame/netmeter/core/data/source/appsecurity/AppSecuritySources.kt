@@ -21,8 +21,11 @@ import javax.inject.Inject
 internal interface PackageInventorySource {
     val ownPackageName: String
 
-    /** Every visible package name (probe P11: 573 on the reference phone, 177 of 182 user-installed apps). */
-    fun packageNames(): List<String>
+    /**
+     * Every visible package with its UID and flags, from one list call (probe P11: 573 on the reference phone, 177
+     * of 182 user-installed apps).
+     */
+    fun packages(): List<ListedPackage>
 
     /** One package's fields, or null if it was removed since [packageNames]. */
     fun appPackage(packageName: String): RawAppPackage?
@@ -66,7 +69,9 @@ internal class AndroidPackageInventorySource @Inject constructor(
 
     override val ownPackageName: String get() = context.packageName
 
-    override fun packageNames(): List<String> = installedPackages().map { it.packageName }
+    override fun packages(): List<ListedPackage> = installedPackages().map { info ->
+        ListedPackage(info.packageName, info.applicationInfo?.uid ?: -1, info.applicationInfo?.flags ?: 0)
+    }
 
     override fun appPackage(packageName: String): RawAppPackage? = try {
         packageInfo(packageName).toRaw()
@@ -122,6 +127,7 @@ internal class AndroidPackageInventorySource @Inject constructor(
             firstInstallTime = firstInstallTime,
             lastUpdateTime = lastUpdateTime,
             monitoringTool = app?.metaData?.getString(MONITORING_TOOL_KEY),
+            requestedPermissions = requested.toSet(),
         )
     }
 

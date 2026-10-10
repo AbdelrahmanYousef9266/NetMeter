@@ -6,6 +6,12 @@ import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import java.time.Instant
 import java.time.LocalDate
 
+/**
+ * The apps a scan evaluates (V0.5 step 13b): every visible app except Android's core components (UID below 10 000),
+ * which are only counted ([coreComponentsLeftOut]) for the "What NetMeter checks" card.
+ */
+data class AppInventory(val apps: List<InstalledApp>, val coreComponentsLeftOut: Int)
+
 /** One scanned app: what was read, its install-source category, and its findings with the user's marks applied. */
 data class ScannedApp(val app: InstalledApp, val installSource: InstallSource, val findings: List<Finding>) {
     /** The most serious active finding's classification, or null when the app has no active finding. */

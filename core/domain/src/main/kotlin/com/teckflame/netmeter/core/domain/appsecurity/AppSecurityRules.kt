@@ -26,8 +26,13 @@ interface AppSecurityRule {
 object AppSecurityRules {
     const val VERSION = 1
 
-    /** Apps built for an Android version below this target SDK are reported (R-06): Android 10 is API 29. */
-    const val OLD_TARGET_SDK_BELOW = 29
+    /**
+     * Apps built for an Android version below this target SDK are reported (R-06): API 23 is Android 6, the
+     * runtime-permission boundary; an app built for an earlier version gets every permission it asks for when it is
+     * installed. Was 29 (Android 10) until 2026-10-10: the false-positive review found 9 of 17 findings on the
+     * reference phone from R-06, most for target SDK 28 (reviewer decision, V0.5 Plan §4.4, OD-055).
+     */
+    const val OLD_TARGET_SDK_BELOW = 23
 
     val all: List<AppSecurityRule> = listOf(R01, R02, R03, R04, R05, R06, R07, R08, R09)
 

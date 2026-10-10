@@ -1,6 +1,6 @@
 # Third-Party Dependency Policy and Register
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
 
 ## Policy
 
@@ -144,6 +144,8 @@ The hand-maintained list in `feature/settings/src/main/kotlin/com/teckflame/netm
 **Result: no missing entry and no extra entry.** The list is grouped by project, not one line per artifact. The instrumented test `licenseListCoversEveryBundledComponent` (strengthened 2026-10-04) asserts these exact 9 names in this order, each under the Apache License 2.0. It cannot see the classpath, so this manual comparison must still be repeated after any dependency change, and the test updated with it.
 
 **V0.4 license check (step 11, 2026-10-08).** The release runtime classpath of 0.4.0 was compared with 0.3.0's (both resolved with `:app:dependencies --configuration releaseRuntimeClasspath`, 0.3.0 from `git archive v0.3.0`): 122 → 148 coordinates. Added: Room 3.0.3 (4), AndroidX SQLite 2.7.1 (6), DataStore 1.2.1 (13), Okio 3.9.1 (2), kotlinx-serialization-json 1.7.3 (2), and `annotation-experimental` 1.4.1 → 1.5.0; nothing else. The license in each added module's POM: Apache-2.0 for all except `androidx.datastore:datastore-preferences-external-protobuf`, which is **BSD-3-Clause**. That component was registered as Apache-2.0 and had no in-app entry; both are corrected (the in-app list now has "Protocol Buffers" with the BSD 3-Clause License text from the artifact's `LICENSE.txt`, preceded by Protocol Buffers' copyright line "Copyright 2008 Google Inc. All rights reserved.", since the bundled text has none). The artifact's `LICENSE.txt` is also packaged in the APK under `META-INF/`. The test `licenseListCoversEveryBundledComponent` now expects 11 entries and the BSD license for Protocol Buffers. All approved; no new dependency.
+
+**V0.5 dependency and license check (step 14, 2026-10-10).** The release runtime classpath 0.4.0 → now (both resolved with `:app:dependencies --configuration releaseRuntimeClasspath`; 0.4.0 from `git archive v0.4.0`): 147 → 147 external coordinates, **none added, removed, or changed**; the only difference is the two new project modules `:feature:appsecurity` and `:feature:privacy`. No new third-party component, so no new license; the in-app list keeps its 11 entries and the release dependency denylist check passes.
 
 ### V0.1 test
 

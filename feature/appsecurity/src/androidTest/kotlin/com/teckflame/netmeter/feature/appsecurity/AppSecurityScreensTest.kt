@@ -345,6 +345,35 @@ class AppSecurityScreensTest {
         }
     }
 
+    /** TC-V05-006 (language review, step 15b): the reviewed R-02 and R-09 summaries. */
+    @Test
+    fun reviewedSummariesForR02AndR09() {
+        var detail by mutableStateOf<FindingDetail?>(null)
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                FindingDetailScreen(
+                    uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
+                    packageName = detail?.app?.app?.packageName ?: "x",
+                    actions = FindingDetailActions(),
+                    display = names,
+                )
+            }
+        }
+        val expected = mapOf(
+            "R-02" to "Name of r02 can see what's on your screen and act for you. This can only be turned on in " +
+                "Settings › Accessibility. Name of r02 was installed from a file or by another app.",
+            "R-09" to "Name of r09 declares itself a parental control app. Apps like this are required to say so. If " +
+                "you didn't install it or don't expect it on this phone, review it.",
+        )
+        expected.forEach { (rule, text) ->
+            val app = onePerRule.first { scanned -> scanned.findings.any { it.ruleId == rule } }
+            detail = FindingDetail(app, app.findings.first { it.ruleId == rule }, null, AppSecurityFixtures.scanTime)
+            composeRule.waitForIdle()
+            composeRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
+        }
+        composeRule.onAllNodesWithText("Google Play", substring = true).assertCountEquals(0)
+    }
+
     @Test
     fun markedFindingShowsItsDayAndUndo() {
         var undone = 0
@@ -375,8 +404,8 @@ class AppSecurityScreensTest {
         val LIMITS = listOf(
             "Apps in Secure Folder or a work profile aren't checked.",
             "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app " +
-                "list. Apps that offer accessibility, notification access, device admin, or VPN services are always " +
-                "checked.",
+                "list. Apps that offer accessibility, notification access, device admin, or VPN services are checked " +
+                "even when they have no icon.",
             "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.",
             "Android's own core components aren't listed.",
         )

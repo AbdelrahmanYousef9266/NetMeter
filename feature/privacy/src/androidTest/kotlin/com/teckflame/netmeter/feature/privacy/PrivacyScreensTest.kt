@@ -278,8 +278,8 @@ class PrivacyScreensTest {
         val LIMITS = listOf(
             "Apps in Secure Folder or a work profile aren't checked.",
             "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app " +
-                "list. Apps that offer accessibility, notification access, device admin, or VPN services are always " +
-                "checked.",
+                "list. Apps that offer accessibility, notification access, device admin, or VPN services are checked " +
+                "even when they have no icon.",
             "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.",
             "Android's own core components aren't listed.",
         )

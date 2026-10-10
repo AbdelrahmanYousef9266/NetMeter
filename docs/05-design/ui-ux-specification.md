@@ -328,7 +328,7 @@ Approved scope: [V0.5 Plan](../07-release/v0.5-plan.md) (2026-10-08, OD-041..052
 
 Shown on UI-SCR-030 and UI-SCR-040 as a card "What NetMeter checks", always visible (above the lists; collapsible after the first view, the choice kept in `SavedStateHandle`):
 1. "Apps in Secure Folder or a work profile aren't checked."
-2. "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are always checked."
+2. "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are checked even when they have no icon." (second sentence changed in the language review, 2026-10-10: "always" contradicted the Secure Folder and core-component lines of the same card)
 3. "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see." (approved 2026-10-08)
 4. "Android's own core components aren't listed." (approved 2026-10-09: capability lists leave out core system packages with UID below 10 000)
 
@@ -371,6 +371,8 @@ Top app bar "App security" with Up and a "Check again" icon button (refresh icon
 - Evidence items: the access line as above, the install source sentence, "Built for API level {n}", "Test (debuggable) version", "Declares itself a {kind} app"; each followed by "From {source}, checked {date and time}" with the sources "Android package information", "Android special app access settings", "Android accessibility settings", "Android notification access settings", "Android device admin settings", "Android battery settings" (*new*).
 - Actions: "Open Accessibility settings", "Open Notification access settings", "Open Install unknown apps settings", "Open app info" (each falls back to App info). A finding the scan no longer has: "This finding no longer applies." (*new*). From font scale 1.5, "Mark as reviewed" and "Dismiss" are stacked, full width.
 - The dashboard card that opens App Security comes with build step 11.
+
+**Changed in the language review (build step 15b, 2026-10-10, TC-V05-006; reviewer and owner):** R-02 summary: "{App} can see what's on your screen and act for you. This can only be turned on in Settings › Accessibility. {App} was installed from a file or by another app." R-09 summary: "{App} declares itself a {kind} app. Apps like this are required to say so. If you didn't install it or don't expect it on this phone, review it." (NetMeter reads the app's own declaration on the phone, not Google Play.) These replace the plan §4.2 sentences for R-02 and R-09.
 
 ### UI-SCR-031 Finding detail
 

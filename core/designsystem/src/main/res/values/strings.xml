@@ -21,7 +21,7 @@
          so both screens use one source. -->
     <string name="core_designsystem_limits_title">What NetMeter checks</string>
     <string name="core_designsystem_limits_profiles">Apps in Secure Folder or a work profile aren\'t checked.</string>
-    <string name="core_designsystem_limits_visibility">Without access to the full list of apps, NetMeter can\'t see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are always checked.</string>
+    <string name="core_designsystem_limits_visibility">Without access to the full list of apps, NetMeter can\'t see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are checked even when they have no icon.</string>
     <string name="core_designsystem_limits_no_findings">No findings doesn\'t mean nothing is wrong. NetMeter can only check what Android lets it see.</string>
     <string name="core_designsystem_limits_core">Android\'s own core components aren\'t listed.</string>
     <!-- An expandable heading: what TalkBack reads for its state and its action. -->

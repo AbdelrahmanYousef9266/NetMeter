@@ -137,15 +137,15 @@ class DashboardScreenTest {
         }
     }
 
-    /** TC-V01-007, TC-V02-010, TC-V03-017, TC-V04-014: privacy banner with the approved V0.4 copy. */
+    /** TC-V01-007, TC-V02-010, TC-V03-017, TC-V04-014, TC-V05-022: privacy banner with the V0.5 copy (step 12). */
     @Test
     fun showsPrivacyBanner() {
         setContent(DashboardUiState.Content(productAreas))
 
         composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "NetMeter reads your network details and data usage to show them to you. " +
-                "It keeps a daily usage history on this phone only and has no internet access.",
+            "NetMeter reads your network details, data usage, and the access your apps have, to show them to " +
+                "you. It keeps a daily usage history on this phone only and has no internet access.",
         )
             .assertIsDisplayed()
     }
@@ -246,5 +246,66 @@ class DashboardScreenTest {
         scrollTo(ProductAreaId.TRAFFIC)
 
         composeRule.onNodeWithText("Measuring…", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    /**
+     * TC-V05-013 (UI-SCR-001 V0.5): the App Security card shows counts from the last scan (matching App Security's
+     * list sections) and opens App Security; the Privacy Monitor card has its fixed line and opens Privacy Monitor.
+     * Counts only, no warning words.
+     */
+    @Test
+    fun appSecurityAndPrivacyCardsAreAvailableWithTheirSummaries() {
+        val opened = mutableListOf<ProductAreaId>()
+        val areas = productAreas.map {
+            if (it.id == ProductAreaId.APP_SECURITY || it.id == ProductAreaId.PRIVACY_MONITOR) {
+                ProductArea(it.id, Availability.Available)
+            } else {
+                it
+            }
+        }
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                DashboardScreen(
+                    uiState = DashboardUiState.Content(
+                        areas,
+                        appSecuritySummary = AppSecurityCardSummary.Counts(1, 2, 0),
+                    ),
+                    onOpenSettings = {},
+                    onRetry = {},
+                    onOpenProductArea = { opened += it },
+                )
+            }
+        }
+
+        scrollTo(ProductAreaId.APP_SECURITY)
+        composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.APP_SECURITY))
+            .assertContentDescriptionEquals(
+                "App Security. Review apps' permissions and special access. Review recommended (1). " +
+                    "For your information (2).",
+            )
+            .performClick()
+        scrollTo(ProductAreaId.PRIVACY_MONITOR)
+        composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.PRIVACY_MONITOR))
+            .assertContentDescriptionEquals(
+                "Privacy Monitor. See which apps can use your microphone, camera, and other sensitive " +
+                    "capabilities. See which apps can use your camera, microphone, and more.",
+            )
+            .performClick()
+
+        assertEquals(listOf(ProductAreaId.APP_SECURITY, ProductAreaId.PRIVACY_MONITOR), opened)
+    }
+
+    /** Before any scan, and with no R-01 finding, the App Security card never says "Review recommended". */
+    @Test
+    fun appSecurityCardWithoutReviewRecommended() {
+        val areas = productAreas.map {
+            if (it.id == ProductAreaId.APP_SECURITY) ProductArea(it.id, Availability.Available) else it
+        }
+        setContent(DashboardUiState.Content(areas))
+        scrollTo(ProductAreaId.APP_SECURITY)
+        composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.APP_SECURITY))
+            .assertContentDescriptionEquals(
+                "App Security. Review apps' permissions and special access. Check the access your apps have.",
+            )
     }
 }

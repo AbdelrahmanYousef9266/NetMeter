@@ -42,24 +42,24 @@ class StateRestorationTest {
     fun navigationBackStackSurvivesRecreation() {
         composeRule.onNodeWithContentDescription("Settings").performClick()
         composeRule.onNodeWithText("About & Privacy").performClick()
-        composeRule.onNodeWithText("Version 0.4.0 (400)").assertIsDisplayed()
+        composeRule.onNodeWithText("Version 0.5.0 (500)").assertIsDisplayed()
 
         recreateActivity()
 
         // Still on About & Privacy, and the back stack (Dashboard → Settings → About) is intact.
-        composeRule.onNodeWithText("Version 0.4.0 (400)").assertIsDisplayed()
+        composeRule.onNodeWithText("Version 0.5.0 (500)").assertIsDisplayed()
         pressSystemBack()
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
         pressSystemBack()
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
     }
 
     @Test
     fun dashboardContentSurvivesRecreation() {
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
 
         recreateActivity()
 
-        composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
+        composeRule.assertDashboardBannerDisplayed()
     }
 }

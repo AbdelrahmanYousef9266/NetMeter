@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Privacy Monitor (UI-SCR-040; UI/UX Specification §3d; V0.5 Plan §8). Being allowed is not using (FR-PRIVACY-002):
+    every text says which apps are allowed something, never that they use it; accessibility is "turned on", never
+    "running". The "What NetMeter checks" card is in :core:designsystem. Checked by gate 14 (no exceptions).
+-->
+<resources>
+    <string name="feature_privacy_title">Privacy Monitor</string>
+    <string name="feature_privacy_check_again">Check again</string>
+    <string name="feature_privacy_checking">Checking your apps…</string>
+    <string name="feature_privacy_error">Couldn\'t check your apps.</string>
+    <string name="feature_privacy_try_again">Try again</string>
+
+    <!-- Header (FR-PRIVACY-002); the second sentence on Android 12 and later only. -->
+    <string name="feature_privacy_header">These apps are allowed to use these features. Being allowed doesn\'t mean an app is using them.</string>
+    <string name="feature_privacy_header_dashboard">To see which apps actually used the camera, microphone, or location, open Android\'s Privacy dashboard in Settings.</string>
+
+    <string name="feature_privacy_group_special_access">Special access</string>
+    <string name="feature_privacy_group_permissions">Permissions</string>
+    <plurals name="feature_privacy_app_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="feature_privacy_not_available">Not available on this device</string>
+    <string name="feature_privacy_not_available_why">Android doesn\'t let NetMeter read this setting on this phone.</string>
+
+    <!-- Special access (FR-PRIVACY-001). -->
+    <string name="feature_privacy_access_accessibility">Accessibility</string>
+    <string name="feature_privacy_access_notifications">Notification access</string>
+    <string name="feature_privacy_access_device_admin">Device admin</string>
+    <string name="feature_privacy_access_vpn">VPN</string>
+    <string name="feature_privacy_access_usage">Usage Access</string>
+    <string name="feature_privacy_access_overlay">Display over other apps</string>
+    <string name="feature_privacy_access_install">Install unknown apps</string>
+    <string name="feature_privacy_access_battery">Unrestricted battery use</string>
+
+    <!-- Runtime-permission groups (OD-048). -->
+    <string name="feature_privacy_permission_camera">Camera</string>
+    <string name="feature_privacy_permission_microphone">Microphone</string>
+    <string name="feature_privacy_permission_location">Location</string>
+    <string name="feature_privacy_permission_background_location">Location in the background</string>
+    <string name="feature_privacy_permission_contacts">Contacts</string>
+    <string name="feature_privacy_permission_sms">SMS</string>
+    <string name="feature_privacy_permission_call_logs">Call logs</string>
+    <string name="feature_privacy_permission_phone">Phone</string>
+    <string name="feature_privacy_permission_calendar">Calendar</string>
+    <string name="feature_privacy_permission_nearby">Nearby devices</string>
+    <string name="feature_privacy_permission_activity">Physical activity</string>
+    <string name="feature_privacy_permission_sensors">Body sensors</string>
+    <string name="feature_privacy_permission_photos">Photos and videos</string>
+    <string name="feature_privacy_permission_audio">Music and audio</string>
+    <string name="feature_privacy_permission_files">Files</string>
+    <string name="feature_privacy_permission_notifications">Notifications</string>
+
+    <!-- One capability's apps: what the list shows (new copy, step 11). -->
+    <string name="feature_privacy_about_accessibility">Apps with an accessibility service turned on in Settings.</string>
+    <string name="feature_privacy_about_notifications">Apps with notification access turned on in Settings.</string>
+    <string name="feature_privacy_about_device_admin">Apps turned on as device admin apps in Settings. Open an app to find its App info.</string>
+    <string name="feature_privacy_about_vpn">Apps that offer a VPN service. Android doesn\'t show NetMeter which VPN is in use.</string>
+    <string name="feature_privacy_about_usage">Apps allowed Usage Access.</string>
+    <string name="feature_privacy_about_overlay">Apps allowed to display over other apps.</string>
+    <string name="feature_privacy_about_install">Apps allowed to install other apps.</string>
+    <string name="feature_privacy_about_battery">Apps allowed unrestricted battery use.</string>
+    <string name="feature_privacy_about_permission">Apps allowed this permission. Open an app to find its App info.</string>
+    <string name="feature_privacy_no_apps">NetMeter found no apps with this access.</string>
+    <string name="feature_privacy_preinstalled_section">Pre-installed apps (%1$d)</string>
+
+    <!-- Android's settings pages (V0.5 Plan §8.4); each falls back to Android's list of apps. -->
+    <string name="feature_privacy_open_accessibility">Open Accessibility settings</string>
+    <string name="feature_privacy_open_notifications">Open Notification access settings</string>
+    <string name="feature_privacy_open_vpn">Open VPN settings</string>
+    <string name="feature_privacy_open_usage">Open Usage Access settings</string>
+    <string name="feature_privacy_open_overlay">Open Display over other apps settings</string>
+    <string name="feature_privacy_open_install">Open Install unknown apps settings</string>
+    <string name="feature_privacy_open_battery">Open battery settings</string>
+</resources>

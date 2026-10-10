@@ -2,6 +2,51 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
+## [0.5.0] - 2026-10-10
+
+V0.5 shows which of your apps hold powerful access and explains each finding: what the app can do, why NetMeter shows it, and what that does not show. Privacy Monitor shows which apps are allowed each special access and permission. Both read the apps on the phone while you look at them; nothing is scanned in the background, and NetMeter still has no internet access and no new permission.
+
+Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators for API 29, 33, and 36. On the phone, every fact the findings state was checked against Android's own records (0 wrong), and a full scan of 573 apps takes 583–645 ms cold. Evidence: [V0.5 Test Plan](docs/06-testing/v0.5-test-plan.md#8-results-summary-step-15-2026-10-10), [Traceability Matrix](docs/02-requirements/traceability-matrix.md), and [V0.5 Release Readiness](docs/07-release/v0.5-release-readiness.md).
+
+### Added
+
+- Version 0.5.0 (version code 500).
+- **App Security:** lists the apps with findings under "Review recommended" and "For your information", and the others under "No findings". Each finding shows what the app can do, why you're seeing it, what NetMeter found and where it came from, what it doesn't show, and buttons to the matching page of Android's settings (Accessibility, Notification access, Install unknown apps, App info). NetMeter changes nothing itself. For findings about accessibility combined with notification access or device admin, a note asks you to think about your safety before removing an app.
+- **App detail:** install source by category (app store, pre-installed or phone maker/carrier, restored from another phone, web app, installed from a file or by another app, or unknown), install and update dates, signing-certificate fingerprint, and the access the app has ("turned on" for settings, "allowed" for permissions).
+- **Mark as reviewed / Dismiss**, with Undo and "Reset reviewed findings". A mark stops applying when the app's signing certificate or the access it covered changes, and the finding shows again.
+- **Privacy Monitor:** for each special access (accessibility, notification access, device admin, VPN, Usage Access, display over other apps, install unknown apps, unrestricted battery use) and each permission group (camera, microphone, location, contacts, SMS, and more), the apps allowed it, with pre-installed apps in their own section, apps allowed location in the background marked, and a button to Android's page for it. Being allowed is not proof that an app uses it, and the screen says so.
+- **Dashboard:** the App Security and Privacy Monitor cards are available. The App Security card shows counts from the last check in this session; the dashboard never starts a check itself.
+- Nine rules (R-01..R-09); only one combination (an app installed from a file or by another app, with accessibility turned on and notification access or device admin) is "Review recommended". Old target SDK is reported only below Android 6.
+- Tests: the finding model's invariants, every rule and its boundaries, the install-source categories, the data sources on API 29, 33, and 36, the finding marks and the database migration, screens, touch targets, 200 % font, dark theme, and a phone check against Android's own records.
+
+### Changed
+
+- **Delete all data** also deletes your reviewed and dismissed findings, and clears the last check from memory.
+- Banner and About & Privacy say what App Security and Privacy Monitor read, what they cannot check, and what is stored.
+
+### Security & Privacy
+
+- **Package visibility:** four targeted `<queries>` entries (apps that offer an accessibility service, a notification listener, a device admin receiver, or a VPN service) next to the launcher query. No `QUERY_ALL_PACKAGES`, no `INTERNET`, no new permission; NetMeter itself offers none of these services. The merged release manifest differs from 0.4.0 only by these entries and the version.
+- What apps can do is read on the phone while you look, held in memory only, and never logged or written to a file. The only new stored data is your marks: a code made from the rule and the app's package name, a fingerprint of the app's signing certificate, a fingerprint of the evidence, and the day. Together these identify the app, so they get the same treatment as the history: private storage, no backup, secure delete, and Delete all.
+- Database schema 2 with a tested migration from schema 1; history is kept on upgrade (checked on the phone).
+- No new library. New CI checks: a banned-word gate over every user-facing text, the four allowed `<queries>` entries, and a readiness wait for the CI emulator.
+
+### Fixed
+
+- The first full check after installing could take just over 1 s; it now skips Android's own core components and reads special access only for the apps that ask for it (583–645 ms cold on the phone, same results).
+- Old target SDK findings were too frequent (9 of 17 on the reference phone); now only apps built for Android 5 and earlier are reported.
+- A dashboard navigation test could fail on a slow emulator before the first frame; it now waits for the dashboard.
+
+### Known limitations
+
+- Apps in Secure Folder or a work profile aren't checked.
+- Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app list (5 of 182 on the reference phone, all system components updated through an app store). Apps that offer accessibility, notification access, device admin, or VPN services are checked even when they have no icon.
+- No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.
+- Android's own core components aren't listed.
+- Which VPN is active cannot be attributed to an app; Privacy Monitor lists apps that offer a VPN service.
+- Manual visual checks of the new screens on API 29 and 33 are deferred to V0.95 (waiver W-V05-001); the automated tests run there.
+- The scan time was measured in a debug build; the signed release build is measured at V0.95.
+
 ## [0.4.0] - 2026-10-08
 
 V0.4 keeps a daily history of data usage on the phone: per app (with Usage Access) and for the whole device. It copies each finished day from Android's own records when you open NetMeter, never in the background. You choose how long it is kept, can delete everything, and can export it as a CSV file. Still no internet access and no new permission.

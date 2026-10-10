@@ -5,8 +5,11 @@ import android.os.SystemClock
 import androidx.room3.useWriterConnection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.teckflame.netmeter.core.data.repository.DefaultFindingMarkRepository
 import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
 import com.teckflame.netmeter.core.database.NetMeterDatabase
+import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
+import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.history.AppKey
 import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
 import com.teckflame.netmeter.core.domain.model.history.DailyDeviceUsage
@@ -17,6 +20,7 @@ import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
 import com.teckflame.netmeter.core.domain.model.traffic.UsageNetwork
 import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
 import com.teckflame.netmeter.core.domain.time.Clock
+import com.teckflame.netmeter.core.domain.usecase.DeleteAllDataUseCase
 import com.teckflame.netmeter.core.domain.usecase.PurgeExpiredHistoryUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +45,9 @@ import java.time.ZoneId
  * file database (this test APK's own `databases/` directory), deleted through the repository, and then the raw
  * bytes of `netmeter.db` and `netmeter.db-wal` are searched: the deleted markers are gone, kept rows stay, and the
  * WAL is 0 bytes. The files themselves remain (decision 2026-10-07). Also checks that `secure_delete` is on.
+ *
+ * TC-V05-023 (V0.5, OD-046, RISK-049): Delete all through `DeleteAllDataUseCase` also removes every finding mark;
+ * no mark row remains, a marker stored in the marks is in neither file, and the WAL is 0 bytes.
  */
 @RunWith(AndroidJUnit4::class)
 class DeleteAllErasesDataTest {
@@ -174,7 +181,47 @@ class DeleteAllErasesDataTest {
         assertEquals("netmeter.db-wal length", 0L, if (walFile.exists()) walFile.length() else 0L)
     }
 
+    /** TC-V05-023: marks and history together, through the use case the app uses. */
+    @Test
+    fun deleteAllRemovesFindingMarksAndLeavesNoneInTheFiles(): Unit = runBlocking {
+        val marks = DefaultFindingMarkRepository(database.findingMarkDao(), { database.truncateWal() }, Dispatchers.IO)
+        storeDays((1L..MARKED_DAYS).map { LocalDate.of(2026, 9, 1).plusDays(it) }, MARKER_TEXT)
+        repeat(MARKS) { index ->
+            marks.save(
+                FindingMark(
+                    findingId = index.toString().padStart(HEX, '0'),
+                    status = if (index % 2 == 0) MarkStatus.REVIEWED else MarkStatus.DISMISSED,
+                    signerDigest = "$MARK_MARKER.$index",
+                    evidenceFingerprint = "$MARK_MARKER.evidence.$index",
+                    markedOn = LocalDate.of(2026, 10, 9),
+                ),
+            )
+        }
+        assertEquals(MARKS, database.findingMarkDao().count())
+        assertTrue("the mark marker must be found before deleting", inFiles(MARK_MARKER))
+
+        val clock = object : Clock {
+            override fun elapsedRealtimeMillis(): Long = SystemClock.elapsedRealtime()
+
+            override fun now(): Instant = Instant.parse("2026-10-09T12:00:00Z")
+
+            override fun zone(): ZoneId = ZoneId.of("UTC")
+        }
+        DeleteAllDataUseCase(repository, MemorySettings(HistorySettings()), marks, clock)()
+
+        assertEquals(0, database.findingMarkDao().count())
+        assertTrue(marks.marks().isEmpty())
+        assertTrue(repository.appUsage(LocalDate.MIN, LocalDate.MAX).isEmpty())
+        assertFalse("mark marker found in the files", inFiles(MARK_MARKER))
+        assertFalse("history marker found in the files", inFiles(MARKER_TEXT))
+        assertEquals("netmeter.db-wal length", 0L, if (walFile.exists()) walFile.length() else 0L)
+    }
+
     private companion object {
+        const val MARK_MARKER = "zz.findingmark.marker"
+        const val MARKS = 50
+        const val MARKED_DAYS = 10L
+        const val HEX = 64
         const val MARKER_TEXT = "zz.deleteall.marker"
         val MARKER = MARKER_TEXT.toByteArray(Charsets.UTF_8)
         const val DAYS = 60

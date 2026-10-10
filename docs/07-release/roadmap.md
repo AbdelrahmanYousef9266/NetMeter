@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
 
 Each version lists its objective, features (by requirement group), dependencies, risks (from the [Risk Register](risk-register.md)), testing requirements, and exit criteria. Every version must also meet the [Definition of Done](definition-of-done.md). Platform limits behind these plans are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
 
@@ -10,7 +10,7 @@ Each version lists its objective, features (by requirement group), dependencies,
 | V0.2 | Network information | `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` (no location: ADR-0012) |
 | V0.3 | Live device traffic and Android-permitted usage statistics | Usage Access (special) |
 | V0.4 | Traffic history and persistence | None |
-| V0.5 | App security scanner, shared Finding model, Privacy Monitor capability view | `QUERY_ALL_PACKAGES` (Play declaration) |
+| V0.5 | App security scanner, shared Finding model, Privacy Monitor capability view | None. Targeted `<queries>` intents instead of `QUERY_ALL_PACKAGES` (OD-041, ADR-0015) |
 | V0.6 | LAN and network security | `INTERNET`, local network access |
 | V0.7 | Detection engine, alert center, Privacy Monitor correlation | None |
 | V0.8 | Optional, experimental VpnService monitoring | VPN consent, foreground service, notifications |
@@ -94,6 +94,8 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Risks:** RISK-001 (`QUERY_ALL_PACKAGES`), RISK-007 (false positives), RISK-011 (stalkerware-policy perception), RISK-012.
 - **Testing:** Rule unit tests with fixtures. Finding invariant tests. False-positive review on common apps. Language-rule review of every explanation.
 - **Exit criteria:** Every finding is explained and classified. No Confirmed Threat without level-4 evidence. Play declaration draft for `QUERY_ALL_PACKAGES` ready.
+- **Plan:** [V0.5 Plan](v0.5-plan.md), approved 2026-10-08 (OD-041..052, [ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md)). Targeted package visibility, level-1 findings only, marks stored (first Room migration), no background work, Gradle 9.8.1 as build step 1.
+- **Status:** *In progress (planning done 2026-10-08).*
 
 ### V0.6 — LAN and network security
 

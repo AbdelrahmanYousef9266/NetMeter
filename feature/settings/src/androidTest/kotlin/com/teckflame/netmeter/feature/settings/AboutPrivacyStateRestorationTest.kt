@@ -1,6 +1,7 @@
 package com.teckflame.netmeter.feature.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -41,13 +42,19 @@ class AboutPrivacyStateRestorationTest {
         }
 
         // The first license entry is "AndroidX libraries"; scroll to it and expand its text.
-        composeRule.onNodeWithTag(ABOUT_PRIVACY_LIST_TAG).performScrollToNode(hasText("AndroidX libraries"))
+        val list = composeRule.onNodeWithTag(ABOUT_PRIVACY_LIST_TAG)
+        list.performScrollToNode(hasText("AndroidX libraries"))
         composeRule.onAllNodesWithContentDescription("Show license text").onFirst().performClick()
+        // The expanded text opens below the heading, which can sit at the bottom of the screen (the V0.5 privacy
+        // statements made the page longer; API 36 CI, 2026-10-10): scroll to it before asserting.
+        list.performScrollToNode(hasText(LICENSE_TEXT_START, substring = true))
         composeRule.onNodeWithText(LICENSE_TEXT_START, substring = true).assertIsDisplayed()
 
         restorationTester.emulateSavedInstanceStateRestore()
 
+        list.performScrollToNode(hasText(LICENSE_TEXT_START, substring = true))
         composeRule.onNodeWithText(LICENSE_TEXT_START, substring = true).assertIsDisplayed()
+        list.performScrollToNode(hasContentDescription("Hide license text"))
         composeRule.onAllNodesWithContentDescription("Hide license text").onFirst().assertIsDisplayed()
     }
 

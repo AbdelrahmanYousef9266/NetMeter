@@ -3,6 +3,7 @@
   Permissions and package visibility used by :core:data's data sources.
   V0.2 (ADR-0012): two normal network permissions. No location: SSID and BSSID are not read (OD-019).
   V0.3 (ADR-0013): Usage Access for NetworkStatsManager, and visibility of launcher apps only.
+  V0.5 (ADR-0015, OD-041 option b): four targeted <queries> intents for the app scanner.
   INTERNET, location, NEARBY_WIFI_DEVICES, and QUERY_ALL_PACKAGES stay forbidden (CI manifest check).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -25,13 +26,29 @@
         tools:ignore="ProtectedPermissions" />
 
     <!--
-      Package visibility for naming apps in per-app usage (FR-TRAFFIC-009, OD-023, ADR-0013): apps with a launcher
-      icon only. Any other <queries> entry fails CI (SEC-CTRL-016).
+      Package visibility (SEC-CTRL-016; any other <queries> entry fails CI):
+      - V0.3 (FR-TRAFFIC-009, OD-023, ADR-0013): apps with a launcher icon, to name apps in per-app usage.
+      - V0.5 (FR-APPSEC-001, -002, OD-041 option b, ADR-0015): apps offering an accessibility service, a notification
+        listener, a device-admin receiver, or a VPN service, so the app scanner sees the apps with the access that
+        monitoring apps rely on, even without a launcher icon. Probe P11 (2026-10-09): 177 of 182 user-installed apps
+        visible on the reference phone. No QUERY_ALL_PACKAGES.
     -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.accessibilityservice.AccessibilityService" />
+        </intent>
+        <intent>
+            <action android:name="android.service.notification.NotificationListenerService" />
+        </intent>
+        <intent>
+            <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+        </intent>
+        <intent>
+            <action android:name="android.net.VpnService" />
         </intent>
     </queries>
 

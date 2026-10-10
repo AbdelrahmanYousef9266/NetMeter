@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-07
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -151,20 +151,38 @@ Planned in build step 0 (2026-10-07). Test IDs and procedures: [V0.4 Test Plan](
 | NFR-BATTERY-001 (V0.4 part) | — | OD-034 | `HistorySyncOnOpen` from `MainActivity.onStart`/`onStop`: once per foreground, one at a time, application scope on I/O; no WorkManager, alarm, service, or `ProcessLifecycleOwner` | `HistorySyncOnOpenTest` (JVM ✓ 5); TC-V04-019 (M ✓ 2026-10-07: nothing after Home, CPU +0.12 s; StrictMode clean of NetMeter/Room/SQLite/DataStore frames); TC-V04-019 re-checked in the manual pass 2026-10-08 (no job, no alarm) | `v0.4.0` | Verified |
 | PRIV-CTRL-013 | — | Privacy Architecture | `verifyNoDestructiveMigration` (prefix `fallbackToDestructiveMigration`) | TC-V04-008 (CI ✓, fixtures; green on PR #14 and on `main`) | `v0.4.0` | Verified |
 
-## V0.5 – V1.0
+## V0.5
+
+Planned in build step 0 (2026-10-08). Test IDs and procedures: [V0.5 Test Plan](../06-testing/v0.5-test-plan.md); design: [V0.5 Plan](../07-release/v0.5-plan.md), [ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md). Implementation and results are filled in as the build order proceeds. Marks as in the V0.3 section.
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-APPSEC-001 | US-013, UC-05 | CMP-DATA, ADR-0015, OD-041, OD-042, OD-053 | Domain (step 5): `InstalledApp`, `InstallSourceClassifier`, `InstalledAppsRepository` port; data (step 8): `AndroidPackageInventorySource`, `DefaultInstalledAppsRepository`, `AppSecurityMappers`, `AppSecurityDataModule`; `<queries>` launcher + four targeted intents | TC-V05-007 (JVM ✓, replay ✓), -008 (JVM ✓; CI ✓ API 29/33/36; phone ✓ steps 8, 9, 13b), -020 (P ✓ P11–P13); coverage text on both screens (phone ✓) | | Verified |
+| FR-APPSEC-002 | US-011 | CMP-DATA, OD-042 | `AndroidSpecialAccessSource` (accessibility via `Settings.Secure`, notification listeners, device admins, VPN services, effective app-op modes, battery exemption; refusals → NOT_AVAILABLE) (step 8) | TC-V05-008 (JVM ✓; CI ✓; phone ✓: accessibility, notification access, device admin, battery exact; app-ops 0 mismatches), -020 (P ✓ P12); OD-054 (phone ✓ 5 of 5) | | Verified |
+| FR-APPSEC-003 | US-013 | `:core:domain` rules R-01..R-09, OD-044, OD-053 | `AppSecurityRules`, `Rules.kt` (R-01..R-09), `ScanAppsUseCase` (step 5) | TC-V05-003 (JVM ✓, OD-055), -004 (JVM ✓), -019 (phone ✓ 0 wrong facts; 9 findings in the app after OD-055) | | Verified |
+| FR-APPSEC-004 | — | OD-046, PRIV-CTRL-014 | Marks logic (step 5); storage (step 9): `finding_acknowledgement` (schema 2), `FindingMarkDao`, `DefaultFindingMarkRepository`, Hilt binding; UI (step 10): mark, dismiss, undo, reset; `AppScanSession` keeps the scan in memory only | TC-V05-009 (JVM ✓ logic, repository, UI; instrumented ✓ CI), -017; inspection | | Verified |
+| FR-APPSEC-005 | US-013 | UI-SCR-030, UI-SCR-031 | `:feature:appsecurity` (step 10): app detail "Open app info" and finding actions; `SettingsLink` (Accessibility, Notification access, Install unknown apps, each falling back to App info) | TC-V05-014 (JVM ✓ links; phone ✓ P16 and step 11 E, G), -012 (phone ✓) | | Verified |
+| FR-DETECT-001..003, -008 | US-012 | Finding model (Component Architecture), OD-043 | `:core:domain` `model/finding/`: `Finding.create` / `escalate`, `FindingViolation`, `AdmissibleSources` (empty) (step 4) | TC-V05-001 (JVM ✓ 18), -002 (JVM ✓ 3), -004, -005 (JVM ✓; no finding above Informational on the phone) | | Verified |
+| FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040, OD-048 | `GetCapabilityViewUseCase` (step 5); `:feature:privacy` (step 11): `PrivacyScreen` (header, groups, counts, "not available" rows), `CapabilityAppsScreen` (apps, pre-installed section, Android's settings page); the same `AppScanSession` scan as App Security | TC-V05-013 (JVM ✓; phone ✓ step 11 F–H), -012 (phone ✓) | | Verified |
+| FR-PRIVACY-007, -008 | US-012 | UI-SCR-031, Design Principles, OD-044, OD-045 | Gate 14 (step 6); UI-SCR-031 finding detail in `:feature:appsecurity` (step 10): evidence items with source and time, what this doesn't show, label as text, safety note for R-01 and R-09 | TC-V05-005 (JVM ✓), -012 (phone ✓), -006 (gate ✓; manual language review ✓ 2026-10-10, three wording changes made) | | Verified |
+| FR-DASH-005 (V0.5) | US-013, US-011 | UI-SCR-001 (V0.5) | `StaticProductAreaSource` (App Security and Privacy Monitor Available); `AppSecurityCardSummary` from `AppScanSession.latest` (no scan by the dashboard, OD-047); Privacy Monitor card line (step 11) | TC-V05-013 (JVM ✓; phone ✓ step 11 A, C, E; Delete all resets the card, JVM ✓) | | Verified |
+| NFR-TRUST-001 (V0.5) | — | Language rules, banned-word gate (gate 14) | Planned (step 6) | TC-V05-006 (gate 14 ✓ on every build; docs by hand ✓; manual review of the 201 V0.5 strings ✓ 2026-10-10), -019 (phone ✓) | | Verified |
+| NFR-PERF-007 | — | OD-047 | `AppScanPerformanceTest` (opt-in) (step 8) | TC-V05-018 (Device ✓ 2026-10-10 after step 13b: cold 597–645 ms over 5 runs, 761 ms right after install; warm median 268 ms) | | Verified |
+| NFR-BATTERY-001 (V0.5 part) | — | OD-047 | Scans only on demand (step 8); App Security scans at resume and cancels at pause, `AppScanSession` (step 10); no worker, alarm, or receiver | TC-V05-016 (JVM ✓; phone ✓ steps 8, 11 J, 13 Part 5) | | Verified |
+| NFR-PRIVACY-008 (V0.5) | — | OD-046, PRIV-CTRL-005, RISK-049 | `DeleteAllDataUseCase` removes every mark (cutoff → marks → history, then VACUUM and WAL truncation); migration 1 → 2 (step 9) | TC-V05-009, -011, -023 (JVM ✓; instrumented ✓ CI API 29/33/36), -010 (CI ✓; phone ✓ 2026-10-09) | | Verified |
+| NFR-PRIVACY-009 (V0.5) | US-002 | PRIV-CTRL-008 | Banner, About & Privacy (three new statements), Data management Delete all texts (step 12); README; data inventory; Play declarations and Data safety draft (V0.5 Test Plan Appendix A) | TC-V05-022 (phone ✓ step 13 Part 5; docs by hand ✓) | | Verified |
+| NFR-PERM-002 (V0.5) | — | ADR-0015, SEC-CTRL-016 | `<queries>` in `:core:data` manifest; `queries-allowlist.txt` four lines (step 8) | TC-V05-015 (build ✓ diff against `v0.4.0`; negative pull requests #22, #23, #24 red as intended) | | Verified |
+
+## V0.6 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-APPSEC-001..005 | US-011, US-013, UC-05 | CMP-FEAT-APPSECURITY, UI-SCR-030 | TBD | TBD (V0.5) | | Draft |
-| FR-PRIVACY-001, -002 | US-011 | CMP-FEAT-PRIVACY, UI-SCR-040 | TBD | TBD (V0.5) | | Draft |
-| FR-PRIVACY-007, -008 | US-012 | Finding model, UI-SCR-031, design principles | TBD | TBD (V0.5) | | Draft |
 | FR-PRIVACY-003, -004 | US-017 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
 | FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (V0.8) | | Draft |
 | FR-PRIVACY-006 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | FR-NETSEC-001..004 | US-014, US-015, UC-06 | CMP-FEAT-NETSECURITY, UI-SCR-050, SEC-CTRL-014 | TBD | TBD (V0.6) | | Draft |
-| FR-DETECT-001..003, -008 | US-012 | Finding model | TBD | TBD (V0.5) | | Draft |
 | FR-DETECT-004..007 | US-016 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-001..003 | US-016, UC-07 | CMP-FEAT-ALERTS, UI-SCR-060 | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |

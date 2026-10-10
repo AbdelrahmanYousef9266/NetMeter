@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banned fixture: a banned phrase in a value, across a line break and in mixed case. Must fail gate 14. -->
+<resources>
+    <string name="appsec_r03_summary">%1$s can see what\'s on your screen.</string>
+    <string name="limits_none">No findings: your phone
+        Is   Safe.</string>
+</resources>

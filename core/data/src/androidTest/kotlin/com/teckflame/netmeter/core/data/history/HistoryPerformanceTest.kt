@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.teckflame.netmeter.core.data.appsecurity.InMemoryFindingMarks
 import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
 import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.model.history.AppKey
@@ -166,7 +167,7 @@ class HistoryPerformanceTest {
         ExportUsageHistoryUseCase(repository).invoke { key -> (key as AppKey.Package).packageName }.length
 
     private suspend fun deleteAll() {
-        DeleteAllDataUseCase(repository, settings, clock)()
+        DeleteAllDataUseCase(repository, settings, InMemoryFindingMarks(), clock)()
         assertEquals(0, distinctDays())
     }
 

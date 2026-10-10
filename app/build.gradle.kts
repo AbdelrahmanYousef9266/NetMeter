@@ -7,8 +7,8 @@ android {
 
     defaultConfig {
         applicationId = "com.teckflame.netmeter"
-        versionCode = 400
-        versionName = "0.4.0"
+        versionCode = 500
+        versionName = "0.5.0"
 
         testInstrumentationRunner = "com.teckflame.netmeter.HiltTestRunner"
     }
@@ -44,8 +44,10 @@ dependencies {
     implementation(project(":core:designsystem"))
     // :app is the DI root, so it wires the data layer. Features never depend on :core:data.
     implementation(project(":core:data"))
+    implementation(project(":feature:appsecurity"))
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:network"))
+    implementation(project(":feature:privacy"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:traffic"))
 

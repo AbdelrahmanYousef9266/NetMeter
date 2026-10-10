@@ -15,6 +15,7 @@ import com.teckflame.netmeter.core.domain.usecase.ObserveRetentionUseCase
 import com.teckflame.netmeter.core.domain.usecase.PurgeExpiredHistoryUseCase
 import com.teckflame.netmeter.core.domain.usecase.SetRetentionUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
+import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.time.FakeClock
@@ -48,7 +49,7 @@ class DataManagementViewModelTest {
             savedState = savedState,
             observeRetention = ObserveRetentionUseCase(settings),
             setRetention = SetRetentionUseCase(settings, purge),
-            deleteAllData = DeleteAllDataUseCase(history, settings, clock),
+            deleteAllData = DeleteAllDataUseCase(history, settings, FakeFindingMarkRepository(), clock),
         )
     }
 

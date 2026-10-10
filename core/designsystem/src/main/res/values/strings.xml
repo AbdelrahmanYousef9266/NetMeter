@@ -15,4 +15,18 @@
     <string name="core_designsystem_mb_spoken">%1$s megabytes</string>
     <string name="core_designsystem_gb_spoken">%1$s gigabytes</string>
     <string name="core_designsystem_less_than_mb_spoken">less than %1$s megabytes</string>
+
+    <!-- "What NetMeter checks" (V0.5 approval addition 1, RISK-043; UI/UX spec §3d): exactly these four lines, shown
+         on App Security (UI-SCR-030) and Privacy Monitor (UI-SCR-040). Moved here from :feature:appsecurity in step 11
+         so both screens use one source. -->
+    <string name="core_designsystem_limits_title">What NetMeter checks</string>
+    <string name="core_designsystem_limits_profiles">Apps in Secure Folder or a work profile aren\'t checked.</string>
+    <string name="core_designsystem_limits_visibility">Without access to the full list of apps, NetMeter can\'t see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are checked even when they have no icon.</string>
+    <string name="core_designsystem_limits_no_findings">No findings doesn\'t mean nothing is wrong. NetMeter can only check what Android lets it see.</string>
+    <string name="core_designsystem_limits_core">Android\'s own core components aren\'t listed.</string>
+    <!-- An expandable heading: what TalkBack reads for its state and its action. -->
+    <string name="core_designsystem_show">Show</string>
+    <string name="core_designsystem_hide">Hide</string>
+    <string name="core_designsystem_expanded">Expanded</string>
+    <string name="core_designsystem_collapsed">Collapsed</string>
 </resources>

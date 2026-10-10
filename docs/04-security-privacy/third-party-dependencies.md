@@ -1,6 +1,6 @@
 # Third-Party Dependency Policy and Register
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
 
 ## Policy
 
@@ -145,6 +145,8 @@ The hand-maintained list in `feature/settings/src/main/kotlin/com/teckflame/netm
 
 **V0.4 license check (step 11, 2026-10-08).** The release runtime classpath of 0.4.0 was compared with 0.3.0's (both resolved with `:app:dependencies --configuration releaseRuntimeClasspath`, 0.3.0 from `git archive v0.3.0`): 122 → 148 coordinates. Added: Room 3.0.3 (4), AndroidX SQLite 2.7.1 (6), DataStore 1.2.1 (13), Okio 3.9.1 (2), kotlinx-serialization-json 1.7.3 (2), and `annotation-experimental` 1.4.1 → 1.5.0; nothing else. The license in each added module's POM: Apache-2.0 for all except `androidx.datastore:datastore-preferences-external-protobuf`, which is **BSD-3-Clause**. That component was registered as Apache-2.0 and had no in-app entry; both are corrected (the in-app list now has "Protocol Buffers" with the BSD 3-Clause License text from the artifact's `LICENSE.txt`, preceded by Protocol Buffers' copyright line "Copyright 2008 Google Inc. All rights reserved.", since the bundled text has none). The artifact's `LICENSE.txt` is also packaged in the APK under `META-INF/`. The test `licenseListCoversEveryBundledComponent` now expects 11 entries and the BSD license for Protocol Buffers. All approved; no new dependency.
 
+**V0.5 dependency and license check (step 14, 2026-10-10).** The release runtime classpath 0.4.0 → now (both resolved with `:app:dependencies --configuration releaseRuntimeClasspath`; 0.4.0 from `git archive v0.4.0`): 147 → 147 external coordinates, **none added, removed, or changed**; the only difference is the two new project modules `:feature:appsecurity` and `:feature:privacy`. No new third-party component, so no new license; the in-app list keeps its 11 entries and the release dependency denylist check passes.
+
 ### V0.1 test
 
 | Dependency | Version | Purpose | License | Scope | Status |
@@ -162,7 +164,7 @@ Transitive test-only components (not in the APK): androidx.test:monitor 1.8.0, a
 
 | Tool | Version | Purpose | License | Status |
 |---|---|---|---|---|
-| Gradle (wrapper) | 9.8.0 | Build | Apache-2.0 | Approved |
+| Gradle (wrapper) | 9.8.1 (from 9.8.0, 2026-10-08, V0.5 step 1; `distributionSha256Sum` `dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f` and wrapper JAR SHA-256 `3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98`, both as published on https://gradle.org/release-checksums/) | Build | Apache-2.0 | Approved |
 | Android Gradle Plugin | 9.4.1 | Build. Kotlin support is built in, so `org.jetbrains.kotlin.android` is not applied. | Apache-2.0 | Approved |
 | Kotlin Gradle plugin (JVM modules) + Compose compiler plugin | 2.4.20 | Build | Apache-2.0 | Approved |
 | kotlinx-serialization Gradle plugin | 2.4.20 | Generates serializers for type-safe navigation routes | Apache-2.0 | Approved (2026-10-04) |

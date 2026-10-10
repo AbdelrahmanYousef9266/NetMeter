@@ -1,6 +1,6 @@
 # Android Platform Constraints
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
 
 This document records what a normal third-party app (not system, not privileged, not root, installed from Google Play) can and cannot observe on API 29–36. Requirements are designed around it. Policy constraints from Google Play are in the [Risk Register](../07-release/risk-register.md) and [Permissions Strategy](../04-security-privacy/permissions-strategy.md).
 
@@ -46,13 +46,13 @@ This matrix drives FR-PRIVACY. The column **Attribution** states whether NetMete
 | Microphone currently in use by some app | Partly: active recording configurations are visible, with client app identity anonymised | **None** | `AudioManager.getActiveRecordingConfigurations` / `AudioRecordingCallback` | 2 Observed Behavior (device-level, unattributed) | Verify |
 | Camera currently in use by some app | Partly: a camera becoming unavailable is visible | **None** | `CameraManager.AvailabilityCallback` | 2 Observed Behavior (device-level, unattributed) | Verify |
 | Which app used the microphone or camera, now or historically | **No.** System privacy indicators, the Privacy Dashboard, and app-op history are system-only. | — | System UI only | — | Confirmed |
-| Accessibility service enabled | Yes | Per service/app | `AccessibilityManager.getEnabledAccessibilityServiceList` | 1 Capability | Confirmed |
-| Overlay permission granted to another app | Requested: yes. Granted state through app-ops check for another package: likely. | Per app | `PackageManager`; `AppOpsManager.unsafeCheckOpNoThrow` | 1 Capability | Verify |
-| Notification access (listener) enabled | Declared listeners: yes. Enabled state for other apps: uncertain. | Per app | `PackageManager` query for listener services; secure-settings read | 1 Capability | Verify |
+| Accessibility service enabled (turned on) | Yes | Per service/app | `Settings.Secure` `enabled_accessibility_services` (readable by the app). *Not* `AccessibilityManager.getEnabledAccessibilityServiceList`: it lists only services whose app is running and was empty for a stopped app (P12, 2026-10-09). | 1 Capability | Confirmed (Android 16 / One UI 8, P12) |
+| Overlay permission granted to another app | Yes: effective app-op mode for another package, no permission needed (0 errors in 573 packages); Android's own system packages report "allowed" | Per app | `PackageManager`; `AppOpsManager.unsafeCheckOpNoThrow` / `checkOpNoThrow` | 1 Capability | Confirmed (Android 16 / One UI 8, P12); API 29/33 in CI (V0.5 step 8) |
+| Notification access (listener) enabled | Yes: `Settings.Secure` `enabled_notification_listeners` readable by an app targeting API 36, equal to adb (P12) | Per app | `PackageManager` query for listener services; secure-settings read | 1 Capability | Confirmed (Android 16 / One UI 8, P12); API 29/33 in CI (V0.5 step 8) |
 | Device administrator active | Yes | Per app | `DevicePolicyManager.getActiveAdmins` | 1 Capability | Confirmed |
 | App declares a VPN service | Yes | Per app | `PackageManager` query for `BIND_VPN_SERVICE` services | 1 Capability | Confirmed |
 | Another VPN is currently active | Yes | Owner not attributable | `NetworkCapabilities.TRANSPORT_VPN` | 2 Observed Behavior (device-level) | Confirmed |
-| App holds Usage Access | Requested: yes. Granted state through app-ops check: likely. | Per app | `PackageManager`; `AppOpsManager` | 1 Capability | Verify |
+| App holds Usage Access | Yes: effective app-op mode for another package (0 errors in 573 packages; matches `appops get` except Android's own system packages, reported "allowed") | Per app | `PackageManager`; `AppOpsManager` | 1 Capability | Confirmed (Android 16 / One UI 8, P12); API 29/33 in CI (V0.5 step 8) |
 | Unusual background activity (app running in background) | Yes, with Usage Access | Per app | `UsageStatsManager.queryEvents` | 2 Observed Behavior | Confirmed |
 | Unusual background network activity | Yes, with Usage Access, bucketed | Per app | `NetworkStatsManager` background-state buckets | 2 Observed Behavior | Confirmed |
 | Unusual outbound volume | Bucketed: yes with Usage Access. Live per connection: only with VpnService. | Per app | `NetworkStatsManager`; VpnService | 2 Observed Behavior | Confirmed |
@@ -64,12 +64,14 @@ This matrix drives FR-PRIVACY. The column **Attribution** states whether NetMete
 1. **NetMeter cannot determine which app is using the microphone or camera.** A finding may say "the microphone was in use at 02:14 while App X was transferring data in the background" only as a correlation (evidence level 3), never as attribution. Users are directed to Android's own Privacy Dashboard (Android 12+) for attributed history.
 2. Microphone and camera in-use signals exist only while NetMeter's process is alive and listening. NetMeter will not keep a background service alive just to listen (NFR-PRIVACY-006, NFR-BATTERY). These signals are therefore collected only while the app is visible, or while user-started VPN monitoring keeps a foreground service running. This makes FR-PRIVACY-003 a "Could".
 3. Android itself limits background microphone and camera capture: since Android 9 idle background apps cannot capture, and since Android 11 background capture requires a foreground service of the matching type with a visible notification. Android 12+ also shows a system indicator. The Privacy Monitor explains this to users, because it is often more reassuring and accurate than any heuristic.
-4. Capabilities marked Verify must be confirmed in the V0.5 spike. Any that fail are shown as "not available on this device" (NFR-COMPAT-004), never guessed.
+4. Capabilities marked Verify must be confirmed in the V0.5 spike. Any that fail are shown as "not available on this device" (NFR-COMPAT-004), never guessed. *The V0.5 spike is probe P11–P17 ([V0.5 Plan §9](../07-release/v0.5-plan.md)); it also covers install source, `isMonitoringTool`, battery exemption, and install unknown apps (no public app-op constant for the last one). Results (2026-10-09, §9.1): all four V0.5 "Verify" rows confirmed on Android 16 / One UI 8; install source, `isMonitoringTool` (in `<application>` only), battery exemption, and install unknown apps (internal op name accepted) readable. The microphone and camera rows stay Verify until V0.7.*
 
 ## 4. Package visibility
 
 - A full app inventory (FR-APPSEC-001) requires `QUERY_ALL_PACKAGES` on API 30+. Google Play restricts it to approved use cases, which include device security apps. A Play declaration is required. See RISK-001.
 - A narrower `<queries>` declaration (by intent filter) cannot enumerate all apps. It is a fallback if the declaration is rejected, with reduced App Security coverage.
+- *Decided for V0.5 (OD-041, ADR-0015):* launcher apps plus apps offering an accessibility service, notification listener, device-admin receiver, or VPN service; no `QUERY_ALL_PACKAGES`. An app matching any `<queries>` intent is visible as a whole.
+- Package visibility is per user. Apps in Secure Folder (user 150 on the reference phone), a work profile, or another user are not visible to NetMeter in user 0 with any option; reading them would need `INTERACT_ACROSS_USERS` (signature/privileged).
 
 ## 5. Background execution and foreground services
 

@@ -10,6 +10,7 @@ import com.teckflame.netmeter.core.domain.usecase.DeleteAllDataUseCase
 import com.teckflame.netmeter.core.domain.usecase.PurgeExpiredHistoryUseCase
 import com.teckflame.netmeter.core.domain.usecase.SyncUsageHistoryUseCase
 import com.teckflame.netmeter.core.testing.repository.FakeAppUsageRepository
+import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.CoroutineScope
@@ -58,7 +59,7 @@ class CorruptSettingsFailSafeTest {
         )
         private val purge = PurgeExpiredHistoryUseCase(history, settings, clock)
         val sync = SyncUsageHistoryUseCase(records, history, settings, purge, clock)
-        val deleteAll = DeleteAllDataUseCase(history, settings, clock)
+        val deleteAll = DeleteAllDataUseCase(history, settings, FakeFindingMarkRepository(), clock)
     }
 
     private fun TestScope.processScope() = CoroutineScope(Job() + StandardTestDispatcher(testScheduler))

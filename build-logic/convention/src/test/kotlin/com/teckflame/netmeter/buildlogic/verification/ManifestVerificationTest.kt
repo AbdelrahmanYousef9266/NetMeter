@@ -95,6 +95,21 @@ class ManifestVerificationTest {
         )
     }
 
+    /** V0.5 (ADR-0015, OD-041 b, TC-V05-015): the launcher intent and the four targeted intents pass. */
+    @Test
+    fun v05TargetedQueriesPass() {
+        assertEquals(emptyList<String>(), violations("v05-targeted-queries.xml"))
+    }
+
+    /** SEC-CTRL-016 (TC-V05-015): one query beyond the approved V0.5 set fails, even an intent with a single action. */
+    @Test
+    fun queryBeyondTheV05SetFails() {
+        assertEquals(
+            listOf("<queries> intent not on the allowlist: actions=[android.view.InputMethod], categories=[], data=false"),
+            violations("v05-extra-query.xml"),
+        )
+    }
+
     /** SEC-CTRL-016: the launcher intent fails too if it is removed from the allowlist. */
     @Test
     fun launcherQueryFailsWithoutItsAllowlistEntry() {

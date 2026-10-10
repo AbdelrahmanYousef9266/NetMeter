@@ -79,15 +79,8 @@ fun DashboardScreen(
         ) {
             when (uiState) {
                 DashboardUiState.Loading -> LoadingContent()
-
                 DashboardUiState.Error -> ErrorContent(onRetry = onRetry)
-
-                is DashboardUiState.Content -> DashboardContent(
-                    productAreas = uiState.productAreas,
-                    networkSummary = uiState.networkSummary,
-                    trafficSummary = uiState.trafficSummary,
-                    onOpenProductArea = onOpenProductArea,
-                )
+                is DashboardUiState.Content -> DashboardContent(uiState, onOpenProductArea)
             }
         }
     }
@@ -121,14 +114,13 @@ private fun ErrorContent(onRetry: () -> Unit) {
 }
 
 @Composable
-private fun DashboardContent(
-    productAreas: List<ProductArea>,
-    networkSummary: NetworkCardSummary?,
-    trafficSummary: TrafficCardSummary?,
-    onOpenProductArea: (ProductAreaId) -> Unit,
-) {
-    val networkSummaryParts = networkSummary?.parts?.map { stringResource(it) }.orEmpty()
-    val traffic = trafficSummary?.let { trafficSummaryText(it) }
+private fun DashboardContent(content: DashboardUiState.Content, onOpenProductArea: (ProductAreaId) -> Unit) {
+    val networkSummaryParts = content.networkSummary?.parts?.map { stringResource(it) }.orEmpty()
+    val traffic = content.trafficSummary?.let { trafficSummaryText(it) }
+    val appSecurityParts = content.appSecuritySummary.parts().map { part ->
+        if (part.count == null) stringResource(part.text) else stringResource(part.text, part.count)
+    }
+    val privacyParts = listOf(stringResource(R.string.feature_dashboard_privacy_summary))
     LazyColumn(
         modifier = Modifier
             .widthIn(max = MaxContentWidth)
@@ -149,12 +141,14 @@ private fun DashboardContent(
                     .semantics { heading() },
             )
         }
-        items(items = productAreas, key = { it.id.name }) { productArea ->
+        items(items = content.productAreas, key = { it.id.name }) { productArea ->
             ProductAreaCard(
                 productArea = productArea,
                 summaryParts = when (productArea.id) {
                     ProductAreaId.NETWORK -> networkSummaryParts
                     ProductAreaId.TRAFFIC -> traffic?.parts.orEmpty()
+                    ProductAreaId.APP_SECURITY -> appSecurityParts
+                    ProductAreaId.PRIVACY_MONITOR -> privacyParts
                     else -> emptyList()
                 },
                 spokenSummary = if (productArea.id == ProductAreaId.TRAFFIC) traffic?.spoken else null,

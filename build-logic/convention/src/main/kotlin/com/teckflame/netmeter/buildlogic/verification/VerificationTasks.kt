@@ -167,6 +167,47 @@ abstract class VerifyNoUsageEventsApiTask : DefaultTask() {
  * SEC-CTRL-018 (OD-036): production sources must not enable Room's multi-instance invalidation
  * ([FORBIDDEN_ROOM_APIS]). Fails if no source files are found, so it cannot pass vacuously.
  */
+/**
+ * CI gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008): no `strings.xml` of any module, and no string literal in the
+ * named Kotlin text files ([KOTLIN_TEXT_FILES]), contains a banned word or one of its forms ([BANNED_WORD_FORMS]).
+ * No exceptions. Fails if no `strings.xml` is found, so it cannot pass vacuously, and if a named Kotlin file is
+ * missing.
+ */
+@CacheableTask
+abstract class VerifyNoBannedWordsTask : DefaultTask() {
+    /** Every `strings.xml` in a `res/values` or `res/values-<qualifier>` folder of every module and source set. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    /** The named Kotlin text files, as files (so a change or a deletion reruns the check). */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val kotlinSources: ConfigurableFileCollection
+
+    /** The named Kotlin text files, relative to [rootDirectory] ([KOTLIN_TEXT_FILES]). */
+    @get:Input
+    abstract val kotlinFiles: ListProperty<String>
+
+    /** Resolves [kotlinFiles] and prints paths relative to the repository root. */
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val root = rootDirectory.get().asFile
+        val files = sources.asFileTree.files.sortedBy { it.path }
+        if (files.isEmpty()) throw GradleException("Banned-word check found no strings.xml to check.")
+        val named = kotlinFiles.get()
+        val violations = files.flatMap { findBannedWords(it.relativeTo(root).invariantSeparatorsPath, it.readText()) } +
+            missingKotlinTextFiles({ root.resolve(it).isFile }, named) +
+            named.filter { root.resolve(it).isFile }.flatMap { findBannedWordsInKotlin(it, root.resolve(it).readText()) }
+        val title = "Banned-word check, gate 14 (${files.size} strings.xml files, ${named.size} Kotlin text files)"
+        failOrReport(report, title, violations)
+    }
+}
+
 @CacheableTask
 abstract class VerifyNoMultiInstanceInvalidationTask : DefaultTask() {
     /** Kotlin and Java files under every module's `src/main`. */

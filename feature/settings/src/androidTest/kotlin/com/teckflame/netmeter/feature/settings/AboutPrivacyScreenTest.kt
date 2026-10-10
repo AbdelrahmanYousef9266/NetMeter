@@ -53,6 +53,18 @@ class AboutPrivacyScreenTest {
                 "With Usage Access, it also reads how much data each app used, as recorded by Android, and keeps " +
                 "a daily total per app on this phone for as long as you choose (90 days by default). " +
                 "It does not read which apps you open or when, and has no internet access.",
+            // TC-V05-022 (V0.5 step 12): App Security and Privacy Monitor, what is stored, and Delete all.
+            "App Security and Privacy Monitor read which apps are installed and what access they have, such as " +
+                "which permissions are allowed and which accessibility services are turned on. They read this on " +
+                "this phone only, while you view them. They can't check apps in Secure Folder or a work profile, " +
+                "some apps that have no icon in your app list, or Android's own core components. No findings " +
+                "doesn't mean nothing is wrong.",
+            "Stored on this phone: your daily usage history, your settings, and the findings you marked as " +
+                "reviewed or dismissed. A mark is saved with a code made from the app's package name and with a " +
+                "fingerprint of the app's signing certificate, so the finding shows again if the app changes. " +
+                "Together they identify the app.",
+            "Delete all data, in Settings › Data management, removes the usage history and the marks from " +
+                "NetMeter's files and resets your settings.",
             "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.",
         ).forEach { statement ->
             scrollToText(statement)

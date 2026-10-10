@@ -49,10 +49,12 @@ jobs:
 
       # Testing Strategy §8 (ADR-0014): the build exports Room schemas to core/database/schemas/. If it changed or
       # added a schema file, the schema was changed in code but not committed, so migration tests would run
-      # against a stale schema. Fails with the changed files listed.
+      # against a stale schema. Fails with the changed files listed. --porcelain lists modified files and untracked
+      # (new, never committed) files ("??"); --untracked-files=all lists each untracked file even when a whole new
+      # folder is untracked, and overrides any status.showUntrackedFiles setting (V0.5 step 9b).
       - name: Check that Room schemas are committed
         run: |
-          changed=$(git status --porcelain -- core/database/schemas)
+          changed=$(git status --porcelain --untracked-files=all -- core/database/schemas)
           if [ -n "$changed" ]; then
             echo "::error title=Room schema changed but not committed::The build changed or added files in core/database/schemas. Commit them (and add a migration and its test if the version changed)."
             echo "$changed"
@@ -197,6 +199,18 @@ jobs:
       - name: Build app and test APKs
         run: ./gradlew assembleDebug assembleDebugAndroidTest --stacktrace
 
+      # Free the build's memory before the emulator boots (V0.5 step 9c, RISK-052). The pre-build leaves its Gradle
+      # daemon and the Kotlin compile daemon running; on the manual run of 2026-10-09 the runner was deep in swap
+      # (2683 of 3071 MB) and the just-booted emulator answered too slowly for the first test module. The test
+      # commands start a fresh Gradle daemon; the APKs are already built, so it only installs and runs them.
+      - name: Stop the build daemons before the emulator starts
+        run: |
+          echo "Memory before:"; free -m
+          ./gradlew --stop
+          pkill -f 'org.jetbrains.kotlin.daemon.KotlinCompileDaemon' && echo "Stopped the Kotlin compile daemon" || echo "No Kotlin compile daemon running"
+          sleep 2
+          echo "Memory after:"; free -m
+
       # Fail fast with the real reason. Without enough disk the emulator cannot create its data partition and
       # exits, and the action only reports "Timeout waiting for emulator to boot" (incident 2026-10-06).
       - name: Check free disk space for the emulator
@@ -208,6 +222,43 @@ jobs:
             exit 1
           fi
           echo "$avail_gb GB free on / (need $MIN_FREE_DISK_GB GB)"
+
+      # The emulator runner downloads the system image itself, once, and continues after a failed download: on the
+      # manual runs of 2026-10-09 the API 33 google_apis image failed twice with "Error on ZipFile unknown
+      # archive", and the emulator then never started ("could not connect to TCP port 5554"). The package on
+      # Google's repository is intact (revision 17, x86_64-33_r17.zip: size, ZIP structure and SHA-1 checked on
+      # 2026-10-09; V0.5 test plan §4), so the download failed, not the package. This step installs the image
+      # first, up to 3 attempts. Between attempts it deletes the partial download (sdkmanager's temp and
+      # intermediate folders and ~/.android/cache) and the half-installed image folder. Success is judged from the
+      # installed files, because sdkmanager exits 0 even after "An error occurred while preparing". The runner
+      # then finds the image installed and does not download it again (RISK-051).
+      - name: Install the emulator system image
+        env:
+          API_LEVEL: ${{ matrix.api-level }}
+        run: |
+          SYSTEM_IMAGE="system-images;android-$API_LEVEL;$EMULATOR_TARGET;x86_64"
+          IMAGE_DIR="$ANDROID_HOME/system-images/android-$API_LEVEL/$EMULATOR_TARGET/x86_64"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$sdkmanager" ] || sdkmanager="$(command -v sdkmanager)"
+          echo "sdkmanager: $sdkmanager"
+          installed() { [ -f "$IMAGE_DIR/source.properties" ] && [ -f "$IMAGE_DIR/system.img" ]; }
+          for attempt in 1 2 3; do
+            echo "::group::Attempt $attempt of 3: sdkmanager --install '$SYSTEM_IMAGE' --channel=0 --verbose"
+            yes | "$sdkmanager" --install "$SYSTEM_IMAGE" --channel=0 --verbose || echo "sdkmanager exit code $?"
+            echo "::endgroup::"
+            if installed; then
+              echo "Installed $SYSTEM_IMAGE:"
+              grep -E '^(Pkg\.Revision|Pkg\.Desc|SystemImage\.TagId|AndroidVersion\.ApiLevel)' "$IMAGE_DIR/source.properties"
+              du -sh "$IMAGE_DIR"
+              exit 0
+            fi
+            echo "::warning title=System image not installed (attempt $attempt)::$SYSTEM_IMAGE is missing after sdkmanager; removing the partial download and retrying."
+            rm -rf "$IMAGE_DIR" "$ANDROID_HOME/.temp" "$ANDROID_HOME/temp" "$ANDROID_HOME/.downloadIntermediates" "$HOME/.android/cache"
+            df -h /
+            [ "$attempt" -lt 3 ] && sleep $(( attempt * 20 ))
+          done
+          echo "::error title=System image could not be installed::$SYSTEM_IMAGE failed 3 times (see the --verbose output above). If the package itself is broken on Google's repository, switch this API level to another target (V0.5 test plan §4, RISK-051)."
+          exit 1
 
       - name: Run instrumented tests on the emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -258,7 +309,16 @@ jobs:
           # One line on purpose: the action runs each script line with its own sh -c and stops at the first failing
           # line. On one line, both commands always run (so both leave their reports for the upload step), and the
           # last test makes the step fail if either failed.
-          script: ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; others=$?; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
+          # --continue on the first command (V0.5 step 9c, RISK-052): one module's failure no longer stops the other
+          # modules' tests (on 2026-10-09 a skipped :core:database left every feature module untested). Gradle still
+          # exits non-zero if any module failed, so "others" is non-zero and the step fails as before.
+          # First line (V0.5 step 9c, RISK-052): wait until the booted emulator answers reliably (3 checks in a row:
+          # boot completed, API level, package manager, activity manager; at most 300 s), so the Android Gradle
+          # plugin can read the device's API level. On 2026-10-09 the first module was skipped with "Unknown API
+          # Level" 47 s after "Emulator booted". A failing wait stops the step before any test runs.
+          script: |
+            bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }}
+            ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --continue --stacktrace $EMULATOR_ONLY_ARGS; others=$?; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
 
       # Runs only when an earlier step failed. Every command may fail without stopping the others.
       - name: Emulator diagnostics

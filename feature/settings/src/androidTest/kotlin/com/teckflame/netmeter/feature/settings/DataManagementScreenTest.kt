@@ -63,8 +63,10 @@ class DataManagementScreenTest {
         ).assertIsDisplayed()
         scrollTo("Older days are removed when NetMeter is next opened.")
         composeRule.onNodeWithText("Older days are removed when NetMeter is next opened.").assertIsDisplayed()
-        scrollTo("Deletes your stored usage history and resets your settings.")
-        composeRule.onNodeWithText("Deletes your stored usage history and resets your settings.").assertIsDisplayed()
+        val deleteAllText =
+            "Deletes your stored usage history and your reviewed or dismissed findings, and resets your settings."
+        scrollTo(deleteAllText)
+        composeRule.onNodeWithText(deleteAllText).assertIsDisplayed()
     }
 
     @Test
@@ -130,8 +132,9 @@ class DataManagementScreenTest {
 
         composeRule.onNodeWithText("Delete all NetMeter data?").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "This deletes your stored usage history and resets your settings. History starts again from now. " +
-                "Android keeps its own usage records, which NetMeter can't delete.",
+            "This deletes your stored usage history and the findings you marked as reviewed or dismissed, and " +
+                "resets your settings. History starts again from now. Android keeps its own usage records, which " +
+                "NetMeter can't delete.",
         ).assertIsDisplayed()
         dialogButton("Cancel").performClick()
         dialogButton("Delete").performClick()

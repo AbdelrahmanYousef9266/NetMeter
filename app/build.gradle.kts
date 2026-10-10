@@ -44,6 +44,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     // :app is the DI root, so it wires the data layer. Features never depend on :core:data.
     implementation(project(":core:data"))
+    implementation(project(":feature:appsecurity"))
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:network"))
     implementation(project(":feature:settings"))

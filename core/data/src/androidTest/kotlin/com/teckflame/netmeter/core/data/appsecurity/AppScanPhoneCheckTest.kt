@@ -30,6 +30,10 @@ import java.io.File
  * `dumpsys`, `cmd appops`). **Writes counts and categories only** (no package name, no app name) to
  * `files/app-scan-check.txt` in the test APK's private storage, pulled with `run-as`, and logs the same counts under
  * [TAG]. Runs only with `runAppScanPhoneCheck=true`; CI never runs it.
+ *
+ * Step 10 follow-up 0d: the package names of the **user-installed** apps whose overlay state is "default with
+ * permission" go to a second private file, [OVERLAY_FILE], for a check by hand in Android's Settings. That file is
+ * **local only**: never logged, pulled with `run-as` into `Claude outputs\` (never the repository).
  */
 @RunWith(AndroidJUnit4::class)
 class AppScanPhoneCheckTest {
@@ -124,29 +128,40 @@ class AppScanPhoneCheckTest {
     }
 
     /**
-     * App-op ground truth: packages whose stored mode is "allow". The scan may also be ON for a stored "default"
-     * when the permission is granted (Android's own rule); those are counted separately, not as mismatches.
+     * App-op ground truth: packages whose stored mode is "allow". A stored "default" with the permission granted
+     * (Android's own rule) is the separate state DEFAULT_WITH_PERMISSION since step 10 (follow-up 0d); those are
+     * counted separately, not as mismatches, and must all hold [permission].
      */
     private fun appOp(access: SpecialAccess, apps: List<ScannedApp>, op: String, permission: String?) {
         val output = shell("cmd appops query-op --user 0 $op allow").map { it.trim() }.filter { it.isNotEmpty() }
         val names = apps.map { it.app.packageName }.toSet()
         val truth = output.map { it.substringBefore(" ") }.toSet() intersect names
         val on = apps.filter { it.app.isOn(access) }
-        val byPermission = on.filter { app ->
-            app.app.packageName !in truth && permission != null && permission in app.app.grantedPermissions
-        }
-        val explained = byPermission.size
-        val explainedUser = byPermission.count { !it.app.preinstalled }
+        val byPermission = apps.filter { it.app.access(access) == AccessState.DEFAULT_WITH_PERMISSION }
+        val explained = byPermission.count { it.app.packageName !in truth && permission in it.app.grantedPermissions }
+        val explainedUser = byPermission.filter { !it.app.preinstalled }
         val onNames = on.map { it.app.packageName }.toSet()
+        val withPermissionNames = byPermission.map { it.app.packageName }.toSet()
         report(
             "CAPABILITY $access scan_on=${on.size} truth_allow=${truth.size} match=${(onNames intersect truth).size} " +
-                "only_scan_default_with_permission=$explained only_scan_other=${(onNames - truth).size - explained} " +
-                "only_truth=${(truth - onNames).size} query_lines=${output.size}",
+                "only_scan_default_with_permission=$explained " +
+                "default_with_permission_unexplained=${byPermission.size - explained} " +
+                "only_scan_other=${(onNames - truth).size} " +
+                "only_truth=${(truth - onNames - withPermissionNames).size} " +
+                "truth_also_default_with_permission=${(truth intersect withPermissionNames).size} " +
+                "query_lines=${output.size}",
         )
         // Step 9 follow-up 0b: where Android's "default" plus the permission gives access, split by app kind.
         report(
-            "DEFAULT_WITH_PERMISSION $access user_installed=$explainedUser preinstalled=${explained - explainedUser}",
+            "DEFAULT_WITH_PERMISSION $access user_installed=${explainedUser.size} " +
+                "preinstalled=${byPermission.size - explainedUser.size}",
         )
+        if (access == SpecialAccess.OVERLAY) {
+            // Follow-up 0d: names to a private file only (never logged); the log and the report get the count.
+            val listed = explainedUser.map { it.app.packageName }.sorted()
+            File(context.filesDir, OVERLAY_FILE).writeText(listed.joinToString("\n", postfix = "\n"))
+            report("OVERLAY_CHECK_LIST user_installed=${listed.size} file=$OVERLAY_FILE")
+        }
     }
 
     private fun componentPackages(key: String): Set<String> {
@@ -190,6 +205,7 @@ class AppScanPhoneCheckTest {
 
     private companion object {
         const val TAG = "NetMeterAppScanCheck"
+        const val OVERLAY_FILE = "overlay-default-with-permission.txt"
         const val NANOS_PER_MILLI = 1_000_000L
         const val SETTING_ACCESSIBILITY = "enabled_accessibility_services"
         const val SETTING_LISTENERS = "enabled_notification_listeners"

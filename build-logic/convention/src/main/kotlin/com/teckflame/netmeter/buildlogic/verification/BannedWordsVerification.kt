@@ -68,6 +68,9 @@ val KOTLIN_TEXT_FILES: List<String> = listOf(
     "core/domain/src/main/kotlin/com/teckflame/netmeter/core/domain/appsecurity/RuleSupport.kt",
     // The export file name suggested in Android's file picker (`netmeter-usage-history-<date>.csv`, OD-035).
     "feature/traffic/src/main/kotlin/com/teckflame/netmeter/feature/traffic/HistoryExport.kt",
+    // App Security: explanation keys and argument values mapped to string resources (V0.5 step 10, UI-SCR-030/031).
+    "feature/appsecurity/src/main/kotlin/com/teckflame/netmeter/feature/appsecurity/ExplanationText.kt",
+    "feature/appsecurity/src/main/kotlin/com/teckflame/netmeter/feature/appsecurity/AccessText.kt",
 )
 
 /**

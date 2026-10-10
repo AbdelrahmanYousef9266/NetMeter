@@ -58,8 +58,8 @@ class AppSecurityMappersTest {
         assertEquals(AccessState.ON, access(MODE_FOREGROUND))
         assertEquals(AccessState.OFF, access(MODE_IGNORED))
         assertEquals(AccessState.OFF, access(MODE_ERRORED))
-        // "Default": Android decides by the permission for Usage Access and overlay.
-        assertEquals(AccessState.ON, access(MODE_DEFAULT, granted = true))
+        // "Default": Android decides by the permission for Usage Access and overlay; not ON until confirmed (0d).
+        assertEquals(AccessState.DEFAULT_WITH_PERMISSION, access(MODE_DEFAULT, granted = true))
         assertEquals(AccessState.OFF, access(MODE_DEFAULT, granted = false))
         // Install unknown apps needs an explicit allow.
         assertEquals(AccessState.OFF, access(MODE_DEFAULT, granted = true, follows = false))

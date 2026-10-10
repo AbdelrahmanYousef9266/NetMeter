@@ -43,7 +43,19 @@ enum class SpecialAccess {
 }
 
 /** The state of one special access; [NOT_AVAILABLE] when Android did not let NetMeter read it (NFR-COMPAT-004). */
-enum class AccessState { ON, OFF, NOT_AVAILABLE }
+enum class AccessState {
+    ON,
+    OFF,
+    NOT_AVAILABLE,
+
+    /**
+     * Android's stored app-op setting is "default" and the app holds the matching permission (Usage Access,
+     * overlay). Android's own rule then allows the access, but on the reference phone this has not yet been checked
+     * against Android's Settings (V0.5 build step 10, follow-up 0d), so it is **not** treated as [ON]: no list or
+     * rule counts it, and the screens show it like an unverified value ("Not available on this device").
+     */
+    DEFAULT_WITH_PERMISSION,
+}
 
 /** Android's package source (API 33+ `InstallSourceInfo.getPackageSource()`); null below API 33. */
 enum class PackageSource { UNSPECIFIED, OTHER, STORE, LOCAL_FILE, DOWNLOADED_FILE }

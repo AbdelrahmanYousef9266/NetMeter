@@ -4,6 +4,7 @@ import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import java.time.Instant
+import java.time.LocalDate
 
 /** One scanned app: what was read, its install-source category, and its findings with the user's marks applied. */
 data class ScannedApp(val app: InstalledApp, val installSource: InstallSource, val findings: List<Finding>) {
@@ -14,9 +15,15 @@ data class ScannedApp(val app: InstalledApp, val installSource: InstallSource, v
 
 /**
  * The result of one on-demand scan (OD-047). [apps] leaves out Android's core components; [coreComponentsLeftOut]
- * says how many there were, for the "What NetMeter checks" card.
+ * says how many there were, for the "What NetMeter checks" card. [markedOn] gives, for each finding whose mark
+ * applies (status reviewed or dismissed), the day the user set it ("You marked this as reviewed on …").
  */
-data class AppScan(val scannedAt: Instant, val apps: List<ScannedApp>, val coreComponentsLeftOut: Int)
+data class AppScan(
+    val scannedAt: Instant,
+    val apps: List<ScannedApp>,
+    val coreComponentsLeftOut: Int,
+    val markedOn: Map<String, LocalDate> = emptyMap(),
+)
 
 /** One special access and the apps that hold it; [readable] is false when no app's state could be read. */
 data class SpecialAccessEntry(val access: SpecialAccess, val apps: List<ScannedApp>, val readable: Boolean)

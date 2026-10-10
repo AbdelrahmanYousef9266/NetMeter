@@ -1,0 +1,390 @@
+package com.teckflame.netmeter.feature.appsecurity
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
+import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
+import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
+import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
+import com.teckflame.netmeter.core.domain.model.finding.UserAction
+import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.debug
+import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.marked
+import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.names
+import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.onePerRule
+import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.plain
+import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.reader
+import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.scan
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+
+/**
+ * TC-V05-012, -014 (UI-SCR-030, -031; UI/UX spec §3d): every state with the approved copy; the "What NetMeter
+ * checks" card with exactly its four lines; labels as text; accessibility "turned on"; an unconfirmed overlay never
+ * stated as allowed (follow-up 0d); every finding shows at least one action; the safety note only for R-01 and
+ * R-09; marks and "Undo". No rendered text contains a banned word (gate 14 checks the strings themselves).
+ */
+@RunWith(AndroidJUnit4::class)
+class AppSecurityScreensTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var opened: String? = null
+    private var checkAgain = 0
+
+    private fun list(state: AppSecurityListUiState, actions: AppSecurityListActions = listActions()) {
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) { AppSecurityListScreen(state, actions, display = names) }
+        }
+    }
+
+    private fun listActions() = AppSecurityListActions(
+        onCheckAgain = { checkAgain++ },
+        onOpenApp = { opened = it },
+        onOpenFinding = { packageName, _ -> opened = "finding:$packageName" },
+    )
+
+    private fun result(vararg apps: ScannedApp) = ScanContent.Result(scan(*apps).toSections(), ScanProgress())
+
+    private fun scrollList(text: String) {
+        composeRule.onNodeWithTag(AppSecurityTestTags.LIST).performScrollToNode(hasText(text, substring = true))
+    }
+
+    /** Every text and content description on screen, checked for the plan's banned words (§4.3). */
+    private fun assertNoBannedWords() {
+        val texts = composeRule.onAllNodes(hasAnyAncestor(isRoot()) or isRoot(), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .flatMap { node ->
+                node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+                    node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+            }
+        texts.forEach { text -> assertTrue("Banned word in \"$text\"", !BANNED.containsMatchIn(text)) }
+    }
+
+    @Test
+    fun loadingShowsCheckingYourApps() {
+        list(AppSecurityListUiState(content = ScanContent.Loading))
+
+        composeRule.onNodeWithText("App security").assertIsDisplayed()
+        composeRule.onNodeWithText("Checking your apps…").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        assertNoBannedWords()
+    }
+
+    @Test
+    fun errorShowsTryAgain() {
+        list(AppSecurityListUiState(content = ScanContent.Error))
+
+        composeRule.onNodeWithText("Couldn't check your apps.").assertIsDisplayed()
+        composeRule.onNodeWithText("Try again").performClick()
+        composeRule.onNodeWithContentDescription("Check again").performClick()
+        assertEquals(2, checkAgain)
+    }
+
+    @Test
+    fun theLimitsCardHasExactlyTheFourApprovedLines() {
+        list(AppSecurityListUiState(content = result(plain)))
+
+        val inCard = composeRule
+            .onAllNodes(hasAnyAncestor(hasTestTag(AppSecurityTestTags.LIMITS)), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { text -> text.text } }
+            .distinct()
+        assertEquals(listOf("What NetMeter checks") + LIMITS, inCard)
+    }
+
+    @Test
+    fun theLimitsCardCollapsesToItsTitle() {
+        var toggled = 0
+        list(
+            AppSecurityListUiState(content = result(plain), limitsExpanded = false),
+            AppSecurityListActions(onToggleLimits = { toggled++ }),
+        )
+
+        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed().performClick()
+        LIMITS.forEach { composeRule.onAllNodesWithText(it).assertCountEquals(0) }
+        assertEquals(1, toggled)
+    }
+
+    @Test
+    fun sectionsWithLabelsAsText() {
+        val dismissed = debug.marked(FindingStatus.DISMISSED)
+        list(AppSecurityListUiState(content = result(reader, plain, dismissed)))
+
+        scrollList("Review recommended (1)")
+        composeRule.onNodeWithText("Review recommended (1)").assertIsDisplayed()
+        composeRule.onNodeWithText("Name of com.example.reader").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Name of com.example.reader can see what's on your screen and act for you (accessibility), and can " +
+                "also read your notifications.",
+        ).assertIsDisplayed()
+        composeRule.onAllNodesWithText("Review recommended").assertCountEquals(1)
+        scrollList("No findings (1 app)")
+        composeRule.onNodeWithText("No findings (1 app)").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Name of com.example.plain").assertCountEquals(0)
+        scrollList("Dismissed (1)")
+        composeRule.onNodeWithText("Dismissed (1)").assertIsDisplayed()
+        scrollList("Reset reviewed findings")
+        composeRule.onNodeWithText("Reset reviewed findings").assertIsDisplayed()
+        assertNoBannedWords()
+
+        scrollList("Review recommended (1)")
+        composeRule.onNodeWithText("Name of com.example.reader").performClick()
+        assertEquals("com.example.reader", opened)
+    }
+
+    @Test
+    fun expandedSectionsShowTheirRowsWithPreInstalled() {
+        val dismissed = debug.marked(FindingStatus.DISMISSED)
+        list(
+            AppSecurityListUiState(
+                content = result(plain, dismissed),
+                expanded = setOf(CollapsibleSection.NO_FINDINGS, CollapsibleSection.DISMISSED),
+            ),
+        )
+
+        scrollList("Name of com.example.plain")
+        composeRule.onNodeWithText("Pre-installed").assertIsDisplayed()
+        scrollList("Name of com.example.debug")
+        composeRule.onNodeWithText("Name of com.example.debug").performClick()
+        assertEquals("finding:com.example.debug", opened)
+    }
+
+    @Test
+    fun noFindingsAtAllAndTheLastResultWhileChecking() {
+        val checking = ScanContent.Result(scan(plain).toSections(), ScanProgress(checking = true))
+        list(AppSecurityListUiState(content = checking))
+
+        composeRule.onNodeWithText("Checking your apps…").assertIsDisplayed()
+        scrollList("No findings from the checks NetMeter can perform.")
+        composeRule.onNodeWithText("No findings from the checks NetMeter can perform.").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Reset reviewed findings").assertCountEquals(0)
+    }
+
+    @Test
+    fun resetDialog() {
+        var confirmed = 0
+        list(
+            AppSecurityListUiState(content = result(debug.marked(FindingStatus.REVIEWED)), confirmingReset = true),
+            AppSecurityListActions(onResetConfirmed = { confirmed++ }),
+        )
+
+        composeRule.onNodeWithText("Reset reviewed findings?").assertIsDisplayed()
+        composeRule.onNodeWithText("Findings you marked as reviewed or dismissed will show again.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Cancel").assertIsDisplayed()
+        composeRule.onNodeWithText("Reset").performClick()
+        assertEquals(1, confirmed)
+    }
+
+    @Test
+    fun appDetail() {
+        var appInfo = 0
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                AppDetailScreen(
+                    uiState = AppDetailUiState(
+                        ScanContent.Result(scan(reader).detailOf(reader.app.packageName), ScanProgress()),
+                    ),
+                    packageName = reader.app.packageName,
+                    onNavigateUp = {},
+                    onCheckAgain = {},
+                    onToggleSigner = {},
+                    onOpenFinding = { _, id -> opened = id },
+                    onOpenAppInfo = { appInfo++ },
+                    display = names,
+                )
+            }
+        }
+
+        listOf(
+            "com.example.reader",
+            "Version 2.4.1",
+            "Installed from a file or by another app (Name of com.google.android.packageinstaller)",
+            "Signing certificate SHA-256: a1b2c3d4e5f60718…",
+            "Findings",
+            "Access this app has",
+            "Accessibility: turned on",
+            "Notification access: turned on",
+            "Display over other apps: Not available on this device",
+            "Camera: allowed",
+        ).forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
+        composeRule.onAllNodesWithText("running", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("Display over other apps: allowed").assertCountEquals(0)
+        assertNoBannedWords()
+
+        composeRule.onNodeWithText("Open app info").performScrollTo().performClick()
+        assertEquals(1, appInfo)
+        composeRule.onNodeWithText("Review recommended").performScrollTo().performClick()
+        assertEquals(reader.findings.single().id, opened)
+    }
+
+    @Test
+    fun appDetailOfAnAppNoLongerSeen() {
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                AppDetailScreen(
+                    uiState = AppDetailUiState(ScanContent.Result(null, ScanProgress())),
+                    packageName = "com.example.gone",
+                    onNavigateUp = {},
+                    onCheckAgain = {},
+                    onToggleSigner = {},
+                    onOpenFinding = { _, _ -> },
+                    onOpenAppInfo = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("NetMeter can no longer see this app. It may have been uninstalled.")
+            .assertIsDisplayed()
+    }
+
+    private fun findingDetail(detail: FindingDetail?, actions: FindingDetailActions = FindingDetailActions()) {
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                FindingDetailScreen(
+                    uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
+                    packageName = detail?.app?.app?.packageName ?: "x",
+                    actions = actions,
+                    display = names,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun findingDetailSectionsInOrderWithTheSafetyNote() {
+        val actionsTaken = mutableListOf<UserAction>()
+        var mark: MarkStatus? = null
+        findingDetail(
+            scan(reader).findingOf(reader.app.packageName, reader.findings.single().id),
+            FindingDetailActions(onAction = { actionsTaken += it }, onMark = { mark = it }),
+        )
+
+        val ordered = listOf(
+            "Review recommended",
+            "Why you're seeing this",
+            "Based on what this app is allowed to do. NetMeter didn't observe what the app does.",
+            "What NetMeter found",
+            "Accessibility: turned on",
+            "From Android accessibility settings, checked",
+            "What this doesn't show",
+            "Having this access doesn't show that Name of com.example.reader misuses it. NetMeter can't see what " +
+                "Name of com.example.reader does with it.",
+            "What you can do",
+            "Open Accessibility settings",
+            "Open Notification access settings",
+            "Open app info",
+            "If you think someone else installed this app to monitor you",
+            "Mark as reviewed",
+            "Dismiss",
+        )
+        ordered.forEach { composeRule.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed() }
+        val onScreen = composeRule
+            .onAllNodes(hasAnyAncestor(hasTestTag(AppSecurityTestTags.FINDING_DETAIL)), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }
+        val positions = ordered.map { text -> onScreen.indexOfFirst { it.contains(text) } }
+        assertEquals("Sections in the order of UI/UX spec §3d: $positions", positions.sorted(), positions)
+        assertNoBannedWords()
+
+        composeRule.onNodeWithText("Open Accessibility settings").performScrollTo().performClick()
+        composeRule.onNodeWithText("Mark as reviewed").performScrollTo().performClick()
+        assertEquals(listOf(UserAction.ACCESSIBILITY_SETTINGS), actionsTaken)
+        assertEquals(MarkStatus.REVIEWED, mark)
+    }
+
+    @Test
+    fun everyFindingShowsAtLeastOneActionAndTheSafetyNoteOnlyForR01AndR09() {
+        var detail by mutableStateOf<FindingDetail?>(null)
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                FindingDetailScreen(
+                    uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
+                    packageName = detail?.app?.app?.packageName ?: "x",
+                    actions = FindingDetailActions(),
+                    display = names,
+                )
+            }
+        }
+
+        val all = onePerRule.flatMap { app -> app.findings.map { app to it } }
+        val rules = all.map { it.second.ruleId }.toSet()
+        assertEquals(setOf("R-01", "R-02", "R-03", "R-04", "R-05", "R-06", "R-07", "R-08", "R-09"), rules)
+        all.forEach { (app, finding) ->
+            detail = FindingDetail(app, finding, null, AppSecurityFixtures.scanTime)
+            composeRule.waitForIdle()
+            val actions = composeRule.onAllNodes(hasText("Open ", substring = true)).fetchSemanticsNodes()
+            assertTrue("${finding.ruleId} shows an action", actions.isNotEmpty())
+            val notes =
+                composeRule.onAllNodesWithText("think about your safety", substring = true).fetchSemanticsNodes()
+            assertEquals("${finding.ruleId} safety note", finding.ruleId in setOf("R-01", "R-09"), notes.isNotEmpty())
+            assertNoBannedWords()
+        }
+    }
+
+    @Test
+    fun markedFindingShowsItsDayAndUndo() {
+        var undone = 0
+        val app = debug.marked(FindingStatus.DISMISSED)
+        findingDetail(
+            FindingDetail(app, app.findings.single(), LocalDate.of(2026, 10, 9), AppSecurityFixtures.scanTime),
+            FindingDetailActions(onUndo = { undone++ }),
+        )
+
+        composeRule.onNodeWithText("You marked this as dismissed on", substring = true).performScrollTo()
+            .assertIsDisplayed()
+        composeRule
+            .onNodeWithText("It shows again if the app's access or signing certificate changes.", substring = true)
+            .assertIsDisplayed()
+        composeRule.onAllNodesWithText("Mark as reviewed").assertCountEquals(0)
+        composeRule.onNodeWithText("Undo").performScrollTo().performClick()
+        assertEquals(1, undone)
+    }
+
+    @Test
+    fun findingThatNoLongerApplies() {
+        findingDetail(null)
+
+        composeRule.onNodeWithText("This finding no longer applies.").assertIsDisplayed()
+    }
+
+    private companion object {
+        val LIMITS = listOf(
+            "Apps in Secure Folder or a work profile aren't checked.",
+            "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app " +
+                "list. Apps that offer accessibility, notification access, device admin, or VPN services are always " +
+                "checked.",
+            "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.",
+            "Android's own core components aren't listed.",
+        )
+
+        /** The plan's banned words (§4.3); gate 14 holds the complete list of forms. */
+        val BANNED = Regex(
+            "\\b(virus|malware|spyware|stalkerware|infected|hacked|hacker|spying|threat|dangerous|danger|attack|" +
+                "compromised|protected)\\b|\\bis (safe|secure)\\b",
+            RegexOption.IGNORE_CASE,
+        )
+    }
+}

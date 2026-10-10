@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.teckflame.netmeter.feature.appsecurity.navigation.appSecurityScreens
 import com.teckflame.netmeter.feature.dashboard.navigation.DashboardDestination
 import com.teckflame.netmeter.feature.dashboard.navigation.dashboardScreen
 import com.teckflame.netmeter.feature.network.navigation.navigateToNetwork
@@ -19,9 +20,9 @@ import com.teckflame.netmeter.feature.traffic.navigation.trafficScreens
 
 /**
  * App navigation graph (UI/UX Specification, navigation graph):
- * Dashboard → Network (V0.2), Dashboard → Traffic → App usage / Usage Access rationale (V0.3), and
- * Dashboard → Settings → About & Privacy. System and predictive back return to
- * the previous screen.
+ * Dashboard → Network (V0.2), Dashboard → Traffic → App usage / Usage Access rationale (V0.3),
+ * Dashboard → Settings → About & Privacy, and App Security → app detail → finding (V0.5; the dashboard card
+ * that opens it comes with build step 11). System and predictive back return to the previous screen.
  * Features never navigate to each other directly; `:app` connects them here.
  */
 @Composable
@@ -39,6 +40,7 @@ fun NetMeterNavHost(versionName: String, versionCode: Long, modifier: Modifier =
         )
         networkScreen(onNavigateUp = navController::navigateUp)
         trafficScreens(navController)
+        appSecurityScreens(navController)
         settingsScreen(
             onNavigateUp = navController::navigateUp,
             onOpenAboutPrivacy = navController::navigateToAboutPrivacy,

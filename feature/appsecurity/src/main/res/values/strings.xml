@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    App Security (UI-SCR-030, UI-SCR-031; UI/UX Specification §3d; V0.5 Plan §4.2, §4.3, §5).
+    Wording rules: say what an app can do and how Android lets the user allow it; never that it is doing it;
+    "turned on", never "running". Checked by gate 14 (banned words, no exceptions) and the manual review TC-V05-006.
+-->
+<resources>
+    <string name="feature_appsecurity_title">App security</string>
+    <string name="feature_appsecurity_check_again">Check again</string>
+    <string name="feature_appsecurity_checking">Checking your apps…</string>
+    <string name="feature_appsecurity_error">Couldn\'t check your apps.</string>
+    <string name="feature_appsecurity_try_again">Try again</string>
+    <string name="feature_appsecurity_no_findings_at_all">No findings from the checks NetMeter can perform.</string>
+
+    <!-- Visible limits (approval addition 1, RISK-043): exactly these four lines. -->
+    <string name="feature_appsecurity_limits_title">What NetMeter checks</string>
+    <string name="feature_appsecurity_limits_profiles">Apps in Secure Folder or a work profile aren\'t checked.</string>
+    <string name="feature_appsecurity_limits_visibility">Without access to the full list of apps, NetMeter can\'t see some apps that have no icon in your app list. Apps that offer accessibility, notification access, device admin, or VPN services are always checked.</string>
+    <string name="feature_appsecurity_limits_no_findings">No findings doesn\'t mean nothing is wrong. NetMeter can only check what Android lets it see.</string>
+    <string name="feature_appsecurity_limits_core">Android\'s own core components aren\'t listed.</string>
+    <string name="feature_appsecurity_show">Show</string>
+    <string name="feature_appsecurity_hide">Hide</string>
+    <string name="feature_appsecurity_expanded">Expanded</string>
+    <string name="feature_appsecurity_collapsed">Collapsed</string>
+
+    <!-- Sections of the list. -->
+    <string name="feature_appsecurity_section_review">Review recommended (%1$d)</string>
+    <string name="feature_appsecurity_section_info">For your information (%1$d)</string>
+    <plurals name="feature_appsecurity_section_no_findings">
+        <item quantity="one">No findings (%1$d app)</item>
+        <item quantity="other">No findings (%1$d apps)</item>
+    </plurals>
+    <string name="feature_appsecurity_section_reviewed">Reviewed (%1$d)</string>
+    <string name="feature_appsecurity_section_dismissed">Dismissed (%1$d)</string>
+    <string name="feature_appsecurity_reset">Reset reviewed findings</string>
+    <string name="feature_appsecurity_reset_title">Reset reviewed findings?</string>
+    <string name="feature_appsecurity_reset_body">Findings you marked as reviewed or dismissed will show again.</string>
+    <string name="feature_appsecurity_cancel">Cancel</string>
+    <string name="feature_appsecurity_reset_confirm">Reset</string>
+    <string name="feature_appsecurity_preinstalled">Pre-installed</string>
+
+    <!-- Classification labels (OD-043). High Risk and Confirmed Threat have no text (FR-DETECT-008). -->
+    <string name="feature_appsecurity_label_informational">For your information</string>
+    <string name="feature_appsecurity_label_suspicious">Review recommended</string>
+
+    <!-- App detail (UI-SCR-030). -->
+    <string name="feature_appsecurity_version">Version %1$s</string>
+    <string name="feature_appsecurity_installed_on">Installed on %1$s</string>
+    <string name="feature_appsecurity_updated_on">Updated on %1$s</string>
+    <string name="feature_appsecurity_signer_short">Signing certificate SHA-256: %1$s…</string>
+    <string name="feature_appsecurity_signer_full">Signing certificate SHA-256: %1$s</string>
+    <string name="feature_appsecurity_signer_show_full">Show the full value</string>
+    <string name="feature_appsecurity_signer_show_short">Show the short value</string>
+    <string name="feature_appsecurity_findings_heading">Findings</string>
+    <string name="feature_appsecurity_access_heading">Access this app has</string>
+    <string name="feature_appsecurity_access_none">This app has none of the access NetMeter checks.</string>
+    <string name="feature_appsecurity_access_line">%1$s: %2$s</string>
+    <string name="feature_appsecurity_not_available">Not available on this device</string>
+    <string name="feature_appsecurity_turned_on">turned on</string>
+    <string name="feature_appsecurity_allowed">allowed</string>
+    <string name="feature_appsecurity_offers_vpn">Offers a VPN service</string>
+    <string name="feature_appsecurity_app_not_found">NetMeter can no longer see this app. It may have been uninstalled.</string>
+    <string name="feature_appsecurity_finding_not_found">This finding no longer applies.</string>
+
+    <!-- Special access names (FR-APPSEC-002, FR-PRIVACY-001). -->
+    <string name="feature_appsecurity_access_accessibility">Accessibility</string>
+    <string name="feature_appsecurity_access_notifications">Notification access</string>
+    <string name="feature_appsecurity_access_device_admin">Device admin</string>
+    <string name="feature_appsecurity_access_vpn">VPN</string>
+    <string name="feature_appsecurity_access_usage">Usage Access</string>
+    <string name="feature_appsecurity_access_overlay">Display over other apps</string>
+    <string name="feature_appsecurity_access_install">Install unknown apps</string>
+    <string name="feature_appsecurity_access_battery">Unrestricted battery use</string>
+
+    <!-- Runtime-permission groups (OD-048). -->
+    <string name="feature_appsecurity_permission_camera">Camera</string>
+    <string name="feature_appsecurity_permission_microphone">Microphone</string>
+    <string name="feature_appsecurity_permission_location">Location</string>
+    <string name="feature_appsecurity_permission_background_location">Location in the background</string>
+    <string name="feature_appsecurity_permission_contacts">Contacts</string>
+    <string name="feature_appsecurity_permission_sms">SMS</string>
+    <string name="feature_appsecurity_permission_call_logs">Call logs</string>
+    <string name="feature_appsecurity_permission_phone">Phone</string>
+    <string name="feature_appsecurity_permission_calendar">Calendar</string>
+    <string name="feature_appsecurity_permission_nearby">Nearby devices</string>
+    <string name="feature_appsecurity_permission_activity">Physical activity</string>
+    <string name="feature_appsecurity_permission_sensors">Body sensors</string>
+    <string name="feature_appsecurity_permission_photos">Photos and videos</string>
+    <string name="feature_appsecurity_permission_audio">Music and audio</string>
+    <string name="feature_appsecurity_permission_files">Files</string>
+    <string name="feature_appsecurity_permission_notifications">Notifications</string>
+
+    <!-- Install source by category (OD-053). "Sideloaded" is not used in the UI. -->
+    <string name="feature_appsecurity_source_store">Installed from %1$s</string>
+    <string name="feature_appsecurity_source_store_unnamed">Installed from an app store</string>
+    <string name="feature_appsecurity_source_preinstalled">Pre-installed or installed by the phone maker or carrier</string>
+    <string name="feature_appsecurity_source_restored">Restored from another phone — original source unknown</string>
+    <string name="feature_appsecurity_source_web">Web app installed by %1$s</string>
+    <string name="feature_appsecurity_source_web_unnamed">Web app installed by a browser</string>
+    <string name="feature_appsecurity_source_file">Installed from a file or by another app</string>
+    <string name="feature_appsecurity_source_file_by">Installed from a file or by another app (%1$s)</string>
+    <string name="feature_appsecurity_source_file_usb">Installed from a file or by another app (from a computer over USB)</string>
+    <string name="feature_appsecurity_source_unknown">Install source unknown</string>
+    <string name="feature_appsecurity_store_google_play" translatable="false">Google Play</string>
+    <string name="feature_appsecurity_store_galaxy_store" translatable="false">Galaxy Store</string>
+    <string name="feature_appsecurity_store_amazon" translatable="false">Amazon Appstore</string>
+    <string name="feature_appsecurity_store_appgallery" translatable="false">AppGallery</string>
+    <string name="feature_appsecurity_store_fdroid" translatable="false">F-Droid</string>
+    <string name="feature_appsecurity_browser_chrome" translatable="false">Chrome</string>
+    <string name="feature_appsecurity_browser_chrome_beta" translatable="false">Chrome Beta</string>
+    <string name="feature_appsecurity_browser_samsung" translatable="false">Samsung Internet</string>
+    <string name="feature_appsecurity_browser_edge" translatable="false">Microsoft Edge</string>
+    <string name="feature_appsecurity_browser_firefox" translatable="false">Firefox</string>
+
+    <!-- Finding summaries, one per rule (V0.5 Plan §4.2). %1$s is the app's name. -->
+    <string name="feature_appsecurity_r01_summary_notifications">%1$s can see what\'s on your screen and act for you (accessibility), and can also read your notifications.</string>
+    <string name="feature_appsecurity_r01_summary_device_admin">%1$s can see what\'s on your screen and act for you (accessibility), and can also stop you from uninstalling it (device admin).</string>
+    <string name="feature_appsecurity_r01_summary_both">%1$s can see what\'s on your screen and act for you (accessibility), and can also read your notifications and stop you from uninstalling it (device admin).</string>
+    <string name="feature_appsecurity_r02_summary">%1$s can see what\'s on your screen and act for you. Android lets you turn this on only in Settings › Accessibility. %1$s was installed from a file or by another app.</string>
+    <string name="feature_appsecurity_r03_summary">%1$s can see what\'s on your screen and act for you. Many apps use this for good reasons, such as password managers and automation tools. %2$s.</string>
+    <string name="feature_appsecurity_r04_summary">%1$s can read your notifications, including message previews.</string>
+    <string name="feature_appsecurity_r05_summary">%1$s is a device administrator. It can, for example, lock the screen or stop you from uninstalling it until you turn this off. Work and school apps often use this.</string>
+    <string name="feature_appsecurity_r06_summary">%1$s was built for an older Android version (Android %2$s). Android applies some older, less strict rules to it.</string>
+    <string name="feature_appsecurity_r06_summary_api">%1$s was built for an older Android version (API level %2$s). Android applies some older, less strict rules to it.</string>
+    <string name="feature_appsecurity_r07_summary">%1$s is allowed to install other apps.</string>
+    <string name="feature_appsecurity_r08_summary">%1$s is a test (debuggable) version. Apps from app stores normally aren\'t.</string>
+    <string name="feature_appsecurity_r09_summary">%1$s tells Google Play it\'s a %2$s app. That\'s what such apps are required to do. If you didn\'t install it or don\'t expect it on this phone, review it.</string>
+    <string name="feature_appsecurity_r09_parental">parental control</string>
+    <string name="feature_appsecurity_r09_employee">employee management</string>
+    <string name="feature_appsecurity_r09_monitoring">monitoring</string>
+
+    <!-- Finding detail (UI-SCR-031). -->
+    <string name="feature_appsecurity_why_heading">Why you\'re seeing this</string>
+    <string name="feature_appsecurity_why_capability">NetMeter shows this for your information: it describes what %1$s can do or how it was built. Many apps have this for good reasons.</string>
+    <string name="feature_appsecurity_why_combination">%1$s was installed from a file or by another app, not from an app store, and has this combination of access. Some legitimate tools use this access, but it\'s also the access that monitoring apps rely on. This doesn\'t mean %1$s is misusing it. If you don\'t recognise %1$s or don\'t remember allowing this, review its access.</string>
+    <string name="feature_appsecurity_evidence_level_capability">Based on what this app is allowed to do. NetMeter didn\'t observe what the app does.</string>
+    <string name="feature_appsecurity_found_heading">What NetMeter found</string>
+    <string name="feature_appsecurity_does_not_show_heading">What this doesn\'t show</string>
+    <string name="feature_appsecurity_does_not_prove">Having this access doesn\'t show that %1$s misuses it. NetMeter can\'t see what %1$s does with it.</string>
+    <string name="feature_appsecurity_actions_heading">What you can do</string>
+    <string name="feature_appsecurity_safety_note">If you think someone else installed this app to monitor you, think about your safety before removing it: removing it or turning off its access may alert the person who installed it. You can get advice from a support service first.</string>
+    <string name="feature_appsecurity_mark_reviewed">Mark as reviewed</string>
+    <string name="feature_appsecurity_dismiss">Dismiss</string>
+    <string name="feature_appsecurity_marked_reviewed">You marked this as reviewed on %1$s. It shows again if the app\'s access or signing certificate changes.</string>
+    <string name="feature_appsecurity_marked_dismissed">You marked this as dismissed on %1$s. It shows again if the app\'s access or signing certificate changes.</string>
+    <string name="feature_appsecurity_undo">Undo</string>
+
+    <!-- Evidence items: what was found and where it came from. -->
+    <string name="feature_appsecurity_evidence_target_sdk">Built for API level %1$s</string>
+    <string name="feature_appsecurity_evidence_debuggable">Test (debuggable) version</string>
+    <string name="feature_appsecurity_evidence_monitoring">Declares itself a %1$s app</string>
+    <string name="feature_appsecurity_evidence_permission">A permission is allowed</string>
+    <string name="feature_appsecurity_evidence_from">From %1$s, checked %2$s</string>
+    <string name="feature_appsecurity_source_package_manager">Android package information</string>
+    <string name="feature_appsecurity_source_app_ops">Android special app access settings</string>
+    <string name="feature_appsecurity_source_accessibility">Android accessibility settings</string>
+    <string name="feature_appsecurity_source_notification_access">Android notification access settings</string>
+    <string name="feature_appsecurity_source_device_policy">Android device admin settings</string>
+    <string name="feature_appsecurity_source_power">Android battery settings</string>
+
+    <!-- What you can do: Android's own settings pages (FR-APPSEC-005). -->
+    <string name="feature_appsecurity_action_app_info">Open app info</string>
+    <string name="feature_appsecurity_action_accessibility">Open Accessibility settings</string>
+    <string name="feature_appsecurity_action_notification_access">Open Notification access settings</string>
+    <string name="feature_appsecurity_action_install_unknown_apps">Open Install unknown apps settings</string>
+</resources>

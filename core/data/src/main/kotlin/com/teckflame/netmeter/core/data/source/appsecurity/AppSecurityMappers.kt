@@ -85,8 +85,10 @@ internal object AppSecurityMappers {
     /**
      * An app-op mode as an access state (probe P12: the check gives the **effective** mode). Allowed and foreground
      * are ON; ignored and errored are OFF. "Default" means Android decides by the permission when
-     * [defaultFollowsPermission] (Usage Access, overlay: ON only if [permissionGranted]); otherwise "default" is OFF
-     * (install unknown apps needs an explicit allow). An unreadable mode is NOT_AVAILABLE.
+     * [defaultFollowsPermission] (Usage Access, overlay): with [permissionGranted] it is DEFAULT_WITH_PERMISSION, not
+     * ON, until that rule is confirmed against Android's Settings on the phone (V0.5 step 10, follow-up 0d); without
+     * the permission it is OFF. Otherwise "default" is OFF (install unknown apps needs an explicit allow). An
+     * unreadable mode is NOT_AVAILABLE.
      */
     fun opAccess(mode: Result<Int>, permissionGranted: Boolean, defaultFollowsPermission: Boolean): AccessState =
         mode.fold(
@@ -94,8 +96,11 @@ internal object AppSecurityMappers {
                 when (it) {
                     MODE_ALLOWED, MODE_FOREGROUND -> AccessState.ON
 
-                    MODE_DEFAULT ->
-                        if (defaultFollowsPermission && permissionGranted) AccessState.ON else AccessState.OFF
+                    MODE_DEFAULT -> if (defaultFollowsPermission && permissionGranted) {
+                        AccessState.DEFAULT_WITH_PERMISSION
+                    } else {
+                        AccessState.OFF
+                    }
 
                     else -> AccessState.OFF
                 }

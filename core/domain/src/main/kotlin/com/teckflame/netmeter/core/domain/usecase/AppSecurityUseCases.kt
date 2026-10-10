@@ -61,13 +61,15 @@ class ScanAppsUseCase @Inject constructor(
             Triple(app, source, findings)
         }
         val signed = classified.flatMap { (app, _, findings) -> findings.map { SignedFinding(it, app.signerDigest) } }
-        val marked = applyMarks(signed, marks.marks())
+        val stored = marks.marks()
+        val marked = applyMarks(signed, stored)
         if (marked.staleMarkIds.isNotEmpty()) marks.remove(marked.staleMarkIds)
         val byId = marked.findings.associateBy { it.id }
         val apps = classified.map { (app, source, findings) ->
             ScannedApp(app, source, findings.map { byId.getValue(it.id) })
         }
-        return DomainResult.Success(AppScan(scannedAt, apps, core.size))
+        val markedOn = stored.filter { it.findingId !in marked.staleMarkIds }.associate { it.findingId to it.markedOn }
+        return DomainResult.Success(AppScan(scannedAt, apps, core.size, markedOn))
     }
 }
 

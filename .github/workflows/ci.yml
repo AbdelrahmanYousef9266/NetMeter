@@ -199,6 +199,18 @@ jobs:
       - name: Build app and test APKs
         run: ./gradlew assembleDebug assembleDebugAndroidTest --stacktrace
 
+      # Free the build's memory before the emulator boots (V0.5 step 9c, RISK-052). The pre-build leaves its Gradle
+      # daemon and the Kotlin compile daemon running; on the manual run of 2026-10-09 the runner was deep in swap
+      # (2683 of 3071 MB) and the just-booted emulator answered too slowly for the first test module. The test
+      # commands start a fresh Gradle daemon; the APKs are already built, so it only installs and runs them.
+      - name: Stop the build daemons before the emulator starts
+        run: |
+          echo "Memory before:"; free -m
+          ./gradlew --stop
+          pkill -f 'org.jetbrains.kotlin.daemon.KotlinCompileDaemon' && echo "Stopped the Kotlin compile daemon" || echo "No Kotlin compile daemon running"
+          sleep 2
+          echo "Memory after:"; free -m
+
       # Fail fast with the real reason. Without enough disk the emulator cannot create its data partition and
       # exits, and the action only reports "Timeout waiting for emulator to boot" (incident 2026-10-06).
       - name: Check free disk space for the emulator
@@ -297,7 +309,16 @@ jobs:
           # One line on purpose: the action runs each script line with its own sh -c and stops at the first failing
           # line. On one line, both commands always run (so both leave their reports for the upload step), and the
           # last test makes the step fail if either failed.
-          script: ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; others=$?; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
+          # --continue on the first command (V0.5 step 9c, RISK-052): one module's failure no longer stops the other
+          # modules' tests (on 2026-10-09 a skipped :core:database left every feature module untested). Gradle still
+          # exits non-zero if any module failed, so "others" is non-zero and the step fails as before.
+          # First line (V0.5 step 9c, RISK-052): wait until the booted emulator answers reliably (3 checks in a row:
+          # boot completed, API level, package manager, activity manager; at most 300 s), so the Android Gradle
+          # plugin can read the device's API level. On 2026-10-09 the first module was skipped with "Unknown API
+          # Level" 47 s after "Emulator booted". A failing wait stops the step before any test runs.
+          script: |
+            bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }}
+            ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --continue --stacktrace $EMULATOR_ONLY_ARGS; others=$?; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
 
       # Runs only when an earlier step failed. Every command may fail without stopping the others.
       - name: Emulator diagnostics

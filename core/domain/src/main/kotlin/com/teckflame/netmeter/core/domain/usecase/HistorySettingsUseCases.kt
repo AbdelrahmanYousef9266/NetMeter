@@ -46,6 +46,10 @@ class SetRetentionUseCase @Inject constructor(
  *   deleted yet stay until delete all is run again; no mark is ever written by delete all.
  *
  * A copy running at the same time finishes first ([HistoryWriteLock]), so it cannot store old days afterwards.
+ *
+ * After the files, the process's in-memory app scan is forgotten ([InMemoryScanReset], V0.5 step 12): no result and
+ * no marks are left on screen, the dashboard's App Security card says "Check the access your apps have" again, and
+ * App Security and Privacy Monitor scan anew when opened.
  */
 class DeleteAllDataUseCase @Inject constructor(
     private val history: UsageHistoryRepository,
@@ -53,11 +57,13 @@ class DeleteAllDataUseCase @Inject constructor(
     private val marks: FindingMarkRepository,
     private val clock: Clock,
     private val writeLock: HistoryWriteLock = HistoryWriteLock(),
+    private val scanReset: InMemoryScanReset = InMemoryScanReset.None,
 ) {
     suspend operator fun invoke() = writeLock.withLock {
         val now = clock.now()
         settings.update { HistorySettings(historyStart = now) }
         marks.removeAll()
         history.deleteAll()
+        scanReset.reset()
     }
 }

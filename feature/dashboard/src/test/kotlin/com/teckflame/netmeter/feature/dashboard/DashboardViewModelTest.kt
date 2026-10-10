@@ -5,11 +5,15 @@ import com.teckflame.netmeter.core.domain.model.Availability
 import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.model.ProductAreaId
 import com.teckflame.netmeter.core.domain.model.ReleaseVersion
+import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.network.Transport
 import com.teckflame.netmeter.core.domain.result.DomainError
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
+import com.teckflame.netmeter.core.domain.usecase.DeleteAllDataUseCase
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
+import com.teckflame.netmeter.core.domain.usecase.HistoryWriteLock
+import com.teckflame.netmeter.core.domain.usecase.MarkChange
 import com.teckflame.netmeter.core.domain.usecase.ObserveLiveTrafficUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
@@ -19,9 +23,11 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.network.NetworkTestData
 import com.teckflame.netmeter.core.testing.repository.FakeDashboardRepository
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
+import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeTrafficRepository
+import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import com.teckflame.netmeter.core.testing.traffic.TrafficTestData
 import kotlinx.coroutines.test.runTest
@@ -179,6 +185,38 @@ class DashboardViewModelTest {
             val after = expectMostRecentItem() as DashboardUiState.Content
             assertEquals(AppSecurityCardSummary.Counts(0, 1, 0), after.appSecuritySummary)
             assertEquals(1, installedApps.scans)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /** V0.5 step 12, TC-V05-023: after Delete all the card asks to check again; no earlier mark is shown. */
+    @Test
+    fun afterDeleteAllTheCardAsksToCheckAgain() = runTest {
+        installedApps.apps = listOf(AppSecurityTestData.app(packageName = "com.example.debug", debuggable = true))
+        viewModel.uiState.test {
+            assertEquals(DashboardUiState.Loading, awaitItem())
+            repository.emit(DomainResult.Success(productAreas))
+            awaitItem()
+            val app = (session.scan() as DomainResult.Success).value.apps.single()
+            session.update(MarkChange.Mark(app, app.findings.single(), MarkStatus.DISMISSED))
+            assertEquals(
+                AppSecurityCardSummary.Counts(0, 0, 1),
+                (expectMostRecentItem() as DashboardUiState.Content).appSecuritySummary,
+            )
+
+            DeleteAllDataUseCase(
+                FakeUsageHistoryRepository(),
+                FakeHistorySettingsRepository(),
+                marks,
+                clock,
+                HistoryWriteLock(),
+                session,
+            )()
+
+            assertEquals(
+                AppSecurityCardSummary.NotChecked,
+                (expectMostRecentItem() as DashboardUiState.Content).appSecuritySummary,
+            )
             cancelAndIgnoreRemainingEvents()
         }
     }

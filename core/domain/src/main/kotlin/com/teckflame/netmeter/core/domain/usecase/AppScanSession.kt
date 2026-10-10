@@ -15,8 +15,19 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/** Forgets the process's in-memory app scan (Delete all, V0.5 step 12). */
+fun interface InMemoryScanReset {
+    fun reset()
+
+    companion object {
+        /** For callers without an app scan (tests of the history only). */
+        val None = InMemoryScanReset {}
+    }
+}
 
 /**
  * The one in-memory app scan of this process (V0.5 Plan §7, OD-047), shared by App Security and, from build step
@@ -31,9 +42,12 @@ class AppScanSession @Inject constructor(
     private val updateMarks: UpdateFindingMarksUseCase,
     private val clock: Clock,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-) {
+) : InMemoryScanReset {
     private val running = Mutex()
     private val latestScan = MutableStateFlow<AppScan?>(null)
+
+    /** Incremented by [reset]; a scan that started before a reset does not publish its (older) result. */
+    private val generation = AtomicInteger()
 
     /** The last successful scan of this process, with the user's later marks applied; null before the first. */
     val latest: StateFlow<AppScan?> = latestScan.asStateFlow()
@@ -41,8 +55,20 @@ class AppScanSession @Inject constructor(
     /** Scans now, on the I/O dispatcher; a success replaces [latest], a failure keeps the previous result. */
     suspend fun scan(): DomainResult<AppScan> = withContext(ioDispatcher) {
         running.withLock {
-            scanApps().also { result -> if (result is DomainResult.Success) latestScan.value = result.value }
+            val started = generation.get()
+            scanApps().also { result ->
+                if (result is DomainResult.Success && generation.get() == started) latestScan.value = result.value
+            }
         }
+    }
+
+    /**
+     * Forgets the result and its marks (Delete all): [latest] becomes null, so the screens scan anew and the
+     * dashboard card says "Check the access your apps have". A scan running now does not bring the old result back.
+     */
+    override fun reset() {
+        generation.incrementAndGet()
+        latestScan.value = null
     }
 
     /** Stores [change] (OD-046) and applies it to [latest] at once, so the screens need no new scan. */

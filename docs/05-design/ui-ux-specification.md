@@ -338,7 +338,7 @@ Shown on UI-SCR-030 and UI-SCR-040 as a card "What NetMeter checks", always visi
 
 - **App Security** card becomes available (opens UI-SCR-030); chip "Planned for V0.5" replaced by a summary from the last scan in this process: "{n} apps to review" (Review recommended), "{n} findings for your information", "No findings from NetMeter's checks", or, before any scan, "Check the access your apps have". The dashboard never starts a scan (OD-047).
 - **Privacy Monitor** card becomes available (opens UI-SCR-040): "See which apps can use your camera, microphone, and more".
-- Banner (copy approved in build step 12; proposal): "NetMeter reads your network details, data usage, and the access your apps have, to show them to you. It keeps a daily usage history on this phone only and has no internet access."
+- Banner (**final, build step 12, 2026-10-10**): title "All data stays on this device" (unchanged); body "NetMeter reads your network details, data usage, and the access your apps have, to show them to you. It keeps a daily usage history on this phone only and has no internet access."
 
 ### UI-SCR-030 App Security list and app detail
 
@@ -410,7 +410,13 @@ Top app bar "Privacy Monitor" with Up. A scan runs when the screen becomes visib
 
 ### UI-SCR-003 About & Privacy (V0.5 change)
 
-- New Privacy line (copy approved in build step 12; proposal): "App Security and Privacy Monitor read which apps are installed and what access they have, on this phone only, while you view them. NetMeter stores only which findings you marked as reviewed or dismissed."
+- Privacy section (**final, build step 12, 2026-10-10**), after the two V0.4 statements and before the backup statement, three statements: (1) "App Security and Privacy Monitor read which apps are installed and what access they have, such as which permissions are allowed and which accessibility services are turned on. They read this on this phone only, while you view them. They can't check apps in Secure Folder or a work profile, some apps that have no icon in your app list, or Android's own core components. No findings doesn't mean nothing is wrong." (2) "Stored on this phone: your daily usage history, your settings, and the findings you marked as reviewed or dismissed. A mark is saved with a code made from the app's package name and with a fingerprint of the app's signing certificate, so the finding shows again if the app changes. Together they identify the app." (3) "Delete all data, in Settings › Data management, removes the usage history and the marks from NetMeter's files and resets your settings." The earlier proposal ("NetMeter stores only which findings you marked…") was not used: NetMeter also stores the history and settings, so "only" would be wrong.
+
+### UI-SCR-023 Data management (V0.5 change)
+
+- Delete all text (build step 12): "Deletes your stored usage history and your reviewed or dismissed findings, and resets your settings."
+- Dialog body: "This deletes your stored usage history and the findings you marked as reviewed or dismissed, and resets your settings. History starts again from now. Android keeps its own usage records, which NetMeter can't delete."
+- After Delete all, App Security and Privacy Monitor show no earlier result and scan when opened; the dashboard's App Security card says "Check the access your apps have" again.
 
 ## 4. Shared patterns (introduced later)
 

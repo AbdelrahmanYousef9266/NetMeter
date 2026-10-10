@@ -1,6 +1,7 @@
 package com.teckflame.netmeter.core.domain.usecase
 
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
+import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
@@ -11,7 +12,9 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
+import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
+import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -162,5 +165,53 @@ class AppScanSessionTest {
         assertEquals(MarkStatus.DISMISSED, FindingStatus.DISMISSED.toMarkStatus())
         assertNull(FindingStatus.ACTIVE.toMarkStatus())
         assertNull(FindingStatus.RESOLVED.toMarkStatus())
+    }
+
+    /** V0.5 step 12, TC-V05-023: Delete all forgets the in-memory scan and its marks, after the stored data. */
+    @Test
+    fun deleteAllForgetsTheScanAndItsMarks() = runTest {
+        installed.apps = listOf(reader)
+        val app = scanned().apps.single()
+        session.update(MarkChange.Mark(app, app.findings.single(), MarkStatus.REVIEWED))
+        val history = FakeUsageHistoryRepository()
+        val settings = FakeHistorySettingsRepository()
+
+        DeleteAllDataUseCase(history, settings, marks, clock, HistoryWriteLock(), session)()
+
+        assertNull("no result, no marks on screen", session.latest.value)
+        assertTrue(marks.current.isEmpty())
+        val again = scanned()
+        assertEquals(FindingStatus.ACTIVE, again.apps.single().findings.single().status)
+        assertTrue(again.markedOn.isEmpty())
+    }
+
+    /** A scan that was running when Delete all reset the session does not bring the old result back. */
+    @Test
+    fun aScanRunningDuringTheResetDoesNotPublish() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val slow = object : InstalledAppsRepository {
+            override val ownPackageName = "com.teckflame.netmeter"
+
+            override suspend fun installedApps(): List<InstalledApp> {
+                gate.await()
+                return listOf(reader)
+            }
+        }
+        val session = session(slow)
+        val running = async { session.scan() }
+        runCurrent()
+
+        session.reset()
+        gate.complete(Unit)
+
+        assertTrue(running.await() is DomainResult.Success)
+        assertNull(session.latest.value)
+        assertTrue("A new scan publishes again", session.scan() is DomainResult.Success)
+        assertTrue(session.latest.value != null)
+    }
+
+    @Test
+    fun theNoneResetDoesNothing() {
+        InMemoryScanReset.None.reset()
     }
 }

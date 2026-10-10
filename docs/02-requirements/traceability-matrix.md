@@ -170,6 +170,7 @@ Planned in build step 0 (2026-10-08). Test IDs and procedures: [V0.5 Test Plan](
 | NFR-PERF-007 | — | OD-047 | `AppScanPerformanceTest` (opt-in) (step 8) | TC-V05-018 (Device ✓ phone 2026-10-09: cold 984 ms, warm median 363 ms) | | Verified |
 | NFR-BATTERY-001 (V0.5 part) | — | OD-047 | Scans only on demand (step 8); App Security scans at resume and cancels at pause, `AppScanSession` (step 10); no worker, alarm, or receiver | TC-V05-016 (JVM ✓; phone at step 15) | | In progress |
 | NFR-PRIVACY-008 (V0.5) | — | OD-046, PRIV-CTRL-005, RISK-049 | `DeleteAllDataUseCase` removes every mark (cutoff → marks → history, then VACUUM and WAL truncation); migration 1 → 2 (step 9) | TC-V05-009, -011, -023 (JVM ✓; instrumented ✓ CI API 29/33/36), -010 (CI ✓; phone ✓ 2026-10-09) | | In progress |
+| NFR-PRIVACY-009 (V0.5) | US-002 | PRIV-CTRL-008 | Banner, About & Privacy (three new statements), Data management Delete all texts (step 12); README; data inventory; Play declarations and Data safety draft (V0.5 Test Plan Appendix A) | TC-V05-022 (instrumented copy tests compiled, CI; hand check of docs ✓; phone with step 13) | | In progress |
 | NFR-PERM-002 (V0.5) | — | ADR-0015, SEC-CTRL-016 | `<queries>` in `:core:data` manifest; `queries-allowlist.txt` four lines (step 8) | TC-V05-015 (CI ✓ locally: manifest diff vs 0.4.0 = version + four intents; fixture tests) | | In progress |
 
 ## V0.6 – V1.0

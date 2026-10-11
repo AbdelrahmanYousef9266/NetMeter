@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -173,7 +173,17 @@ Planned in build step 0 (2026-10-08). Test IDs and procedures: [V0.5 Test Plan](
 | NFR-PRIVACY-009 (V0.5) | US-002 | PRIV-CTRL-008 | Banner, About & Privacy (three new statements), Data management Delete all texts (step 12); README; data inventory; Play declarations and Data safety draft (V0.5 Test Plan Appendix A) | TC-V05-022 (phone ✓ step 13 Part 5; docs by hand ✓) | `v0.5.0` | Verified |
 | NFR-PERM-002 (V0.5) | — | ADR-0015, SEC-CTRL-016 | `<queries>` in `:core:data` manifest; `queries-allowlist.txt` four lines (step 8) | TC-V05-015 (build ✓ diff against `v0.4.0`; negative pull requests #22, #23, #24 red as intended) | `v0.5.0` | Verified |
 
-## V0.6 – V1.0
+## V0.6
+
+Planned in build steps 0–1 (2026-10-11, OD-056..063). Test IDs and procedures: [V0.6 Test Plan](../06-testing/v0.6-test-plan.md); design: [V0.6 Plan](../07-release/v0.6-plan.md), [ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md). No new permission; `INTERNET` stays forbidden. Implementation and results are filled in as the build order proceeds. Marks as in the V0.3 section.
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-NETSEC-001 | US-014 | UI-SCR-050, CMP-FEAT-NETSECURITY, OD-057, OD-058, ADR-0016 | Planned: security-type mapping and rules NS-01, NS-02 in `:core:domain` (step 5); Wi-Fi-transport callback in `:core:data` (step 6); `:feature:networksecurity` (step 7). API 29–30: "Not available on this device". | TC-V06-001, -002, -005, -006, -009 (P18), -014 | | Approved |
+| FR-NETSEC-002 | US-014 | UI-SCR-050, OD-058 | Planned: captive / validated state from the Wi-Fi-transport callback, rule NS-03; Private DNS as status (V0.2 source) | TC-V06-003, -005, -006, -009 (P20), -014 | | Approved |
+| FR-NETSEC-004 | US-014 | Finding model (V0.5), OD-058, OD-059 | Planned: rules NS-01..NS-04 through `Finding.create`, `Subject.Network`, evidence level 1, "For your information"; computed only, not stored | TC-V06-002, -004, -006 | | Approved |
+
+## V0.7 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
@@ -182,7 +192,7 @@ Design references are initial. Tests are defined in each version's test plan.
 | FR-PRIVACY-003, -004 | US-017 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
 | FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (V0.8) | | Draft |
 | FR-PRIVACY-006 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
-| FR-NETSEC-001..004 | US-014, US-015, UC-06 | CMP-FEAT-NETSECURITY, UI-SCR-050, SEC-CTRL-014 | TBD | TBD (V0.6) | | Draft |
+| FR-NETSEC-003 | US-015, UC-06 | SEC-CTRL-014; design kept in the V0.6 Plan, Appendix A | TBD | TBD (deferred from V0.6 by OD-056: V0.8 if VPN monitoring stays in scope, otherwise re-decided at V0.95) | | Draft |
 | FR-DETECT-004..007 | US-016 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-001..003 | US-016, UC-07 | CMP-FEAT-ALERTS, UI-SCR-060 | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |

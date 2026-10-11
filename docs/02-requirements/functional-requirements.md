@@ -1,6 +1,6 @@
 # Functional Requirements
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 Conventions (ID format, priority, verification codes) are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Priority: M/S/C/W. Verification: T/I/A/D.
 
@@ -34,7 +34,7 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 | FR-NET-002 | The app shall display whether the default network is metered (and temporarily unmetered on Android 11+), whether Android has verified internet access on it (shown as "Internet access: verified by Android / not verified"), whether a VPN is active, and on mobile data whether it is roaming. Captive-portal state is V0.6 (FR-NETSEC-002). *(Refined 2026-10-05.)* | Explains data cost and connectivity issues. | V0.2 | M | T |
 | FR-NET-003 | The app shall display the default network's IP addresses (IPv4 and IPv6 with prefix length), DNS servers, Private DNS state (in use with a hostname, in use automatically, or not in use), interface name, MTU (Android 10+), and HTTP proxy. Routes, search domains, DHCP server, and NAT64 prefix are deferred. *(Refined 2026-10-05.)* | Diagnostics. | V0.2 | M | T |
 | FR-NET-004 | On Wi-Fi the app shall display signal strength (level and dBm), frequency and band, link speed (and transmit/receive link speed on Android 10+), the Wi-Fi standard on Android 11+, and the security type on Android 12+ as a fact without assessment. Where an item needs a newer Android version, the app shall say so (NFR-COMPAT-004). *(Refined 2026-10-05.)* | Wi-Fi quality and security context. | V0.2 | S | T |
-| FR-NET-005 | The app shall not display the Wi-Fi network name (SSID) or access-point ID (BSSID) in V0.2. The Wi-Fi section shall state plainly that showing the network name would require location access, which NetMeter does not request, and shall offer a button that opens Android's Wi-Fi settings. *(Changed 2026-10-05, OD-019 option A, ADR-0012. Revisit at V0.6, where BSSID helps spot look-alike access points.)* | SSID/BSSID are location-equivalent data. | V0.2 | S | T |
+| FR-NET-005 | The app shall not display the Wi-Fi network name (SSID) or access-point ID (BSSID) in V0.2. The Wi-Fi section shall state plainly that showing the network name would require location access, which NetMeter does not request, and shall offer a button that opens Android's Wi-Fi settings. *(Changed 2026-10-05, OD-019 option A, ADR-0012. Revisit at V0.6, where BSSID helps spot look-alike access points.) *Revisited 2026-10-11 (OD-057): unchanged; no location permission in V0.6.* | SSID/BSSID are location-equivalent data. | V0.2 | S | T |
 | FR-NET-006 | Network information shall update when the network changes while the screen is visible, without background monitoring. | Accuracy without battery cost. | V0.2 | M | T |
 | FR-NET-007 | When a VPN is the default network, the app shall show that a VPN is active, label the addresses as the VPN connection's, and show the Wi-Fi details of the underlying Wi-Fi network where Android provides them, or say they are not available. *(Added 2026-10-05.)* | VPNs are common; the facts must not be misread. | V0.2 | M | T |
 
@@ -82,10 +82,10 @@ Placement rationale is in the [Roadmap](../07-release/roadmap.md#privacy-monitor
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| FR-NETSEC-001 | The app shall assess the connected Wi-Fi network's security type and report weak or open security as a finding. | Common real-world risk. | V0.6 | M | T |
-| FR-NETSEC-002 | The app shall report captive-portal state and Private DNS status. | Network trust context. | V0.6 | S | T |
-| FR-NETSEC-003 | The app shall offer LAN device discovery only when the user starts it, after the user confirms they control the network, with rate limiting. | Avoids scanning networks without authorisation. | V0.6 | S | T, I |
-| FR-NETSEC-004 | Network security results shall be expressed as findings. | One finding model. | V0.6 | M | T |
+| FR-NETSEC-001 | The app shall assess the connected Wi-Fi network's security type and report weak or open security as a finding. *Refined 2026-10-11 (OD-057, OD-058):* on Android 12 and later (`WifiInfo` security type, no location permission); on Android 10–11 the security type is shown as "Not available on this device". Open network (NS-01) and WEP (NS-02) are findings. | Common real-world risk. | V0.6 | M | T |
+| FR-NETSEC-002 | The app shall report captive-portal state and Private DNS status. *Refined 2026-10-11 (OD-058):* a network that asks the user to sign in is a finding (NS-03); Private DNS is shown as status, not as a finding. | Network trust context. | V0.6 | S | T |
+| FR-NETSEC-003 | The app shall offer LAN device discovery only when the user starts it, after the user confirms they control the network, with rate limiting. *Deferred 2026-10-11 (OD-056, ADR-0016):* discovery needs `INTERNET` (`NsdManager` and sockets), which V0.6 does not add, so the platform-enforced "no internet access" guarantee stays; planned with the first version that needs `INTERNET` (V0.8 if VPN monitoring stays in scope), otherwise re-decided at V0.95 with targetSdk 37. Design kept in the V0.6 Plan, Appendix A. | Avoids scanning networks without authorisation. | V0.8 or V0.95 (deferred from V0.6) | S | T, I |
+| FR-NETSEC-004 | Network security results shall be expressed as findings. *Refined 2026-10-11 (OD-058, OD-059):* rules NS-01 open network, NS-02 WEP, NS-03 sign-in needed, NS-04 proxy set, all "For your information" (evidence level 1) through the V0.5 Finding model; computed while the screen is visible, not stored. | One finding model. | V0.6 | M | T |
 
 ## FR-DETECT — Detection engine and Finding model
 

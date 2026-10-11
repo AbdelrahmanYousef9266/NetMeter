@@ -36,4 +36,4 @@ INTERNET is expected to be introduced in V0.6 for LAN features, through a new AD
 
 ## Revisit when
 
-V0.6 planning, or earlier only through an ADR with a requirement that needs network access.
+V0.6 planning, or earlier only through an ADR with a requirement that needs network access. *Revisited at V0.6 (2026-10-11, [ADR-0016](0016-v0.6-network-security-and-internet.md)): `INTERNET` not added; next revisit with the first version that needs it (V0.8 if VPN monitoring stays in scope), at the latest V0.95.*

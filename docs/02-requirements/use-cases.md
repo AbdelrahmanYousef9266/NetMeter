@@ -1,6 +1,6 @@
 # Use Cases
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 Use cases describe user–system interactions for flows with meaningful branches. The primary actor is always the device owner. Screens are specified in the [UI/UX Specification](../05-design/ui-ux-specification.md).
 
@@ -55,7 +55,9 @@ Use cases describe user–system interactions for flows with meaningful branches
   3. User opens a finding. System shows evidence items, why it was classified that way, what it does not prove, and recommended actions.
   4. User opens the app's system settings from the finding to review or revoke access.
 
-## UC-06 Run a LAN discovery scan (V0.6)
+## UC-06 Run a LAN discovery scan (deferred from V0.6, OD-056)
+
+*Deferred 2026-10-11: planned with the first version that needs `INTERNET` (V0.8 if VPN monitoring stays in scope), otherwise re-decided at V0.95 ([ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md)).*
 
 - **Requirements:** FR-NETSEC-003
 - **Main flow:**

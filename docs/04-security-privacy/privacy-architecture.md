@@ -1,6 +1,6 @@
 # Privacy Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md)). This document defines how data is classified, where it may go, and the controls that enforce this. The requirements are NFR-PRIVACY-001..009 in [Non-Functional Requirements](../02-requirements/non-functional-requirements.md#nfr-privacy).
 
@@ -43,7 +43,7 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 
 | ID | Control | Requirements | Verified by |
 |---|---|---|---|
-| PRIV-CTRL-001 | No INTERNET permission until an ADR introduces it (planned V0.6). | NFR-PRIVACY-003 | CI manifest check (SEC-CTRL-001). Instrumented socket test. |
+| PRIV-CTRL-001 | No INTERNET permission until an ADR introduces it. *Re-decided at V0.6 (2026-10-11, OD-056, ADR-0016): not added; next with the first version that needs it (V0.8 if VPN monitoring stays in scope), at the latest V0.95.* | NFR-PRIVACY-003 | CI manifest check (SEC-CTRL-001). Instrumented socket test. |
 | PRIV-CTRL-002 | No analytics, ads, telemetry, attribution, remote config, or crash SDKs. | NFR-PRIVACY-002 | Dependency denylist in CI. [Dependency register](third-party-dependencies.md) review. |
 | PRIV-CTRL-003 | Backup and device transfer disabled: `allowBackup=false`, `dataExtractionRules` excluding all domains for cloud backup and device transfer (API 31+), `fullBackupContent` excluding all for API 29–30. | NFR-PRIVACY-004 | Merged-manifest inspection. From V0.4, CI gate `verifyReleaseBackupRules` checks the rule files' contents (every domain holding NetMeter data excluded, no `<include>`). `adb` backup test (TC-V04-017). |
 | PRIV-CTRL-004 | Data classification and retention applied to every stored data type. V0.4: daily history only, with the fields listed in the inventory; retention purge when NetMeter is opened (OD-014, OD-034). | NFR-PRIVACY-007/008 | Privacy review in DoD. Retention tests (TC-V04-004). |
@@ -84,6 +84,8 @@ Any feature that would send data off the device, including to a server operated 
 User-initiated sharing (for example the CSV export through Android's file picker, FR-TRAFFIC-008, OD-035) does not pass through this gate, because the user chooses the destination. It still requires an explicit confirmation that the data is leaving NetMeter (the export warning on UI-SCR-022).
 
 ## Network egress controls from V0.6
+
+*V0.6 (2026-10-11, OD-056, ADR-0016): not triggered, because `INTERNET` is not added. These controls apply when a later version introduces it; the detailed design is kept in the [V0.6 Plan, Appendix A](../07-release/v0.6-plan.md#appendix-a-deferred-lan-discovery-with-internet-option-a).*
 
 When the INTERNET permission is introduced for LAN features, these controls apply:
 

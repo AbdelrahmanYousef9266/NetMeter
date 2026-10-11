@@ -21,3 +21,4 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0013](0013-v0.3-usage-access-and-launcher-visibility.md) | V0.3 Usage Access and launcher-app visibility (no usage-events access) | Accepted (`<queries>` extended by ADR-0015) | 2026-10-06 |
 | [ADR-0014](0014-v0.4-persistence.md) | V0.4 persistence: Room 3 history copied at app open, file-based encryption, file-picker export | Accepted | 2026-10-07 |
 | [ADR-0015](0015-v0.5-app-scanning-and-package-visibility.md) | V0.5 app scanning: targeted package visibility, level-1 findings, acknowledgements only | Accepted | 2026-10-08 |
+| [ADR-0016](0016-v0.6-network-security-and-internet.md) | V0.6 network security and the INTERNET permission | Proposed (draft, OD-056 open) | 2026-10-10 |

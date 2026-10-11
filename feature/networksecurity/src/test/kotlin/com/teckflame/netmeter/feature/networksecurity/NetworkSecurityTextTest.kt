@@ -147,7 +147,7 @@ class NetworkSecurityTextTest {
                 assertTrue("at least one action: ${item.ruleId}", item.actions.isNotEmpty())
                 item.actions.forEach { action ->
                     assertNotNull(action.labelRes())
-                    assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, action.links().last().action)
+                    assertEquals(Settings.ACTION_SETTINGS, action.links().last().action)
                 }
                 assertEquals(1, item.evidence.size)
             }

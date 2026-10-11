@@ -157,9 +157,12 @@ class NetworkSecurityScreenTest {
     @Test
     fun everyFindingHasItsSectionsAndAnAction() {
         val summaries = mapOf(
-            "NS-01" to "This Wi-Fi network has no password and doesn't encrypt Wi-Fi traffic.",
-            "NS-03" to "This Wi-Fi network asks you to sign in before it gives internet access.",
-            "NS-04" to "Web traffic on this network is set to go through a proxy.",
+            "NS-01" to "This Wi-Fi network has no password and doesn't encrypt Wi-Fi traffic. Other people nearby " +
+                "can see what isn't encrypted by the apps or websites themselves.",
+            "NS-03" to "This Wi-Fi network asks you to sign in before it gives internet access. Sign-in pages are " +
+                "run by whoever runs the network.",
+            "NS-04" to "Web traffic on this network is set to go through a proxy. Workplaces and schools often use " +
+                "one. If you didn't set it up, check your Wi-Fi settings.",
         )
         uiState = state(NetworkSecurityFixtures.open, expanded = summaries.keys)
         setContent()
@@ -168,7 +171,7 @@ class NetworkSecurityScreenTest {
         assertFact("Internet access, Not verified by Android")
         summaries.forEach { (ruleId, summary) ->
             composeRule.onNodeWithTag(NetworkSecurityTestTags.finding(ruleId)).performScrollTo()
-            composeRule.onNodeWithText(summary, substring = true).performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText(summary).performScrollTo().assertIsDisplayed()
         }
         assertEquals(3, composeRule.onAllNodesWithText("For your information").fetchSemanticsNodes().size)
         listOf("Why you're seeing this", "What NetMeter found", "What this doesn't show", "What you can do").forEach {

@@ -72,27 +72,42 @@ class NetworkSecurityAccessibilityTest {
         ?: config.getOrNull(SemanticsProperties.Text)?.joinToString()
         ?: "unlabelled"
 
-    /** Scrolls to each stop and checks the clickable elements there. */
-    private fun checkAt(vararg stops: String): Set<String> = stops.flatMap { stop ->
-        composeRule.onNodeWithText(stop, substring = true).performScrollTo()
+    /**
+     * Scrolls to each stop and checks the clickable elements there. Stops match one node exactly: a finding title is
+     * also a word of its summary ("Sign-in page" / "Sign-in pages are run by…"), so titles are matched as headings.
+     */
+    private fun checkAt(vararg stops: SemanticsMatcher): Set<String> = stops.flatMap { stop ->
+        composeRule.onNode(stop).performScrollTo()
         assertPlacedClickableSizes()
     }.toSet()
 
+    /** Scrolls to every "Open Wi-Fi settings" button, one by one, and checks the clickable elements there. */
+    private fun checkEveryAction(): Set<String> {
+        val buttons = composeRule.onAllNodes(hasText(WIFI_SETTINGS) and hasClickAction())
+        val count = buttons.fetchSemanticsNodes().size
+        assertEquals("one action per expanded finding", 3, count)
+        return (0 until count).flatMap { index ->
+            buttons[index].performScrollTo()
+            assertPlacedClickableSizes()
+        }.toSet()
+    }
+
+    private fun heading(text: String) = hasText(text) and isHeading()
+
     private val stops = arrayOf(
-        "What NetMeter checks",
-        "See it on the Network screen",
-        "Open Wi-Fi network",
-        "Sign-in page",
-        "Proxy set",
-        "Web traffic on this network",
+        heading("What NetMeter checks"),
+        hasText("See it on the Network screen") and hasClickAction(),
+        heading("Open Wi-Fi network"),
+        heading("Sign-in page"),
+        heading("Proxy set"),
     )
 
     @Test
     fun targetsAreAtLeast48dp() {
         setContent(everything)
 
-        val labels = checkAt(*stops)
-        listOf("Navigate up", "What NetMeter checks", "See it on the Network screen", "Open Wi-Fi settings").forEach {
+        val labels = checkAt(*stops) + checkEveryAction()
+        listOf("Navigate up", "What NetMeter checks", "See it on the Network screen", WIFI_SETTINGS).forEach {
             assertTrue("$it in $labels", labels.any { label -> label.contains(it) })
         }
     }
@@ -102,6 +117,7 @@ class NetworkSecurityAccessibilityTest {
         setContent(everything, fontScale = 2f, darkTheme = true)
 
         checkAt(*stops)
+        checkEveryAction()
         composeRule.onNodeWithText(NetworkSecurityFixtures.LIMITS_NO_FINDINGS).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Proxy, Set").performScrollTo().assertIsDisplayed()
     }
@@ -110,9 +126,10 @@ class NetworkSecurityAccessibilityTest {
     fun notOnWifiAtTwiceTheFontSize() {
         setContent(state(NetworkSecurityFixtures.mobileData), fontScale = 2f)
 
-        checkAt("What NetMeter checks", "Not connected to Wi-Fi.")
-        composeRule.onNodeWithText("Connect to Wi-Fi to see it here.", substring = true).performScrollTo()
-            .assertIsDisplayed()
+        checkAt(heading("What NetMeter checks"), hasText("Not connected to Wi-Fi."))
+        composeRule.onNodeWithText(
+            "Network Security checks the Wi-Fi network you're connected to. Connect to Wi-Fi to see it here.",
+        ).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -151,5 +168,6 @@ class NetworkSecurityAccessibilityTest {
 
     private companion object {
         val MIN = 48.dp
+        const val WIFI_SETTINGS = "Open Wi-Fi settings"
     }
 }

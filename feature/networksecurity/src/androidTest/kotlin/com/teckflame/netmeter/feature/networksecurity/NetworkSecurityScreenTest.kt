@@ -162,7 +162,7 @@ class NetworkSecurityScreenTest {
             "NS-03" to "This Wi-Fi network asks you to sign in before it gives internet access. Sign-in pages are " +
                 "run by whoever runs the network.",
             "NS-04" to "Web traffic on this network is set to go through a proxy. Workplaces and schools often use " +
-                "one. If you didn't set it up, check your Wi-Fi settings.",
+                "one. If you didn't set it up, check your Wi-Fi settings, or ask whoever manages this phone.",
         )
         uiState = state(NetworkSecurityFixtures.open, expanded = summaries.keys)
         setContent()

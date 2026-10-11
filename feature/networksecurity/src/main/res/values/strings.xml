@@ -58,7 +58,7 @@
     <string name="feature_networksecurity_label_informational">For your information</string>
     <string name="feature_networksecurity_ns01_title">Open Wi-Fi network</string>
     <string name="feature_networksecurity_ns01_summary">This Wi-Fi network has no password and doesn\'t encrypt Wi-Fi traffic. Other people nearby can see what isn\'t encrypted by the apps or websites themselves.</string>
-    <string name="feature_networksecurity_ns01_does_not_prove">Most apps and websites encrypt their own traffic (HTTPS), so it doesn\'t mean your data is exposed.</string>
+    <string name="feature_networksecurity_ns01_does_not_prove">Most apps and websites encrypt their own traffic (HTTPS). It doesn\'t show that anyone is watching this network.</string>
     <string name="feature_networksecurity_ns02_title">WEP Wi-Fi security</string>
     <string name="feature_networksecurity_ns02_summary">This Wi-Fi network uses WEP, an old kind of Wi-Fi security that can be broken in minutes. If it\'s your network, switch it to WPA2 or WPA3 in your router\'s settings.</string>
     <string name="feature_networksecurity_ns02_does_not_prove">It doesn\'t show that anyone has broken it.</string>
@@ -66,7 +66,7 @@
     <string name="feature_networksecurity_ns03_summary">This Wi-Fi network asks you to sign in before it gives internet access. Sign-in pages are run by whoever runs the network.</string>
     <string name="feature_networksecurity_ns03_does_not_prove">It doesn\'t show who runs the sign-in page.</string>
     <string name="feature_networksecurity_ns04_title">Proxy set</string>
-    <string name="feature_networksecurity_ns04_summary">Web traffic on this network is set to go through a proxy. Workplaces and schools often use one. If you didn\'t set it up, check your Wi-Fi settings.</string>
+    <string name="feature_networksecurity_ns04_summary">Web traffic on this network is set to go through a proxy. Workplaces and schools often use one. If you didn\'t set it up, check your Wi-Fi settings, or ask whoever manages this phone.</string>
     <string name="feature_networksecurity_ns04_does_not_prove">Apps can ignore the proxy setting. It doesn\'t show what the proxy does.</string>
 
     <!-- Finding detail (the V0.5 pattern, UI-SCR-031). -->

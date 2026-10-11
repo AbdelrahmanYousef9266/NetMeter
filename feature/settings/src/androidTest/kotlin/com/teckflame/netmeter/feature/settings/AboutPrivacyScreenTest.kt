@@ -59,6 +59,12 @@ class AboutPrivacyScreenTest {
                 "this phone only, while you view them. They can't check apps in Secure Folder or a work profile, " +
                 "some apps that have no icon in your app list, or Android's own core components. No findings " +
                 "doesn't mean nothing is wrong.",
+            // TC-V06-011 (V0.6 step 8): Network Security.
+            "Network Security reads the security type of the Wi-Fi network you're connected to, whether Android " +
+                "verified its internet access, whether it asks you to sign in, whether Private DNS is in use, and " +
+                "whether a proxy is set. It reads this on this phone only, while you view it, and stores nothing. " +
+                "It doesn't read the network's name, any address, or the proxy's host, and doesn't look for other " +
+                "devices on the network. NetMeter still has no internet access.",
             "Stored on this phone: your daily usage history, your settings, and the findings you marked as " +
                 "reviewed or dismissed. A mark is saved with a code made from the app's package name and with a " +
                 "fingerprint of the app's signing certificate, so the finding shows again if the app changes. " +

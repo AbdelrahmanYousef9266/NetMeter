@@ -29,7 +29,8 @@ class ProductAreaAccessibilityDescriptionTest {
         area(ProductAreaId.APP_SECURITY, 5) to
             "App Security. Review apps' permissions and special access. Planned for version 0.5.",
         area(ProductAreaId.NETWORK_SECURITY, 6) to
-            "Network Security. Check Wi-Fi security, DNS, and devices on your network. Planned for version 0.6.",
+            "Network Security. Check your Wi-Fi network's security, sign-in pages, and Private DNS. " +
+            "Planned for version 0.6.",
         area(ProductAreaId.PRIVACY_MONITOR, 5) to
             "Privacy Monitor. See which apps can use your microphone, camera, and other sensitive capabilities. " +
             "Planned for version 0.5.",

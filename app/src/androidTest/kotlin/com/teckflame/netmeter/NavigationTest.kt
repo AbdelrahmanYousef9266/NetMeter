@@ -2,6 +2,7 @@ package com.teckflame.netmeter
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,15 +12,18 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.teckflame.netmeter.core.domain.model.ProductAreaId
 import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
+import com.teckflame.netmeter.feature.network.NetworkTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 /**
  * TC-V01-008, TC-V02-009, TC-V03-010: Dashboard → Settings → About & Privacy, Dashboard → Network,
- * Dashboard → Traffic, and back step by step.
+ * Dashboard → Traffic, and back step by step. TC-V06-007: Dashboard → Network Security, and the Network screen's
+ * link to Network Security.
  */
 @HiltAndroidTest
 class NavigationTest {
@@ -126,11 +130,51 @@ class NavigationTest {
         composeRule.assertDashboardBannerDisplayed()
     }
 
+    /** TC-V06-007 (V0.6 step 7): the Network Security card opens UI-SCR-050; back returns to the dashboard. */
+    @Test
+    fun networkSecurityCardOpensNetworkSecurityAndBackReturns() {
+        openCard(ProductAreaId.NETWORK_SECURITY)
+
+        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Android reports WPA and WPA2 as one type, so NetMeter can't tell which of the two this network uses.",
+        ).assertIsDisplayed()
+
+        pressSystemBack()
+        composeRule.assertDashboardBannerDisplayed()
+    }
+
+    /**
+     * TC-V06-007: on Wi-Fi, the Network screen's Wi-Fi section opens Network Security, and Up returns to the Network
+     * screen. Skipped without a Wi-Fi connection (the Wi-Fi section, and so the link, exists only on Wi-Fi).
+     */
+    @Test
+    fun networkScreenLinksToNetworkSecurity() {
+        openCard(ProductAreaId.NETWORK)
+        val link = runCatching {
+            composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
+                composeRule.onAllNodesWithTag(NetworkTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag(NetworkTestTags.LIST).performScrollToNode(hasText("Open Network Security"))
+        }
+        assumeTrue("Needs a Wi-Fi connection", link.isSuccess)
+
+        composeRule.onNodeWithText("Open Network Security").performClick()
+        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription("Navigate up").performClick()
+        composeRule.onNodeWithTag(NetworkTestTags.LIST).assertIsDisplayed()
+    }
+
     @Test
     fun upButtonReturnsToPreviousScreen() {
         composeRule.onNodeWithContentDescription("Settings").performClick()
         composeRule.onNodeWithContentDescription("Navigate up").performClick()
 
         composeRule.assertDashboardBannerDisplayed()
+    }
+
+    private companion object {
+        const val LOAD_TIMEOUT_MILLIS = 5_000L
     }
 }

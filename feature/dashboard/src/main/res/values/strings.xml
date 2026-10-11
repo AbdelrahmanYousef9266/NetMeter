@@ -20,7 +20,7 @@
     <string name="feature_dashboard_area_app_security_name">App Security</string>
     <string name="feature_dashboard_area_app_security_description">Review apps\' permissions and special access.</string>
     <string name="feature_dashboard_area_network_security_name">Network Security</string>
-    <string name="feature_dashboard_area_network_security_description">Check Wi-Fi security, DNS, and devices on your network.</string>
+    <string name="feature_dashboard_area_network_security_description">Check your Wi-Fi network\'s security, sign-in pages, and Private DNS.</string>
     <string name="feature_dashboard_area_privacy_monitor_name">Privacy Monitor</string>
     <string name="feature_dashboard_area_privacy_monitor_description">See which apps can use your microphone, camera, and other sensitive capabilities.</string>
     <string name="feature_dashboard_area_security_alerts_name">Security Alerts</string>
@@ -65,6 +65,12 @@
     <string name="feature_dashboard_app_security_review">Review recommended (%1$d)</string>
     <string name="feature_dashboard_app_security_info">For your information (%1$d)</string>
     <string name="feature_dashboard_app_security_marked">Reviewed or dismissed (%1$d)</string>
+    <!-- V0.6 Network Security card: from the screen's last check in this process only (no background read). -->
+    <string name="feature_dashboard_network_security_not_checked">Check the Wi-Fi network you\'re connected to</string>
+    <string name="feature_dashboard_network_security_last_wifi">Last check: Wi-Fi</string>
+    <string name="feature_dashboard_network_security_last_not_wifi">Last check: not on Wi-Fi</string>
+    <string name="feature_dashboard_network_security_no_findings">No findings from NetMeter\'s checks</string>
+    <string name="feature_dashboard_network_security_info">For your information (%1$d)</string>
     <!-- V0.5 Privacy Monitor card. -->
     <string name="feature_dashboard_privacy_summary">See which apps can use your camera, microphone, and more</string>
 </resources>

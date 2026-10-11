@@ -48,6 +48,7 @@ internal fun NetworkScreen(
     onRetry: () -> Unit,
     onOpenWifiSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenNetworkSecurity: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -63,9 +64,13 @@ internal fun NetworkScreen(
         ) {
             when (uiState) {
                 NetworkUiState.Loading -> LoadingContent()
+
                 NetworkUiState.Error -> ErrorContent(onRetry)
+
                 is NetworkUiState.Disconnected -> DisconnectedContent(uiState.airplaneModeOn)
-                is NetworkUiState.Connected -> ConnectedContent(uiState.sections, onOpenWifiSettings)
+
+                is NetworkUiState.Connected ->
+                    ConnectedContent(uiState.sections, onOpenWifiSettings, onOpenNetworkSecurity)
             }
         }
     }
@@ -116,7 +121,11 @@ private fun DisconnectedContent(airplaneModeOn: Boolean) {
 }
 
 @Composable
-private fun ConnectedContent(sections: List<NetworkSection>, onOpenWifiSettings: () -> Unit) {
+private fun ConnectedContent(
+    sections: List<NetworkSection>,
+    onOpenWifiSettings: () -> Unit,
+    onOpenNetworkSecurity: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier
             .widthIn(max = MaxContentWidth)
@@ -125,11 +134,15 @@ private fun ConnectedContent(sections: List<NetworkSection>, onOpenWifiSettings:
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        sections.forEach { section -> section(section, onOpenWifiSettings) }
+        sections.forEach { section -> section(section, onOpenWifiSettings, onOpenNetworkSecurity) }
     }
 }
 
-private fun LazyListScope.section(section: NetworkSection, onOpenWifiSettings: () -> Unit) {
+private fun LazyListScope.section(
+    section: NetworkSection,
+    onOpenWifiSettings: () -> Unit,
+    onOpenNetworkSecurity: () -> Unit,
+) {
     item(key = "title:${section.title}") {
         Text(
             text = stringResource(section.title),
@@ -150,6 +163,13 @@ private fun LazyListScope.section(section: NetworkSection, onOpenWifiSettings: (
     }
     if (section.showNetworkNameExplanation) {
         item(key = "networkName:${section.title}") { NetworkNameExplanation(onOpenWifiSettings) }
+    }
+    if (section.showNetworkSecurityLink) {
+        item(key = "networkSecurity:${section.title}") {
+            OutlinedButton(onClick = onOpenNetworkSecurity) {
+                Text(text = stringResource(R.string.feature_network_open_network_security))
+            }
+        }
     }
 }
 

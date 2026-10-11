@@ -14,22 +14,27 @@ import com.teckflame.netmeter.core.domain.usecase.DeleteAllDataUseCase
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
 import com.teckflame.netmeter.core.domain.usecase.HistoryWriteLock
 import com.teckflame.netmeter.core.domain.usecase.MarkChange
+import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
 import com.teckflame.netmeter.core.domain.usecase.ObserveLiveTrafficUseCase
+import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkSecurityUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
 import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.network.NetworkTestData
+import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import com.teckflame.netmeter.core.testing.repository.FakeDashboardRepository
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkRepository
+import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
 import com.teckflame.netmeter.core.testing.repository.FakeTrafficRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import com.teckflame.netmeter.core.testing.traffic.TrafficTestData
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -50,8 +55,13 @@ class DashboardViewModelTest {
             ObserveNetworkStatusUseCase(networkRepository),
             ObserveLiveTrafficUseCase(trafficRepository),
             session,
+            networkSecuritySession,
         )
     }
+
+    private val networkSecuritySource = FakeNetworkSecuritySource()
+    private val networkSecuritySession =
+        NetworkSecuritySession(ObserveNetworkSecurityUseCase(networkSecuritySource, FakeClock()))
 
     private val installedApps = FakeInstalledAppsRepository()
     private val marks = FakeFindingMarkRepository()
@@ -217,6 +227,33 @@ class DashboardViewModelTest {
                 AppSecurityCardSummary.NotChecked,
                 (expectMostRecentItem() as DashboardUiState.Content).appSecuritySummary,
             )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /**
+     * TC-V06-007 (FR-DASH-005, V0.6 step 7): the Network Security card follows the screen's last check in this
+     * process; the dashboard itself never reads the network for it.
+     */
+    @Test
+    fun networkSecuritySummaryFollowsTheScreensLastCheckAndTheDashboardNeverReads() = runTest {
+        networkSecuritySource.send(NetworkSecurityTestData.openWifi)
+        viewModel.uiState.test {
+            assertEquals(DashboardUiState.Loading, awaitItem())
+            repository.emit(DomainResult.Success(productAreas))
+            val before = awaitItem() as DashboardUiState.Content
+            assertEquals(NetworkSecurityCardSummary.NotChecked, before.networkSecuritySummary)
+            assertEquals("The dashboard reads no network security data", 0, networkSecuritySource.subscribers.value)
+
+            // As the Network Security screen does while it is visible.
+            val screen = backgroundScope.launch { networkSecuritySession.checks().collect {} }
+
+            val after = awaitItem() as DashboardUiState.Content
+            assertEquals(
+                NetworkSecurityCardSummary.LastCheck(onWifi = true, findings = 1),
+                after.networkSecuritySummary,
+            )
+            screen.cancel()
             cancelAndIgnoreRemainingEvents()
         }
     }

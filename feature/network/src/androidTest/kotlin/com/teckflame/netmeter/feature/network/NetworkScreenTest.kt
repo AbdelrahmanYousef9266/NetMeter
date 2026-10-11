@@ -36,6 +36,7 @@ class NetworkScreenTest {
 
     private var wifiSettingsOpened = 0
     private var retries = 0
+    private var networkSecurityOpened = 0
 
     private fun setContent(uiState: NetworkUiState) {
         composeRule.setContent {
@@ -45,6 +46,7 @@ class NetworkScreenTest {
                     onNavigateUp = {},
                     onRetry = { retries++ },
                     onOpenWifiSettings = { wifiSettingsOpened++ },
+                    onOpenNetworkSecurity = { networkSecurityOpened++ },
                 )
             }
         }
@@ -103,6 +105,17 @@ class NetworkScreenTest {
         assertEquals(1, wifiSettingsOpened)
     }
 
+    /** TC-V06-007 (V0.6 plan §7): the Wi-Fi section links to Network Security, also when its details are hidden. */
+    @Test
+    fun wifiSectionLinksToNetworkSecurity() {
+        setContent(connected(ConnectionType.WIFI, Transport.WIFI, wifi = Fact.Known(NetworkTestData.wifi())))
+
+        assertText("Open Network Security")
+        composeRule.onNodeWithText("Open Network Security").performClick()
+
+        assertEquals(1, networkSecurityOpened)
+    }
+
     @Test
     fun mobileDataShowsRoamingAndNoWifiSection() {
         setContent(connected(ConnectionType.CELLULAR, Transport.CELLULAR))
@@ -111,6 +124,7 @@ class NetworkScreenTest {
         assertRow("Roaming, No")
         composeRule.onNodeWithText("Wi-Fi").assertDoesNotExist()
         composeRule.onNodeWithText("Open Wi-Fi settings").assertDoesNotExist()
+        composeRule.onNodeWithText("Open Network Security").assertDoesNotExist()
     }
 
     @Test

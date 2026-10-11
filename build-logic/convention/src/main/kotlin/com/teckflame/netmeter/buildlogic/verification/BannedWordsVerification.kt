@@ -73,6 +73,8 @@ val KOTLIN_TEXT_FILES: List<String> = listOf(
     // App Security: explanation keys and argument values mapped to string resources (V0.5 step 10, UI-SCR-030/031).
     "feature/appsecurity/src/main/kotlin/com/teckflame/netmeter/feature/appsecurity/ExplanationText.kt",
     "feature/appsecurity/src/main/kotlin/com/teckflame/netmeter/feature/appsecurity/AccessText.kt",
+    // Network Security: explanation keys and values mapped to string resources (V0.6 step 7, UI-SCR-050).
+    "feature/networksecurity/src/main/kotlin/com/teckflame/netmeter/feature/networksecurity/NetworkSecurityText.kt",
 )
 
 /**

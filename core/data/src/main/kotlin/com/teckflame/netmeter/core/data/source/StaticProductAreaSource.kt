@@ -11,8 +11,8 @@ import javax.inject.Inject
  *
  * Target versions follow the Development Roadmap and the UI/UX specification (UI-SCR-001).
  * From V0.2 the Network area is Available, from V0.3 the Traffic area (FR-DASH-006), and from V0.5 App Security
- * and Privacy Monitor (V0.5 build step 11); the others stay Planned. This is product information, not
- * monitoring output.
+ * and Privacy Monitor (V0.5 build step 11), and from V0.6 Network Security (V0.6 build step 7); Security Alerts
+ * stays Planned. This is product information, not monitoring output.
  * It has no platform dependency, so it has no interface (Component Architecture, interfaces policy).
  */
 class StaticProductAreaSource @Inject constructor() {
@@ -20,7 +20,7 @@ class StaticProductAreaSource @Inject constructor() {
         ProductArea(ProductAreaId.NETWORK, Availability.Available),
         ProductArea(ProductAreaId.TRAFFIC, Availability.Available),
         ProductArea(ProductAreaId.APP_SECURITY, Availability.Available),
-        planned(ProductAreaId.NETWORK_SECURITY, minor = 6),
+        ProductArea(ProductAreaId.NETWORK_SECURITY, Availability.Available),
         ProductArea(ProductAreaId.PRIVACY_MONITOR, Availability.Available),
         planned(ProductAreaId.SECURITY_ALERTS, minor = 7),
     )

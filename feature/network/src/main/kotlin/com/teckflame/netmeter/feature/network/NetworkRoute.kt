@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 internal fun NetworkRoute(
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenNetworkSecurity: () -> Unit = {},
     viewModel: NetworkViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -29,6 +30,7 @@ internal fun NetworkRoute(
         onRetry = viewModel::onRetry,
         onOpenWifiSettings = { context.openWifiSettings() },
         modifier = modifier,
+        onOpenNetworkSecurity = onOpenNetworkSecurity,
     )
 }
 

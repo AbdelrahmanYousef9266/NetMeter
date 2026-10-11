@@ -12,9 +12,12 @@ data object NetworkDestination
 
 fun NavController.navigateToNetwork() = navigate(NetworkDestination)
 
-/** Registers the Network screen. Navigation to other features is passed in as callbacks from `:app`. */
-fun NavGraphBuilder.networkScreen(onNavigateUp: () -> Unit) {
+/**
+ * Registers the Network screen. Navigation to other features is passed in as callbacks from `:app`:
+ * [onOpenNetworkSecurity] is the Wi-Fi section's link to Network Security (V0.6).
+ */
+fun NavGraphBuilder.networkScreen(onNavigateUp: () -> Unit, onOpenNetworkSecurity: () -> Unit = {}) {
     composable<NetworkDestination> {
-        NetworkRoute(onNavigateUp = onNavigateUp)
+        NetworkRoute(onNavigateUp = onNavigateUp, onOpenNetworkSecurity = onOpenNetworkSecurity)
     }
 }

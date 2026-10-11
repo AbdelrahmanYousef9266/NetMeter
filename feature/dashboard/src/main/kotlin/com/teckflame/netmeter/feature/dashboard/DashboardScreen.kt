@@ -120,6 +120,9 @@ private fun DashboardContent(content: DashboardUiState.Content, onOpenProductAre
     val appSecurityParts = content.appSecuritySummary.parts().map { part ->
         if (part.count == null) stringResource(part.text) else stringResource(part.text, part.count)
     }
+    val networkSecurityParts = content.networkSecuritySummary.parts().map { part ->
+        if (part.count == null) stringResource(part.text) else stringResource(part.text, part.count)
+    }
     val privacyParts = listOf(stringResource(R.string.feature_dashboard_privacy_summary))
     LazyColumn(
         modifier = Modifier
@@ -149,6 +152,7 @@ private fun DashboardContent(content: DashboardUiState.Content, onOpenProductAre
                     ProductAreaId.TRAFFIC -> traffic?.parts.orEmpty()
                     ProductAreaId.APP_SECURITY -> appSecurityParts
                     ProductAreaId.PRIVACY_MONITOR -> privacyParts
+                    ProductAreaId.NETWORK_SECURITY -> networkSecurityParts
                     else -> emptyList()
                 },
                 spokenSummary = if (productArea.id == ProductAreaId.TRAFFIC) traffic?.spoken else null,

@@ -11,6 +11,7 @@ import com.teckflame.netmeter.core.domain.model.ProductAreaId
 import com.teckflame.netmeter.core.domain.repository.DashboardRepository
 import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
+import com.teckflame.netmeter.core.domain.repository.NetworkSecuritySource
 import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -44,6 +45,10 @@ class HiltGraphTest {
     @Inject
     lateinit var findingMarkRepository: FindingMarkRepository
 
+    /** V0.6 (step 6): the Network Security source resolves to the data layer. */
+    @Inject
+    lateinit var networkSecuritySource: NetworkSecuritySource
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -54,6 +59,7 @@ class HiltGraphTest {
         assertTrue(dashboardRepository::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
         assertTrue(installedAppsRepository::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
         assertTrue(findingMarkRepository::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
+        assertTrue(networkSecuritySource::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
     }
 
     @Test

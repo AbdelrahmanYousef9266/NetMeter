@@ -27,9 +27,15 @@ internal object WifiInfoMapper {
             transmitLinkSpeedMbps = linkSpeed(raw.transmitLinkSpeedMbps),
             receiveLinkSpeedMbps = linkSpeed(raw.receiveLinkSpeedMbps),
             standard = lookUp(raw.wifiStandard, WIFI_STANDARDS, minApi = API_30),
-            security = lookUp(raw.securityType, SECURITY_TYPES, minApi = API_31),
+            security = security(raw.securityType),
         )
     }
+
+    /**
+     * `WifiInfo.SECURITY_TYPE_*` as a fact: `null` (below API 31) is "requires Android 12", an unmapped value or
+     * SECURITY_TYPE_UNKNOWN (-1) is "not provided". Network Security uses it too (V0.6, OD-057, OD-064).
+     */
+    fun security(raw: Int?): Fact<WifiSecurity> = lookUp(raw, SECURITY_TYPES, minApi = API_31)
 
     /** `null` means the platform below [minApi] has no such value; an unmapped value means unknown. */
     private fun <T> lookUp(raw: Int?, table: Map<Int, T>, minApi: Int): Fact<T> = when (raw) {

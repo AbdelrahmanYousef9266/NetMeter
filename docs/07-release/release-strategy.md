@@ -30,7 +30,13 @@ Each version is released in this order. The exact commands are in the version pl
 
 1. **Code pull request** (`plan/vX.Y` → `main`): every CI job green, plus a manual run on API 29 and 33; **Squash and merge**; the push-to-`main` CI run green.
 2. **Docs-final branch, always from freshly pulled `main`:** `git switch main`, `git pull --ff-only`, `git log -1` shows the code squash merge, then `git switch -c docs/vX.Y-final`; `git log origin/main..HEAD` is empty before the first edit. *Lesson (V0.5): `docs/v0.5-final` was first created from `plan/v0.5`, and pull request #25 had conflicts.* The pull request title is `docs: VX.Y final results, readiness verdict, changelog X.Y.0`; squash-merged after green CI.
-3. **Tag only with the tagging guard** `scripts/release/tag-release.ps1 -Version X.Y.Z -Title "<title>"` (first with `-DryRun`). It refuses unless: current branch `main`; clean working tree (untracked files count, ignored do not); local `main` equals `main` on `origin` (`git ls-remote`; a real run fetches first); `HEAD`'s subject starts with `docs: V<major.minor> final` and ends with `(#nn)` (the docs-final squash merge); `versionName` in `app/build.gradle.kts` at `HEAD` equals `-Version`; `versionCode` equals MAJOR × 10000 + MINOR × 100 + PATCH; `CHANGELOG.md` has `## [<Version>]`; tag `v<Version>` exists neither locally nor on `origin`. It creates the annotated tag, pushes it, and verifies that the peeled tag on `origin` equals `HEAD` (PASS). *Lesson: `v0.4.0` and `v0.5.0` were both first tagged on the code merge and then moved.* Never tag by hand.
+3. **Tag only with the tagging guard**, from the repository root, first with `-DryRun`, then without:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\release\tag-release.ps1 -Version x.y.z -Title "<title>" [-DryRun]
+   ```
+
+   The script is pure ASCII (no BOM needed): Windows PowerShell 5.1 reads a BOM-less script in the system code page, so any non-ASCII character would be misread; keep it ASCII when editing. It refuses unless: current branch `main`; clean working tree (untracked files count, ignored do not); local `main` equals `main` on `origin` (`git ls-remote`; a real run fetches first); `HEAD`'s subject starts with `docs: V<major.minor> final` and ends with `(#nn)` (the docs-final squash merge); `versionName` in `app/build.gradle.kts` at `HEAD` equals `-Version`; `versionCode` equals MAJOR × 10000 + MINOR × 100 + PATCH; `CHANGELOG.md` has `## [<Version>]`; tag `v<Version>` exists neither locally nor on `origin`. It creates the annotated tag, pushes it, and verifies that the peeled tag on `origin` equals `HEAD` (PASS). *Lesson: `v0.4.0` and `v0.5.0` were both first tagged on the code merge and then moved.* Never tag by hand.
 4. **GitHub pre-release** from the tag, with the merged release manifest and the dependency report attached.
 
 ## Distribution by phase

@@ -17,7 +17,9 @@
     Without -DryRun it creates the annotated tag "v<Version>" with the message "NetMeter <Version>: <Title>", pushes
     it to origin, and checks with git ls-remote that the peeled tag (^{}) equals HEAD: PASS or FAIL.
 
-    Run it from inside the repository (any folder of it). Windows PowerShell 5.1 or later.
+    Run it from inside the repository (any folder of it). Windows PowerShell 5.1 or later:
+      powershell -ExecutionPolicy Bypass -File scripts\release\tag-release.ps1 -Version x.y.z -Title "<title>" [-DryRun]
+    Keep this file pure ASCII: Windows PowerShell 5.1 reads a script without a BOM in the system code page.
     Exit codes: 0 = checks passed (dry run) or tag created and verified; 1 = refused; 2 = pushed but verification failed.
 
 .EXAMPLE

@@ -42,8 +42,8 @@ Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators. On the 
 - Only the Wi-Fi network you're connected to is checked. NetMeter doesn't look for other devices on the network and doesn't test your router.
 - No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.
 - A proxy set for the whole phone while Network Security is open shows up the next time you open it.
-- A real network that asks you to sign in was not tested on the phone (unless the optional check is run before the release); the states are covered by automated tests.
-- Manual visual checks of the new screens on API 29 and 33 are proposed for deferral to V0.95 (W-V06-001); the automated tests run there.
+- A real network that asks you to sign in was not tested on the phone; the states are covered by automated tests.
+- Manual visual checks of the new screens on API 29 and 33 are deferred to V0.95 (waiver W-V06-001); the automated tests run there.
 
 ## [0.5.0] - 2026-10-10
 

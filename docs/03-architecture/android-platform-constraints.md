@@ -1,6 +1,6 @@
 # Android Platform Constraints
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 This document records what a normal third-party app (not system, not privileged, not root, installed from Google Play) can and cannot observe on API 29–36. Requirements are designed around it. Policy constraints from Google Play are in the [Risk Register](../07-release/risk-register.md) and [Permissions Strategy](../04-security-privacy/permissions-strategy.md).
 
@@ -16,24 +16,26 @@ This document records what a normal third-party app (not system, not privileged,
 | 33 | 13 | `POST_NOTIFICATIONS` runtime permission. `NEARBY_WIFI_DEVICES` permission for some Wi-Fi APIs. "Restricted settings" block enabling accessibility and notification access for sideloaded apps until the user explicitly allows it. |
 | 34 | 14 | Foreground service types required, and Play requires FGS-type declarations. Further limits on implicit intents and dynamic receivers. |
 | 35 | 15 | Edge-to-edge enforced when targeting API 35. Additional foreground-service limits. |
-| 36 | 16 | Edge-to-edge opt-out removed. Predictive back enabled by default. Local network protection available as opt-in. Enforcement for apps targeting API 37 is expected (**Verify**). |
+| 36 | 16 | Edge-to-edge opt-out removed. Predictive back enabled by default. Local network protection available as an opt-in test (`am compat enable RESTRICT_LOCAL_NETWORK`). **Confirmed (V0.6 Plan [L1], 2026-10-11):** enforced for apps targeting API 37 (`ACCESS_LOCAL_NETWORK`, runtime, Nearby devices group); apps targeting 36 or lower get it implicitly with `INTERNET`. |
 
 ## 2. Network and traffic visibility
 
 | Need | What is possible | Mechanism | Permission | Confidence |
 |---|---|---|---|---|
 | Connection type, metered, validated, VPN active | Yes | `ConnectivityManager` + `NetworkCallback` | `ACCESS_NETWORK_STATE` (normal) | Confirmed |
-| IP addresses, DNS servers, Private DNS | Yes, for the active network | `LinkProperties` | `ACCESS_NETWORK_STATE` | Confirmed |
+| IP addresses, DNS servers, Private DNS | Yes, for the active network. Private DNS: only whether it is in use and, in the hostname mode, the server name (`isPrivateDnsActive`, `getPrivateDnsServerName`). **The setting itself (Off / Automatic / hostname) is not readable through a public API:** Off and Automatic on a network without DNS over TLS give the same signals (inactive, no name). NetMeter never reads the hidden `Settings.Global` keys (OD-065). | `LinkProperties` | `ACCESS_NETWORK_STATE` | Confirmed (Android 16 / One UI 8, probe P18/P20/P21, 2026-10-11) |
 | Wi-Fi RSSI, frequency, link speed | Yes | `WifiInfo` from `NetworkCapabilities.getTransportInfo` | `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | Confirmed |
-| Wi-Fi security type | API 31+ only | `WifiInfo.getCurrentSecurityType` | as above | Confirmed |
-| SSID, BSSID | Only with fine location granted and location services on. Otherwise redacted. | `NetworkCallback` with `FLAG_INCLUDE_LOCATION_INFO` | `ACCESS_FINE_LOCATION`. Whether `NEARBY_WIFI_DEVICES` suffices on 13+ for this path must be checked. | Verify |
+| Wi-Fi security type | API 31+ only, **without location** (not location-redacted). `SECURITY_TYPE_PSK` covers both WPA (TKIP) and WPA2-Personal, which cannot be told apart without location; a WPA2/WPA3 transition network reports the type the phone connected with (OD-064). API 29–30: not available without location. | `WifiInfo.getCurrentSecurityType` (from `getTransportInfo()`, a Wi-Fi callback, or `getConnectionInfo()`: the same value) | `ACCESS_NETWORK_STATE` | Confirmed (Android 16 / One UI 8, probe P18/P20/P21, 2026-10-11: `PSK`, Settings "WPA/WPA2-Personal") |
+| SSID, BSSID | Only with fine location granted and location services on. Otherwise redacted (`<unknown ssid>`, `02:00:00:00:00:00`). | `NetworkCallback` with `FLAG_INCLUDE_LOCATION_INFO` (API 31+) | `ACCESS_FINE_LOCATION` (+ coarse, requested together on 31+). `NEARBY_WIFI_DEVICES` does **not** unlock them. | Confirmed (docs; Android 16 / One UI 8, probe P18/P20/P21, 2026-10-11: redacted on all four paths, including the flag, without location) |
 | Device-wide live byte counters | Yes | `TrafficStats.getTotalRxBytes/TxBytes` | none | Confirmed |
 | Other apps' live byte counters | **No.** Per-UID `TrafficStats` returns only NetMeter's own UID. | — | — | Confirmed |
 | Per-app usage (historical) | Yes, in time buckets (commonly 2 h; exact granularity to verify), split by state (foreground/default) and metered/roaming | `NetworkStatsManager` | Usage Access (`PACKAGE_USAGE_STATS`, special access) | Confirmed; granularity Verify |
 | Other apps' connections and destinations | **No**, except through NetMeter's own active VpnService | VpnService + `getConnectionOwnerUid` | VPN consent | Confirmed |
 | DNS query names | Only via VpnService, and only for plaintext DNS. Not visible with Private DNS (DoT), DNS-over-HTTPS, or encrypted ClientHello. | VpnService | VPN consent | Confirmed |
 | LAN peers' MAC addresses | **No** (ARP table unreadable since API 29) | — | — | Confirmed |
-| LAN discovery | NSD/mDNS and active probing with sockets | `NsdManager`, sockets | `INTERNET`. A local-network permission when enforced (API 37 target, Verify). | Confirmed / Verify |
+| LAN discovery | NSD/mDNS and active probing with sockets | `NsdManager`, sockets | `INTERNET` (without it `NsdManager` throws `SecurityException` at `getSystemService`, and sockets fail with EPERM). At targetSdk 37 also `ACCESS_LOCAL_NETWORK`; the NSD system picker (API 37) is exempt. Not in V0.6 (OD-056). | Confirmed (Android 16 / One UI 8, probe P18/P20/P21, 2026-10-11; V0.6 Plan [L1], [S3]) |
+| Captive portal (sign-in needed) | Yes, per network | `NET_CAPABILITY_CAPTIVE_PORTAL` with `NET_CAPABILITY_VALIDATED`, from a callback for the Wi-Fi transport (a network that asks for sign-in is usually not the default network) | `ACCESS_NETWORK_STATE` | Confirmed readable (Android 16 / One UI 8, probe P18/P20/P21, 2026-10-11: `false` on a validated home network); a real sign-in network not yet observed |
+| HTTP proxy | Set / not set per network, and the default proxy | `LinkProperties.getHttpProxy()`, `ConnectivityManager.getDefaultProxy()` | `ACCESS_NETWORK_STATE` | Confirmed (Android 16 / One UI 8, probe P18/P20/P21, 2026-10-11: not set) |
 
 ## Privacy Monitor observability matrix
 

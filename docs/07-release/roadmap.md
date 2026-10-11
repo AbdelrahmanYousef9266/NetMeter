@@ -95,7 +95,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Testing:** Rule unit tests with fixtures. Finding invariant tests. False-positive review on common apps. Language-rule review of every explanation.
 - **Exit criteria:** Every finding is explained and classified. No Confirmed Threat without level-4 evidence. Play declaration draft for `QUERY_ALL_PACKAGES` ready.
 - **Plan:** [V0.5 Plan](v0.5-plan.md), approved 2026-10-08 (OD-041..052, [ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md)). Targeted package visibility, level-1 findings only, marks stored (first Room migration), no background work, Gradle 9.8.1 as build step 1.
-- **Status:** *In progress (planning done 2026-10-08).*
+- **Status:** *Released 2026-10-10:* `v0.5.0` (pre-release), tag on `c84a19d` (the docs-final merge). All exit criteria met ([V0.5 Release Readiness](v0.5-release-readiness.md)). Waiver W-V05-001: manual visual checks on API 29 and 33 deferred to V0.95.
 
 ### V0.6 — Network security
 

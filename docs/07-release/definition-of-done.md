@@ -1,6 +1,6 @@
 # Definition of Done
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 ## Change level (every pull request)
 
@@ -33,4 +33,4 @@ The V0.1 assessment with evidence is in [V0.1 Release Readiness](v0.1-release-re
 - [ ] Threat model revisited if the version is a review point.
 - [ ] Changelog updated.
 - [ ] Open decisions needed by the next version are listed with owners.
-- [ ] Merged to main and tagged with the version.
+- [ ] Merged to main and tagged with the version: the docs-final branch created from freshly pulled `main` after the code merge, and the tag created only with the tagging guard (`scripts/release/tag-release.ps1`, PASS) on the docs-final merge commit ([Release procedure](release-strategy.md#release-procedure-from-v06-od-062-2026-10-11)).

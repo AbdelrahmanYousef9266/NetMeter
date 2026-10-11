@@ -124,6 +124,12 @@ class AppSecurityReviewTest {
                 "Settings › Apps › (app) › Permissions",
                 "& \$adb shell dumpsys package $pkg | Select-String 'granted=true'",
             )
+
+            // Network evidence (V0.6) belongs to Network Security findings; app findings never carry it.
+            EvidenceKind.WIFI_SECURITY_TYPE,
+            EvidenceKind.CAPTIVE_PORTAL,
+            EvidenceKind.HTTP_PROXY,
+            -> Fact("network evidence ${item.kind}", "not an app fact", "no Settings page", "none")
         }
     }
 

@@ -179,9 +179,9 @@ Planned in build steps 0–1 (2026-10-11, OD-056..063). Test IDs and procedures:
 
 | Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-NETSEC-001 | US-014 | UI-SCR-050, CMP-FEAT-NETSECURITY, OD-057, OD-058, ADR-0016 | Planned: security-type mapping and rules NS-01, NS-02 in `:core:domain` (step 5); Wi-Fi-transport callback in `:core:data` (step 6); `:feature:networksecurity` (step 7). API 29–30: "Not available on this device". | TC-V06-001, -002, -005, -006, -009 (P18), -014 | | Approved |
-| FR-NETSEC-002 | US-014 | UI-SCR-050, OD-058 | Planned: captive / validated state from the Wi-Fi-transport callback, rule NS-03; Private DNS as status (V0.2 source) | TC-V06-003, -005, -006, -009 (P20), -014 | | Approved |
-| FR-NETSEC-004 | US-014 | Finding model (V0.5), OD-058, OD-059 | Planned: rules NS-01..NS-04 through `Finding.create`, `Subject.Network`, evidence level 1, "For your information"; computed only, not stored | TC-V06-002, -004, -006 | | Approved |
+| FR-NETSEC-001 | US-014 | UI-SCR-050, CMP-FEAT-NETSECURITY, OD-057, OD-058, ADR-0016 | `:core:domain`: `model/networksecurity/NetworkSecurity.kt` (`NetworkSecuritySnapshot`, `NetworkSecurityTransport`, `PrivateDnsStatus` with the OD-065 mapping, `NetworkSecurityCheck`), `networksecurity/NetworkSecurityRules.kt` (NS-01..NS-04, subject `Subject.Network("wifi:current")`), port `NetworkSecuritySource`, `ObserveNetworkSecurityUseCase` (step 5): rules NS-01, NS-02; security type as `Fact<WifiSecurity>` (API 29–30 not available); planned: Wi-Fi-transport callback in `:core:data` (step 6); `:feature:networksecurity` (step 7). API 29–30: "Not available on this device". | TC-V06-001 (domain ✓ 2026-10-11), -002 (JVM ✓ 2026-10-11), -005, -006, -009 (P ✓ P18 2026-10-11), -014 | | Approved |
+| FR-NETSEC-002 | US-014 | UI-SCR-050, OD-058 | Rule NS-03 and `PrivateDnsStatus` (OD-065 mapping) in `:core:domain` (step 5); planned: captive / validated state and Private DNS signals from the Wi-Fi-transport callback (step 6) | TC-V06-003 (JVM ✓ 2026-10-11), -005, -006, -009 (P ✓ P20 2026-10-11), -014 | | Approved |
+| FR-NETSEC-004 | US-014 | Finding model (V0.5), OD-058, OD-059 | Rules NS-01..NS-04 through `Finding.create`, `Subject.Network("wifi:current")`, evidence level 1, "For your information"; computed only, not stored; `ObserveNetworkSecurityUseCase` (step 5) | TC-V06-002 (JVM ✓ 2026-10-11), -004 (JVM ✓ domain, gate 14 ✓ 2026-10-11), -006 | | Approved |
 
 ## V0.7 – V1.0
 

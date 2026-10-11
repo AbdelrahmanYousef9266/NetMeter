@@ -54,6 +54,15 @@ enum class EvidenceKind {
     TARGET_SDK,
     DEBUGGABLE,
     MONITORING_TOOL_DECLARED,
+
+    /** V0.6: the security type Android reports for the connected Wi-Fi network (NS-01, NS-02). */
+    WIFI_SECURITY_TYPE,
+
+    /** V0.6: the Wi-Fi network asks the user to sign in (NS-03). */
+    CAPTIVE_PORTAL,
+
+    /** V0.6: a proxy is set for the Wi-Fi network (NS-04); the proxy host is never part of the evidence. */
+    HTTP_PROXY,
 }
 
 /** The Android data source an evidence item came from. None of them is admissible for level 4. */
@@ -64,6 +73,15 @@ enum class EvidenceSource {
     NOTIFICATION_LISTENER_SETTING,
     DEVICE_POLICY,
     POWER_MANAGER,
+
+    /** V0.6: `WifiInfo` of the connected Wi-Fi network. */
+    WIFI_INFO,
+
+    /** V0.6: `NetworkCapabilities` of the connected Wi-Fi network. */
+    NETWORK_CAPABILITIES,
+
+    /** V0.6: `LinkProperties` of the connected Wi-Fi network. */
+    LINK_PROPERTIES,
 }
 
 /**
@@ -106,6 +124,9 @@ enum class UserAction {
     ACCESSIBILITY_SETTINGS,
     NOTIFICATION_ACCESS_SETTINGS,
     INSTALL_UNKNOWN_APPS_SETTINGS,
+
+    /** V0.6: Android's Wi-Fi settings, where the user can open the network's details, sign in, or forget it. */
+    WIFI_SETTINGS,
 }
 
 /** Why a finding exists, in keys. [whatThisDoesNotProve] is required below Confirmed Threat (invariant 5). */

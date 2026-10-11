@@ -141,6 +141,7 @@
     <string name="feature_appsecurity_evidence_debuggable">Test (debuggable) version</string>
     <string name="feature_appsecurity_evidence_monitoring">Declares itself a %1$s app</string>
     <string name="feature_appsecurity_evidence_permission">A permission is allowed</string>
+    <string name="feature_appsecurity_evidence_network">A setting of the Wi-Fi network you\'re connected to</string>
     <string name="feature_appsecurity_evidence_from">From %1$s, checked %2$s</string>
     <string name="feature_appsecurity_source_package_manager">Android package information</string>
     <string name="feature_appsecurity_source_app_ops">Android special app access settings</string>
@@ -148,10 +149,12 @@
     <string name="feature_appsecurity_source_notification_access">Android notification access settings</string>
     <string name="feature_appsecurity_source_device_policy">Android device admin settings</string>
     <string name="feature_appsecurity_source_power">Android battery settings</string>
+    <string name="feature_appsecurity_source_network">Android network information</string>
 
     <!-- What you can do: Android's own settings pages (FR-APPSEC-005). -->
     <string name="feature_appsecurity_action_app_info">Open app info</string>
     <string name="feature_appsecurity_action_accessibility">Open Accessibility settings</string>
     <string name="feature_appsecurity_action_notification_access">Open Notification access settings</string>
     <string name="feature_appsecurity_action_install_unknown_apps">Open Install unknown apps settings</string>
+    <string name="feature_appsecurity_action_wifi">Open Wi-Fi settings</string>
 </resources>

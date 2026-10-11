@@ -15,12 +15,14 @@ import com.teckflame.netmeter.core.domain.model.finding.UserAction
  * Install sources, access, evidence, and actions in words (UI/UX spec §3d, OD-053). Pure functions, JVM-tested.
  */
 
+/** The button label. [UserAction.WIFI_SETTINGS] belongs to Network Security (V0.6); mapped for completeness. */
 @StringRes
 internal fun UserAction.labelRes(): Int = when (this) {
     UserAction.APP_INFO -> R.string.feature_appsecurity_action_app_info
     UserAction.ACCESSIBILITY_SETTINGS -> R.string.feature_appsecurity_action_accessibility
     UserAction.NOTIFICATION_ACCESS_SETTINGS -> R.string.feature_appsecurity_action_notification_access
     UserAction.INSTALL_UNKNOWN_APPS_SETTINGS -> R.string.feature_appsecurity_action_install_unknown_apps
+    UserAction.WIFI_SETTINGS -> R.string.feature_appsecurity_action_wifi
 }
 
 /**
@@ -152,9 +154,18 @@ internal fun EvidenceItem.text(app: ScannedApp): UiText = when (kind) {
         res(R.string.feature_appsecurity_evidence_monitoring, TextArg.Text(res(monitoringKind(detail["value"]))))
 
     EvidenceKind.PERMISSION_GRANTED -> res(R.string.feature_appsecurity_evidence_permission)
+
+    // Network evidence (V0.6) belongs to Network Security findings, never to an app's; kept for a complete mapping.
+    EvidenceKind.WIFI_SECURITY_TYPE,
+    EvidenceKind.CAPTIVE_PORTAL,
+    EvidenceKind.HTTP_PROXY,
+    -> res(R.string.feature_appsecurity_evidence_network)
 }
 
-/** Where an evidence item came from ("Android accessibility settings"). */
+/**
+ * Where an evidence item came from ("Android accessibility settings"). The three network sources belong to Network
+ * Security findings (V0.6), never to an app's; mapped for completeness.
+ */
 @StringRes
 internal fun EvidenceSource.nameRes(): Int = when (this) {
     EvidenceSource.PACKAGE_MANAGER -> R.string.feature_appsecurity_source_package_manager
@@ -163,4 +174,7 @@ internal fun EvidenceSource.nameRes(): Int = when (this) {
     EvidenceSource.NOTIFICATION_LISTENER_SETTING -> R.string.feature_appsecurity_source_notification_access
     EvidenceSource.DEVICE_POLICY -> R.string.feature_appsecurity_source_device_policy
     EvidenceSource.POWER_MANAGER -> R.string.feature_appsecurity_source_power
+    EvidenceSource.WIFI_INFO -> R.string.feature_appsecurity_source_network
+    EvidenceSource.NETWORK_CAPABILITIES -> R.string.feature_appsecurity_source_network
+    EvidenceSource.LINK_PROPERTIES -> R.string.feature_appsecurity_source_network
 }

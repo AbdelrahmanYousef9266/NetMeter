@@ -1,6 +1,6 @@
 # Privacy Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md)). This document defines how data is classified, where it may go, and the controls that enforce this. The requirements are NFR-PRIVACY-001..009 in [Non-Functional Requirements](../02-requirements/non-functional-requirements.md#nfr-privacy).
 
@@ -19,7 +19,9 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 |---|---|---|---|---|---|---|
 | Product-area status | DC-1 | Static, in app | V0.1 | No | — | No |
 | Network state, IP, DNS, Wi-Fi signal and link details | DC-2 | ConnectivityManager, WifiInfo | V0.2 | No (read only while the screen is visible; never logged) | — | No |
-| SSID, BSSID | DC-4 | Wi-Fi APIs, location permission | Not read in V0.2 (OD-019); revisit at V0.6 | No | — | No |
+| Network Security facts of the connected Wi-Fi network: security type, Android-verified internet access, sign-in (captive portal) state, Private DNS status (in use or not; no host name), proxy set or not (no host). Enums and booleans only | DC-2 | `ConnectivityManager` default-network and Wi-Fi-transport callbacks (`NetworkCapabilities`, `WifiInfo.getCurrentSecurityType()` on API 31+, `LinkProperties`), `getDefaultProxy()` (set or not) | V0.6 | **No:** read only while Network Security is visible (callbacks removed 5 s after it stops); the last check of this process is kept **in memory only** (`NetworkSecuritySession`) for the dashboard card and is gone when the process ends; never written to files, never logged (TC-V06-013). Nothing for Delete all to remove | — | No |
+| Network findings (NS-01..NS-04) | DC-2 | Rules in `:core:domain` (V0.6) | V0.6 | **No:** computed while Network Security is visible (OD-059); no marks, no network identity (subject `wifi:current`) | — | No |
+| SSID, BSSID | DC-4 | Wi-Fi APIs, location permission | Not read in V0.2 (OD-019); **not read in V0.6** either (OD-057: no location permission; Android redacts them without it, probe P18) | No | — | No |
 | Settings (retention period, copied range) | DC-1 | User, app | V0.4 (moved from V0.2, OD-020) | Yes: DataStore file `netmeter_settings.preferences_pb` in the app's private `files/datastore/` directory, `/data/user/0/com.teckflame.netmeter/files/datastore/` (one instance; excluded from backup; a corrupt file is replaced fail-safe by defaults plus a copy-only floor of now, so deleted days can never be copied back and stored history is kept, OD-037) | Until delete all | No |
 | History start time ("history starts" cutoff, set by delete all) | DC-1 | App | V0.4 (OD-037) | Yes (same DataStore file) | Survives delete all by design: it only records when the user last deleted everything, so deleted days are never copied back | No |
 | Live device rates and session totals | DC-2 | TrafficStats | V0.3 | No (in memory while a screen shows them; never logged) | — | No |
@@ -34,7 +36,7 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 | Findings | DC-3 | Rules R-01..R-09 in `:core:domain` (V0.5) | V0.5 | **No:** computed at each scan (OD-046) | — | No |
 | Finding marks ("reviewed" / "dismissed"): finding id, status, signer digest, evidence fingerprint (SHA-256 of the rule version, classification, and evidence), local day marked. No label or free text. finding id = SHA-256 of the rule id and the app's **package name** (`Finding.stableId`, `<rule id>|app:<package name>`). This is **pseudonymous, not anonymous**: package names can be listed (any installed app's name is visible on the phone), so anyone who can read the database can recompute the id for each package and tell which app every mark belongs to. The signer digest is the SHA-256 of the app's signing certificate, which identifies the app's publisher. The table is therefore treated as DC-3 like the rest of the database (step 9b) | DC-3 | User action on a finding | V0.5 | Yes: table `finding_acknowledgement` in `netmeter.db` (schema 2, migration 1 → 2, built in V0.5 step 9; same protection as the history: credential-encrypted storage, no backup, `secure_delete`) | Until the app is uninstalled, the rule no longer triggers, the signer or the evidence changes (the mark then no longer applies and is removed at the next scan), "Reset reviewed findings", or delete all | No |
 | Alerts | DC-3 | Detection Engine | V0.7 | Yes | User-set | No |
-| LAN discovery results | DC-4 | NSD and sockets | V0.6 | Session only unless the user saves | — | No |
+| LAN discovery results | DC-4 | NSD and sockets | **Not in V0.6** (OD-056: needs `INTERNET`; deferred with FR-NETSEC-003) | — | — | No |
 | Mic/camera in-use events (unattributed) | DC-3 | AudioManager, CameraManager | V0.7 | Yes | Short (proposed 7 days) | No |
 | VPN connection metadata | DC-4 | VpnService | V0.8 | Yes | Short (proposed 7 days raw, aggregates longer) | No |
 | Behavioral baselines | DC-3 | Derived | V0.9 | Yes | Rolling window | No |
@@ -43,7 +45,7 @@ NetMeter is local-first ([ADR-0009](../08-decisions/0009-local-first-privacy-arc
 
 | ID | Control | Requirements | Verified by |
 |---|---|---|---|
-| PRIV-CTRL-001 | No INTERNET permission until an ADR introduces it (planned V0.6). | NFR-PRIVACY-003 | CI manifest check (SEC-CTRL-001). Instrumented socket test. |
+| PRIV-CTRL-001 | No INTERNET permission until an ADR introduces it. *Re-decided at V0.6 (2026-10-11, OD-056, ADR-0016): not added; next with the first version that needs it (V0.8 if VPN monitoring stays in scope), at the latest V0.95.* | NFR-PRIVACY-003 | CI manifest check (SEC-CTRL-001). Instrumented socket test. |
 | PRIV-CTRL-002 | No analytics, ads, telemetry, attribution, remote config, or crash SDKs. | NFR-PRIVACY-002 | Dependency denylist in CI. [Dependency register](third-party-dependencies.md) review. |
 | PRIV-CTRL-003 | Backup and device transfer disabled: `allowBackup=false`, `dataExtractionRules` excluding all domains for cloud backup and device transfer (API 31+), `fullBackupContent` excluding all for API 29–30. | NFR-PRIVACY-004 | Merged-manifest inspection. From V0.4, CI gate `verifyReleaseBackupRules` checks the rule files' contents (every domain holding NetMeter data excluded, no `<include>`). `adb` backup test (TC-V04-017). |
 | PRIV-CTRL-004 | Data classification and retention applied to every stored data type. V0.4: daily history only, with the fields listed in the inventory; retention purge when NetMeter is opened (OD-014, OD-034). | NFR-PRIVACY-007/008 | Privacy review in DoD. Retention tests (TC-V04-004). |
@@ -85,6 +87,8 @@ User-initiated sharing (for example the CSV export through Android's file picker
 
 ## Network egress controls from V0.6
 
+*V0.6 (2026-10-11, OD-056, ADR-0016): not triggered, because `INTERNET` is not added. These controls apply when a later version introduces it; the detailed design is kept in the [V0.6 Plan, Appendix A](../07-release/v0.6-plan.md#appendix-a-deferred-lan-discovery-with-internet-option-a).*
+
 When the INTERNET permission is introduced for LAN features, these controls apply:
 
 - No HTTP client library (OkHttp, Retrofit, Ktor client) is added without an ADR. The dependency denylist enforces this.
@@ -93,7 +97,7 @@ When the INTERNET permission is introduced for LAN features, these controls appl
 
 ## Google Play Data Safety
 
-Data processed only on the device is not "collected" under Google Play's definition. As long as nothing passes the external transmission gate, the Data Safety declaration states that no data is collected or shared. This must be re-confirmed against current Play guidance at V0.95 (RISK-010). *V0.5 (step 12):* draft answers and reasoning, including the installed-apps data type and the user-initiated CSV export, and the declarations 0.5.0 does and does not need, are in [V0.5 Test Plan, Appendix A](../06-testing/v0.5-test-plan.md).
+Data processed only on the device is not "collected" under Google Play's definition. As long as nothing passes the external transmission gate, the Data Safety declaration states that no data is collected or shared. This must be re-confirmed against current Play guidance at V0.95 (RISK-010). *V0.5 (step 12):* draft answers and reasoning, including the installed-apps data type and the user-initiated CSV export, and the declarations 0.5.0 does and does not need, are in [V0.5 Test Plan, Appendix A](../06-testing/v0.5-test-plan.md). *V0.6 (step 8):* still "no data collected or shared": Network Security reads Wi-Fi facts on the device only and stores nothing; no new declaration ([V0.6 Test Plan, Appendix A](../06-testing/v0.6-test-plan.md)).
 
 ## Privacy impact review checklist
 

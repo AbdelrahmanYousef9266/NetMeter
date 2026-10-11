@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -173,7 +173,23 @@ Planned in build step 0 (2026-10-08). Test IDs and procedures: [V0.5 Test Plan](
 | NFR-PRIVACY-009 (V0.5) | US-002 | PRIV-CTRL-008 | Banner, About & Privacy (three new statements), Data management Delete all texts (step 12); README; data inventory; Play declarations and Data safety draft (V0.5 Test Plan Appendix A) | TC-V05-022 (phone ✓ step 13 Part 5; docs by hand ✓) | `v0.5.0` | Verified |
 | NFR-PERM-002 (V0.5) | — | ADR-0015, SEC-CTRL-016 | `<queries>` in `:core:data` manifest; `queries-allowlist.txt` four lines (step 8) | TC-V05-015 (build ✓ diff against `v0.4.0`; negative pull requests #22, #23, #24 red as intended) | `v0.5.0` | Verified |
 
-## V0.6 – V1.0
+## V0.6
+
+Planned in build steps 0–1 (2026-10-11, OD-056..063). Test IDs and procedures: [V0.6 Test Plan](../06-testing/v0.6-test-plan.md); design: [V0.6 Plan](../07-release/v0.6-plan.md), [ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md). No new permission; `INTERNET` stays forbidden. Implementation and results are filled in as the build order proceeds. Marks as in the V0.3 section.
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-NETSEC-001 | US-014 | UI-SCR-050, CMP-FEAT-NETSECURITY, OD-057, OD-058, ADR-0016 | `:core:domain`: `model/networksecurity/NetworkSecurity.kt` (`NetworkSecuritySnapshot`, `NetworkSecurityTransport`, `PrivateDnsStatus` with the OD-065 mapping, `NetworkSecurityCheck`), `networksecurity/NetworkSecurityRules.kt` (NS-01..NS-04, subject `Subject.Network("wifi:current")`), port `NetworkSecuritySource`, `ObserveNetworkSecurityUseCase` (step 5): rules NS-01, NS-02; security type as `Fact<WifiSecurity>` (API 29–30 not available); `:core:data` `source/networksecurity/`: `NetworkSecurityTracker` and `NetworkSecurityMapper` (pure, JVM-tested), `AndroidNetworkSecurityPlatform` (default-network callback + Wi-Fi-transport callback, no location flag), `DefaultNetworkSecuritySource` (shared cold `callbackFlow`, I/O dispatcher); Hilt binding (step 6); `:feature:networksecurity` (step 7): `NetworkSecurityScreen`, `NetworkSecurityViewModel`, `NetworkSecurityText` (OD-064 labels); dashboard card and Network-screen link. API 29–30: "Not available on this device" with one line why. | TC-V06-001 (domain ✓ 2026-10-11), -002 (JVM ✓ 2026-10-11), -005 (JVM ✓, phone ✓ 2026-10-11; CI pending), -006 (JVM ✓ 2026-10-11; Compose CI pending; phone pending), -009 (P ✓ P18 2026-10-11), -014; final (2026-10-11): CI API 36 ✓ (pull request #26), phone ✓ (steps 3, 6, 7), API 29/33 pending | | Implemented; Verified on API 36 and the phone, API 29/33 run pending (release step 11) |
+| FR-NETSEC-002 | US-014 | UI-SCR-050, OD-058 | Rule NS-03 and `PrivateDnsStatus` (OD-065 mapping) in `:core:domain` (step 5); captive / validated state and Private DNS signals from the Wi-Fi-transport callback; proxy from link properties and, for the default Wi-Fi network, the default proxy (step 6); screen facts "Internet access", "Sign-in", Private DNS per OD-065, proxy Set / Not set without a host (step 7) | TC-V06-003 (JVM ✓ 2026-10-11), -005 (JVM ✓, phone ✓ 2026-10-11), -006 (JVM ✓ 2026-10-11; Compose CI pending), -009 (P ✓ P20 2026-10-11), -014; final (2026-10-11): CI API 36 ✓, phone ✓ (steps 3, 6, 7), API 29/33 pending | | Implemented; Verified on API 36 and the phone, API 29/33 run pending (release step 11) |
+| FR-NETSEC-004 | US-014 | Finding model (V0.5), OD-058, OD-059 | Rules NS-01..NS-04 through `Finding.create`, `Subject.Network("wifi:current")`, evidence level 1, "For your information"; computed only, not stored; `ObserveNetworkSecurityUseCase` (step 5); findings shown with the V0.5 finding-detail sections, no mark or dismiss; `NetworkSecuritySession` keeps the last check in memory for the dashboard (step 7) | TC-V06-002 (JVM ✓ 2026-10-11), -004 (JVM ✓ domain, gate 14 ✓ 2026-10-11), -006 (JVM ✓ 2026-10-11), -007 (JVM ✓ 2026-10-11); final (2026-10-11): Compose API 36 ✓, phone ✓ (step 7) | | Verified |
+| FR-DASH-005 (V0.6) | US-014 | UI-SCR-001 (V0.6), UI-SCR-050 | `StaticProductAreaSource` (Network Security Available); `NetworkSecurityCardSummary` from `NetworkSecuritySession.latest` (the dashboard reads no network data); Network screen link (step 7) | TC-V06-007 (JVM ✓ 2026-10-11; Compose CI pending; phone pending); final (2026-10-11): Compose API 36 ✓, phone ✓ (step 7 A, D, H) | | Verified |
+| NFR-PRIVACY-009 (V0.6) | US-002 | PRIV-CTRL-008 | About & Privacy statement `feature_settings_privacy_network_security` (step 8); banner and earlier statements unchanged; data inventory rows; README; Data safety drafts (V0.6 Test Plan, Appendix A) | TC-V06-011 (gate 14 ✓ 2026-10-11; Compose CI pending; language review ✓ 2026-10-11, 82 strings, 2 changed); final (2026-10-11): Compose API 36 ✓ | | Verified |
+| NFR-PERM-002 (V0.6) | — | OD-056, OD-057, SEC-CTRL-001, ADR-0016 | No manifest change: merged release manifest = 0.5.0 except the version; `forbidden-permissions.txt` (INTERNET, location, `NEARBY_WIFI_DEVICES`, `QUERY_ALL_PACKAGES`), permission and `<queries>` allowlists unchanged (step 9) | TC-V06-010 (local ✓ 2026-10-11: manifest diff, six negative checks; GitHub negative pull requests pending); GitHub ✓ 2026-10-11: #27–#31 failed Checks as intended | | Verified |
+| NFR-BATTERY-001 (V0.6) | — | V0.6 Plan §6 | Reads only while Network Security is visible: cold `callbackFlow` shared while collected, `WhileSubscribed(5 s)`; the dashboard reads the in-memory last check only (steps 6, 7) | TC-V06-012 (JVM ✓, phone ✓ steps 6 and 7 2026-10-11) | | Verified |
+| NFR-TRUST-001 (V0.6) | — | Language rules, gate 14, OD-058, OD-064, OD-065 | Every network finding "For your information"; coverage card; no safety claim; `NetworkSecurityText.kt` on gate 14's list | TC-V06-004 (gate 14 ✓), TC-V06-011 (language review ✓ 2026-10-11, 82 strings, 2 changed) | | Verified |
+| NFR-COMPAT-004 (V0.6) | — | OD-057 | Security type on API 29–30: "Not available on this device" with one line why | TC-V06-001 (JVM ✓), -005 (API 36 ✓; API 29 pending, release step 11), -006 (Compose ✓) | | Implemented; Verified on API 36 and the phone, API 29/33 run pending (release step 11) |
+
+## V0.7 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
@@ -182,7 +198,7 @@ Design references are initial. Tests are defined in each version's test plan.
 | FR-PRIVACY-003, -004 | US-017 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
 | FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (V0.8) | | Draft |
 | FR-PRIVACY-006 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
-| FR-NETSEC-001..004 | US-014, US-015, UC-06 | CMP-FEAT-NETSECURITY, UI-SCR-050, SEC-CTRL-014 | TBD | TBD (V0.6) | | Draft |
+| FR-NETSEC-003 | US-015, UC-06 | SEC-CTRL-014; design kept in the V0.6 Plan, Appendix A | TBD | TBD (deferred from V0.6 by OD-056: V0.8 if VPN monitoring stays in scope, otherwise re-decided at V0.95) | | Draft |
 | FR-DETECT-004..007 | US-016 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-001..003 | US-016, UC-07 | CMP-FEAT-ALERTS, UI-SCR-060 | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |

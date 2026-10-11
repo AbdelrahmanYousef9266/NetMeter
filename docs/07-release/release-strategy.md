@@ -1,6 +1,6 @@
 # Initial Release Strategy
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 ## Versioning
 
@@ -23,6 +23,21 @@
 - Residual risk: an accidental merge of a red pull request is still possible, because GitHub does not block it (RISK-019). If one happens, the fix is a revert pull request to `main`, CI green on the revert, and a note in the test plan's execution log. A release tag is created only on a commit whose CI run on `main` is green.
 - A version is complete when it meets the [Definition of Done](definition-of-done.md) and its tag is created on `main`.
 - `CHANGELOG.md` is created with V0.1 and updated in each version.
+
+### Release procedure (from V0.6, OD-062, 2026-10-11)
+
+Each version is released in this order. The exact commands are in the version plan (V0.6: [V0.6 Plan §13.1](v0.6-plan.md#131-release-step-11-commands-od-062)).
+
+1. **Code pull request** (`plan/vX.Y` → `main`): every CI job green, plus a manual run on API 29 and 33; **Squash and merge**; the push-to-`main` CI run green.
+2. **Docs-final branch, always from freshly pulled `main`:** `git switch main`, `git pull --ff-only`, `git log -1` shows the code squash merge, then `git switch -c docs/vX.Y-final`; `git log origin/main..HEAD` is empty before the first edit. *Lesson (V0.5): `docs/v0.5-final` was first created from `plan/v0.5`, and pull request #25 had conflicts.* The pull request title is `docs: VX.Y final results, readiness verdict, changelog X.Y.0`; squash-merged after green CI.
+3. **Tag only with the tagging guard**, from the repository root, first with `-DryRun`, then without:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\release\tag-release.ps1 -Version x.y.z -Title "<title>" [-DryRun]
+   ```
+
+   The script is pure ASCII (no BOM needed): Windows PowerShell 5.1 reads a BOM-less script in the system code page, so any non-ASCII character would be misread; keep it ASCII when editing. It refuses unless: current branch `main`; clean working tree (untracked files count, ignored do not); local `main` equals `main` on `origin` (`git ls-remote`; a real run fetches first); `HEAD`'s subject starts with `docs: V<major.minor> final` and ends with `(#nn)` (the docs-final squash merge); `versionName` in `app/build.gradle.kts` at `HEAD` equals `-Version`; `versionCode` equals MAJOR × 10000 + MINOR × 100 + PATCH; `CHANGELOG.md` has `## [<Version>]`; tag `v<Version>` exists neither locally nor on `origin`. It creates the annotated tag, pushes it, and verifies that the peeled tag on `origin` equals `HEAD` (PASS). *Lesson: `v0.4.0` and `v0.5.0` were both first tagged on the code merge and then moved.* Never tag by hand.
+4. **GitHub pre-release** from the tag, with the merged release manifest and the dependency report attached.
 
 ## Distribution by phase
 
@@ -62,6 +77,7 @@
 ## Release checklist (each tagged version)
 
 - [ ] Definition of Done met.
+- [ ] Tag created with the tagging guard (`scripts/release/tag-release.ps1`, PASS) on the docs-final merge commit of `main`; docs-final branch created from freshly pulled `main` (Release procedure above).
 - [ ] Release build from the tagged commit, built by CI.
 - [ ] Merged manifest and dependency report archived with the release.
 - [ ] Privacy statements and the Data Safety draft re-checked (PRIV-CTRL-008).

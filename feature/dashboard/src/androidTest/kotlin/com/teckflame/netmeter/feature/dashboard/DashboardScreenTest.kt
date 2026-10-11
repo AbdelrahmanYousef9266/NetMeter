@@ -1,5 +1,8 @@
 package com.teckflame.netmeter.feature.dashboard
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -103,7 +106,8 @@ class DashboardScreenTest {
         ProductAreaId.APP_SECURITY to
             "App Security. Review apps' permissions and special access. Planned for version 0.5.",
         ProductAreaId.NETWORK_SECURITY to
-            "Network Security. Check Wi-Fi security, DNS, and devices on your network. Planned for version 0.6.",
+            "Network Security. Check your Wi-Fi network's security, sign-in pages, and Private DNS. " +
+            "Planned for version 0.6.",
         ProductAreaId.PRIVACY_MONITOR to
             "Privacy Monitor. See which apps can use your microphone, camera, and other sensitive capabilities. " +
             "Planned for version 0.5.",
@@ -293,6 +297,45 @@ class DashboardScreenTest {
             .performClick()
 
         assertEquals(listOf(ProductAreaId.APP_SECURITY, ProductAreaId.PRIVACY_MONITOR), opened)
+    }
+
+    /**
+     * TC-V06-007 (UI-SCR-001 V0.6): the Network Security card is available, says what it checks before the screen
+     * was first opened, then shows the last check's finding count, and opens Network Security. No warning words.
+     */
+    @Test
+    fun networkSecurityCardIsAvailableWithTheLastCheck() {
+        val opened = mutableListOf<ProductAreaId>()
+        val areas = productAreas.map {
+            if (it.id == ProductAreaId.NETWORK_SECURITY) ProductArea(it.id, Availability.Available) else it
+        }
+        var summary by mutableStateOf<NetworkSecurityCardSummary>(NetworkSecurityCardSummary.NotChecked)
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                DashboardScreen(
+                    uiState = DashboardUiState.Content(areas, networkSecuritySummary = summary),
+                    onOpenSettings = {},
+                    onRetry = {},
+                    onOpenProductArea = { opened += it },
+                )
+            }
+        }
+        val card = composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.NETWORK_SECURITY))
+        val description = "Network Security. Check your Wi-Fi network's security, sign-in pages, and Private DNS."
+
+        scrollTo(ProductAreaId.NETWORK_SECURITY)
+        card.assertContentDescriptionEquals("$description Check the Wi-Fi network you're connected to.")
+        composeRule.onNodeWithText("Planned for V0.6", useUnmergedTree = true).assertDoesNotExist()
+
+        summary = NetworkSecurityCardSummary.LastCheck(onWifi = true, findings = 2)
+        card.assertContentDescriptionEquals("$description Last check: Wi-Fi. For your information (2).")
+        summary = NetworkSecurityCardSummary.LastCheck(onWifi = true, findings = 0)
+        card.assertContentDescriptionEquals("$description Last check: Wi-Fi. No findings from NetMeter's checks.")
+        summary = NetworkSecurityCardSummary.LastCheck(onWifi = false, findings = 0)
+        card.assertContentDescriptionEquals("$description Last check: not on Wi-Fi.")
+
+        card.performClick()
+        assertEquals(listOf(ProductAreaId.NETWORK_SECURITY), opened)
     }
 
     /** Before any scan, and with no R-01 finding, the App Security card never says "Review recommended". */

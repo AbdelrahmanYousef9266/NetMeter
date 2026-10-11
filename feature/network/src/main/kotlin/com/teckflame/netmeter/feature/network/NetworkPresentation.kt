@@ -71,6 +71,7 @@ private fun wifiSection(wifi: Fact<WifiConnection>, type: ConnectionType): Netwo
         title = R.string.feature_network_section_wifi,
         rows = wifiRows(wifi.value),
         showNetworkNameExplanation = true,
+        showNetworkSecurityLink = true,
     )
 
     // FR-NET-007: under a VPN some devices give no details for the Wi-Fi network underneath.
@@ -86,6 +87,7 @@ private fun wifiSection(wifi: Fact<WifiConnection>, type: ConnectionType): Netwo
                 },
             ),
         ),
+        showNetworkSecurityLink = true,
     )
 }
 

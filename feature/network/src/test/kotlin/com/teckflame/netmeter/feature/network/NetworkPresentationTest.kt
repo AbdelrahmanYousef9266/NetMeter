@@ -58,6 +58,7 @@ class NetworkPresentationTest {
         )
         val wifi = state.section(R.string.feature_network_section_wifi)
         assertTrue(wifi.showNetworkNameExplanation)
+        assertTrue("V0.6: link to Network Security", wifi.showNetworkSecurityLink)
         assertEquals(text(R.string.feature_network_not_shown), wifi.value(R.string.feature_network_label_network_name))
     }
 
@@ -143,6 +144,7 @@ class NetworkPresentationTest {
             wifi.value(R.string.feature_network_label_wifi_details),
         )
         assertFalse(wifi.showNetworkNameExplanation)
+        assertTrue("V0.6: link to Network Security", wifi.showNetworkSecurityLink)
     }
 
     @Test

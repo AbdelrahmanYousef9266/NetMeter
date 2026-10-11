@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Network Security (UI-SCR-050; UI/UX Specification §3e; V0.6 Plan §4, §4.1, §7; OD-058, OD-064, OD-065).
+    Wording rules: describe how the connected Wi-Fi network is set up, as Android reports it; never name a network,
+    a device, an address, or a host; never claim a network is fine or unsafe. Checked by gate 14 (banned words, no
+    exceptions).
+-->
+<resources>
+    <string name="feature_networksecurity_title">Network Security</string>
+    <string name="feature_networksecurity_loading">Checking the Wi-Fi network…</string>
+    <string name="feature_networksecurity_error">Couldn\'t read this connection.</string>
+    <string name="feature_networksecurity_try_again">Try again</string>
+
+    <!-- Not on Wi-Fi: a clear state, no findings. -->
+    <string name="feature_networksecurity_not_on_wifi">Not connected to Wi-Fi.</string>
+    <string name="feature_networksecurity_no_network">No network connection.</string>
+    <string name="feature_networksecurity_checks_wifi_only">Network Security checks the Wi-Fi network you\'re connected to. Connect to Wi-Fi to see it here.</string>
+
+    <!-- Facts. -->
+    <string name="feature_networksecurity_facts_heading">The Wi-Fi network you\'re connected to</string>
+    <string name="feature_networksecurity_label_security">Security type</string>
+    <string name="feature_networksecurity_label_internet">Internet access</string>
+    <string name="feature_networksecurity_label_sign_in">Sign-in</string>
+    <string name="feature_networksecurity_label_private_dns">Private DNS</string>
+    <string name="feature_networksecurity_label_proxy">Proxy</string>
+    <string name="feature_networksecurity_internet_verified">Verified by Android</string>
+    <string name="feature_networksecurity_internet_not_verified">Not verified by Android</string>
+    <string name="feature_networksecurity_sign_in_needed">This network asks you to sign in</string>
+    <string name="feature_networksecurity_sign_in_not_needed">No sign-in needed</string>
+    <string name="feature_networksecurity_private_dns_provider">In use (provider set)</string>
+    <string name="feature_networksecurity_private_dns_automatic">In use (automatic)</string>
+    <string name="feature_networksecurity_private_dns_not_in_use">Not in use on this network</string>
+    <string name="feature_networksecurity_not_reported">Android didn\'t report it</string>
+    <string name="feature_networksecurity_proxy_set">Set</string>
+    <string name="feature_networksecurity_proxy_not_set">Not set</string>
+    <string name="feature_networksecurity_proxy_see_network">See it on the Network screen</string>
+
+    <!-- Security types (OD-064): WPA and WPA2 are one type for Android; never "WPA2" alone. -->
+    <string name="feature_networksecurity_type_open">Open (no password)</string>
+    <string name="feature_networksecurity_type_enhanced_open">Enhanced Open (encrypted, no password)</string>
+    <string name="feature_networksecurity_type_wep">WEP</string>
+    <string name="feature_networksecurity_type_wpa_personal">WPA/WPA2-Personal (password)</string>
+    <string name="feature_networksecurity_type_wpa3_personal">WPA3-Personal</string>
+    <string name="feature_networksecurity_type_wpa_enterprise">WPA/WPA2-Enterprise</string>
+    <string name="feature_networksecurity_type_wpa3_enterprise">WPA3-Enterprise</string>
+    <string name="feature_networksecurity_type_wpa3_enterprise_192">WPA3-Enterprise 192-bit</string>
+    <string name="feature_networksecurity_type_wapi_personal">WAPI-Personal</string>
+    <string name="feature_networksecurity_type_wapi_enterprise">WAPI-Enterprise</string>
+    <string name="feature_networksecurity_type_passpoint">Passpoint</string>
+    <string name="feature_networksecurity_type_osen">OSEN</string>
+    <string name="feature_networksecurity_type_dpp">Wi-Fi Easy Connect (DPP)</string>
+    <string name="feature_networksecurity_type_not_available">Not available on this device</string>
+    <string name="feature_networksecurity_type_not_available_why">On Android 10 and 11, apps can only read the security type with location access, which NetMeter doesn\'t ask for.</string>
+
+    <!-- Findings (plan §4, OD-058; all "For your information"; no mark or dismiss, OD-059). -->
+    <string name="feature_networksecurity_findings_heading">Findings</string>
+    <string name="feature_networksecurity_no_findings">No findings from the checks NetMeter can perform.</string>
+    <string name="feature_networksecurity_label_informational">For your information</string>
+    <string name="feature_networksecurity_ns01_title">Open Wi-Fi network</string>
+    <string name="feature_networksecurity_ns01_summary">This Wi-Fi network has no password and doesn\'t encrypt Wi-Fi traffic. Other people nearby can see what isn\'t encrypted by the apps or websites themselves.</string>
+    <string name="feature_networksecurity_ns01_does_not_prove">Most apps and websites encrypt their own traffic (HTTPS). It doesn\'t show that anyone is watching this network.</string>
+    <string name="feature_networksecurity_ns02_title">WEP Wi-Fi security</string>
+    <string name="feature_networksecurity_ns02_summary">This Wi-Fi network uses WEP, an old kind of Wi-Fi security that can be broken in minutes. If it\'s your network, switch it to WPA2 or WPA3 in your router\'s settings.</string>
+    <string name="feature_networksecurity_ns02_does_not_prove">It doesn\'t show that anyone has broken it.</string>
+    <string name="feature_networksecurity_ns03_title">Sign-in page</string>
+    <string name="feature_networksecurity_ns03_summary">This Wi-Fi network asks you to sign in before it gives internet access. Sign-in pages are run by whoever runs the network.</string>
+    <string name="feature_networksecurity_ns03_does_not_prove">It doesn\'t show who runs the sign-in page.</string>
+    <string name="feature_networksecurity_ns04_title">Proxy set</string>
+    <string name="feature_networksecurity_ns04_summary">Web traffic on this network is set to go through a proxy. Workplaces and schools often use one. If you didn\'t set it up, check your Wi-Fi settings, or ask whoever manages this phone.</string>
+    <string name="feature_networksecurity_ns04_does_not_prove">Apps can ignore the proxy setting. It doesn\'t show what the proxy does.</string>
+
+    <!-- Finding detail (the V0.5 pattern, UI-SCR-031). -->
+    <string name="feature_networksecurity_why_heading">Why you\'re seeing this</string>
+    <string name="feature_networksecurity_why_network_setting">NetMeter shows this for your information: it describes how the Wi-Fi network you\'re connected to is set up, as Android reports it.</string>
+    <string name="feature_networksecurity_evidence_level_capability">Based on the network\'s settings. NetMeter doesn\'t look at your traffic.</string>
+    <string name="feature_networksecurity_found_heading">What NetMeter found</string>
+    <string name="feature_networksecurity_evidence_security_type">Security type: %1$s</string>
+    <string name="feature_networksecurity_evidence_sign_in">Android reports that this network asks you to sign in</string>
+    <string name="feature_networksecurity_evidence_proxy">A proxy is set for this network</string>
+    <string name="feature_networksecurity_evidence_from">From %1$s, checked %2$s</string>
+    <string name="feature_networksecurity_source_wifi_info">Android Wi-Fi information</string>
+    <string name="feature_networksecurity_source_network_capabilities">Android network information</string>
+    <string name="feature_networksecurity_source_link_properties">Android connection settings</string>
+    <string name="feature_networksecurity_does_not_show_heading">What this doesn\'t show</string>
+    <string name="feature_networksecurity_actions_heading">What you can do</string>
+    <string name="feature_networksecurity_action_wifi">Open Wi-Fi settings</string>
+
+    <!-- "What NetMeter checks" (VisibleLimitsCard with this screen's lines; the last line is the shared one). -->
+    <string name="feature_networksecurity_limits_checks">NetMeter checks only the Wi-Fi network you\'re connected to now: its security type (Android 12 and later), whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set.</string>
+    <string name="feature_networksecurity_limits_wpa">Android reports WPA and WPA2 as one type, so NetMeter can\'t tell which of the two this network uses.</string>
+    <string name="feature_networksecurity_limits_no_devices">NetMeter doesn\'t look for other devices on the network and doesn\'t test your router.</string>
+</resources>

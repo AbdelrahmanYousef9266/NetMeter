@@ -2,6 +2,49 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
+## [0.6.0] - 2026-10-11
+
+V0.6 adds Network Security: it shows how the Wi-Fi network you're connected to is set up, as Android reports it, and explains anything worth knowing about it. It is passive: it reads this only while you look at it, stores nothing, and doesn't look for other devices on the network. NetMeter still has no internet access and no new permission.
+
+Verified on a Samsung Galaxy S22 Ultra (Android 16) and on CI emulators. On the phone, the security type matched Android's Settings and the Wi-Fi network's name and address stayed hidden from NetMeter. Evidence: [V0.6 Test Plan](docs/06-testing/v0.6-test-plan.md#8-results-summary-step-10-2026-10-11), [Traceability Matrix](docs/02-requirements/traceability-matrix.md), and [V0.6 Release Readiness](docs/07-release/v0.6-release-readiness.md).
+
+### Added
+
+- Version 0.6.0 (version code 600).
+- **Network Security:** for the Wi-Fi network you're connected to, its security type (for example "WPA/WPA2-Personal (password)", "WPA3-Personal", "Enhanced Open (encrypted, no password)"), whether Android verified internet access, whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set. It follows changes while you look at it.
+- Four findings, all "For your information": an open network, WEP, a network that asks you to sign in, and a proxy. Each shows why you're seeing it, what NetMeter found and where it came from, what it doesn't show, and a button to Android's Wi-Fi settings (falling back to Android's network settings, then Settings).
+- A "What NetMeter checks" card on the screen that says what is and isn't checked, including that Android reports WPA and WPA2 as one type.
+- **Dashboard:** the Network Security card is available; it shows the last check of this session ("Last check: Wi-Fi", the number of findings) and never reads the network itself.
+- **Network screen:** "Open Network Security" in the Wi-Fi section; Network Security links back to the Network screen when a proxy is set.
+- **About & Privacy:** a statement on what Network Security reads.
+- Tests: every security type and Private DNS state, every rule and its text, the data source on the phone (including that its callbacks are removed), screens, touch targets, 200 % font, dark theme, and the navigation between the screens.
+
+### Changed
+
+- The dashboard's Network Security description: "Check your Wi-Fi network's security, sign-in pages, and Private DNS."
+
+### Security & Privacy
+
+- Still no `INTERNET` permission, no location permission, and no new permission: the merged release manifest differs from 0.5.0 only by the version. Pull requests that add `INTERNET`, `QUERY_ALL_PACKAGES`, an extra `<queries>` entry, `ACCESS_FINE_LOCATION`, or `NEARBY_WIFI_DEVICES` fail CI.
+- Network Security reads only enums and yes/no values; it never reads the network's name (SSID or BSSID), any address, the Private DNS host name, or the proxy's host. Nothing is written to a file or logged; the last check is kept in memory for the dashboard until NetMeter closes. Delete all is unchanged.
+- No new library.
+
+### Fixed
+
+- An accessibility test could match a finding's title and its summary at once on API 36; it now matches the title exactly.
+- "Open Wi-Fi settings" no longer falls back to NetMeter's own App info; it falls back to Android's network settings, then Settings.
+- Two texts reworded in the language review: the open-network finding no longer reassures about your data, and the proxy finding also suggests asking whoever manages the phone.
+
+### Known limitations
+
+- Android reports WPA and WPA2 as one type, so NetMeter can't tell which of the two a network uses.
+- On Android 10 and 11 the security type is "Not available on this device": apps can read it there only with location access, which NetMeter doesn't ask for.
+- Only the Wi-Fi network you're connected to is checked. NetMeter doesn't look for other devices on the network and doesn't test your router.
+- No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.
+- A proxy set for the whole phone while Network Security is open shows up the next time you open it.
+- A real network that asks you to sign in was not tested on the phone; the states are covered by automated tests.
+- Manual visual checks of the new screens on API 29 and 33 are deferred to V0.95 (waiver W-V06-001); the automated tests run there.
+
 ## [0.5.0] - 2026-10-10
 
 V0.5 shows which of your apps hold powerful access and explains each finding: what the app can do, why NetMeter shows it, and what that does not show. Privacy Monitor shows which apps are allowed each special access and permission. Both read the apps on the phone while you look at them; nothing is scanned in the background, and NetMeter still has no internet access and no new permission.

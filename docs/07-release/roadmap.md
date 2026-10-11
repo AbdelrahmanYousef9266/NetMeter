@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 Each version lists its objective, features (by requirement group), dependencies, risks (from the [Risk Register](risk-register.md)), testing requirements, and exit criteria. Every version must also meet the [Definition of Done](definition-of-done.md). Platform limits behind these plans are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
 
@@ -11,7 +11,7 @@ Each version lists its objective, features (by requirement group), dependencies,
 | V0.3 | Live device traffic and Android-permitted usage statistics | Usage Access (special) |
 | V0.4 | Traffic history and persistence | None |
 | V0.5 | App security scanner, shared Finding model, Privacy Monitor capability view | None. Targeted `<queries>` intents instead of `QUERY_ALL_PACKAGES` (OD-041, ADR-0015) |
-| V0.6 | LAN and network security | `INTERNET`, local network access |
+| V0.6 | Network security (passive) | None. `INTERNET` not added (OD-056, ADR-0016); LAN discovery deferred |
 | V0.7 | Detection engine, alert center, Privacy Monitor correlation | None |
 | V0.8 | Optional, experimental VpnService monitoring | VPN consent, foreground service, notifications |
 | V0.9 | Notifications and behavioral baseline | `POST_NOTIFICATIONS` |
@@ -95,16 +95,18 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Testing:** Rule unit tests with fixtures. Finding invariant tests. False-positive review on common apps. Language-rule review of every explanation.
 - **Exit criteria:** Every finding is explained and classified. No Confirmed Threat without level-4 evidence. Play declaration draft for `QUERY_ALL_PACKAGES` ready.
 - **Plan:** [V0.5 Plan](v0.5-plan.md), approved 2026-10-08 (OD-041..052, [ADR-0015](../08-decisions/0015-v0.5-app-scanning-and-package-visibility.md)). Targeted package visibility, level-1 findings only, marks stored (first Room migration), no background work, Gradle 9.8.1 as build step 1.
-- **Status:** *In progress (planning done 2026-10-08).*
+- **Status:** *Released 2026-10-10:* `v0.5.0` (pre-release), tag on `c84a19d` (the docs-final merge). All exit criteria met ([V0.5 Release Readiness](v0.5-release-readiness.md)). Waiver W-V05-001: manual visual checks on API 29 and 33 deferred to V0.95.
 
-### V0.6 — LAN and network security
+### V0.6 — Network security
 
-- **Objective:** Wi-Fi and LAN security observations without unauthorised scanning.
-- **Features:** FR-NETSEC-001..004. INTERNET permission introduced by ADR, with network egress controls. `:feature:networksecurity`.
+- **Objective:** Wi-Fi network security observations, read passively while the user looks at them, with no new permission.
+- **Features:** FR-NETSEC-001 (security type assessed on Android 12+), FR-NETSEC-002 (captive portal, Private DNS), FR-NETSEC-004 (findings NS-01..NS-04). `:feature:networksecurity`; the dashboard's Network Security card. *Changed 2026-10-11 (OD-056 option B, ADR-0016):* `INTERNET` is **not** added; FR-NETSEC-003 (LAN discovery) moves to the first version that needs `INTERNET` (V0.8 if VPN monitoring stays in scope), otherwise re-decided at V0.95 with targetSdk 37. No location permission (OD-057).
 - **Dependencies:** V0.5 Finding model. V0.2 network sources.
-- **Risks:** RISK-005 (local network permission), IDS triggering, scanning networks the user does not own.
-- **Testing:** Lab network with known devices. Rate-limit tests. Consent and denied paths. Egress check (no public hosts).
-- **Exit criteria:** Scanning only on user action, rate-limited, after a clear consent screen. Egress controls in CI. Threat model revisited.
+- **Risks:** RISK-005 (local network permission, for the deferred discovery), RISK-053..055.
+- **Testing:** [V0.6 Test Plan](../06-testing/v0.6-test-plan.md): rule and mapping unit tests, Wi-Fi data-source tests on API 29/33/36, screen tests, probe P18, P20, P21 on the phone.
+- **Exit criteria:** FR-NETSEC-001, -002, -004 met; merged manifest identical to 0.5.0 except the version; `INTERNET` and location still forbidden; reads only while visible; threat model revisited.
+- **Plan:** [V0.6 Plan](v0.6-plan.md), approved 2026-10-11 (OD-056..063, [ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md)).
+- **Status:** *In progress (planning done 2026-10-11).*
 
 ### V0.7 — Detection engine and alert center
 
@@ -118,7 +120,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 ### V0.8 — Optional, experimental VpnService monitoring
 
 - **Objective:** Opt-in, metadata-only connection monitoring, behind a build flag. Must not block V1.0.
-- **Features:** FR-VPN-001..006, FR-PRIVACY-005. `:core:vpn`.
+- **Features:** FR-VPN-001..006, FR-PRIVACY-005. `:core:vpn`. If VPN monitoring stays in scope, `INTERNET` is expected here (forwarding traffic needs it; to confirm in the spike), and FR-NETSEC-003 (LAN discovery, deferred from V0.6 by OD-056) is planned with it.
 - **Dependencies:** V0.7 engine. V0.4 storage. OD-003 governs release inclusion.
 - **Risks (high):** RISK-003 (Play VpnService policy), RISK-004 (technical: one VPN at a time, throughput, battery, IPv6, QUIC, DNS-over-HTTPS visibility, FGS type).
 - **Testing:** Throughput and battery benchmarks (NFR-PERF-005, NFR-BATTERY-004). Packet-parser fuzzing. Long-run stability. Always-on and lockdown modes. Conflict with another VPN.
@@ -137,7 +139,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 
 - **Objective:** Production quality and Play compliance.
 - **Features:** Accessibility audit. Performance budgets (NFR-PERF-001, -002). Data Safety declaration. Privacy policy. Restricted-permission and VPN declarations. Closed testing track.
-- **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided.
+- **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided. FR-NETSEC-003 re-decided here with targetSdk 37 if V0.8 did not bring `INTERNET` (OD-056).
 - **Risks:** RISK-008, RISK-009, RISK-010.
 - **Testing:** Full regression on the device matrix. Release-build smoke tests. Accessibility audit. Macrobenchmarks.
 - **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met. The manual visual checks deferred from V0.1 under waiver W-002 have passed on API 29 and API 33: release smoke test (TC-V01-019), edge-to-edge (TC-V01-020), predictive back (TC-V01-021), and theme with the fallback palette on API 29 and dynamic color on API 33 (TC-V01-023), with their V0.95 equivalents. The manual visual checks of the Network screen deferred from V0.2 under waiver W-V02-001 have passed on API 29 and API 33 (TC-V02-014 and the visual part of TC-V02-006, with their V0.95 equivalents).

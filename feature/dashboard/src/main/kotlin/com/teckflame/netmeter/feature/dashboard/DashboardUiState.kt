@@ -11,12 +11,15 @@ sealed interface DashboardUiState {
      * summary from real network data (FR-DASH-005); `null` until the first network status arrives. [trafficSummary]
      * is the Traffic card's live rate (FR-DASH-006); `null` until sampling starts or if it cannot be read.
      * [appSecuritySummary] is the App Security card's summary from the last scan of this process (V0.5, OD-047).
+     * [networkSecuritySummary] is the Network Security card's summary from the screen's last check in this process
+     * (V0.6).
      */
     data class Content(
         val productAreas: List<ProductArea>,
         val networkSummary: NetworkCardSummary? = null,
         val trafficSummary: TrafficCardSummary? = null,
         val appSecuritySummary: AppSecurityCardSummary = AppSecurityCardSummary.NotChecked,
+        val networkSecuritySummary: NetworkSecurityCardSummary = NetworkSecurityCardSummary.NotChecked,
     ) : DashboardUiState
 
     data object Error : DashboardUiState

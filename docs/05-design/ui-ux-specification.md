@@ -1,6 +1,6 @@
 # Initial UI/UX Specification
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
 
 This specification defines the V0.1 screens in detail and lists later screens at inventory level. Principles and wording rules are in [Design Principles](design-principles.md). All copy below is English and lives in string resources (NFR-L10N-001).
 
@@ -420,6 +420,47 @@ Top app bar "Privacy Monitor" with Up. A scan runs when the screen becomes visib
 - Dialog body: "This deletes your stored usage history and the findings you marked as reviewed or dismissed, and resets your settings. History starts again from now. Android keeps its own usage records, which NetMeter can't delete."
 - After Delete all, App Security and Privacy Monitor show no earlier result and scan when opened; the dashboard's App Security card says "Check the access your apps have" again.
 
+## 3e. V0.6 screens
+
+Approved scope: [V0.6 Plan](../07-release/v0.6-plan.md) (2026-10-11, OD-056..065, [ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md)): passive checks of the connected Wi-Fi network only, no `INTERNET`, no new permission. Wording rules as §3d (gate 14, no allowlist): describe how the network is set up, as Android reports it; never name a network, device, address, or host; never say a network is fine or unsafe ("secure network", "protected" are not used). Every network finding is "For your information" (level-1 evidence). New copy is marked *new*; all of it is in `:feature:networksecurity`'s `strings.xml` (build step 7, 2026-10-11).
+
+### UI-SCR-050 Network Security
+
+**Requirements:** FR-NETSEC-001, -002, -004. **Component:** CMP-FEAT-NETSECURITY. Reads Android only while visible; follows network changes live; nothing in the background, nothing stored (OD-059).
+
+Top app bar "Network Security" with Up. In order:
+1. Card "What NetMeter checks" (`VisibleLimitsCard` with this screen's lines; starts expanded, state kept): "NetMeter checks only the Wi-Fi network you're connected to now: its security type (Android 12 and later), whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set." (*new*) · "Android reports WPA and WPA2 as one type, so NetMeter can't tell which of the two this network uses." (*new*, OD-064) · "NetMeter doesn't look for other devices on the network and doesn't test your router." (*new*) · "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see." (approved V0.5 line).
+2. Heading "The Wi-Fi network you're connected to" (*new*); facts, each one TalkBack item "label, value":
+   - **Security type** (*new* labels, OD-064): Open (no password) · Enhanced Open (encrypted, no password) · WEP · WPA/WPA2-Personal (password) · WPA3-Personal · WPA/WPA2-Enterprise · WPA3-Enterprise · WPA3-Enterprise 192-bit · WAPI-Personal · WAPI-Enterprise · Passpoint · OSEN · Wi-Fi Easy Connect (DPP). Never "WPA2" alone; a WPA2/WPA3 transition network shows the type the phone connected with. API 29–30: "Not available on this device" with "On Android 10 and 11, apps can only read the security type with location access, which NetMeter doesn't ask for." (*new*). Unknown: "Android didn't report it" (*new*).
+   - **Internet access:** "Verified by Android" / "Not verified by Android" (*new*).
+   - **Sign-in:** "This network asks you to sign in" / "No sign-in needed" (*new*).
+   - **Private DNS** (OD-065, never the chosen setting): "In use (provider set)" / "In use (automatic)" / "Not in use on this network" (*new*); no link properties: "Android didn't report it".
+   - **Proxy:** "Set" / "Not set" (*new*); when set, a text button "See it on the Network screen" (*new*). No host on this screen (the Network screen shows it).
+3. Heading "Findings"; none: "No findings from the checks NetMeter can perform." Each finding is a card: its title as an expandable heading (announced "Expanded" / "Collapsed"), the label "For your information" as text (neutral tone), and the summary. Titles (*new*): NS-01 "Open Wi-Fi network", NS-02 "WEP Wi-Fi security", NS-03 "Sign-in page", NS-04 "Proxy set". Summaries and "what this doesn't show": V0.6 Plan §4, with these final texts after the language review (step 8b, 2026-10-11): NS-01 "what this doesn't show": "Most apps and websites encrypt their own traffic (HTTPS). It doesn't show that anyone is watching this network."; NS-04 summary: "Web traffic on this network is set to go through a proxy. Workplaces and schools often use one. If you didn't set it up, check your Wi-Fi settings, or ask whoever manages this phone." (names no host; a proxy set by whoever manages the phone does not appear in Wi-Fi settings); NS-04 "what this doesn't show": "Apps can ignore the proxy setting. It doesn't show what the proxy does." Expanded, the UI-SCR-031 sections: **Why you're seeing this:** "NetMeter shows this for your information: it describes how the Wi-Fi network you're connected to is set up, as Android reports it." and "Based on the network's settings. NetMeter doesn't look at your traffic." (*new*); **What NetMeter found:** "Security type: {type}", "Android reports that this network asks you to sign in", "A proxy is set for this network" (*new*), each with "From {source}, checked {date and time}" — sources "Android Wi-Fi information", "Android network information", "Android connection settings" (*new*); **What this doesn't show**; **What you can do:** "Open Wi-Fi settings"; if Wi-Fi settings don't open, Android's network settings, then the main Settings page (never an App info page: a network finding has no app; step 7b, reviewer decision). App Security keeps its App info fallback. **No "Mark as reviewed" or "Dismiss"** (OD-059).
+
+| State | Presentation |
+|---|---|
+| Loading | "Checking the Wi-Fi network…" (*new*) with a progress bar. |
+| Wi-Fi | As above. |
+| Not on Wi-Fi | "Not connected to Wi-Fi." (*new*) and "Network Security checks the Wi-Fi network you're connected to. Connect to Wi-Fi to see it here." (*new*); the card; no facts, no findings. |
+| No network | "No network connection." (*new*) and the same line. |
+| Error | "Couldn't read this connection." (*new*) and "Try again". |
+
+Expanded findings and the card's state survive recreation and process death (TC-V06-008). Touch targets ≥ 48 dp, 200% font, dark theme (TC-V06-006).
+
+### UI-SCR-001 Dashboard (V0.6 change)
+
+- **Network Security** card becomes available (opens UI-SCR-050); the chip "Planned for V0.6" is removed. Description changed (OD-056): "Check your Wi-Fi network's security, sign-in pages, and Private DNS." (replaces "Check Wi-Fi security, DNS, and devices on your network.").
+- Lines from the **last check the Network Security screen showed in this process** (the dashboard reads no network data): "Last check: Wi-Fi" (*new*) with "No findings from NetMeter's checks" or "For your information ({n})"; "Last check: not on Wi-Fi" (*new*); before the screen was first opened: "Check the Wi-Fi network you're connected to" (*new*). Counts only, no warning words.
+
+### UI-SCR-003 About & Privacy (V0.6 change)
+
+- Privacy section (build step 8, 2026-10-11): one new statement after the App Security and Privacy Monitor statement (*new*): "Network Security reads the security type of the Wi-Fi network you're connected to, whether Android verified its internet access, whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set. It reads this on this phone only, while you view it, and stores nothing. It doesn't read the network's name, any address, or the proxy's host, and doesn't look for other devices on the network. NetMeter still has no internet access." The banner and the other statements are unchanged: checked against 0.6.0, they still hold (Network Security reads network details only while visible and stores nothing; no internet access).
+
+### UI-SCR-010 Network details (V0.6 change)
+
+- The Wi-Fi section (also when its details are not available under a VPN) ends with the button "Open Network Security" (*new*). The V0.2 security-type fact stays a fact there. Going between the two screens returns to the other one when it is the screen just behind.
+
 ## 4. Shared patterns (introduced later)
 
 | Pattern | Version | Specification |
@@ -446,7 +487,7 @@ Top app bar "Privacy Monitor" with Up. A scan runs when the screen becomes visib
 | UI-SCR-030 | App Security list and app detail | V0.5 | FR-APPSEC |
 | UI-SCR-031 | Finding detail | V0.5 | FR-DETECT-001, FR-PRIVACY-007 |
 | UI-SCR-040 | Privacy Monitor capabilities | V0.5 | FR-PRIVACY-001/002 |
-| UI-SCR-050 | Network Security and LAN scan consent | V0.6 | FR-NETSEC |
+| UI-SCR-050 | Network Security (§3e; LAN scan consent deferred with FR-NETSEC-003, OD-056) | V0.6 | FR-NETSEC |
 | UI-SCR-060 | Alert center | V0.7 | FR-ALERT-001..003 |
 | UI-SCR-070 | VPN monitoring control | V0.8 | FR-VPN |
 | UI-SCR-080 | Notification settings | V0.9 | FR-ALERT-004/005 |

@@ -31,7 +31,7 @@ class DefaultDashboardRepositoryTest {
             ProductAreaId.NETWORK to Availability.Available,
             ProductAreaId.TRAFFIC to Availability.Available,
             ProductAreaId.APP_SECURITY to Availability.Available,
-            ProductAreaId.NETWORK_SECURITY to Availability.Planned(ReleaseVersion(0, 6)),
+            ProductAreaId.NETWORK_SECURITY to Availability.Available,
             ProductAreaId.PRIVACY_MONITOR to Availability.Available,
             ProductAreaId.SECURITY_ALERTS to Availability.Planned(ReleaseVersion(0, 7)),
         )
@@ -47,7 +47,7 @@ class DefaultDashboardRepositoryTest {
     }
 
     @Test
-    fun networkTrafficAppSecurityAndPrivacyAreAvailableInV05() = testScope.runTest {
+    fun everyAreaButSecurityAlertsIsAvailableInV06() = testScope.runTest {
         val areas = (repository.observeProductAreas().toList().single() as DomainResult.Success).value
 
         assertEquals(
@@ -55,6 +55,7 @@ class DefaultDashboardRepositoryTest {
                 ProductAreaId.NETWORK,
                 ProductAreaId.TRAFFIC,
                 ProductAreaId.APP_SECURITY,
+                ProductAreaId.NETWORK_SECURITY,
                 ProductAreaId.PRIVACY_MONITOR,
             ),
             areas.filter { it.availability == Availability.Available }.map { it.id },

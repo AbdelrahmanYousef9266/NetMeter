@@ -18,12 +18,14 @@ internal sealed interface NetworkUiState {
  *
  * @property note shown above the rows, for example the VPN note on Addresses.
  * @property showNetworkNameExplanation shows why the network name is not shown and the Wi-Fi settings button.
+ * @property showNetworkSecurityLink shows the link to Network Security (V0.6, plan §7) in the Wi-Fi section.
  */
 internal data class NetworkSection(
     @param:StringRes val title: Int,
     val rows: List<NetworkRow>,
     val note: UiText? = null,
     val showNetworkNameExplanation: Boolean = false,
+    val showNetworkSecurityLink: Boolean = false,
 )
 
 /** A labelled value. Several [values] are shown one per line, for example DNS servers. */

@@ -6,6 +6,7 @@ import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
+import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
 import com.teckflame.netmeter.core.domain.usecase.ObserveLiveTrafficUseCase
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,6 +34,10 @@ import javax.inject.Inject
  * V0.5: the App Security card's summary comes from [AppScanSession.latest], the last scan of this process. The
  * dashboard **never starts a scan** (OD-047); before App Security or Privacy Monitor has been opened, the card says
  * "Check the access your apps have".
+ *
+ * V0.6: the Network Security card's summary comes from [NetworkSecuritySession.latest], the last check the Network
+ * Security screen showed in this process. The dashboard **never reads the network for it** (no callback); before the
+ * screen was opened, the card says "Check the Wi-Fi network you're connected to".
  */
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
@@ -40,6 +45,7 @@ class DashboardViewModel @Inject constructor(
     private val observeNetworkStatus: ObserveNetworkStatusUseCase,
     private val observeLiveTraffic: ObserveLiveTrafficUseCase,
     private val appScanSession: AppScanSession,
+    private val networkSecuritySession: NetworkSecuritySession,
 ) : ViewModel() {
     /** Incremented on every retry; each value restarts loading. */
     private val loadRequests = MutableStateFlow(0)
@@ -52,8 +58,14 @@ class DashboardViewModel @Inject constructor(
                 networkSummaries(),
                 trafficSummaries(),
                 appScanSession.latest,
-            ) { result, network, traffic, scan ->
-                result.toUiState(network, traffic, AppSecurityCardSummary.of(scan))
+                networkSecuritySession.latest,
+            ) { result, network, traffic, scan, networkSecurity ->
+                result.toUiState(
+                    networkSummary = network,
+                    trafficSummary = traffic,
+                    appSecuritySummary = AppSecurityCardSummary.of(scan),
+                    networkSecuritySummary = NetworkSecurityCardSummary.of(networkSecurity),
+                )
             }
                 .onStart { emit(DashboardUiState.Loading) }
         }
@@ -89,7 +101,10 @@ private fun DomainResult<List<ProductArea>>.toUiState(
     networkSummary: NetworkCardSummary?,
     trafficSummary: TrafficCardSummary?,
     appSecuritySummary: AppSecurityCardSummary,
+    networkSecuritySummary: NetworkSecurityCardSummary,
 ): DashboardUiState = when (this) {
-    is DomainResult.Success -> DashboardUiState.Content(value, networkSummary, trafficSummary, appSecuritySummary)
+    is DomainResult.Success ->
+        DashboardUiState.Content(value, networkSummary, trafficSummary, appSecuritySummary, networkSecuritySummary)
+
     is DomainResult.Failure -> DashboardUiState.Error
 }

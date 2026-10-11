@@ -66,11 +66,15 @@ val KOTLIN_TEXT_FILES: List<String> = listOf(
     "core/domain/src/main/kotlin/com/teckflame/netmeter/core/domain/appsecurity/Rules.kt",
     // Explanation keys (`appsec_<rule>_summary`, why and does-not-prove keys) used by every finding (FR-DETECT-007).
     "core/domain/src/main/kotlin/com/teckflame/netmeter/core/domain/appsecurity/RuleSupport.kt",
+    // Network-security rules NS-01..NS-04: rule ids, explanation keys, evidence detail values (V0.6 step 5, OD-058).
+    "core/domain/src/main/kotlin/com/teckflame/netmeter/core/domain/networksecurity/NetworkSecurityRules.kt",
     // The export file name suggested in Android's file picker (`netmeter-usage-history-<date>.csv`, OD-035).
     "feature/traffic/src/main/kotlin/com/teckflame/netmeter/feature/traffic/HistoryExport.kt",
     // App Security: explanation keys and argument values mapped to string resources (V0.5 step 10, UI-SCR-030/031).
     "feature/appsecurity/src/main/kotlin/com/teckflame/netmeter/feature/appsecurity/ExplanationText.kt",
     "feature/appsecurity/src/main/kotlin/com/teckflame/netmeter/feature/appsecurity/AccessText.kt",
+    // Network Security: explanation keys and values mapped to string resources (V0.6 step 7, UI-SCR-050).
+    "feature/networksecurity/src/main/kotlin/com/teckflame/netmeter/feature/networksecurity/NetworkSecurityText.kt",
 )
 
 /**

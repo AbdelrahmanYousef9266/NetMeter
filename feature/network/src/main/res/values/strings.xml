@@ -117,4 +117,6 @@
     <!-- Network name (OD-019 option A, ADR-0012). -->
     <string name="feature_network_name_explanation">Android shares the Wi-Fi network name only with apps that have location access. NetMeter doesn\'t ask for location.</string>
     <string name="feature_network_open_wifi_settings">Open Wi-Fi settings</string>
+    <!-- V0.6: the Wi-Fi section's link to Network Security (UI-SCR-050). -->
+    <string name="feature_network_open_network_security">Open Network Security</string>
 </resources>

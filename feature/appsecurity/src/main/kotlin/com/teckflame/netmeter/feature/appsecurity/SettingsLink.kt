@@ -30,6 +30,8 @@ internal fun UserAction.links(): List<SettingsLink> = when (this) {
 
     UserAction.INSTALL_UNKNOWN_APPS_SETTINGS ->
         listOf(SettingsLink(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, true), APP_INFO)
+
+    UserAction.WIFI_SETTINGS -> listOf(SettingsLink(Settings.ACTION_WIFI_SETTINGS, false), APP_INFO)
 }
 
 /** "Open app info" on the app detail screen. */

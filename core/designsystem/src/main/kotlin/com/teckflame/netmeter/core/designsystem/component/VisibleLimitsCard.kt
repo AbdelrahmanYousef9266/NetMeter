@@ -41,11 +41,17 @@ object VisibleLimits {
 }
 
 /**
- * "What NetMeter checks" (RISK-043): shown above the lists of App Security and Privacy Monitor. The title row
- * expands and collapses the four lines; the screens start it expanded and keep the choice in their saved state.
+ * "What NetMeter checks" (RISK-043): shown above the lists of App Security and Privacy Monitor ([VisibleLimits.lines])
+ * and on Network Security with its own [lines] (V0.6). The title row expands and collapses the lines; the screens
+ * start it expanded and keep the choice in their saved state.
  */
 @Composable
-fun VisibleLimitsCard(expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+fun VisibleLimitsCard(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    lines: List<Int> = VisibleLimits.lines,
+) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(bottom = if (expanded) 16.dp else 0.dp)) {
             ExpandableHeading(
@@ -59,7 +65,7 @@ fun VisibleLimitsCard(expanded: Boolean, onToggle: () -> Unit, modifier: Modifie
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    VisibleLimits.lines.forEach { line ->
+                    lines.forEach { line ->
                         Text(text = stringResource(line), style = MaterialTheme.typography.bodyMedium)
                     }
                 }

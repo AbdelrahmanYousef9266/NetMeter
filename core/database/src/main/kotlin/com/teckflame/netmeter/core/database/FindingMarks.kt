@@ -9,9 +9,10 @@ import androidx.room3.PrimaryKey
 import androidx.room3.Query
 
 /**
- * Schema version 2 (V0.5, OD-046, ADR-0015): the user's "reviewed" / "dismissed" marks on app-security findings, the
- * only app-security data NetMeter stores. DC-3, so the table lives in the same protected file as the history and
- * Delete all removes it (FR-APP-005, PRIV-CTRL-005). No label or free text.
+ * Schema version 2 (V0.5, OD-046, ADR-0015), two columns added in version 3 (V0.7, OD-071): the user's "reviewed" /
+ * "dismissed" marks on app-security findings, the only app-security data NetMeter stores. DC-3, so the table lives in
+ * the same protected file as the history and Delete all removes it (FR-APP-005, PRIV-CTRL-005). No label or free
+ * text.
  *
  * The finding id is SHA-256 of the rule id and the app's package name (`Finding.stableId`): **pseudonymous, not
  * anonymous**. Package names can be listed, so anyone who can read this table can recompute the id for each package
@@ -23,6 +24,10 @@ import androidx.room3.Query
  *   publisher); a different signer resets the mark.
  * @property evidenceFingerprint SHA-256 of the evidence when marked; different evidence resets the mark.
  * @property markedOn the local day of the mark, as `LocalDate.toEpochDay()`.
+ * @property classification schema 3 (V0.7, OD-071): the classification the user marked, as its enum name
+ *   (`INFORMATIONAL`, `SUSPICIOUS`); **null = marked before V0.7** (the 2 → 3 migration leaves it null: unknown).
+ * @property evidenceKinds schema 3 (V0.7, OD-071): the kinds of the finding's evidence when marked, as sorted, distinct
+ *   enum names joined by a comma (kinds only, never values); **null = marked before V0.7** (unknown).
  */
 @Entity(tableName = FindingMarkEntity.TABLE)
 data class FindingMarkEntity(
@@ -31,6 +36,8 @@ data class FindingMarkEntity(
     @ColumnInfo(name = "signer_digest") val signerDigest: String,
     @ColumnInfo(name = "evidence_fingerprint") val evidenceFingerprint: String,
     @ColumnInfo(name = "marked_on") val markedOn: Long,
+    @ColumnInfo(name = "classification") val classification: String? = null,
+    @ColumnInfo(name = "evidence_kinds") val evidenceKinds: String? = null,
 ) {
     companion object {
         const val TABLE = "finding_acknowledgement"

@@ -15,7 +15,8 @@ import java.time.LocalDate
 
 /**
  * TC-V05-009 (FR-APPSEC-004, OD-046, approval addition 3): a mark applies only while the app's signer and the
- * finding's evidence are unchanged; otherwise the finding shows again and the mark is stale.
+ * finding's evidence are unchanged; otherwise the finding shows again. Another signer or a gone finding makes the mark
+ * stale; since V0.7 (OD-071, `MarkSemanticsTest`) a mark whose evidence changed is kept but does not apply.
  */
 class FindingMarksTest {
     private val day = LocalDate.of(2026, 10, 9)
@@ -52,6 +53,7 @@ class FindingMarksTest {
         assertEquals(setOf(finding.id), result.staleMarkIds)
     }
 
+    /** V0.7 (OD-071): the mark stops applying; it is kept, not removed, so "what changed since" can be shown. */
     @Test
     fun evidenceChangeResetsTheMark() {
         val before = accessibilityFinding()
@@ -65,7 +67,8 @@ class FindingMarksTest {
         val result = applyMarks(listOf(SignedFinding(after, SIGNER)), listOf(mark(before)))
 
         assertEquals(FindingStatus.ACTIVE, result.findings.single().status)
-        assertEquals(setOf(before.id), result.staleMarkIds)
+        assertEquals(emptySet<String>(), result.staleMarkIds)
+        assertEquals("a mark from before V0.7 knows no since", emptyMap<String, SinceMarked>(), result.sinceMarked)
     }
 
     @Test

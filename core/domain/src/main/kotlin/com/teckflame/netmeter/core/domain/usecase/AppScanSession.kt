@@ -85,14 +85,14 @@ class AppScanSession @Inject constructor(
  */
 fun AppScan.withChange(change: MarkChange, today: LocalDate): AppScan = when (change) {
     is MarkChange.Mark -> withStatus(setOf(change.finding.id), change.status.findingStatus)
-        .copy(markedOn = markedOn + (change.finding.id to today))
+        .copy(markedOn = markedOn + (change.finding.id to today), sinceMarked = sinceMarked - change.finding.id)
 
     is MarkChange.Unmark -> withStatus(setOf(change.findingId), FindingStatus.ACTIVE)
         .copy(markedOn = markedOn - change.findingId)
 
     MarkChange.ResetAll -> {
         val marked = apps.flatMap { it.findings }.filter { it.status.toMarkStatus() != null }.map { it.id }
-        withStatus(marked.toSet(), FindingStatus.ACTIVE).copy(markedOn = emptyMap())
+        withStatus(marked.toSet(), FindingStatus.ACTIVE).copy(markedOn = emptyMap(), sinceMarked = emptyMap())
     }
 }
 

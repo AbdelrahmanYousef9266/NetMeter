@@ -4,6 +4,8 @@ import com.teckflame.netmeter.core.database.FindingMarkDao
 import com.teckflame.netmeter.core.database.FindingMarkEntity
 import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
+import com.teckflame.netmeter.core.domain.model.finding.Classification
+import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -36,6 +38,32 @@ class DefaultFindingMarkRepositoryTest {
         assertEquals(listOf(mark("a", MarkStatus.REVIEWED), mark("b", MarkStatus.DISMISSED)), repository.marks())
         assertEquals(listOf(0, 1), dao.rows.values.map { it.status })
         assertEquals(LocalDate.of(2026, 10, 9).toEpochDay(), dao.rows.getValue("a").markedOn)
+    }
+
+    /** V0.7 schema 3 (OD-071): the marked classification and evidence kinds, by name; null stays null (before V0.7). */
+    @Test
+    fun schema3ColumnsRoundTripAndUnknownValuesAreUnknown() = runTest {
+        val repository = DefaultFindingMarkRepository(dao, wal, StandardTestDispatcher(testScheduler))
+        val v07 = mark("a", MarkStatus.REVIEWED).copy(
+            classification = Classification.SUSPICIOUS,
+            evidenceKinds = setOf(EvidenceKind.SPECIAL_ACCESS_ENABLED, EvidenceKind.INSTALL_SOURCE),
+        )
+
+        repository.save(v07)
+        repository.save(mark("b", MarkStatus.DISMISSED))
+
+        assertEquals("SUSPICIOUS", dao.rows.getValue("a").classification)
+        assertEquals("INSTALL_SOURCE,SPECIAL_ACCESS_ENABLED", dao.rows.getValue("a").evidenceKinds)
+        assertEquals(null, dao.rows.getValue("b").classification)
+        assertEquals(null, dao.rows.getValue("b").evidenceKinds)
+        assertEquals(listOf(v07, mark("b", MarkStatus.DISMISSED)), repository.marks())
+
+        dao.rows["c"] = FindingMarkEntity("c", 0, "s", "e", 0, classification = "LATER", evidenceKinds = "A_LATER_KIND")
+        dao.rows["d"] = FindingMarkEntity("d", 1, "s", "e", 0, classification = "INFORMATIONAL", evidenceKinds = "")
+        val read = repository.marks().associateBy { it.findingId }
+        assertEquals("an unknown value is unknown, the mark stays", null, read.getValue("c").classification)
+        assertEquals(null, read.getValue("c").evidenceKinds)
+        assertEquals(emptySet<EvidenceKind>(), read.getValue("d").evidenceKinds)
     }
 
     @Test

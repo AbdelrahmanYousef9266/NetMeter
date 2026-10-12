@@ -10,6 +10,8 @@ import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
 import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
+import com.teckflame.netmeter.core.domain.model.finding.Classification
+import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.model.history.AppKey
 import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
 import com.teckflame.netmeter.core.domain.model.history.DailyDeviceUsage
@@ -181,7 +183,7 @@ class DeleteAllErasesDataTest {
         assertEquals("netmeter.db-wal length", 0L, if (walFile.exists()) walFile.length() else 0L)
     }
 
-    /** TC-V05-023: marks and history together, through the use case the app uses. */
+    /** TC-V05-023, and at schema 3 (V0.7, TC-V07-009): marks and history together, through the app's use case. */
     @Test
     fun deleteAllRemovesFindingMarksAndLeavesNoneInTheFiles(): Unit = runBlocking {
         val marks = DefaultFindingMarkRepository(database.findingMarkDao(), { database.truncateWal() }, Dispatchers.IO)
@@ -194,6 +196,9 @@ class DeleteAllErasesDataTest {
                     signerDigest = "$MARK_MARKER.$index",
                     evidenceFingerprint = "$MARK_MARKER.evidence.$index",
                     markedOn = LocalDate.of(2026, 10, 9),
+                    // V0.7 schema 3: the two new columns go with the rows (TC-V07-009, plan §5.2).
+                    classification = Classification.INFORMATIONAL,
+                    evidenceKinds = setOf(EvidenceKind.SPECIAL_ACCESS_ENABLED, EvidenceKind.INSTALL_SOURCE),
                 ),
             )
         }

@@ -25,7 +25,8 @@ data class ScannedApp(val app: InstalledApp, val installSource: InstallSource, v
  * says how many there were, for the "What NetMeter checks" card. [markedOn] gives, for each finding whose mark
  * applies (status reviewed or dismissed), the day the user set it ("You marked this as reviewed on …").
  * [correlation] (V0.7) is the correlation pass of this scan: its status and, while `CorrelationDisplay` keeps them
- * out of the screens, its findings; null only for a scan made without one (test fixtures).
+ * out of the screens, its findings; null only for a scan made without one (test fixtures). [sinceMarked] (V0.7,
+ * OD-071) gives, for each finding shown again after a mark, what changed since the mark, when the mark knows it.
  */
 data class AppScan(
     val scannedAt: Instant,
@@ -33,6 +34,7 @@ data class AppScan(
     val coreComponentsLeftOut: Int,
     val markedOn: Map<String, LocalDate> = emptyMap(),
     val correlation: CorrelationReport? = null,
+    val sinceMarked: Map<String, SinceMarked> = emptyMap(),
 )
 
 /** One special access and the apps that hold it; [readable] is false when no app's state could be read. */

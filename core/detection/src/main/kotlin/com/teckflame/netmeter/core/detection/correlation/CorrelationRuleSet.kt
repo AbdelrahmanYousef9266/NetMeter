@@ -10,6 +10,8 @@ import com.teckflame.netmeter.core.domain.model.correlation.BackgroundHistory
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationOutcome
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationStatus
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationWindow
+import com.teckflame.netmeter.core.domain.model.finding.Finding
+import com.teckflame.netmeter.core.domain.model.finding.Subject
 import java.time.Instant
 
 /** One correlation rule (FR-PRIVACY-004, OD-069): a capability of the app together with its background data. */
@@ -55,12 +57,23 @@ object CorrelationRuleSet {
             stored < MIN_DAYS -> CorrelationStatus.NOT_ENOUGH_HISTORY
             else -> CorrelationStatus.CHECKED
         }
-        return if (days != null && status == CorrelationStatus.CHECKED) {
+        val outcome = if (days != null && status == CorrelationStatus.CHECKED) {
             correlate(apps, days, stored, at)
         } else {
             CorrelationOutcome(status = status, storedDays = stored, sharedUidExcluded = 0, apps = apps)
         }
+        return outcome.copy(candidates = candidates(apps))
     }
+
+    /**
+     * The ids of the findings C-02 could make for [apps] whatever the history (in scope, microphone or camera, no
+     * shared user ID); their marks survive a lapsed condition (V0.7 step 9). C-01's finding is R-02's, which exists
+     * without the history, so it needs no entry.
+     */
+    private fun candidates(apps: List<AppFindings>): Set<String> = apps
+        .filter { it.inScope() && !it.app.sharedUid && C02.capable(it) }
+        .map { Finding.stableId(C02.id, Subject.App(it.app.packageName)) }
+        .toSet()
 
     /** Both rules over every app in scope, on a history with enough stored days. */
     private fun correlate(

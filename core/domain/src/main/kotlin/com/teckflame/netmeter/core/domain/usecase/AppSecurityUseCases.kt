@@ -4,7 +4,6 @@ import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.model.appsecurity.CapabilityView
-import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.appsecurity.PermissionGroup
 import com.teckflame.netmeter.core.domain.model.appsecurity.PermissionGroupEntry
@@ -13,7 +12,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.SignedFinding
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccessEntry
 import com.teckflame.netmeter.core.domain.model.appsecurity.applyMarks
-import com.teckflame.netmeter.core.domain.model.appsecurity.evidenceFingerprint
+import com.teckflame.netmeter.core.domain.model.appsecurity.markAs
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationDisplay
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationOutcome
@@ -46,8 +45,10 @@ import javax.inject.Inject
  *   complete days (one history read, RISK-060). While [CorrelationDisplay.IN_SCREENS] is false the scan shows the
  *   findings without correlation and keeps the correlation's results in [AppScan.correlation] only.
  * - Anything the detection engine kept back goes to [RejectionPolicy] (debug builds: fail fast; release: dropped).
- * - Stored marks are applied (OD-046); marks that no longer apply (signer or evidence changed, app removed, rule no
- *   longer triggers) are removed.
+ * - Stored marks are applied (`applyMarks`: OD-046, OD-071): a mark applies while the signer and the evidence
+ *   fingerprint are unchanged, or the classification dropped; a finding shown again keeps its mark (not applied) for
+ *   "what changed since you marked it". Marks for another signer or for a finding that is gone are removed, except
+ *   those of correlation findings that can return ([CorrelationOutcome.candidates]).
  * - A package list that cannot be read gives [DomainError.DataUnavailable].
  */
 class ScanAppsUseCase @Inject constructor(
@@ -87,14 +88,22 @@ class ScanAppsUseCase @Inject constructor(
         val shown = shownFindings(classified, correlated.apps, CorrelationDisplay.IN_SCREENS)
         val signed = shown.flatMap { entry -> entry.findings.map { SignedFinding(it, entry.app.signerDigest) } }
         val stored = marks.marks()
-        val marked = applyMarks(signed, stored)
+        val marked = applyMarks(signed, stored, correlated.candidates)
         if (marked.staleMarkIds.isNotEmpty()) marks.remove(marked.staleMarkIds)
         val byId = marked.findings.associateBy { it.id }
         val apps = shown.map { entry ->
             ScannedApp(entry.app, entry.source, entry.findings.map { byId.getValue(it.id) })
         }
-        val markedOn = stored.filter { it.findingId !in marked.staleMarkIds }.associate { it.findingId to it.markedOn }
-        val scan = AppScan(scannedAt, apps, inventory.coreComponentsLeftOut + core.size, markedOn, report)
+        val applied = marked.findings.filter { it.status.toMarkStatus() != null }.map { it.id }.toSet()
+        val markedOn = stored.filter { it.findingId in applied }.associate { it.findingId to it.markedOn }
+        val scan = AppScan(
+            scannedAt = scannedAt,
+            apps = apps,
+            coreComponentsLeftOut = inventory.coreComponentsLeftOut + core.size,
+            markedOn = markedOn,
+            correlation = report,
+            sinceMarked = marked.sinceMarked,
+        )
         return DomainResult.Success(scan)
     }
 
@@ -171,7 +180,9 @@ sealed interface MarkChange {
 
 /**
  * Applies a [MarkChange] (OD-046). A mark stores the app's signer digest, the finding's evidence fingerprint, and
- * the local day it was set; if the signer or the evidence later changes, the mark no longer applies.
+ * the local day it was set; if the signer or the evidence later changes, the mark no longer applies. Since V0.7
+ * (schema 3, OD-071) it also stores the marked classification and evidence kinds, for "what changed since you marked
+ * it". Only app findings can be marked; a network finding is refused (OD-059).
  */
 class UpdateFindingMarksUseCase @Inject constructor(
     private val marks: FindingMarkRepository,
@@ -180,11 +191,9 @@ class UpdateFindingMarksUseCase @Inject constructor(
     suspend operator fun invoke(change: MarkChange) {
         when (change) {
             is MarkChange.Mark -> marks.save(
-                FindingMark(
-                    findingId = change.finding.id,
+                change.finding.markAs(
                     status = change.status,
                     signerDigest = change.app.app.signerDigest,
-                    evidenceFingerprint = change.finding.evidenceFingerprint(),
                     markedOn = clock.now().atZone(clock.zone()).toLocalDate(),
                 ),
             )

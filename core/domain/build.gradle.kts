@@ -17,4 +17,7 @@ dependencies {
 // otherwise from `Claude outputs/v05-probe`; it is skipped when the folder is absent (CI).
 tasks.withType<Test>().configureEach {
     providers.gradleProperty("netmeter.probeDir").orNull?.let { systemProperty("netmeter.probeDir", it) }
+    // V0.7 TC-V07-001: RuleOutputSnapshotTest records its snapshot only with -Pnetmeter.recordSnapshot=true (never
+    // in CI); without it the test only compares with the committed record.
+    providers.gradleProperty("netmeter.recordSnapshot").orNull?.let { systemProperty("netmeter.recordSnapshot", it) }
 }

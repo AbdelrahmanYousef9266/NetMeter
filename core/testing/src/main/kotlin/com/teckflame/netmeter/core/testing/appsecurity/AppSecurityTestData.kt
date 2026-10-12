@@ -41,6 +41,7 @@ object AppSecurityTestData {
         granted: Set<String> = emptySet(),
         specialAccess: Map<SpecialAccess, AccessState> = access(),
         monitoringTool: String? = null,
+        sharedUid: Boolean = false,
     ) = InstalledApp(
         packageName = packageName,
         uid = uid,
@@ -54,5 +55,6 @@ object AppSecurityTestData {
         monitoringTool = monitoringTool,
         firstInstalled = installed,
         lastUpdated = installed,
+        sharedUid = sharedUid,
     )
 }

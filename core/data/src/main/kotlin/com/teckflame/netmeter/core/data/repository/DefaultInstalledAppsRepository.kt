@@ -133,6 +133,7 @@ internal class DefaultInstalledAppsRepository @Inject constructor(
             monitoringTool = monitoringTool,
             firstInstalled = firstInstallTime.takeIf { it > 0 }?.let(Instant::ofEpochMilli),
             lastUpdated = lastUpdateTime.takeIf { it > 0 }?.let(Instant::ofEpochMilli),
+            sharedUid = sharedUid,
         )
 
     internal companion object {

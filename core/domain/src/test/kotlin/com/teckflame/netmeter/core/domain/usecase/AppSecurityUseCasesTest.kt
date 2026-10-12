@@ -18,6 +18,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.noInstaller
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
@@ -41,7 +42,14 @@ class AppSecurityUseCasesTest {
     private val clock = FakeClock(now = scanTime, zone = ZoneId.of("America/New_York"))
     private val installed = FakeInstalledAppsRepository()
     private val marks = FakeFindingMarkRepository()
-    private val scan = ScanAppsUseCase(installed, marks, clock, TestFindingRules.app)
+    private val scan = ScanAppsUseCase(
+        installed,
+        marks,
+        clock,
+        TestFindingRules.app,
+        TestFindingRules.correlation,
+        FakeBackgroundHistorySource(),
+    )
     private val updateMarks = UpdateFindingMarksUseCase(marks, clock)
     private val capabilityView = GetCapabilityViewUseCase()
 

@@ -8,6 +8,7 @@ import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.FindingResult
 import com.teckflame.netmeter.core.domain.model.finding.FindingViolation
 import com.teckflame.netmeter.core.domain.model.finding.Subject
+import com.teckflame.netmeter.core.domain.rules.RuleRejection
 import java.time.Instant
 
 /**
@@ -34,6 +35,13 @@ sealed interface EngineRejection {
 
     /** An escalation the Finding model refused (no new evidence, not higher, no "what changed", ceiling, ...). */
     data class EscalationRefused(val ofRule: String, val violation: FindingViolation) : EngineRejection
+}
+
+/** The domain's form of a rejection (V0.7 step 8): the rule id and the reason, never the subject. */
+internal fun EngineRejection.toRuleRejection(): RuleRejection = when (this) {
+    is EngineRejection.AboveCeiling -> RuleRejection(ruleId, "ABOVE_CEILING:$classification")
+    is EngineRejection.NothingToEscalate -> RuleRejection(ofRule, "NOTHING_TO_ESCALATE")
+    is EngineRejection.EscalationRefused -> RuleRejection(ofRule, "ESCALATION_REFUSED:$violation")
 }
 
 /** What leaves the engine: [findings] (deduplicated, at most the ceiling) and what was kept back. */

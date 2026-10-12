@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.core.domain.model.appsecurity
 
+import com.teckflame.netmeter.core.domain.model.correlation.CorrelationReport
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
@@ -23,12 +24,15 @@ data class ScannedApp(val app: InstalledApp, val installSource: InstallSource, v
  * The result of one on-demand scan (OD-047). [apps] leaves out Android's core components; [coreComponentsLeftOut]
  * says how many there were, for the "What NetMeter checks" card. [markedOn] gives, for each finding whose mark
  * applies (status reviewed or dismissed), the day the user set it ("You marked this as reviewed on …").
+ * [correlation] (V0.7) is the correlation pass of this scan: its status and, while `CorrelationDisplay` keeps them
+ * out of the screens, its findings; null only for a scan made without one (test fixtures).
  */
 data class AppScan(
     val scannedAt: Instant,
     val apps: List<ScannedApp>,
     val coreComponentsLeftOut: Int,
     val markedOn: Map<String, LocalDate> = emptyMap(),
+    val correlation: CorrelationReport? = null,
 )
 
 /** One special access and the apps that hold it; [readable] is false when no app's state could be read. */

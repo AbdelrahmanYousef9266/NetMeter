@@ -11,6 +11,7 @@ import com.teckflame.netmeter.core.data.time.AndroidClock
 import com.teckflame.netmeter.core.domain.model.appsecurity.FIRST_APPLICATION_UID
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -95,7 +96,14 @@ class AppSecurityDataSourceTest {
         assertTrue(apps.any { it.packageName == own })
         assertTrue(apps.all { app -> app.signerDigests.all { it.matches(HEX_64) } })
 
-        val scan = ScanAppsUseCase(repository, InMemoryFindingMarks(), AndroidClock(), TestFindingRules.app)()
+        val scan = ScanAppsUseCase(
+            repository,
+            InMemoryFindingMarks(),
+            AndroidClock(),
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        )()
         val result = (scan as DomainResult.Success).value
         assertTrue(result.apps.none { it.app.isCoreComponent })
         assertTrue(result.apps.single { it.app.packageName == own }.findings.isEmpty())

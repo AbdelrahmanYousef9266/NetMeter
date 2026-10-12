@@ -10,6 +10,7 @@ import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
@@ -54,7 +55,14 @@ class PrivacyViewModelsTest {
     private val clock = FakeClock()
     private val session by lazy {
         AppScanSession(
-            ScanAppsUseCase(installed, marks, clock, TestFindingRules.app),
+            ScanAppsUseCase(
+                installed,
+                marks,
+                clock,
+                TestFindingRules.app,
+                TestFindingRules.correlation,
+                FakeBackgroundHistorySource(),
+            ),
             UpdateFindingMarksUseCase(marks, clock),
             clock,
             mainDispatcherRule.testDispatcher,

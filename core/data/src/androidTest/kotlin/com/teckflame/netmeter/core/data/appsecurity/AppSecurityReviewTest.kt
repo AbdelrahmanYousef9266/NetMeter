@@ -18,6 +18,7 @@ import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -56,7 +57,14 @@ class AppSecurityReviewTest {
             AndroidSpecialAccessSource(context),
             Dispatchers.IO,
         )
-        val scanApps = ScanAppsUseCase(repository, InMemoryFindingMarks(), AndroidClock(), TestFindingRules.app)
+        val scanApps = ScanAppsUseCase(
+            repository,
+            InMemoryFindingMarks(),
+            AndroidClock(),
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        )
         val scan = (scanApps() as DomainResult.Success).value
         val truth = GroundTruth(::shell)
         val blocks = scan.apps.flatMap { app -> app.findings.map { finding -> app to finding } }
@@ -131,6 +139,11 @@ class AppSecurityReviewTest {
             EvidenceKind.CAPTIVE_PORTAL,
             EvidenceKind.HTTP_PROXY,
             -> Fact("network evidence ${item.kind}", "not an app fact", "no Settings page", "none")
+
+            // V0.7 correlation evidence: only in C-01/C-02 findings, kept out of the scan's apps until step 10.
+            EvidenceKind.BACKGROUND_DATA,
+            EvidenceKind.CAPABILITY_BEHAVIOUR_CORRELATION,
+            -> Fact("correlation evidence ${item.kind}", "not shown before step 10", "no Settings page", "none")
         }
     }
 

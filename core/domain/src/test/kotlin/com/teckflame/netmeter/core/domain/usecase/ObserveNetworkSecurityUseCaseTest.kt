@@ -1,6 +1,10 @@
 package com.teckflame.netmeter.core.domain.usecase
 
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
+import com.teckflame.netmeter.core.domain.rules.NetworkFindingRules
+import com.teckflame.netmeter.core.domain.rules.RejectionPolicy
+import com.teckflame.netmeter.core.domain.rules.RuleOutcome
+import com.teckflame.netmeter.core.domain.rules.RuleRejection
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
@@ -11,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -55,5 +60,22 @@ class ObserveNetworkSecurityUseCaseTest {
         assertEquals(1, source.subscribers.value)
         job.cancel()
         assertEquals("nothing outlives the collection", 0, source.subscribers.value)
+    }
+
+    /** V0.7 step 8: a rejection fails fast in debug builds and is dropped in release builds. */
+    @Test
+    fun aRejectionFailsFastOrIsDropped() = runTest {
+        source.send(NetworkSecurityTestData.openWifi)
+        val rejecting = NetworkFindingRules { _, _ ->
+            RuleOutcome(emptyList(), listOf(RuleRejection("NS-99", "ABOVE_CEILING:HIGH_RISK")))
+        }
+
+        val failing = runCatching {
+            ObserveNetworkSecurityUseCase(source, clock, rejecting, RejectionPolicy.FailFast)().first()
+        }.exceptionOrNull()
+        val dropped = ObserveNetworkSecurityUseCase(source, clock, rejecting, RejectionPolicy.Drop)().first()
+
+        assertTrue(failing is IllegalStateException)
+        assertEquals(emptyList<String>(), dropped.findings.map { it.ruleId })
     }
 }

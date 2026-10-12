@@ -13,7 +13,10 @@ dependencies {
 }
 
 // V0.7 TC-V07-001: RuleOutputSnapshotTest records its snapshot only with -Pnetmeter.recordSnapshot=true (never in CI);
-// without it the test only compares with the committed record.
+// without it the test only compares with the committed record. V0.7 step 8: CorrelationOutputSnapshotTest has its own
+// record and its own switch, -Pnetmeter.recordCorrelationSnapshot=true, so recording one never rewrites the other.
 tasks.withType<Test>().configureEach {
-    providers.gradleProperty("netmeter.recordSnapshot").orNull?.let { systemProperty("netmeter.recordSnapshot", it) }
+    listOf("netmeter.recordSnapshot", "netmeter.recordCorrelationSnapshot").forEach { name ->
+        providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }
+    }
 }

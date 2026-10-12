@@ -14,14 +14,24 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccessEntry
 import com.teckflame.netmeter.core.domain.model.appsecurity.applyMarks
 import com.teckflame.netmeter.core.domain.model.appsecurity.evidenceFingerprint
+import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
+import com.teckflame.netmeter.core.domain.model.correlation.CorrelationDisplay
+import com.teckflame.netmeter.core.domain.model.correlation.CorrelationOutcome
+import com.teckflame.netmeter.core.domain.model.correlation.CorrelationReport
+import com.teckflame.netmeter.core.domain.model.correlation.CorrelationWindow
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
 import com.teckflame.netmeter.core.domain.result.DomainError
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.rules.AppFindingRules
+import com.teckflame.netmeter.core.domain.rules.BackgroundHistorySource
+import com.teckflame.netmeter.core.domain.rules.CorrelationRules
+import com.teckflame.netmeter.core.domain.rules.RejectionPolicy
+import com.teckflame.netmeter.core.domain.rules.RuleRejection
 import com.teckflame.netmeter.core.domain.time.Clock
 import kotlinx.coroutines.CancellationException
+import java.time.Instant
 import javax.inject.Inject
 
 /**
@@ -32,6 +42,10 @@ import javax.inject.Inject
  * - Android's core components (UID below 10 000) are left out and only counted (2026-10-09); since step 13b the
  *   repository leaves them out before their per-package reads ([InstalledAppsRepository.inventory]).
  * - Each app's install source is classified (OD-053); the rule set runs for every app except NetMeter itself.
+ * - V0.7 (step 8): the correlation rules run once over all apps and the stored background history of the last 7
+ *   complete days (one history read, RISK-060). While [CorrelationDisplay.IN_SCREENS] is false the scan shows the
+ *   findings without correlation and keeps the correlation's results in [AppScan.correlation] only.
+ * - Anything the detection engine kept back goes to [RejectionPolicy] (debug builds: fail fast; release: dropped).
  * - Stored marks are applied (OD-046); marks that no longer apply (signer or evidence changed, app removed, rule no
  *   longer triggers) are removed.
  * - A package list that cannot be read gives [DomainError.DataUnavailable].
@@ -41,6 +55,9 @@ class ScanAppsUseCase @Inject constructor(
     private val marks: FindingMarkRepository,
     private val clock: Clock,
     private val rules: AppFindingRules,
+    private val correlationRules: CorrelationRules,
+    private val history: BackgroundHistorySource,
+    private val rejections: RejectionPolicy = RejectionPolicy.FailFast,
 ) {
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // any read failure is shown; nothing is logged
     suspend operator fun invoke(): DomainResult<AppScan> {
@@ -54,27 +71,68 @@ class ScanAppsUseCase @Inject constructor(
         val scannedAt = clock.now()
         // Defensive: a repository's inventory never lists core components, but they must never be evaluated.
         val (core, visible) = inventory.apps.partition { it.isCoreComponent }
+        val rejected = mutableListOf<RuleRejection>()
         val classified = visible.map { app ->
             val source = InstallSourceClassifier.classify(app)
             val findings = if (app.packageName == installedApps.ownPackageName) {
                 emptyList()
             } else {
-                rules.evaluate(app, source, scannedAt)
+                rules.check(app, source, scannedAt).also { rejected += it.rejected }.findings
             }
-            Triple(app, source, findings)
+            AppFindings(app, source, findings)
         }
-        val signed = classified.flatMap { (app, _, findings) -> findings.map { SignedFinding(it, app.signerDigest) } }
+        val (correlated, report) = correlate(classified, scannedAt)
+        rejected += correlated.rejected
+        rejections.onRejected(rejected)
+        val shown = shownFindings(classified, correlated.apps, CorrelationDisplay.IN_SCREENS)
+        val signed = shown.flatMap { entry -> entry.findings.map { SignedFinding(it, entry.app.signerDigest) } }
         val stored = marks.marks()
         val marked = applyMarks(signed, stored)
         if (marked.staleMarkIds.isNotEmpty()) marks.remove(marked.staleMarkIds)
         val byId = marked.findings.associateBy { it.id }
-        val apps = classified.map { (app, source, findings) ->
-            ScannedApp(app, source, findings.map { byId.getValue(it.id) })
+        val apps = shown.map { entry ->
+            ScannedApp(entry.app, entry.source, entry.findings.map { byId.getValue(it.id) })
         }
         val markedOn = stored.filter { it.findingId !in marked.staleMarkIds }.associate { it.findingId to it.markedOn }
-        return DomainResult.Success(AppScan(scannedAt, apps, inventory.coreComponentsLeftOut + core.size, markedOn))
+        val scan = AppScan(scannedAt, apps, inventory.coreComponentsLeftOut + core.size, markedOn, report)
+        return DomainResult.Success(scan)
+    }
+
+    /**
+     * The correlation pass over every app except NetMeter itself, on the window before today in the clock's zone, and
+     * its report: the findings C-01 escalated and C-02 created.
+     */
+    private suspend fun correlate(
+        classified: List<AppFindings>,
+        scannedAt: Instant,
+    ): Pair<CorrelationOutcome, CorrelationReport> {
+        val window = CorrelationWindow.before(scannedAt.atZone(clock.zone()).toLocalDate(), clock.zone())
+        val candidates = classified.filter { it.app.packageName != installedApps.ownPackageName }
+        val outcome = correlationRules.evaluate(candidates, history.read(window), scannedAt)
+        val byPackage = outcome.apps.associateBy { it.app.packageName }
+        val apps = classified.map { byPackage[it.app.packageName] ?: it }
+        val before = classified.flatMap { it.findings }.associateBy { it.id }
+        val after = apps.flatMap { it.findings }
+        val report = CorrelationReport(
+            status = outcome.status,
+            storedDays = outcome.storedDays,
+            sharedUidExcluded = outcome.sharedUidExcluded,
+            escalated = after.filter { it.id in before && it != before[it.id] },
+            created = after.filter { it.id !in before },
+        )
+        return outcome.copy(apps = apps) to report
     }
 }
+
+/**
+ * The findings the scan shows (V0.7 step 8): with [inScreens] false (until step 10, [CorrelationDisplay]) each app's
+ * findings without correlation, exactly as before V0.7; with it true, the correlated findings.
+ */
+internal fun shownFindings(
+    plain: List<AppFindings>,
+    correlated: List<AppFindings>,
+    inScreens: Boolean,
+): List<AppFindings> = if (inScreens) correlated else plain
 
 /**
  * The Privacy Monitor capability view (FR-PRIVACY-001, OD-048) from a finished [AppScan]: for each special access

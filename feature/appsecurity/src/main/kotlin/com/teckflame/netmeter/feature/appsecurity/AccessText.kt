@@ -160,11 +160,19 @@ internal fun EvidenceItem.text(app: ScannedApp): UiText = when (kind) {
     EvidenceKind.CAPTIVE_PORTAL,
     EvidenceKind.HTTP_PROXY,
     -> res(R.string.feature_appsecurity_evidence_network)
+
+    // V0.7 correlation evidence: only in C-01/C-02 findings, which the scan keeps out of every screen until step 10
+    // gives them words (CorrelationDisplay); reaching this is a programming error, never a wrong or empty text.
+    EvidenceKind.BACKGROUND_DATA,
+    EvidenceKind.CAPABILITY_BEHAVIOUR_CORRELATION,
+    -> error("Correlation evidence has no words before V0.7 step 10")
 }
 
 /**
  * Where an evidence item came from ("Android accessibility settings"). The three network sources belong to Network
- * Security findings (V0.6), never to an app's; mapped for completeness.
+ * Security findings (V0.6), never to an app's; mapped for completeness. V0.7: NetMeter's stored history, copied from
+ * Android's network statistics, appears only in correlation findings, which stay out of every screen until step 10
+ * (`CorrelationDisplay`).
  */
 @StringRes
 internal fun EvidenceSource.nameRes(): Int = when (this) {
@@ -177,4 +185,5 @@ internal fun EvidenceSource.nameRes(): Int = when (this) {
     EvidenceSource.WIFI_INFO -> R.string.feature_appsecurity_source_network
     EvidenceSource.NETWORK_CAPABILITIES -> R.string.feature_appsecurity_source_network
     EvidenceSource.LINK_PROPERTIES -> R.string.feature_appsecurity_source_network
+    EvidenceSource.NETWORK_STATS_HISTORY -> R.string.feature_appsecurity_source_network
 }

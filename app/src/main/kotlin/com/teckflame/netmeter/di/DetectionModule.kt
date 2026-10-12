@@ -1,8 +1,11 @@
 package com.teckflame.netmeter.di
 
+import com.teckflame.netmeter.BuildConfig
 import com.teckflame.netmeter.core.detection.DetectionRules
 import com.teckflame.netmeter.core.domain.rules.AppFindingRules
+import com.teckflame.netmeter.core.domain.rules.CorrelationRules
 import com.teckflame.netmeter.core.domain.rules.NetworkFindingRules
+import com.teckflame.netmeter.core.domain.rules.RejectionPolicy
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,4 +20,17 @@ object DetectionModule {
 
     @Provides
     fun networkFindingRules(): NetworkFindingRules = DetectionRules.network
+
+    @Provides
+    fun correlationRules(): CorrelationRules = DetectionRules.correlation
+
+    /**
+     * V0.7 step 8: a finding the engine kept back is a programming error. Debug builds fail fast; release builds drop
+     * the finding (the engine has already left it out) and log nothing.
+     */
+    @Provides
+    fun rejectionPolicy(): RejectionPolicy = rejectionPolicy(BuildConfig.DEBUG)
+
+    internal fun rejectionPolicy(debug: Boolean): RejectionPolicy =
+        if (debug) RejectionPolicy.FailFast else RejectionPolicy.Drop
 }

@@ -12,6 +12,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
@@ -72,6 +73,8 @@ class DefaultInstalledAppsRepositoryTest {
         assertEquals(AccessState.ON, app.access(SpecialAccess.OVERLAY))
         assertEquals(AccessState.ON, app.access(SpecialAccess.INSTALL_UNKNOWN_APPS))
         assertEquals(AccessState.ON, app.access(SpecialAccess.UNRESTRICTED_BATTERY))
+        assertEquals("V0.7: shared user ID", true, app.sharedUid)
+        assertEquals(false, apps.single { it.packageName == INSTALLER }.sharedUid)
     }
 
     @Test
@@ -102,7 +105,14 @@ class DefaultInstalledAppsRepositoryTest {
     @Test
     fun coreAndOwnPackageAreReturnedForTheUseCaseToLeaveOut() = runTest {
         val repository = repository(StandardTestDispatcher(testScheduler))
-        val scan = ScanAppsUseCase(repository, FakeFindingMarkRepository(), FakeClock(), TestFindingRules.app)()
+        val scan = ScanAppsUseCase(
+            repository,
+            FakeFindingMarkRepository(),
+            FakeClock(),
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        )()
 
         val result = (scan as DomainResult.Success).value
         assertEquals(1, result.coreComponentsLeftOut)
@@ -169,6 +179,7 @@ class DefaultInstalledAppsRepositoryTest {
                         "android.permission.SYSTEM_ALERT_WINDOW",
                         "android.permission.REQUEST_INSTALL_PACKAGES",
                     ),
+                    sharedUid = true,
                 )
 
                 CORE -> raw(CORE, uid = 1_000, flags = AppSecurityMappers.FLAG_SYSTEM)

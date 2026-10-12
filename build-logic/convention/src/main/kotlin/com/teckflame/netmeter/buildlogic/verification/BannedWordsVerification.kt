@@ -69,6 +69,8 @@ val KOTLIN_TEXT_FILES: List<String> = listOf(
     // Network-security rules NS-01..NS-04: rule ids, explanation keys, evidence detail values (V0.6 step 5, OD-058;
     // moved to :core:detection in V0.7 step 6).
     "core/detection/src/main/kotlin/com/teckflame/netmeter/core/detection/networksecurity/NetworkSecurityRules.kt",
+    // Correlation rules C-01, C-02: rule ids, explanation keys, argument names, evidence details (V0.7 step 8).
+    "core/detection/src/main/kotlin/com/teckflame/netmeter/core/detection/correlation/CorrelationRules.kt",
     // The export file name suggested in Android's file picker (`netmeter-usage-history-<date>.csv`, OD-035).
     "feature/traffic/src/main/kotlin/com/teckflame/netmeter/feature/traffic/HistoryExport.kt",
     // App Security: explanation keys and argument values mapped to string resources (V0.5 step 10, UI-SCR-030/031).

@@ -165,5 +165,6 @@ class BannedWordsVerificationTest {
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/ExportUsageHistoryUseCase.kt") })
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/Rules.kt") })
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/RuleSupport.kt") })
+        assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/correlation/CorrelationRules.kt") })
     }
 }

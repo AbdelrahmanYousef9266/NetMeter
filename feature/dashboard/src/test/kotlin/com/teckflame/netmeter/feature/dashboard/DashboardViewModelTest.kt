@@ -24,6 +24,7 @@ import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.network.NetworkTestData
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeDashboardRepository
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
@@ -71,7 +72,14 @@ class DashboardViewModelTest {
     private val clock = FakeClock()
     private val session by lazy {
         AppScanSession(
-            ScanAppsUseCase(installedApps, marks, clock, TestFindingRules.app),
+            ScanAppsUseCase(
+                installedApps,
+                marks,
+                clock,
+                TestFindingRules.app,
+                TestFindingRules.correlation,
+                FakeBackgroundHistorySource(),
+            ),
             UpdateFindingMarksUseCase(marks, clock),
             clock,
             mainDispatcherRule.testDispatcher,

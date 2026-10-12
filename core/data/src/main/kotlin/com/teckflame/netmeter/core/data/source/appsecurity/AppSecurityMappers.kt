@@ -26,6 +26,8 @@ internal data class RawAppPackage(
     val monitoringTool: String?,
     /** Every permission the app requests (granted or not); app-ops are read only for apps that request them. */
     val requestedPermissions: Set<String> = grantedPermissions,
+    /** Whether `PackageInfo.sharedUserId` is set (V0.7 plan §3.3); the ID itself is never kept. */
+    val sharedUid: Boolean = false,
 )
 
 /**

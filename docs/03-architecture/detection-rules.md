@@ -1,8 +1,8 @@
 # Detection Rules Catalogue
 
-> **Status:** Registered rules checked by `RuleCatalogueTest` (V0.7 step 7) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-12
+> **Status:** All 15 rules registered and checked by `RuleCatalogueTest` (V0.7 step 8) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-12
 
-Every rule NetMeter evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). A JVM test in `:core:detection` (`RuleCatalogueTest`, TC-V07-003) reads this file and fails if a registered rule (`RuleRegistry`) has no section here, if a section here has no registered rule, if a version differs from the code, if the rationale or known-false-positives entry is empty, or if the registry repeats an id. A registered rule's section heading is `### <ID> <title>`; rules not yet registered are under "Planned rules" with the heading `### Planned: <ID> <title>`, which the test does not treat as registered. The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
+Every rule NetMeter evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). A JVM test in `:core:detection` (`RuleCatalogueTest`, TC-V07-003) reads this file and fails if a registered rule (`RuleRegistry`) has no section here, if a section here has no registered rule, if a version differs from the code, if the rationale or known-false-positives entry is empty, or if the registry repeats an id. A registered rule's section heading is `### <ID> <title>`; a rule not yet registered would be headed `### Planned: <ID> <title>`, which the test does not treat as registered (none since step 8). The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
 
 **Rules of this catalogue.**
 - A rule's **version** changes only when its logic changes (trigger, threshold, classification, evidence); the change is recorded under "History". The version is part of each finding's evidence fingerprint, so a new version re-shows earlier marks for that rule.
@@ -27,8 +27,8 @@ Every rule NetMeter evaluates, with its version, rationale, and known false posi
 | NS-02 | Network | 1 | 1 Capability | Informational | Suspicious | V0.6 |
 | NS-03 | Network | 1 | 1 Capability | Informational | Suspicious | V0.6 |
 | NS-04 | Network | 1 | 1 Capability | Informational | Suspicious | V0.6 |
-| C-01 | Apps (correlation) | 1 (planned) | 3 Suspicious correlation | Escalates R-02 to Suspicious | High Risk (V0.7 cap: Suspicious) | V0.7 |
-| C-02 | Apps (correlation) | 1 (planned) | 3 Suspicious correlation | Informational | High Risk (V0.7 cap: Suspicious) | V0.7 |
+| C-01 | Apps (correlation) | 1 | 3 Suspicious correlation | Escalates R-02 to Suspicious | High Risk (V0.7 cap: Suspicious) | V0.7 |
+| C-02 | Apps (correlation) | 1 | 3 Suspicious correlation | Informational | High Risk (V0.7 cap: Suspicious) | V0.7 |
 
 "Version": since V0.7 step 7 every rule declares its own version (`DetectionRule.version`); all are 1, the value the rule-set constants had (OD-066: no finding id or fingerprint changed).
 
@@ -157,29 +157,41 @@ Subject `Network("wifi:current")` (no network identity); evaluated only on Wi-Fi
 - **Known false positives:** workplace and school proxies; proxies set by an app the user installed for that purpose.
 - **History:** V0.6 (version 1).
 
-## Planned rules: correlation (V0.7 step 8; [V0.7 Plan](../07-release/v0.7-plan.md) §3, OD-069)
+## Correlation rules (V0.7, [V0.7 Plan](../07-release/v0.7-plan.md) §3, OD-069, OD-077)
 
-Not registered yet: `RuleCatalogueTest` ignores `### Planned:` headings. Step 8 registers them and renames the headings to `### C-01 …` / `### C-02 …`.
+Registered since V0.7 step 8 (`CorrelationRuleSet` in `:core:detection`). Shared definitions, all **fixed constants of each rule's version 1**, never adaptive (OD-077, decided 2026-10-12 from probe P25):
 
-Apply only to apps that are not pre-installed and not from an app store, with Usage Access and at least 7 complete days of history; matched to history by exact package name; **apps with a shared user ID are excluded**. Without Usage Access or history they emit nothing and the screen states why. Thresholds are **fixed constants, part of each rule's version**, never adaptive (OD-077, decided 2026-10-12 from probe P25): **T = 5 MB** (5,000,000 bytes; 1 MB = 1,000,000 bytes) of background data **sent** (upload, Wi-Fi and mobile together) per stored day, on **at least N = 3 of the last 7 stored days**. A day without a history row counts as 0 bytes. Explanation keys: proposed `corr_<rule>_summary`, `corr_why_correlation`, `corr_<rule>_does_not_prove`, `corr_c01_what_changed`.
+- **Data:** background bytes **sent** (upload, Wi-Fi and mobile together) per app and day, from NetMeter's stored usage history (V0.4), read in **one** query for all apps per scan (RISK-060).
+- **Window, "the last 7 complete stored days":** the 7 local calendar days immediately before today (today − 7 … today − 1) in the phone's time zone at the time of the scan. Today is never included (not complete). The window never reaches further back: a day of the window with no stored row at all is a **gap** and cannot count; a stored day without a row for the app counts as 0 bytes for it. Just after midnight the window moves by one day.
+- **Threshold T = 5,000,000 bytes** (5 MB; 1 MB = 1,000,000 bytes): a day **counts** when the app sent **at least** T that day (`>=`, the comparison probe P25 used; exactly 5,000,000 counts, 4,999,999 does not).
+- **N = 3:** the condition holds when at least 3 days of the window count.
+- **Scope:** apps neither pre-installed nor from an app store: the probe's groups "installed from a file" (`SIDELOADED`) and "other source" (every other install-source category of an app that is not pre-installed: restored, web app, unknown, installed by a pre-installed installer). Matched to history rows only by the exact package name; category rows (system component, removed app, tethering, not visible) never match. **Apps with a shared user ID** (`PackageInfo.sharedUserId` set; inventory field `sharedUid`) are excluded, never guessed: no outcome, counted as "shared-UID exclusions" (in-scope apps with the rule's capability).
+- **When the rules cannot run** they emit nothing and return a status the screens state (never "nothing found"): `NO_USAGE_ACCESS` (Usage Access not granted), `HISTORY_UNREADABLE` (the stored history could not be read), `NO_HISTORY` (no stored day in the window), `NOT_ENOUGH_HISTORY` (1 or 2 stored days in the window: fewer than N, so no app could meet the condition). Otherwise `CHECKED`.
+- **Explanation arguments:** `thresholdBytes` (T), `minDays` (N), and `days` (the app's counting days) only; never a byte value per day. Evidence details hold the same values plus the window length; never a byte value.
+- **Evidence added by both rules:** `BACKGROUND_DATA` (level 2, source `NETWORK_STATS_HISTORY`, observed over the window; detail `condition` = `met`) and `CAPABILITY_BEHAVIOUR_CORRELATION` (level 3, same source and window; detail `rule`, `ruleVersion`, `capability`, `behaviour`, `condition` = `met`). The window's dates are in the items' observation window, which the fingerprint leaves out.
+- **Stable fingerprint (step 8b, FR-ALERT-003):** the correlation part of a finding's evidence fingerprint holds only the rule id, the rule version, the capability (`accessibility` for C-01; `microphone`, `camera`, or `both` for C-02), and the fact that the condition is met. **Not** the number of counting days, T, N, or any date: the day count is only the explanation argument `days`, for the text. So the fingerprint changes only when the capability changes (for example microphone only → both), when a rule version changes, or when the app itself changes evidence the R rules read (C-02 also carries its permission items and the install source; C-01 escalates R-02, whose fingerprint includes R-02's own items). A mark is therefore not reopened by a count moving between 3 and 7.
+- **When the condition lapses and returns (step 8b):** *lapses* = a scan finds fewer than N counting days in the window (or the rules cannot run). Then C-02's finding **disappears** and C-01's escalation is not applied (R-02 is back to its own Informational finding). *Returns* = a later scan meets the condition again. It is then the **same finding id** (rule id and app) with the **same fingerprint**, so a mark set before the lapse applies again. (`CorrelationRulesTest.aLapsedConditionReturnsAsTheSameFindingAndAnEarlierMarkStillApplies`.) Keeping that mark stored during the lapse is the mark logic's part (V0.7 step 9).
+- **Screens:** until step 10 gives these keys words (`:core:findingui`), the app scan keeps correlation findings out of every screen behind one switch (`CorrelationDisplay.inScreens`, false); the results are only in the scan's correlation report.
 
-### Planned: C-01 Accessibility with background upload
+### C-01 Accessibility with background upload
 
-- **Version:** 1 (planned). **Evidence level:** 3. **Classification:** escalates R-02 from Informational to Suspicious, only through `Finding.escalate` with `whatChanged`. **Ceiling:** High Risk (model); V0.7 cap Suspicious.
-- **Trigger:** R-02's trigger and background bytes sent ≥ 5,000,000 on ≥ 3 of the last 7 stored days (T = 5 MB, N = 3; OD-077).
-- **Evidence (added):** background data (level 2, from the usage history), capability-behaviour correlation (level 3).
+- **Version:** 1. **Evidence level:** 3. **Classification:** escalates R-02 from Informational to Suspicious ("Review recommended"), only through `Finding.escalate` with `whatChanged` (invariant 8); never a second finding. **Ceiling:** High Risk (model); V0.7 cap Suspicious.
+- **Trigger:** R-02's finding exists for the app (R-02's trigger: not pre-installed, installed from a file or by another app, accessibility on, not the R-01 combination), no shared user ID, and the condition (≥ 5,000,000 bytes sent in the background on ≥ 3 days of the window). R-01 is not escalated (already Suspicious).
+- **Evidence (added):** background data (level 2), capability-behaviour correlation (level 3, capability `accessibility`).
+- **Explanation keys** (replace R-02's): `corr_c01_summary` (`thresholdBytes`, `minDays`, `days`), `corr_c01_why`, `corr_c01_does_not_prove`, `corr_c01_what_changed` (`thresholdBytes`, `minDays`, `days`). Actions: accessibility settings, app info.
 - **Rationale:** an app no app store reviewed can see the screen and also sent data in the background on several days.
 - **Known false positives:** accessibility utilities with cloud backup or sync; automation apps that report to a companion service.
 - **Reference phone (P25, 2026-10-12):** 0 apps (no app has accessibility on); covered by unit tests only.
-- **History:** planned for V0.7 (version 1: T = 5 MB, N = 3).
+- **History:** V0.7 (version 1: T = 5 MB, N = 3, window 7 days).
 
-### Planned: C-02 Microphone or camera with background upload
+### C-02 Microphone or camera with background upload
 
-- **Version:** 1 (planned). **Evidence level:** 3. **Classification:** Informational. **Ceiling:** High Risk (model); V0.7 cap Suspicious.
-- **Trigger:** not pre-installed, not from an app store, no shared user ID; microphone or camera permission granted; background bytes sent ≥ 5,000,000 on ≥ 3 of the last 7 stored days (T = 5 MB, N = 3; OD-077).
-- **Evidence:** the permission (level 1), background data (level 2), capability-behaviour correlation (level 3).
+- **Version:** 1. **Evidence level:** 3. **Classification:** Informational ("For your information"). **Ceiling:** High Risk (model); V0.7 cap Suspicious.
+- **Trigger:** not pre-installed, not from an app store, no shared user ID; microphone or camera permission granted; the condition (≥ 5,000,000 bytes sent in the background on ≥ 3 days of the window).
+- **Evidence:** each granted permission group (level 1, `MICROPHONE`, `CAMERA`), the install source (level 1), background data (level 2), capability-behaviour correlation (level 3, capability `microphone`, `camera`, or `both`).
+- **Explanation keys:** `corr_c02_summary_microphone`, `corr_c02_summary_camera`, or `corr_c02_summary_both` (each with `thresholdBytes`, `minDays`, `days`), `corr_c02_why`, `corr_c02_does_not_prove` (no arguments). No "what changed" (never escalated). Action: app info.
 - **Rationale:** both happened on the same days; the user can review whether the app needs both.
 - **Known false positives:** messaging and video-call apps installed from a file; camera apps with cloud backup.
-- **Wording constraint (RISK-058):** no text says or implies listening, recording, or spying; proven by golden tests (TC-V07-007).
+- **Wording constraint (RISK-058):** no text says or implies listening, recording, or spying; proven by golden tests (TC-V07-007, step 10) over the five C-02 keys above.
 - **Reference phone (P25, 2026-10-12):** 2 apps (the same 2 at T = 1 MB and 5 MB for N = 2, 3, 5; 0 at 20 MB).
-- **History:** planned for V0.7 (version 1: T = 5 MB, N = 3).
+- **History:** V0.7 (version 1: T = 5 MB, N = 3, window 7 days).

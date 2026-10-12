@@ -106,16 +106,18 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Testing:** [V0.6 Test Plan](../06-testing/v0.6-test-plan.md): rule and mapping unit tests, Wi-Fi data-source tests on API 29/33/36, screen tests, probe P18, P20, P21 on the phone.
 - **Exit criteria:** FR-NETSEC-001, -002, -004 met; merged manifest identical to 0.5.0 except the version; `INTERNET` and location still forbidden; reads only while visible; threat model revisited.
 - **Plan:** [V0.6 Plan](v0.6-plan.md), approved 2026-10-11 (OD-056..063, [ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md)).
-- **Status:** *In progress (planning done 2026-10-11).*
+- **Status:** *Released 0.6.0 (2026-10-11):* `v0.6.0` (pre-release), tag on `9863613` (the docs-final merge). All exit criteria met ([V0.6 Release Readiness](v0.6-release-readiness.md)). Waiver W-V06-001: manual visual checks on API 29 and 33 deferred to V0.95.
 
 ### V0.7 — Detection engine and alert center
 
 - **Objective:** One rule engine for all findings, an in-app alert center, and the Privacy Monitor correlation stage.
-- **Features:** `:core:detection` (pure JVM): rules → evidence → classification → explanation, deduplication, escalation (FR-DETECT-004..007). FR-ALERT-001..003. FR-PRIVACY-003, -004. Migrates V0.5/V0.6 rules into the engine. `:feature:alerts`.
+- **Features:** `:core:detection` (pure JVM): rules → evidence → classification → explanation, deduplication, escalation (FR-DETECT-004..007). FR-ALERT-001..003. FR-PRIVACY-004. Migrates V0.5/V0.6 rules into the engine (the Finding model stays in `:core:domain`). `:feature:alerts`, `:core:findingui`. **FR-PRIVACY-003 deferred** (OD-070): re-evaluated in V0.8 or later; not committed.
 - **Dependencies:** V0.5 Finding model, V0.4 history, V0.6 network findings.
 - **Risks:** RISK-007 (classification drift and false positives), explanation quality.
 - **Testing:** Table-driven rule tests. Golden explanation tests. Escalation property tests.
 - **Exit criteria:** At least 90% unit coverage of the engine. Every alert traceable to evidence.
+- **Plan:** [V0.7 Plan](v0.7-plan.md), approved 2026-10-11 (OD-066..076, [ADR-0017](../08-decisions/0017-v0.7-detection-engine-and-alert-center.md)).
+- **Status:** *In progress (planning done 2026-10-11).*
 
 ### V0.8 — Optional, experimental VpnService monitoring
 

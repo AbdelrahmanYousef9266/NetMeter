@@ -189,18 +189,40 @@ Planned in build steps 0–1 (2026-10-11, OD-056..063). Test IDs and procedures:
 | NFR-TRUST-001 (V0.6) | — | Language rules, gate 14, OD-058, OD-064, OD-065 | Every network finding "For your information"; coverage card; no safety claim; `NetworkSecurityText.kt` on gate 14's list | TC-V06-004 (gate 14 ✓), TC-V06-011 (language review ✓ 2026-10-11, 82 strings, 2 changed) | v0.6.0 | Verified |
 | NFR-COMPAT-004 (V0.6) | — | OD-057 | Security type on API 29–30: "Not available on this device" with one line why | TC-V06-001 (JVM ✓), -005 (API 36 ✓; API 29 pending, release step 11), -006 (Compose ✓); API 29/33 ✓ (manual CI run on the final `plan/v0.6` commit, 2026-10-11) | v0.6.0 | Verified |
 
-## V0.7 – V1.0
+## V0.7
+
+Planned in build steps 0–1 (2026-10-11, OD-066..076, [ADR-0017](../08-decisions/0017-v0.7-detection-engine-and-alert-center.md)). Test IDs and procedures: [V0.7 Test Plan](../06-testing/v0.7-test-plan.md); design: [V0.7 Plan](../07-release/v0.7-plan.md); rule catalogue: [Detection rules](../03-architecture/detection-rules.md).
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-DETECT-004 | US-016 | CMP-DETECTION, OD-067, rule catalogue | Planned: rule interface with per-rule id and version, registry, catalogue with rationale and known false positives (steps 6–7) | TC-V07-003 | | Approved |
+| FR-DETECT-005 | US-016 | CMP-DETECTION, OD-067 | Planned: deduplication by finding id (rule id + subject) (step 7) | TC-V07-004 | | Approved |
+| FR-DETECT-006 | US-016, UC-07 | Finding model invariant 6, new invariant 8, OD-067 | Planned: escalation only through `Finding.escalate` with `Explanation.whatChanged` (step 7) | TC-V07-005, -010 | | Approved |
+| FR-DETECT-007 | US-016 | OD-067, OD-074 | Planned: keys and arguments from rules; one wording per key in `:core:findingui` (steps 7, 10) | TC-V07-007, -022 | | Approved |
+| FR-DETECT-001..003, -008 (V0.7) | US-012 | Finding model, OD-066, OD-068 | Model unchanged in `:core:domain`; rules moved behaviour-identically; V0.7 ceiling Suspicious; Confirmed Threat unreachable (steps 2, 6, 7) | TC-V07-001, -005 | | Approved |
+| FR-PRIVACY-004 | US-017 | CMP-DETECTION, OD-069 | Planned: C-01, C-02 from history (Usage Access), exact package-name matching, shared-UID apps excluded, fixed thresholds from P25 (steps 4–5, 8) | TC-V07-006, -016, -019 | | Approved |
+| FR-ALERT-001 | US-016, UC-07 | CMP-FEAT-ALERTS, UI-SCR-060, OD-073 (amended) | Planned: `:feature:alerts` sections and area filter (step 11) | TC-V07-011 | | Approved |
+| FR-ALERT-002 | US-016, UC-07 | UI-SCR-060, OD-073 | Planned: detail with classification, evidence level, evidence items, what changed, what this doesn't show, actions (step 11) | TC-V07-012 | | Approved |
+| FR-ALERT-003 | US-016, UC-07 | OD-071 (amended) | Planned: schema 3 mark columns, re-show on evidence change and on escalation with what changed; network findings unmarkable (step 9) | TC-V07-009, -010 | | Approved |
+| FR-DASH-005 (V0.7) | US-016 | UI-SCR-001 (V0.7) | Planned: Security Alerts card available, counts from the last results only (step 11) | TC-V07-013 | | Approved |
+| NFR-MAINT-002 (V0.7) | — | OD-076 | Planned: `jacocoTestCoverageVerification` at 90 % lines for `:core:detection` (built-in JaCoCo) (step 6) | TC-V07-008 | | Approved |
+| NFR-MAINT-003 (V0.7) | — | Component Architecture dependency rules, OD-066, OD-074 | Planned: `PURE_JVM_MODULES` + `:core:detection`; module rules for `:core:detection` and `:core:findingui` (steps 6, 10) | TC-V07-002 | | Approved |
+| NFR-BATTERY-001 (V0.7) | — | OD-072 | Planned: engine on demand while a screen is visible; no background work | TC-V07-015 | | Approved |
+| NFR-TRUST-001 (V0.7) | — | Language rules, gate 14, RISK-058 | Planned: golden explanations; gate 14 additions (step 10); language review (step 12) | TC-V07-007, -018 | | Approved |
+| NFR-PRIVACY-009 (V0.7) | US-002 | PRIV-CTRL-008 | Planned: About statement, inventory, Data safety (step 12) | TC-V07-018 | | Approved |
+| NFR-PERM-002 (V0.7) | — | SEC-CTRL-001 | Planned: merged release manifest = 0.6.0 except the version; negative pull requests (step 13) | TC-V07-017 | | Approved |
+| NFR-PERF-007 (V0.7) | — | OD-010 (proposed) | Planned: scan plus correlation pass measured (step 14) | TC-V07-020 | | Approved |
+
+## V0.8 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-PRIVACY-003, -004 | US-017 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
+| FR-PRIVACY-003 | US-017 | Platform Constraints §3 | TBD | TBD (deferred 2026-10-11 by OD-070: re-evaluated in V0.8 or later; not committed) | | Deferred |
 | FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (V0.8) | | Draft |
 | FR-PRIVACY-006 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | FR-NETSEC-003 | US-015, UC-06 | SEC-CTRL-014; design kept in the V0.6 Plan, Appendix A | TBD | TBD (deferred from V0.6 by OD-056: V0.8 if VPN monitoring stays in scope, otherwise re-decided at V0.95) | | Draft |
-| FR-DETECT-004..007 | US-016 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
-| FR-ALERT-001..003 | US-016, UC-07 | CMP-FEAT-ALERTS, UI-SCR-060 | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |
 | FR-VPN-001..006 | US-018, UC-08 | CMP-VPN, UI-SCR-070, SEC-CTRL-013, PRIV-CTRL-007, -009 | TBD | TBD (V0.8) | | Draft |
 | FR-BASELINE-001..004 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |

@@ -71,7 +71,7 @@ Placement rationale is in the [Roadmap](../07-release/roadmap.md#privacy-monitor
 |---|---|---|---|---|---|
 | FR-PRIVACY-001 | The Privacy Monitor shall list, for each sensitive capability (microphone, camera, accessibility, overlay, notification access, device admin, VPN, Usage Access), the apps that hold it, using the FR-APPSEC-001/002 inventory. From V0.5 it also lists granted runtime-permission groups (location, contacts, SMS, call logs, phone, calendar, and others) and unrestricted battery use (OD-048). *(Refined 2026-10-08.)* | Capability view. | V0.5 | M | T |
 | FR-PRIVACY-002 | The capability view shall state that holding a capability does not mean the app is using it. | Prevents the "permission = spying" misconception. | V0.5 | M | I, T |
-| FR-PRIVACY-003 | While NetMeter is running, the app may record device-level indicators that the microphone or a camera is in use, unattributed to any app unless Android provides attribution to NetMeter. | Only unattributed signals are available to third-party apps. | V0.7 | C | T |
+| FR-PRIVACY-003 | While NetMeter is running, the app may record device-level indicators that the microphone or a camera is in use, unattributed to any app unless Android provides attribution to NetMeter. | Only unattributed signals are available to third-party apps. *Deferred 2026-10-11 (OD-070): re-evaluated in V0.8 or later; not committed.* | V0.8+ (deferred) | C | T |
 | FR-PRIVACY-004 | The Detection Engine shall correlate capability data with observed behaviour (for example background data use from usage statistics) and shall classify such correlations at evidence level 3 at most. | Correlation is not proof. | V0.7 | S | T |
 | FR-PRIVACY-005 | When VPN monitoring is enabled, privacy correlation rules may use per-app destination metadata (unusual destinations, unusual outbound volume). | Destinations are only observable through VpnService. | V0.8 | C | T |
 | FR-PRIVACY-006 | Privacy correlation rules shall use the behavioral baseline to detect unusual background activity relative to the app's own history. | Reduces false positives. | V0.9 | S | T |
@@ -106,9 +106,9 @@ The classification ceilings and model invariants are defined once in the [Findin
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| FR-ALERT-001 | The alert center shall list findings classified Suspicious or higher, filterable by classification. | Central place to review findings. | V0.7 | M | T |
+| FR-ALERT-001 | The alert center shall list every active finding, Suspicious or higher first, filterable by classification and by area (apps, network). | Central place to review findings. *Amended 2026-10-11 (OD-073): was "findings classified Suspicious or higher"; with V0.5/V0.6 rules almost every finding is Informational, so a Suspicious-only list would be empty (US-016).* | V0.7 | M | T |
 | FR-ALERT-002 | The alert detail shall show classification, evidence level, evidence items, explanation, what it does not prove, and recommended actions. | Evidence transparency. | V0.7 | M | T |
-| FR-ALERT-003 | The user shall be able to mark an alert as reviewed or dismissed. A dismissed alert shall reappear only if new evidence escalates it. | User control and less fatigue. | V0.7 | M | T |
+| FR-ALERT-003 | The user shall be able to mark an alert as reviewed or dismissed. A reviewed or dismissed alert shall reappear when its evidence changes, and always when new evidence escalates it, showing what changed. | User control and less fatigue. *Amended 2026-10-11 (OD-071): was "reappear only if new evidence escalates it"; V0.5 marks already re-show on any evidence change (OD-046), which keeps a new access visible.* | V0.7 | M | T |
 | FR-ALERT-004 | The app may post notifications for findings classified High Risk or higher, only after the user grants notification permission, with rate limiting and user-configurable quiet hours. | Timely, non-intrusive alerts. | V0.9 | S | T |
 | FR-ALERT-005 | The app shall not post notifications for Normal or Informational findings. | Alert fatigue. | V0.9 | M | T |
 

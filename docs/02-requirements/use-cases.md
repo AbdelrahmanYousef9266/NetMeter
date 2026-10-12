@@ -74,10 +74,12 @@ Use cases describe user–system interactions for flows with meaningful branches
 - **Requirements:** FR-ALERT-001..003, FR-DETECT-006
 - **Main flow:**
   1. User opens Security Alerts.
-  2. System lists Suspicious-or-higher findings, highest classification first.
-  3. User opens one, reads it, and marks it Reviewed or Dismissed.
+  2. System lists every active finding, "Review recommended" (Suspicious) first, then "For your information"; the user can filter by classification and by area (apps, network).
+  3. User opens one, reads it, and marks it Reviewed or Dismissed (app findings; network findings can't be marked, OD-059).
 - **Alternate flows:**
-  - 3a. New evidence later escalates a dismissed finding. It reappears with an explanation of what changed.
+  - 3a. The evidence of a reviewed or dismissed finding later changes: the mark stops applying and the finding reappears, showing what changed since it was marked.
+  - 3b. New evidence escalates a reviewed or dismissed finding: it always reappears, with an explanation of what changed (FR-DETECT-006).
+- *Amended 2026-10-11 (V0.7 step 1b) to match FR-ALERT-001 and FR-ALERT-003 as amended (OD-071, OD-073).*
 
 ## UC-08 Start and stop VPN monitoring (V0.8, experimental)
 

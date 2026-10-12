@@ -39,6 +39,7 @@ import com.teckflame.netmeter.core.findingui.app.summaryText
 import com.teckflame.netmeter.core.findingui.app.text
 import com.teckflame.netmeter.core.findingui.app.whatChangedText
 import com.teckflame.netmeter.core.findingui.app.whyText
+import com.teckflame.netmeter.core.findingui.consecutiveRuns
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -139,14 +140,18 @@ private fun FindingSections(
     SectionHeading(stringResource(R.string.feature_appsecurity_found_heading))
     val locale = LocalConfiguration.current.locales[0]
     val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale)
-    finding.evidence.forEach { item ->
-        val checked = item.window.end.atZone(ZoneId.systemDefault()).format(formatter)
+    // V0.7 step 10d: consecutive items from the same source at the same time share one "From …, checked …" line.
+    finding.evidence.consecutiveRuns { it.source to it.window.end }.forEach { run ->
+        val first = run.first()
+        val checked = first.window.end.atZone(ZoneId.systemDefault()).format(formatter)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.text(detail.app).resolve(name, installerName), style = MaterialTheme.typography.bodyLarge)
+            run.forEach { item ->
+                Text(item.text(detail.app).resolve(name, installerName), style = MaterialTheme.typography.bodyLarge)
+            }
             Text(
                 text = stringResource(
                     FindingR.string.feature_appsecurity_evidence_from,
-                    stringResource(item.source.nameRes()),
+                    stringResource(first.source.nameRes()),
                     checked,
                 ),
                 style = MaterialTheme.typography.bodyMedium,

@@ -16,11 +16,12 @@ import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkStatusUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -79,7 +80,10 @@ class NetworkTransitionTest {
             shell("svc wifi enable")
             shell("svc data enable")
         }
-        scope.cancel()
+        // V0.7 step 10d: wait until the shared flows' callbacks are unregistered. `cancel()` alone returned while a
+        // network request of this process was still registered, and the next test class (NetworkSecuritySourceTest)
+        // counted it in its baseline (CI API 33, 2026-10-12).
+        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
     }
 
     // Assumptions are checked outside runBlocking: thrown inside it, the API 29 run on ea22d97 reported a failed

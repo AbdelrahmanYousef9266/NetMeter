@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
+import com.teckflame.netmeter.core.findingui.consecutiveRuns
 import com.teckflame.netmeter.core.findingui.network.FindingItem
 import com.teckflame.netmeter.core.findingui.network.labelRes
 import java.time.ZoneId
@@ -79,15 +80,19 @@ private fun FindingDetail(finding: FindingItem, actions: NetworkSecurityActions)
     SectionHeading(stringResource(R.string.feature_networksecurity_found_heading))
     val locale = LocalConfiguration.current.locales[0]
     val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale)
-    finding.evidence.forEach { line ->
-        val checked = line.checkedAt.atZone(ZoneId.systemDefault()).format(formatter)
+    // V0.7 step 10d: consecutive items from the same source at the same time share one "From …, checked …" line.
+    finding.evidence.consecutiveRuns { it.source to it.checkedAt }.forEach { run ->
+        val checked = run.first().checkedAt.atZone(ZoneId.systemDefault()).format(formatter)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            val text = line.argument?.let { stringResource(line.text, stringResource(it)) } ?: stringResource(line.text)
-            Text(text = text, style = MaterialTheme.typography.bodyLarge)
+            run.forEach { line ->
+                val text = line.argument?.let { stringResource(line.text, stringResource(it)) }
+                    ?: stringResource(line.text)
+                Text(text = text, style = MaterialTheme.typography.bodyLarge)
+            }
             Text(
                 text = stringResource(
                     FindingR.string.feature_networksecurity_evidence_from,
-                    stringResource(line.source),
+                    stringResource(run.first().source),
                     checked,
                 ),
                 style = MaterialTheme.typography.bodyMedium,

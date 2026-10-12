@@ -19,9 +19,10 @@ import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -46,7 +47,8 @@ import java.time.Instant
  *   only** and only with `runEmulatorOnlyTests=true` (scheduled and manual CI runs, like TC-V03-013); the proxy is
  *   always cleared afterwards, because a leftover proxy breaks the emulator's network. Never runs on a phone.
  * - [callbacksAreUnregisteredWhenCollectionStops]: this process's network requests in `dumpsys connectivity` return to
- *   the baseline after the collection is cancelled (read-only; on any device).
+ *   the baseline after the collection is cancelled (read-only; on any device). The baseline is taken once the count has
+ *   settled (V0.7 step 10d), so a request an earlier test class is still releasing is not counted.
  */
 @RunWith(AndroidJUnit4::class)
 class NetworkSecuritySourceTest {
@@ -59,7 +61,8 @@ class NetworkSecuritySourceTest {
 
     @After
     fun tearDown() {
-        scope.cancel()
+        // V0.7 step 10d: wait until the sources' callbacks are unregistered before the next test runs.
+        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
     }
 
     @Test
@@ -101,7 +104,9 @@ class NetworkSecuritySourceTest {
 
     @Test
     fun callbacksAreUnregisteredWhenCollectionStops() {
-        val baseline = ownNetworkRequests()
+        // V0.7 step 10d: the baseline is taken once earlier requests of this process have settled (an earlier test
+        // class may still be releasing one); the test then measures the change from it.
+        val baseline = runBlocking { settledRequests() }
         val during = runBlocking {
             val collection = launch(Dispatchers.Default) { newSource().snapshots().collect {} }
             val count = awaitRequests("while collected") { it >= baseline + CALLBACKS_PER_SOURCE }
@@ -140,6 +145,23 @@ class NetworkSecuritySourceTest {
     private fun report(name: String, lines: List<String>) {
         lines.forEach { Log.i(TAG, "$name $it") }
         File(context.filesDir, "$name.txt").writeText(lines.joinToString("\n", postfix = "\n"))
+    }
+
+    /**
+     * This process's request count once it has not changed for [SETTLED_POLLS] polls in a row (a request an earlier
+     * test is still releasing has gone), or fails after [POLLS] polls: a bounded wait, not a retry of the assertion.
+     */
+    private suspend fun settledRequests(): Int {
+        var last = ownNetworkRequests()
+        var stable = 0
+        repeat(POLLS) {
+            delay(POLL_MILLIS)
+            val now = ownNetworkRequests()
+            stable = if (now == last) stable + 1 else 0
+            last = now
+            if (stable >= SETTLED_POLLS) return now
+        }
+        throw AssertionError("baseline: this process's network requests did not settle (last $last)")
     }
 
     /** Polls `dumpsys connectivity` until [done] holds for this process's request count, or fails after a while. */
@@ -202,6 +224,9 @@ class NetworkSecuritySourceTest {
         const val TIMEOUT_MILLIS = 15_000L
         const val POLLS = 20
         const val POLL_MILLIS = 250L
+
+        /** Unchanged polls that count as settled for the baseline (0.75 s). */
+        const val SETTLED_POLLS = 3
 
         /** The default-network callback and the Wi-Fi-transport callback. */
         const val CALLBACKS_PER_SOURCE = 2

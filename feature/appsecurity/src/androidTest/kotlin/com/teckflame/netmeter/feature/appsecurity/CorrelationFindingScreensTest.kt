@@ -1,7 +1,9 @@
 package com.teckflame.netmeter.feature.appsecurity
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -87,14 +89,25 @@ class CorrelationFindingScreensTest {
         listOf(
             "Review recommended",
             "Based on two things together",
-            "Data sent in the background on several of the last 7 days",
-            "Accessibility and data sent in the background, together",
-            "From NetMeter's usage history (from Android's network statistics), checked",
             "What changed",
             "New since NetMeter first showed this: Name of com.example.both sent 5 MB or more in the background on 4",
             "This doesn't show what Name of com.example.both sent or why.",
             "Open Accessibility settings",
         ).forEach { composeRule.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed() }
+        // Every evidence item, each with its own text; one source line per run of items from the same source.
+        assertEvidence(
+            items = listOf(
+                "Accessibility: turned on",
+                "Installed from a file or by another app (Name of com.google.android.packageinstaller)",
+                "Data sent in the background on several of the last 7 days",
+                "Accessibility and data sent in the background, together",
+            ),
+            sourceLines = mapOf(
+                "From Android accessibility settings, checked" to 1,
+                "From Android package information, checked" to 1,
+                "From NetMeter's usage history (from Android's network statistics), checked" to 1,
+            ),
+        )
     }
 
     @Test
@@ -104,11 +117,33 @@ class CorrelationFindingScreensTest {
         listOf(
             "For your information",
             "NetMeter shows this for your information because both are true for Name of com.example.both",
-            "Microphone: allowed",
-            "Microphone and data sent in the background, together",
             "This doesn't show what Name of com.example.both sent, or that it used the microphone or the camera.",
             "Open app info",
         ).forEach { composeRule.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed() }
+        assertEvidence(
+            items = listOf(
+                "Microphone: allowed",
+                "Installed from a file or by another app (Name of com.google.android.packageinstaller)",
+                "Data sent in the background on several of the last 7 days",
+                "Microphone and data sent in the background, together",
+            ),
+            // The permission and the install source come from the same source at the same time: one line for both.
+            sourceLines = mapOf(
+                "From Android package information, checked" to 1,
+                "From NetMeter's usage history (from Android's network statistics), checked" to 1,
+            ),
+        )
+    }
+
+    /** Each evidence item's text exactly once, and each source line exactly [sourceLines] times. */
+    private fun assertEvidence(items: List<String>, sourceLines: Map<String, Int>) {
+        items.forEach { text ->
+            composeRule.onAllNodesWithText(text).assertCountEquals(1)
+            composeRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
+        }
+        sourceLines.forEach { (line, count) ->
+            composeRule.onAllNodesWithText(line, substring = true).assertCountEquals(count)
+        }
     }
 
     private fun detail(findingId: String) {

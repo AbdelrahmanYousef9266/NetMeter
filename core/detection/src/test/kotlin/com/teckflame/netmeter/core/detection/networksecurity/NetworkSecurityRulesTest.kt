@@ -1,4 +1,4 @@
-package com.teckflame.netmeter.core.domain.networksecurity
+package com.teckflame.netmeter.core.detection.networksecurity
 
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind

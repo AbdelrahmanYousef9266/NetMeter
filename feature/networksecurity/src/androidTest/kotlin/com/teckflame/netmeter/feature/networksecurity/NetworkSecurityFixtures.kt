@@ -7,7 +7,7 @@ import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityC
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecuritySnapshot
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityTransport
 import com.teckflame.netmeter.core.domain.model.networksecurity.PrivateDnsStatus
-import com.teckflame.netmeter.core.domain.networksecurity.NetworkSecurityRules
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import java.time.Instant
 
 /** Screen states built through the real rules and presentation, as the ViewModel builds them. */
@@ -44,7 +44,8 @@ internal object NetworkSecurityFixtures {
 
     fun state(snapshot: NetworkSecuritySnapshot, expanded: Set<String> = emptySet(), limitsExpanded: Boolean = true) =
         NetworkSecurityUiState(
-            content = NetworkSecurityCheck(snapshot, NetworkSecurityRules.evaluate(snapshot, checkedAt)).toContent(),
+            content = NetworkSecurityCheck(snapshot, TestFindingRules.network.evaluate(snapshot, checkedAt))
+                .toContent(),
             expandedFindings = expanded,
             limitsExpanded = limitsExpanded,
         )

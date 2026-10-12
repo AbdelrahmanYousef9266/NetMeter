@@ -2,6 +2,7 @@ package com.teckflame.netmeter.core.domain.usecase
 
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -16,7 +17,8 @@ import org.junit.Test
  */
 class NetworkSecuritySessionTest {
     private val source = FakeNetworkSecuritySource()
-    private val session = NetworkSecuritySession(ObserveNetworkSecurityUseCase(source, FakeClock()))
+    private val session =
+        NetworkSecuritySession(ObserveNetworkSecurityUseCase(source, FakeClock(), TestFindingRules.network))
 
     @Test
     fun latestIsNullUntilTheScreenCollects() = runTest(UnconfinedTestDispatcher()) {

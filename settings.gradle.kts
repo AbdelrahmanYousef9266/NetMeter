@@ -31,6 +31,7 @@ rootProject.name = "NetMeter"
 
 include(":app")
 include(":core:domain")
+include(":core:detection")
 include(":core:data")
 include(":core:database")
 include(":core:designsystem")

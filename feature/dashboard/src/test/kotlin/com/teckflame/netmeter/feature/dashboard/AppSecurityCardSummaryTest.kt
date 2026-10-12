@@ -1,6 +1,5 @@
 package com.teckflame.netmeter.feature.dashboard
 
-import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
@@ -11,6 +10,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.acces
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -22,7 +22,7 @@ import org.junit.Test
 class AppSecurityCardSummaryTest {
     private fun scanned(app: InstalledApp): ScannedApp {
         val source = InstallSourceClassifier.classify(app)
-        return ScannedApp(app, source, AppSecurityRules.evaluate(app, source, scanTime))
+        return ScannedApp(app, source, TestFindingRules.app.evaluate(app, source, scanTime))
     }
 
     private val r01 = scanned(

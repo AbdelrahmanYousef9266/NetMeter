@@ -8,7 +8,7 @@ import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.kotlin.dsl.configure
 
 /**
- * `netmeter.jvm.library`: pure Kotlin/JVM modules (`:core:domain`, `:core:testing`).
+ * `netmeter.jvm.library`: pure Kotlin/JVM modules (`:core:domain`, `:core:detection`, `:core:testing`).
  * No Android plugin, so Android APIs cannot be used (NFR-MAINT-003).
  */
 class JvmLibraryConventionPlugin : Plugin<Project> {

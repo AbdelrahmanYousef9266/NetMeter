@@ -1,8 +1,8 @@
 package com.teckflame.netmeter.core.domain.usecase
 
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
-import com.teckflame.netmeter.core.domain.networksecurity.NetworkSecurityRules
 import com.teckflame.netmeter.core.domain.repository.NetworkSecuritySource
+import com.teckflame.netmeter.core.domain.rules.NetworkFindingRules
 import com.teckflame.netmeter.core.domain.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -19,8 +19,9 @@ import javax.inject.Inject
 class ObserveNetworkSecurityUseCase @Inject constructor(
     private val source: NetworkSecuritySource,
     private val clock: Clock,
+    private val rules: NetworkFindingRules,
 ) {
     operator fun invoke(): Flow<NetworkSecurityCheck> = source.snapshots()
         .distinctUntilChanged()
-        .map { snapshot -> NetworkSecurityCheck(snapshot, NetworkSecurityRules.evaluate(snapshot, clock.now())) }
+        .map { snapshot -> NetworkSecurityCheck(snapshot, rules.evaluate(snapshot, clock.now())) }
 }

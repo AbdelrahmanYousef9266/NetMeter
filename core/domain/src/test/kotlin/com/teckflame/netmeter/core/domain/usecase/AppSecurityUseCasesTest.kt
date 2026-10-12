@@ -20,6 +20,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.noIns
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -40,7 +41,7 @@ class AppSecurityUseCasesTest {
     private val clock = FakeClock(now = scanTime, zone = ZoneId.of("America/New_York"))
     private val installed = FakeInstalledAppsRepository()
     private val marks = FakeFindingMarkRepository()
-    private val scan = ScanAppsUseCase(installed, marks, clock)
+    private val scan = ScanAppsUseCase(installed, marks, clock, TestFindingRules.app)
     private val updateMarks = UpdateFindingMarksUseCase(marks, clock)
     private val capabilityView = GetCapabilityViewUseCase()
 

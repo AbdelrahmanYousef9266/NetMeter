@@ -1,7 +1,6 @@
 package com.teckflame.netmeter.feature.appsecurity
 
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimits
-import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
@@ -24,6 +23,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromF
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromPlay
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.noInstaller
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -78,7 +78,7 @@ class AppSecurityPresentationTest {
 
     private fun scanned(app: InstalledApp): ScannedApp {
         val source = InstallSourceClassifier.classify(app)
-        return ScannedApp(app, source, AppSecurityRules.evaluate(app, source, scanTime))
+        return ScannedApp(app, source, TestFindingRules.app.evaluate(app, source, scanTime))
     }
 
     @Test
@@ -86,7 +86,7 @@ class AppSecurityPresentationTest {
         val all = everyApp.map { scanned(it) }
         val findings = all.flatMap { app -> app.findings.map { app to it } }
         val rules = findings.map { it.second.ruleId }.toSet()
-        assertEquals("Every rule fires somewhere", AppSecurityRules.all.map { it.id }.toSet(), rules)
+        assertEquals("Every rule fires somewhere", (1..9).map { "R-0$it" }.toSet(), rules)
 
         findings.forEach { (app, finding) ->
             val where = "${finding.ruleId} ${finding.explanation.summary}"

@@ -12,6 +12,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.acces
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import com.teckflame.netmeter.feature.privacy.navigation.CapabilityAppsDestination
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +54,7 @@ class PrivacyViewModelsTest {
     private val clock = FakeClock()
     private val session by lazy {
         AppScanSession(
-            ScanAppsUseCase(installed, marks, clock),
+            ScanAppsUseCase(installed, marks, clock, TestFindingRules.app),
             UpdateFindingMarksUseCase(marks, clock),
             clock,
             mainDispatcherRule.testDispatcher,

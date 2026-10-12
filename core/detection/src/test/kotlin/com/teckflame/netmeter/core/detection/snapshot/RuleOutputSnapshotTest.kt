@@ -1,6 +1,7 @@
-package com.teckflame.netmeter.core.domain.snapshot
+package com.teckflame.netmeter.core.detection.snapshot
 
-import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
+import com.teckflame.netmeter.core.detection.appsecurity.AppSecurityRules
+import com.teckflame.netmeter.core.detection.networksecurity.NetworkSecurityRules
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSourceCategory
@@ -11,7 +12,6 @@ import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.TextKey
 import com.teckflame.netmeter.core.domain.model.network.Fact
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecuritySnapshot
-import com.teckflame.netmeter.core.domain.networksecurity.NetworkSecurityRules
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import org.junit.Assert.assertEquals

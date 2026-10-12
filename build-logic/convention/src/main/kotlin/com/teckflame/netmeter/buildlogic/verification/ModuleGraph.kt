@@ -14,8 +14,18 @@ data class ModuleInfo(
     val externalGroups: Set<String>,
 ) : Serializable
 
-/** Modules that must stay pure Kotlin/JVM (NFR-MAINT-003). */
-val PURE_JVM_MODULES: Set<String> = setOf(":core:domain", ":core:testing")
+/** Modules that must stay pure Kotlin/JVM (NFR-MAINT-003). V0.7: the detection engine (OD-066). */
+val PURE_JVM_MODULES: Set<String> = setOf(":core:domain", ":core:detection", ":core:testing")
+
+/**
+ * V0.7 (OD-066, step 6 option A): the only modules that may declare `:core:detection` in a production configuration.
+ * `:app` wires the engine; `:core:testing` offers it to tests through the domain ports and is itself never a
+ * production dependency (rule below).
+ */
+private val DETECTION_USERS = setOf(":app", ":core:testing")
+
+/** V0.7: what `:core:testing` may depend on. */
+private val TESTING_DEPENDENCIES = setOf(":core:domain", ":core:detection")
 
 private val FEATURE_FORBIDDEN_TARGETS = setOf(":core:data", ":core:database", ":core:vpn")
 private val ANDROID_GROUP_PREFIXES = listOf("androidx.", "com.android.", "com.google.android.")
@@ -39,6 +49,20 @@ fun verifyModuleGraph(modules: Collection<ModuleInfo>): List<String> {
         }
         if (path == ":core:domain" && module.projectDependencies.isNotEmpty()) {
             violations += ":core:domain must not depend on other modules (${module.projectDependencies.sorted()})"
+        }
+        if (":core:detection" in module.projectDependencies && path !in DETECTION_USERS) {
+            violations += "$path must not depend on :core:detection (only :app wires the detection engine)"
+        }
+        if (path == ":core:detection") {
+            module.projectDependencies.filter { it != ":core:domain" }
+                .forEach { violations += ":core:detection may depend only on :core:domain, not on $it" }
+        }
+        if (path == ":core:testing") {
+            module.projectDependencies.filter { it !in TESTING_DEPENDENCIES }
+                .forEach { violations += ":core:testing may depend only on :core:domain and :core:detection, not on $it" }
+        }
+        if (":core:testing" in module.projectDependencies) {
+            violations += "$path must not depend on :core:testing in production code (test and androidTest only)"
         }
         if (path == ":core:data") {
             module.projectDependencies.filter { it.startsWith(":feature:") || it == ":core:designsystem" }

@@ -17,6 +17,7 @@ import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.MarkChange
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
 import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -53,7 +54,8 @@ class FindingMarkStorageTest {
         context.deleteDatabase(TEST_DB)
     }
 
-    private suspend fun scan(): AppScan = (ScanAppsUseCase(apps, marks, AndroidClock())() as DomainResult.Success).value
+    private suspend fun scan(): AppScan =
+        (ScanAppsUseCase(apps, marks, AndroidClock(), TestFindingRules.app)() as DomainResult.Success).value
 
     private suspend fun markTheOnlyFinding(status: MarkStatus) {
         val app = scan().apps.single()

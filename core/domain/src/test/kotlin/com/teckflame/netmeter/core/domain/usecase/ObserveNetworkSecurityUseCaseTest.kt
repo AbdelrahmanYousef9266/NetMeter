@@ -3,6 +3,7 @@ package com.teckflame.netmeter.core.domain.usecase
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
@@ -19,7 +20,7 @@ import org.junit.Test
 class ObserveNetworkSecurityUseCaseTest {
     private val source = FakeNetworkSecuritySource()
     private val clock = FakeClock()
-    private val useCase = ObserveNetworkSecurityUseCase(source, clock)
+    private val useCase = ObserveNetworkSecurityUseCase(source, clock, TestFindingRules.network)
 
     @Test
     fun findingsFollowTheSnapshot() = runTest {

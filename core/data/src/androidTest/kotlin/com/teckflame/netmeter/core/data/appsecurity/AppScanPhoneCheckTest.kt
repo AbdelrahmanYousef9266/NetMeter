@@ -16,6 +16,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
@@ -57,7 +58,8 @@ class AppScanPhoneCheckTest {
             Dispatchers.IO,
         )
         val start = SystemClock.elapsedRealtimeNanos()
-        val scan = (ScanAppsUseCase(repository, InMemoryFindingMarks(), AndroidClock())() as DomainResult.Success).value
+        val scanApps = ScanAppsUseCase(repository, InMemoryFindingMarks(), AndroidClock(), TestFindingRules.app)
+        val scan = (scanApps() as DomainResult.Success).value
         val millis = (SystemClock.elapsedRealtimeNanos() - start) / NANOS_PER_MILLI
 
         coverage(scan, millis)

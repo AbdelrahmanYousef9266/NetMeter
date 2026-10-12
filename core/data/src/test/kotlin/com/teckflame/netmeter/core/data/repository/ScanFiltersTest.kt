@@ -14,6 +14,7 @@ import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -56,8 +57,8 @@ class ScanFiltersTest {
         }
         val clock = FakeClock()
 
-        val before = ScanAppsUseCase(beforeRepository, FakeFindingMarkRepository(), clock)()
-        val now = ScanAppsUseCase(repository, FakeFindingMarkRepository(), clock)()
+        val before = ScanAppsUseCase(beforeRepository, FakeFindingMarkRepository(), clock, TestFindingRules.app)()
+        val now = ScanAppsUseCase(repository, FakeFindingMarkRepository(), clock, TestFindingRules.app)()
 
         assertEquals((before as DomainResult.Success).value, (now as DomainResult.Success).value)
     }

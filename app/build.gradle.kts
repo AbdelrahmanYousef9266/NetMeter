@@ -44,6 +44,8 @@ dependencies {
     implementation(project(":core:designsystem"))
     // :app is the DI root, so it wires the data layer. Features never depend on :core:data.
     implementation(project(":core:data"))
+    // V0.7 (OD-066): the detection engine; only :app wires it (module-graph gate).
+    implementation(project(":core:detection"))
     implementation(project(":feature:appsecurity"))
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:network"))

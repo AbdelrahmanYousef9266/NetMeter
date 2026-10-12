@@ -1,6 +1,5 @@
 package com.teckflame.netmeter.feature.appsecurity
 
-import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
@@ -10,6 +9,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.PackageSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import java.time.Instant
 import java.time.LocalDate
 
@@ -55,7 +55,7 @@ internal object AppSecurityFixtures {
 
     fun scanned(app: InstalledApp): ScannedApp {
         val source = InstallSourceClassifier.classify(app)
-        return ScannedApp(app, source, AppSecurityRules.evaluate(app, source, scanTime))
+        return ScannedApp(app, source, TestFindingRules.app.evaluate(app, source, scanTime))
     }
 
     /** R-01: sideloaded, accessibility and notification access ("Review recommended"). */

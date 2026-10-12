@@ -1,4 +1,4 @@
-package com.teckflame.netmeter.core.domain.appsecurity
+package com.teckflame.netmeter.core.detection.appsecurity
 
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp

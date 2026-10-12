@@ -6,7 +6,7 @@
 gradlew  text eol=lf
 
 # V0.7 step 2b: the rule-output snapshot (TC-V07-001) is compared line by line; keep it LF in every working tree.
-core/domain/src/test/resources/snapshot/*.txt text eol=lf
+core/detection/src/test/resources/snapshot/*.txt text eol=lf
 
 # Windows scripts keep CRLF.
 *.bat    text eol=crlf

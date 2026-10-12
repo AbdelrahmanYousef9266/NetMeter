@@ -52,9 +52,9 @@ Each is added only in the version that needs it.
 | `:feature:*` | `:core:domain`, `:core:designsystem`, `:core:findingui` (V0.7) (+ `:core:testing` for tests) | `:core:data`, `:core:database`, `:core:detection`, `:core:vpn`, other `:feature:*` |
 | `:core:data` | `:core:domain`, later `:core:database`, `:core:vpn` | `:feature:*`, `:core:designsystem` |
 | `:core:domain` | Kotlin stdlib, kotlinx-coroutines-core, `javax.inject` | any Android artifact |
-| `:core:detection` | `:core:domain` only (OD-066) | any Android artifact, any other module |
+| `:core:detection` | `:core:domain` only (OD-066); declared in production code only by `:app` (gate) | any Android artifact, any other module |
 | `:core:findingui` | `:core:domain`, `:core:designsystem` | `:core:data`, `:core:database`, `:core:detection`, `:feature:*` |
-| `:core:testing` | `:core:domain`, JUnit, kotlinx-coroutines-test | any Android artifact |
+| `:core:testing` | `:core:domain`, `:core:detection` (**`implementation` only**, V0.7 step 6 option A: the real rules offered to tests only as the domain ports, `TestFindingRules`), JUnit, kotlinx-coroutines-test | any Android artifact, any other module; **never a production dependency**: it may appear only in test and androidTest configurations (module-graph gate) |
 
 Feature modules navigate to one another only through routes registered in `:app`. These rules are enforced in CI (TC-V01-017).
 

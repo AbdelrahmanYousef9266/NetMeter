@@ -18,6 +18,7 @@ import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
@@ -55,7 +56,7 @@ class AppSecurityReviewTest {
             AndroidSpecialAccessSource(context),
             Dispatchers.IO,
         )
-        val scanApps = ScanAppsUseCase(repository, InMemoryFindingMarks(), AndroidClock())
+        val scanApps = ScanAppsUseCase(repository, InMemoryFindingMarks(), AndroidClock(), TestFindingRules.app)
         val scan = (scanApps() as DomainResult.Success).value
         val truth = GroundTruth(::shell)
         val blocks = scan.apps.flatMap { app -> app.findings.map { finding -> app to finding } }

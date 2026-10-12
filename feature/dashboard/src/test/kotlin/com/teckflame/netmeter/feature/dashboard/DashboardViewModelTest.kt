@@ -32,6 +32,7 @@ import com.teckflame.netmeter.core.testing.repository.FakeNetworkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
 import com.teckflame.netmeter.core.testing.repository.FakeTrafficRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import com.teckflame.netmeter.core.testing.traffic.TrafficTestData
 import kotlinx.coroutines.launch
@@ -61,14 +62,16 @@ class DashboardViewModelTest {
 
     private val networkSecuritySource = FakeNetworkSecuritySource()
     private val networkSecuritySession =
-        NetworkSecuritySession(ObserveNetworkSecurityUseCase(networkSecuritySource, FakeClock()))
+        NetworkSecuritySession(
+            ObserveNetworkSecurityUseCase(networkSecuritySource, FakeClock(), TestFindingRules.network),
+        )
 
     private val installedApps = FakeInstalledAppsRepository()
     private val marks = FakeFindingMarkRepository()
     private val clock = FakeClock()
     private val session by lazy {
         AppScanSession(
-            ScanAppsUseCase(installedApps, marks, clock),
+            ScanAppsUseCase(installedApps, marks, clock, TestFindingRules.app),
             UpdateFindingMarksUseCase(marks, clock),
             clock,
             mainDispatcherRule.testDispatcher,

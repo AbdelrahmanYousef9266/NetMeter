@@ -1,6 +1,5 @@
 package com.teckflame.netmeter.core.domain.usecase
 
-import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
@@ -20,6 +19,7 @@ import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
 import com.teckflame.netmeter.core.domain.result.DomainError
 import com.teckflame.netmeter.core.domain.result.DomainResult
+import com.teckflame.netmeter.core.domain.rules.AppFindingRules
 import com.teckflame.netmeter.core.domain.time.Clock
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
@@ -40,6 +40,7 @@ class ScanAppsUseCase @Inject constructor(
     private val installedApps: InstalledAppsRepository,
     private val marks: FindingMarkRepository,
     private val clock: Clock,
+    private val rules: AppFindingRules,
 ) {
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // any read failure is shown; nothing is logged
     suspend operator fun invoke(): DomainResult<AppScan> {
@@ -58,7 +59,7 @@ class ScanAppsUseCase @Inject constructor(
             val findings = if (app.packageName == installedApps.ownPackageName) {
                 emptyList()
             } else {
-                AppSecurityRules.evaluate(app, source, scannedAt)
+                rules.evaluate(app, source, scannedAt)
             }
             Triple(app, source, findings)
         }

@@ -15,7 +15,7 @@ import com.teckflame.netmeter.core.domain.model.network.Fact
 import com.teckflame.netmeter.core.domain.model.network.UnavailableReason
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecuritySnapshot
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityTransport
-import com.teckflame.netmeter.core.domain.networksecurity.NetworkSecurityRules
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -65,7 +65,7 @@ class NetworkSecuritySourceTest {
     @Test
     fun readsTheConnectedNetwork() {
         val snapshot = runBlocking { withTimeout(TIMEOUT_MILLIS) { newSource().snapshots().first() } }
-        val findings = NetworkSecurityRules.evaluate(snapshot, Instant.now()).map { it.ruleId }
+        val findings = TestFindingRules.network.evaluate(snapshot, Instant.now()).map { it.ruleId }
         report("readsTheConnectedNetwork", describe(snapshot) + "findings=${findings.ifEmpty { listOf("none") }}")
 
         assertFalse("a network that asks to sign in is not validated", snapshot.validated && snapshot.captivePortal)
@@ -87,7 +87,7 @@ class NetworkSecuritySourceTest {
         try {
             shell("settings put global http_proxy $TEST_PROXY")
             val snapshot = runBlocking { withTimeout(TIMEOUT_MILLIS) { newSource().snapshots().first() } }
-            val findings = NetworkSecurityRules.evaluate(snapshot, Instant.now())
+            val findings = TestFindingRules.network.evaluate(snapshot, Instant.now())
             report("proxySetIsReportedWithoutItsHost", describe(snapshot) + "findings=${findings.map { it.ruleId }}")
 
             assertTrue("proxy set: $snapshot", snapshot.proxySet)

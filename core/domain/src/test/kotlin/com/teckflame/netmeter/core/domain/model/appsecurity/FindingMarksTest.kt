@@ -1,6 +1,5 @@
 package com.teckflame.netmeter.core.domain.model.appsecurity
 
-import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.OTHER_SIGNER
@@ -8,6 +7,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.SIGNE
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -21,7 +21,7 @@ class FindingMarksTest {
     private val day = LocalDate.of(2026, 10, 9)
 
     private fun accessibilityFinding(vararg on: SpecialAccess, at: java.time.Instant = scanTime): Finding =
-        AppSecurityRules.evaluate(
+        TestFindingRules.app.evaluate(
             app(specialAccess = access(SpecialAccess.ACCESSIBILITY, *on)),
             InstallSource(InstallSourceCategory.APP_STORE, "com.android.vending"),
             at,
@@ -55,7 +55,7 @@ class FindingMarksTest {
     @Test
     fun evidenceChangeResetsTheMark() {
         val before = accessibilityFinding()
-        val after = AppSecurityRules.evaluate(
+        val after = TestFindingRules.app.evaluate(
             app(specialAccess = access(SpecialAccess.ACCESSIBILITY)),
             InstallSource(InstallSourceCategory.RESTORED, "com.sec.android.easyMover"),
             scanTime,
@@ -86,7 +86,7 @@ class FindingMarksTest {
 
         assertEquals(now.evidenceFingerprint(), tomorrow.evidenceFingerprint())
         assertEquals(64, now.evidenceFingerprint().length)
-        val other = AppSecurityRules.evaluate(
+        val other = TestFindingRules.app.evaluate(
             app(specialAccess = access(SpecialAccess.ACCESSIBILITY)),
             InstallSource(InstallSourceCategory.APP_STORE, "com.sec.android.app.samsungapps"),
             scanTime,

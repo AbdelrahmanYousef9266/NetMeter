@@ -8,8 +8,8 @@ import com.teckflame.netmeter.core.domain.model.network.WifiSecurity
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecuritySnapshot
 import com.teckflame.netmeter.core.domain.model.networksecurity.PrivateDnsStatus
-import com.teckflame.netmeter.core.domain.networksecurity.NetworkSecurityRules
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -28,7 +28,7 @@ class NetworkSecurityTextTest {
     private val at = Instant.parse("2026-10-11T12:00:00Z")
 
     private fun check(snapshot: NetworkSecuritySnapshot) =
-        NetworkSecurityCheck(snapshot, NetworkSecurityRules.evaluate(snapshot, at))
+        NetworkSecurityCheck(snapshot, TestFindingRules.network.evaluate(snapshot, at))
 
     private fun wifi(snapshot: NetworkSecuritySnapshot) = check(snapshot).toContent() as NetworkSecurityContent.Wifi
 

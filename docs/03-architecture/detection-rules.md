@@ -1,6 +1,6 @@
 # Detection Rules Catalogue
 
-> **Status:** Skeleton (V0.7 step 1) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Skeleton (V0.7 step 1) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-12
 
 Every rule NetMeter evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). From V0.7 step 7 a JVM test (TC-V07-003) reads this file and fails if a registered rule has no section here, if the version differs from the code, or if the rationale or known-false-positives entry is empty. The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
 
@@ -159,23 +159,25 @@ Subject `Network("wifi:current")` (no network identity); evaluated only on Wi-Fi
 
 ## Correlation rules (V0.7, planned; [V0.7 Plan](../07-release/v0.7-plan.md) §3, OD-069)
 
-Apply only to apps that are not pre-installed and not from an app store, with Usage Access and at least 7 complete days of history; matched to history by exact package name; **apps with a shared user ID are excluded**. Without Usage Access or history they emit nothing and the screen states why. Thresholds T (MB sent in the background per day) and N (days of the last 7) are **fixed constants set from probe P25 and part of each rule's version**; never adaptive. Explanation keys: proposed `corr_<rule>_summary`, `corr_why_correlation`, `corr_<rule>_does_not_prove`, `corr_c01_what_changed`.
+Apply only to apps that are not pre-installed and not from an app store, with Usage Access and at least 7 complete days of history; matched to history by exact package name; **apps with a shared user ID are excluded**. Without Usage Access or history they emit nothing and the screen states why. Thresholds are **fixed constants, part of each rule's version**, never adaptive (OD-077, decided 2026-10-12 from probe P25): **T = 5 MB** (5,000,000 bytes; 1 MB = 1,000,000 bytes) of background data **sent** (upload, Wi-Fi and mobile together) per stored day, on **at least N = 3 of the last 7 stored days**. A day without a history row counts as 0 bytes. Explanation keys: proposed `corr_<rule>_summary`, `corr_why_correlation`, `corr_<rule>_does_not_prove`, `corr_c01_what_changed`.
 
 ### C-01 Accessibility with background upload
 
 - **Version:** 1 (planned). **Evidence level:** 3. **Classification:** escalates R-02 from Informational to Suspicious, only through `Finding.escalate` with `whatChanged`. **Ceiling:** High Risk (model); V0.7 cap Suspicious.
-- **Trigger:** R-02's trigger and background bytes sent ≥ T on ≥ N of the last 7 days (T, N from P25).
+- **Trigger:** R-02's trigger and background bytes sent ≥ 5,000,000 on ≥ 3 of the last 7 stored days (T = 5 MB, N = 3; OD-077).
 - **Evidence (added):** background data (level 2, from the usage history), capability-behaviour correlation (level 3).
 - **Rationale:** an app no app store reviewed can see the screen and also sent data in the background on several days.
 - **Known false positives:** accessibility utilities with cloud backup or sync; automation apps that report to a companion service.
-- **History:** planned for V0.7 (version 1).
+- **Reference phone (P25, 2026-10-12):** 0 apps (no app has accessibility on); covered by unit tests only.
+- **History:** planned for V0.7 (version 1: T = 5 MB, N = 3).
 
 ### C-02 Microphone or camera with background upload
 
 - **Version:** 1 (planned). **Evidence level:** 3. **Classification:** Informational. **Ceiling:** High Risk (model); V0.7 cap Suspicious.
-- **Trigger:** microphone or camera permission granted; background bytes sent ≥ T on ≥ N of the last 7 days.
+- **Trigger:** not pre-installed, not from an app store, no shared user ID; microphone or camera permission granted; background bytes sent ≥ 5,000,000 on ≥ 3 of the last 7 stored days (T = 5 MB, N = 3; OD-077).
 - **Evidence:** the permission (level 1), background data (level 2), capability-behaviour correlation (level 3).
 - **Rationale:** both happened on the same days; the user can review whether the app needs both.
 - **Known false positives:** messaging and video-call apps installed from a file; camera apps with cloud backup.
 - **Wording constraint (RISK-058):** no text says or implies listening, recording, or spying; proven by golden tests (TC-V07-007).
-- **History:** planned for V0.7 (version 1).
+- **Reference phone (P25, 2026-10-12):** 2 apps (the same 2 at T = 1 MB and 5 MB for N = 2, 3, 5; 0 at 20 MB).
+- **History:** planned for V0.7 (version 1: T = 5 MB, N = 3).

@@ -2,7 +2,7 @@ package com.teckflame.netmeter.buildlogic.verification
 
 /**
  * CI gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008; Testing Strategy §5; V0.5 Plan §4.3): words and phrases that
- * no user-facing text may contain. The keys are the plan's 16 words and phrases; each maps to the explicit list of
+ * no user-facing text may contain. The keys are the plan's 16 words and phrases plus V0.7's 5 (RISK-058); each maps to the explicit list of
  * its real English forms (plural, -ed, -ing, -ly), derived nouns and verbs, and contractions with both the straight
  * (') and the curly (’) apostrophe, all also banned (decided 2026-10-09, steps 6b and 6c). No stemming, prefix, or
  * substring matching: only these exact forms, as whole words. Hard-coded, like INTERNET in the manifest check, so it
@@ -48,9 +48,30 @@ val BANNED_WORD_FORMS: Map<String, List<String>> = linkedMapOf(
         "you’re secure",
     ),
     "protected" to listOf("protect", "protects", "protected", "protecting"),
+    // V0.7 step 10 (RISK-058, V0.7 Plan §10): no text may say or imply that an app records, listens, or watches.
+    // Not the bare words "record" or "listen" ("as recorded by Android" is an approved About text).
+    "is recording" to listOf(
+        "is recording",
+        "are recording",
+        "was recording",
+        "were recording",
+        "it's recording",
+        "it’s recording",
+    ),
+    "is listening" to listOf(
+        "is listening",
+        "are listening",
+        "was listening",
+        "were listening",
+        "it's listening",
+        "it’s listening",
+    ),
+    "is watching" to listOf("is watching", "are watching", "was watching", "were watching"),
+    "eavesdrop" to listOf("eavesdrop", "eavesdrops", "eavesdropped", "eavesdropping"),
+    "wiretap" to listOf("wiretap", "wiretaps", "wiretapped", "wiretapping"),
 )
 
-/** The plan's 16 words and phrases (the keys of [BANNED_WORD_FORMS]). */
+/** The plan's 16 words and phrases and V0.7's 5 (the keys of [BANNED_WORD_FORMS]). */
 val BANNED_WORDS: List<String> = BANNED_WORD_FORMS.keys.toList()
 
 /**
@@ -73,10 +94,16 @@ val KOTLIN_TEXT_FILES: List<String> = listOf(
     "core/detection/src/main/kotlin/com/teckflame/netmeter/core/detection/correlation/CorrelationRules.kt",
     // The export file name suggested in Android's file picker (`netmeter-usage-history-<date>.csv`, OD-035).
     "feature/traffic/src/main/kotlin/com/teckflame/netmeter/feature/traffic/HistoryExport.kt",
-    // App Security: explanation keys and argument values mapped to string resources (V0.5 step 10, UI-SCR-030/031).
-    "feature/appsecurity/src/main/kotlin/com/teckflame/netmeter/feature/appsecurity/ExplanationText.kt",
-    "feature/appsecurity/src/main/kotlin/com/teckflame/netmeter/feature/appsecurity/AccessText.kt",
-    // Network Security: explanation keys and values mapped to string resources (V0.6 step 7, UI-SCR-050).
+    // App findings: explanation keys and argument values mapped to string resources (V0.5 step 10, UI-SCR-030/031;
+    // moved from :feature:appsecurity to :core:findingui in V0.7 step 10, with C-01/C-02).
+    "core/findingui/src/main/kotlin/com/teckflame/netmeter/core/findingui/app/ExplanationText.kt",
+    "core/findingui/src/main/kotlin/com/teckflame/netmeter/core/findingui/app/AccessText.kt",
+    // Correlation findings C-01, C-02: their explanation keys mapped to string resources (V0.7 step 10).
+    "core/findingui/src/main/kotlin/com/teckflame/netmeter/core/findingui/app/CorrelationText.kt",
+    // Network findings: explanation keys and values mapped to string resources (V0.6 step 7; moved from
+    // :feature:networksecurity in V0.7 step 10).
+    "core/findingui/src/main/kotlin/com/teckflame/netmeter/core/findingui/network/NetworkFindingText.kt",
+    // Network Security: the screen's facts (security type, sign-in, Private DNS, proxy) mapped to string resources.
     "feature/networksecurity/src/main/kotlin/com/teckflame/netmeter/feature/networksecurity/NetworkSecurityText.kt",
 )
 

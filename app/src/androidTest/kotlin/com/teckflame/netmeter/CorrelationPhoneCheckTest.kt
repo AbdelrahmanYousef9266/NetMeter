@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -74,8 +74,10 @@ class CorrelationPhoneCheckTest {
             .resolve("v07-step8-${arguments.getString("run") ?: "default"}.txt")
             .writeText(lines.joinToString("\n", postfix = "\n"))
 
-        assertFalse(CorrelationDisplay.IN_SCREENS)
-        assertEquals("no correlation finding on any screen", 0, shownCorrelation)
+        // V0.7 step 10: the correlation findings are shown, exactly those of the report.
+        assertTrue(CorrelationDisplay.IN_SCREENS)
+        val reported = report.escalated.size + report.created.size
+        assertEquals("the reported correlation findings are shown", reported, shownCorrelation)
     }
 
     /**

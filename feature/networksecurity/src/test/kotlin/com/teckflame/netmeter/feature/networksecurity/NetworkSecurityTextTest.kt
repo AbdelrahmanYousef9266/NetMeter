@@ -8,6 +8,8 @@ import com.teckflame.netmeter.core.domain.model.network.WifiSecurity
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecuritySnapshot
 import com.teckflame.netmeter.core.domain.model.networksecurity.PrivateDnsStatus
+import com.teckflame.netmeter.core.findingui.network.labelRes
+import com.teckflame.netmeter.core.findingui.network.textRes
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
@@ -18,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import com.teckflame.netmeter.core.designsystem.R as DesignR
+import com.teckflame.netmeter.core.findingui.R as FindingR
 
 /**
  * TC-V06-006 JVM part (UI-SCR-050; OD-058, OD-064, OD-065): every security type and Private DNS status has its
@@ -37,9 +40,9 @@ class NetworkSecurityTextTest {
         val labels = WifiSecurity.entries.map { it.textRes() }
         assertEquals("one label per type", WifiSecurity.entries.size, labels.toSet().size)
         // OD-064: PSK is WPA/WPA2 with a password, never "WPA2"; SAE, OWE as Android's settings name them.
-        assertEquals(R.string.feature_networksecurity_type_wpa_personal, WifiSecurity.WPA_PERSONAL.textRes())
-        assertEquals(R.string.feature_networksecurity_type_wpa3_personal, WifiSecurity.WPA3_PERSONAL.textRes())
-        assertEquals(R.string.feature_networksecurity_type_enhanced_open, WifiSecurity.ENHANCED_OPEN.textRes())
+        assertEquals(FindingR.string.feature_networksecurity_type_wpa_personal, WifiSecurity.WPA_PERSONAL.textRes())
+        assertEquals(FindingR.string.feature_networksecurity_type_wpa3_personal, WifiSecurity.WPA3_PERSONAL.textRes())
+        assertEquals(FindingR.string.feature_networksecurity_type_enhanced_open, WifiSecurity.ENHANCED_OPEN.textRes())
     }
 
     @Test
@@ -84,7 +87,7 @@ class NetworkSecurityTextTest {
             listOf(
                 FactRow(
                     R.string.feature_networksecurity_label_security,
-                    R.string.feature_networksecurity_type_wpa_personal,
+                    FindingR.string.feature_networksecurity_type_wpa_personal,
                 ),
                 FactRow(
                     R.string.feature_networksecurity_label_internet,
@@ -142,8 +145,8 @@ class NetworkSecurityTextTest {
             assertEquals("no finding dropped for want of words", result.findings.size, content.findings.size)
             content.findings.forEach { item ->
                 seen += item.ruleId
-                assertEquals(R.string.feature_networksecurity_label_informational, item.label)
-                assertEquals(R.string.feature_networksecurity_why_network_setting, item.why)
+                assertEquals(FindingR.string.feature_networksecurity_label_informational, item.label)
+                assertEquals(FindingR.string.feature_networksecurity_why_network_setting, item.why)
                 assertTrue("at least one action: ${item.ruleId}", item.actions.isNotEmpty())
                 item.actions.forEach { action ->
                     assertNotNull(action.labelRes())
@@ -167,11 +170,11 @@ class NetworkSecurityTextTest {
         assertEquals(4, items.map { it.title }.toSet().size)
         assertEquals(4, items.map { it.summary }.toSet().size)
         assertEquals(4, items.map { it.doesNotShow }.toSet().size)
-        assertEquals(R.string.feature_networksecurity_type_open, items[0].evidence.single().argument)
-        assertEquals(R.string.feature_networksecurity_source_wifi_info, items[0].evidence.single().source)
-        assertEquals(R.string.feature_networksecurity_evidence_sign_in, items[2].evidence.single().text)
+        assertEquals(FindingR.string.feature_networksecurity_type_open, items[0].evidence.single().argument)
+        assertEquals(FindingR.string.feature_networksecurity_source_wifi_info, items[0].evidence.single().source)
+        assertEquals(FindingR.string.feature_networksecurity_evidence_sign_in, items[2].evidence.single().text)
         assertNull(items[2].evidence.single().argument)
-        assertEquals(R.string.feature_networksecurity_source_link_properties, items[3].evidence.single().source)
+        assertEquals(FindingR.string.feature_networksecurity_source_link_properties, items[3].evidence.single().source)
         assertEquals(at, items[3].evidence.single().checkedAt)
     }
 

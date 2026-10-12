@@ -24,6 +24,13 @@ val PURE_JVM_MODULES: Set<String> = setOf(":core:domain", ":core:detection", ":c
  */
 private val DETECTION_USERS = setOf(":app", ":core:testing")
 
+/**
+ * V0.7 (OD-074, step 10): `:core:findingui` holds finding strings, the explanation-key-to-text mapping, and shared
+ * finding composables only, no rule logic; it is an Android library that may depend only on these modules. Features
+ * may depend on it.
+ */
+private val FINDINGUI_DEPENDENCIES = setOf(":core:domain", ":core:designsystem")
+
 /** V0.7: what `:core:testing` may depend on. */
 private val TESTING_DEPENDENCIES = setOf(":core:domain", ":core:detection")
 
@@ -60,6 +67,12 @@ fun verifyModuleGraph(modules: Collection<ModuleInfo>): List<String> {
         if (path == ":core:testing") {
             module.projectDependencies.filter { it !in TESTING_DEPENDENCIES }
                 .forEach { violations += ":core:testing may depend only on :core:domain and :core:detection, not on $it" }
+        }
+        if (path == ":core:findingui") {
+            if (!module.isAndroid) violations += ":core:findingui must be an Android library (it holds string resources)"
+            module.projectDependencies.filter { it !in FINDINGUI_DEPENDENCIES }.forEach {
+                violations += ":core:findingui may depend only on :core:domain and :core:designsystem, not on $it"
+            }
         }
         if (":core:testing" in module.projectDependencies) {
             violations += "$path must not depend on :core:testing in production code (test and androidTest only)"

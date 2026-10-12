@@ -1,7 +1,9 @@
-package com.teckflame.netmeter.feature.networksecurity
+package com.teckflame.netmeter.core.findingui
 
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceLevel
 import com.teckflame.netmeter.core.domain.model.finding.TextKey
+import com.teckflame.netmeter.core.findingui.network.labelRes
+import com.teckflame.netmeter.core.findingui.network.toItem
 import com.teckflame.netmeter.core.testing.golden.AndroidStringResources
 import com.teckflame.netmeter.core.testing.golden.recordOrCompare
 import com.teckflame.netmeter.core.testing.golden.repositoryRoot
@@ -15,9 +17,9 @@ import java.io.File
 import java.time.Instant
 
 /**
- * TC-V07-022 part 1 (V0.7 Plan §13 step 10, OD-074; RISK-059): the English text Network Security shows today for
- * every finding of rules NS-01..NS-04, recorded **before** any string moves to `:core:findingui`. After the move the
- * same record must come out byte for byte.
+ * TC-V07-022 (V0.7 Plan §13 step 10, OD-074; RISK-059): the English text Network Security shows for every finding of
+ * rules NS-01..NS-04. Recorded in `:feature:networksecurity` **before** the strings moved (step 10a) and moved here
+ * with `git mv` in step 10b: the same record comes out byte for byte from this module's strings and mapping.
  *
  * Inputs: all 1,440 snapshots of `NetworkSecurityTestData` through the real rules (`TestFindingRules`), rendered by
  * this module's own mapping (`toItem`, `labelRes`) the way `NetworkSecurityFindings` shows a finding: title,
@@ -29,18 +31,16 @@ import java.time.Instant
  * two different texts fails. The record covers every summary, why, and does-not-prove key and every action of the NS
  * rules in `rule-outputs.txt`.
  *
- * **Recording** (once, never in CI): `./gradlew :feature:networksecurity:testDebugUnitTest
- * --tests "*FindingTextsGoldenTest" "-Pnetmeter.recordFindingTexts=true"`; it also writes the string templates for
- * the instrumented check (`src/androidTest/assets/golden/string-templates.txt`).
+ * **Recording** (only to add lines, never in CI): `./gradlew :core:findingui:testDebugUnitTest
+ * --tests "*FindingTextsGoldenTest" "-Pnetmeter.recordFindingTexts=true"`.
  */
-class FindingTextsGoldenTest {
+class NetworkFindingTextsGoldenTest {
     private val strings = AndroidStringResources.parse(File(MODULE, "src/main/res/values/strings.xml"))
     private val names = resourceNames(R.string::class.java)
 
     @Test
     fun findingTextsMatchTheRecord() {
         recordOrCompare(File(MODULE, RECORD), lines().map { (key, text) -> "$key | $text" }, PROPERTY)
-        recordOrCompare(File(MODULE, TEMPLATES), strings.templateLines(), PROPERTY)
     }
 
     @Test
@@ -109,9 +109,8 @@ class FindingTextsGoldenTest {
         strings.render(names[id] ?: error("No resource name for $id"), args.toList())
 
     private companion object {
-        val MODULE: File = File(repositoryRoot(), "feature/networksecurity")
-        const val RECORD = "src/test/resources/golden/finding-texts.txt"
-        const val TEMPLATES = "src/androidTest/assets/golden/string-templates.txt"
+        val MODULE: File = File(repositoryRoot(), "core/findingui")
+        const val RECORD = "src/test/resources/golden/networksecurity-finding-texts.txt"
         const val PROPERTY = "netmeter.recordFindingTexts"
         const val CHECKED = "{checked}"
         const val NO_TEXT = "<NO TEXT>"

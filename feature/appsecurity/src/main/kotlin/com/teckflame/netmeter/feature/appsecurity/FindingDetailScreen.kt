@@ -26,12 +26,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
-import com.teckflame.netmeter.core.domain.model.finding.EvidenceLevel
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
 import com.teckflame.netmeter.core.domain.usecase.toMarkStatus
+import com.teckflame.netmeter.core.findingui.app.ClassificationLabel
+import com.teckflame.netmeter.core.findingui.app.descriptionRes
+import com.teckflame.netmeter.core.findingui.app.doesNotProveText
+import com.teckflame.netmeter.core.findingui.app.labelRes
+import com.teckflame.netmeter.core.findingui.app.nameRes
+import com.teckflame.netmeter.core.findingui.app.resolve
+import com.teckflame.netmeter.core.findingui.app.showsSafetyNote
+import com.teckflame.netmeter.core.findingui.app.summaryText
+import com.teckflame.netmeter.core.findingui.app.text
+import com.teckflame.netmeter.core.findingui.app.whatChangedText
+import com.teckflame.netmeter.core.findingui.app.whyText
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.teckflame.netmeter.core.findingui.R as FindingR
 
 /** From this font scale on, "Mark as reviewed" and "Dismiss" are stacked, full width (same rule as UI-SCR-011). */
 private const val STACK_BUTTONS_FONT_SCALE = 1.5f
@@ -123,9 +134,7 @@ private fun FindingSections(
 
     SectionHeading(stringResource(R.string.feature_appsecurity_why_heading))
     finding.whyText()?.let { Text(it.resolve(name)) }
-    if (finding.evidenceLevel == EvidenceLevel.CAPABILITY) {
-        Text(stringResource(R.string.feature_appsecurity_evidence_level_capability))
-    }
+    finding.evidenceLevel.descriptionRes()?.let { Text(stringResource(it)) }
 
     SectionHeading(stringResource(R.string.feature_appsecurity_found_heading))
     val locale = LocalConfiguration.current.locales[0]
@@ -136,7 +145,7 @@ private fun FindingSections(
             Text(item.text(detail.app).resolve(name, installerName), style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(
-                    R.string.feature_appsecurity_evidence_from,
+                    FindingR.string.feature_appsecurity_evidence_from,
                     stringResource(item.source.nameRes()),
                     checked,
                 ),
@@ -144,6 +153,12 @@ private fun FindingSections(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+
+    // V0.7 (FR-ALERT-002, invariant 8): an escalated finding says what changed.
+    finding.whatChangedText()?.let { changed ->
+        SectionHeading(stringResource(FindingR.string.core_findingui_what_changed_heading))
+        Text(changed.resolve(name))
     }
 
     SectionHeading(stringResource(R.string.feature_appsecurity_does_not_show_heading))
@@ -159,7 +174,7 @@ private fun FindingSections(
     if (finding.showsSafetyNote) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = stringResource(R.string.feature_appsecurity_safety_note),
+                text = stringResource(FindingR.string.feature_appsecurity_safety_note),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(16.dp),
             )

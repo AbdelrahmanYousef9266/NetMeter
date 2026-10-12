@@ -1,4 +1,4 @@
-package com.teckflame.netmeter.feature.appsecurity
+package com.teckflame.netmeter.core.findingui.app
 
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
@@ -6,21 +6,23 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.TextKey
+import com.teckflame.netmeter.core.findingui.R
 
 /*
  * Explanation keys to words (V0.5 Plan §3 item 2, FR-DETECT-007): the domain holds keys and values only; every word
  * the user reads is a string resource of this module. Pure functions, so the JVM test can check that every rule
  * output has a string (TC-V05-005). Gate 14 reads this file's literals too (they are keys and values, not text).
+ * Moved from `:feature:appsecurity` in V0.7 step 10 (OD-074) with identical text; the C-01/C-02 keys were added then.
  */
 
 /** A string resource with its arguments, resolved on screen by [resolve]. */
-internal data class UiText(@param:StringRes val id: Int, val args: List<TextArg> = emptyList())
+data class UiText(@param:StringRes val id: Int, val args: List<TextArg> = emptyList())
 
 /** A plural resource with its count. */
-internal data class UiPlural(@param:PluralsRes val id: Int, val count: Int)
+data class UiPlural(@param:PluralsRes val id: Int, val count: Int)
 
 /** One argument of a [UiText]. */
-internal sealed interface TextArg {
+sealed interface TextArg {
     /** The name of the app the text is about, looked up at display time. */
     data object AppName : TextArg
 
@@ -32,20 +34,20 @@ internal sealed interface TextArg {
     data class Plain(val value: String) : TextArg
 }
 
-internal fun res(@StringRes id: Int, vararg args: TextArg) = UiText(id, args.toList())
+fun res(@StringRes id: Int, vararg args: TextArg) = UiText(id, args.toList())
 
-private fun TextKey.arg(name: String): String? = args[name]
+internal fun TextKey.arg(name: String): String? = args[name]
 
 /** The label of a classification, or null: High Risk and Confirmed Threat have no text (FR-DETECT-008, OD-043). */
 @StringRes
-internal fun Classification.labelRes(): Int? = when (this) {
+fun Classification.labelRes(): Int? = when (this) {
     Classification.INFORMATIONAL -> R.string.feature_appsecurity_label_informational
     Classification.SUSPICIOUS -> R.string.feature_appsecurity_label_suspicious
     Classification.NORMAL, Classification.HIGH_RISK, Classification.CONFIRMED_THREAT -> null
 }
 
 /** The finding's one-paragraph summary (plan §4.2), or null for a key this module has no words for. */
-internal fun Finding.summaryText(app: ScannedApp): UiText? {
+fun Finding.summaryText(app: ScannedApp): UiText? {
     val summary = explanation.summary
     return when (summary.key) {
         "appsec_r01_summary" -> R01_SUMMARIES[summary.arg("with")]?.let { res(it, TextArg.AppName) }
@@ -71,7 +73,7 @@ internal fun Finding.summaryText(app: ScannedApp): UiText? {
             TextArg.Text(res(monitoringKind(summary.arg("value")))),
         )
 
-        else -> null
+        else -> CORRELATION_SUMMARIES[summary.key]?.let { correlationText(it, summary) }
     }
 }
 
@@ -102,24 +104,28 @@ private val ANDROID_VERSIONS = mapOf(
 
 /** `isMonitoringTool` values (Play's documented values; anything else is "monitoring"). */
 @StringRes
-internal fun monitoringKind(value: String?): Int = when (value) {
+fun monitoringKind(value: String?): Int = when (value) {
     "child_monitoring" -> R.string.feature_appsecurity_r09_parental
     "enterprise_management" -> R.string.feature_appsecurity_r09_employee
     else -> R.string.feature_appsecurity_r09_monitoring
 }
 
 /** Why the finding has its classification, or null for an unknown key. */
-internal fun Finding.whyText(): UiText? = when (explanation.whyClassified.key) {
+fun Finding.whyText(): UiText? = when (explanation.whyClassified.key) {
     "appsec_why_capability" -> res(R.string.feature_appsecurity_why_capability, TextArg.AppName)
     "appsec_why_capability_combination" -> res(R.string.feature_appsecurity_why_combination, TextArg.AppName)
+    "corr_c01_why" -> res(R.string.core_findingui_c01_why, TextArg.AppName)
+    "corr_c02_why" -> res(R.string.core_findingui_c02_why, TextArg.AppName)
     else -> null
 }
 
 /** What the evidence does not show (required below Confirmed Threat, invariant 5), or null for an unknown key. */
-internal fun Finding.doesNotProveText(): UiText? = when (explanation.whatThisDoesNotProve?.key) {
+fun Finding.doesNotProveText(): UiText? = when (explanation.whatThisDoesNotProve?.key) {
     "appsec_does_not_prove" -> res(R.string.feature_appsecurity_does_not_prove, TextArg.AppName)
+    "corr_c01_does_not_prove" -> res(R.string.core_findingui_c01_does_not_prove, TextArg.AppName)
+    "corr_c02_does_not_prove" -> res(R.string.core_findingui_c02_does_not_prove, TextArg.AppName)
     else -> null
 }
 
 /** Rules whose findings show the safety note (plan §5): R-01 and R-09. */
-internal val Finding.showsSafetyNote: Boolean get() = ruleId == "R-01" || ruleId == "R-09"
+val Finding.showsSafetyNote: Boolean get() = ruleId == "R-01" || ruleId == "R-09"

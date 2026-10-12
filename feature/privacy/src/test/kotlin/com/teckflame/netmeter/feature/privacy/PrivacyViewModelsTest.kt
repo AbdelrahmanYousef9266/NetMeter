@@ -7,6 +7,7 @@ import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.GetCapabilityViewUseCase
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
 import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
+import com.teckflame.netmeter.core.findingui.app.UiText
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
@@ -30,6 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
+import com.teckflame.netmeter.core.findingui.R as FindingR
 
 /**
  * TC-V05-013, -016, -021 (UI logic; UI-SCR-040, OD-047): Privacy Monitor shows the **same** scan as App Security
@@ -96,6 +98,17 @@ class PrivacyViewModelsTest {
         val accessibility = overview.specialAccess.first { it.capability.key == accessibilityKey }
         assertEquals(2, accessibility.count)
         assertEquals("Privacy Monitor read nothing itself", 1, installed.scans)
+    }
+
+    /** V0.7 step 10 (plan §3.4): without Usage Access the screen says why NetMeter didn't compare access with data. */
+    @Test
+    fun saysWhyDataUseWasNotComparedWithoutUsageAccess() = runTest(mainDispatcherRule.testDispatcher) {
+        collect(privacy.uiState)
+        session.scan()
+        runCurrent()
+
+        val overview = (privacy.uiState.value.content as ScanContent.Result).value
+        assertEquals(UiText(FindingR.string.core_findingui_status_no_usage_access), overview.correlationStatus)
     }
 
     @Test

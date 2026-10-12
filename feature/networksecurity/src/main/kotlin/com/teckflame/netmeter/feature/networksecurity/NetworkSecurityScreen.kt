@@ -31,6 +31,7 @@ import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
+import com.teckflame.netmeter.core.findingui.R as FindingR
 
 /** Maximum content width on large screens (UI/UX Specification, window sizes). */
 private val MaxContentWidth = 840.dp
@@ -226,7 +227,7 @@ private fun NetworkSecurityScreenPreview() {
                     facts = listOf(
                         FactRow(
                             R.string.feature_networksecurity_label_security,
-                            R.string.feature_networksecurity_type_wpa_personal,
+                            FindingR.string.feature_networksecurity_type_wpa_personal,
                         ),
                         FactRow(
                             R.string.feature_networksecurity_label_proxy,

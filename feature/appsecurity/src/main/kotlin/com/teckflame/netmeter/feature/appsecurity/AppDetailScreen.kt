@@ -29,10 +29,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
+import com.teckflame.netmeter.core.findingui.app.installSourceText
+import com.teckflame.netmeter.core.findingui.app.nameRes
+import com.teckflame.netmeter.core.findingui.app.onText
+import com.teckflame.netmeter.core.findingui.app.resolve
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.teckflame.netmeter.core.findingui.R as FindingR
 
 /** Hex characters of the signing-certificate digest shown before "…" (UI/UX spec §3d). */
 private const val SHORT_DIGEST_LENGTH = 16
@@ -100,7 +105,7 @@ internal fun AppDetailScreen(
                             Findings(detail, name) { onOpenFinding(packageName, it) }
                             AccessLines(detail.access)
                             OutlinedButton(onClick = onOpenAppInfo, modifier = Modifier.padding(top = 8.dp)) {
-                                Text(text = stringResource(R.string.feature_appsecurity_action_app_info))
+                                Text(text = stringResource(FindingR.string.feature_appsecurity_action_app_info))
                             }
                         }
                     }
@@ -188,20 +193,24 @@ private fun Findings(detail: AppDetail, name: String, onOpenFinding: (findingId:
 private fun AccessLines(lines: List<AccessLine>) {
     SectionHeading(stringResource(R.string.feature_appsecurity_access_heading))
     if (lines.isEmpty()) Text(text = stringResource(R.string.feature_appsecurity_access_none))
-    val allowed = stringResource(R.string.feature_appsecurity_allowed)
+    val allowed = stringResource(FindingR.string.feature_appsecurity_allowed)
     val notAvailable = stringResource(R.string.feature_appsecurity_not_available)
     lines.forEach { line ->
         val text = when (line) {
             is AccessLine.On -> line.access.onText().resolve(appName = "")
 
             is AccessLine.NotAvailable -> stringResource(
-                R.string.feature_appsecurity_access_line,
+                FindingR.string.feature_appsecurity_access_line,
                 stringResource(line.access.nameRes()),
                 notAvailable,
             )
 
             is AccessLine.Permission ->
-                stringResource(R.string.feature_appsecurity_access_line, stringResource(line.group.nameRes()), allowed)
+                stringResource(
+                    FindingR.string.feature_appsecurity_access_line,
+                    stringResource(line.group.nameRes()),
+                    allowed,
+                )
         }
         Text(text = text, style = MaterialTheme.typography.bodyLarge)
     }

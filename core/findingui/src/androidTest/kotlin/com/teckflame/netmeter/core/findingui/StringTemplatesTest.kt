@@ -1,4 +1,4 @@
-package com.teckflame.netmeter.feature.appsecurity
+package com.teckflame.netmeter.core.findingui
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -8,10 +8,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * TC-V07-022 (V0.7 step 10a): the golden record of finding texts (`FindingTextsGoldenTest`, JVM) renders strings
- * from `strings.xml` as aapt2 compiles them. This test proves that on a real Android (CI: API 29, 33, 36): every
- * template the JVM reader produced (`assets/golden/string-templates.txt`, recorded with the golden record) equals
- * this module's compiled resource, as `getString(id)` (and `getQuantityText` for plurals) returns it in English.
+ * TC-V07-022 (V0.7 steps 10a, 10b): the golden records of finding texts (`AppFindingTextsGoldenTest`,
+ * `NetworkFindingTextsGoldenTest`, JVM) render strings from `strings.xml` as aapt2 compiles them. This test proves
+ * that on a real Android (CI: API 29, 33, 36): every template the JVM reader produced (`assets/golden/
+ * string-templates.txt`, checked by `FindingStringTemplatesTest`) equals this module's compiled resource, as
+ * `getString(id)` returns it in English. Moved from `:feature:appsecurity` in step 10b. (This module has no plurals.)
  */
 @RunWith(AndroidJUnit4::class)
 class StringTemplatesTest {
@@ -23,17 +24,10 @@ class StringTemplatesTest {
             .filter { it.isNotEmpty() }
         assertTrue("templates listed", lines.size > MIN_TEMPLATES)
         val ids = R.string::class.java.fields.associate { it.name to it.getInt(null) }
-        val pluralIds = R.plurals::class.java.fields.associate { it.name to it.getInt(null) }
         val wrong = lines.mapNotNull { line ->
             val name = line.substringBefore("=")
             val expected = decode(line.substringAfter("="))
-            val actual = if ("#" in name) {
-                val (plural, quantity) = name.split("#")
-                val id = pluralIds[plural] ?: return@mapNotNull "$name: no such resource"
-                resources.getQuantityText(id, if (quantity == "one") 1 else 2).toString()
-            } else {
-                resources.getString(ids[name] ?: return@mapNotNull "$name: no such resource")
-            }
+            val actual = resources.getString(ids[name] ?: return@mapNotNull "$name: no such resource")
             "$name: expected <$expected> but Android has <$actual>".takeIf { actual != expected }
         }
         assertEquals(emptyList<String>(), wrong)

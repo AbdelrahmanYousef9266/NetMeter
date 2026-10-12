@@ -39,6 +39,9 @@ object PrivacyTestTags {
     const val APPS: String = "privacyCapabilityApps"
     const val LIMITS: String = "privacyLimits"
 
+    /** V0.7 step 10: why NetMeter did not compare access with data use (plan §3.4). */
+    const val CORRELATION_STATUS: String = "privacyCorrelationStatus"
+
     fun row(key: String): String = "privacyRow:$key"
 }
 

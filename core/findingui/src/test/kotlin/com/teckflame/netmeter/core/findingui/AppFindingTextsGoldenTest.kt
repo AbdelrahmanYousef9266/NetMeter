@@ -1,12 +1,23 @@
-package com.teckflame.netmeter.feature.appsecurity
+package com.teckflame.netmeter.core.findingui
 
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSourceCategory
 import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
-import com.teckflame.netmeter.core.domain.model.finding.EvidenceLevel
+import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.TextKey
+import com.teckflame.netmeter.core.findingui.app.TextArg
+import com.teckflame.netmeter.core.findingui.app.UiText
+import com.teckflame.netmeter.core.findingui.app.descriptionRes
+import com.teckflame.netmeter.core.findingui.app.doesNotProveText
+import com.teckflame.netmeter.core.findingui.app.labelRes
+import com.teckflame.netmeter.core.findingui.app.nameRes
+import com.teckflame.netmeter.core.findingui.app.showsSafetyNote
+import com.teckflame.netmeter.core.findingui.app.summaryText
+import com.teckflame.netmeter.core.findingui.app.text
+import com.teckflame.netmeter.core.findingui.app.whatChangedText
+import com.teckflame.netmeter.core.findingui.app.whyText
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.golden.AndroidStringResources
 import com.teckflame.netmeter.core.testing.golden.recordOrCompare
@@ -19,9 +30,12 @@ import org.junit.Test
 import java.io.File
 
 /**
- * TC-V07-022 part 1 (V0.7 Plan §13 step 10, OD-074; RISK-059): the English text App Security shows today for every
- * explanation key and argument combination of rules R-01..R-09, recorded **before** any string moves to
- * `:core:findingui`. After the move the same record must come out byte for byte.
+ * TC-V07-022 (V0.7 Plan §13 step 10, OD-074; RISK-059): the English text App Security shows for every explanation
+ * key and argument combination of rules R-01..R-09. Recorded in `:feature:appsecurity` **before** the strings moved
+ * (step 10a) and moved here with `git mv` in step 10b: the same record comes out byte for byte from this module's
+ * strings and mapping (the moved text is identical). Step 10b only **added** lines: the C-01 and C-02 findings of
+ * `CorrelationFixtures` (and their "what changed" and evidence-level lines); the record also covers every C key of
+ * `correlation-outputs.txt`.
  *
  * Inputs: the app fixtures of `RuleOutputSnapshotTest` (sets A–E, the same install sources), through the real rules
  * (`TestFindingRules`), rendered by this module's own mapping (`summaryText`, `whyText`, `doesNotProveText`,
@@ -33,26 +47,24 @@ import java.io.File
  * left out of the key), sorted, LF. A key that would render two different texts fails. The record covers every
  * summary, why, does-not-prove key and argument combination and every action of the R rules in `rule-outputs.txt`.
  *
- * **Recording** (once, never in CI): `./gradlew :feature:appsecurity:testDebugUnitTest
- * --tests "*FindingTextsGoldenTest" "-Pnetmeter.recordFindingTexts=true"`; it also writes the string templates for
- * the instrumented check (`src/androidTest/assets/golden/string-templates.txt`).
+ * **Recording** (only to add lines, never in CI; prove with a diff that no existing line changed):
+ * `./gradlew :core:findingui:testDebugUnitTest --tests "*FindingTextsGoldenTest" "-Pnetmeter.recordFindingTexts=true"`.
  */
-class FindingTextsGoldenTest {
+class AppFindingTextsGoldenTest {
     private val strings = AndroidStringResources.parse(File(MODULE, "src/main/res/values/strings.xml"))
     private val names = resourceNames(R.string::class.java)
 
     @Test
     fun findingTextsMatchTheRecord() {
-        val lines = lines()
-        recordOrCompare(File(MODULE, RECORD), lines.map { (key, text) -> "$key | $text" }, PROPERTY)
-        recordOrCompare(File(MODULE, TEMPLATES), strings.templateLines(), PROPERTY)
+        recordOrCompare(File(MODULE, RECORD), lines().map { (key, text) -> "$key | $text" }, PROPERTY)
     }
 
     @Test
     fun theRecordCoversEveryKeyOfTheRuleSnapshot() {
         val keys = lines().keys
-        val expected = ruleSnapshotKeys()
+        val expected = ruleSnapshotKeys() + correlationSnapshotKeys()
         assertTrue("rule-outputs.txt has R-rule keys", expected.size > 20)
+        assertTrue("correlation-outputs.txt has C keys", expected.any { "corr_c02_summary_both" in it })
         assertEquals("keys of rule-outputs.txt without text", emptySet<String>(), expected - keys)
     }
 
@@ -62,39 +74,44 @@ class FindingTextsGoldenTest {
         fun add(field: String, key: String, text: String) {
             rendered.getOrPut("appsecurity | $field | $key") { mutableSetOf() } += text
         }
-        fixtures().forEach { scanned ->
-            scanned.findings.forEach { finding ->
-                val explanation = finding.explanation
-                add("summary", explanation.summary.label(), finding.summaryText(scanned)?.render() ?: NO_TEXT)
-                add("why", explanation.whyClassified.label(), finding.whyText()?.render() ?: NO_TEXT)
-                add(
-                    "doesNotProve",
-                    explanation.whatThisDoesNotProve?.label() ?: "-",
-                    finding.doesNotProveText()?.render() ?: NO_TEXT,
-                )
-                val label = finding.classification.labelRes()?.let { text(it) } ?: NO_TEXT
-                add("label", finding.classification.name, label)
-                explanation.recommendedActions.forEach { add("action", it.name, text(it.labelRes())) }
-                if (finding.evidenceLevel == EvidenceLevel.CAPABILITY) {
-                    add("evidenceLevel", "CAPABILITY", text(R.string.feature_appsecurity_evidence_level_capability))
-                }
-                if (finding.showsSafetyNote) {
-                    add("safetyNote", finding.ruleId, text(R.string.feature_appsecurity_safety_note))
-                }
-                finding.evidence.forEach { item ->
-                    val detail = item.detail.toSortedMap().entries
-                        .joinToString(",", "{", "}") { "${it.key}=${it.value}" }
-                    add("evidence", "${item.kind}$detail", item.text(scanned).render())
-                    val source = text(item.source.nameRes())
-                    add("evidenceSource", item.source.name, source)
-                    val from = text(R.string.feature_appsecurity_evidence_from, source, CHECKED)
-                    add("evidenceFrom", item.source.name, from)
-                }
-            }
+        (fixtures() + CorrelationFixtures.scanned()).forEach { scanned ->
+            scanned.findings.forEach { finding -> render(scanned, finding, ::add) }
         }
         val ambiguous = rendered.filterValues { it.size > 1 }
         assertEquals("one text per key", emptyMap<String, Set<String>>(), ambiguous)
         return rendered.mapValues { it.value.single() }.toSortedMap()
+    }
+
+    /** Every line of [finding] about [scanned], as the list row and the detail screen show it. */
+    private fun render(scanned: ScannedApp, finding: Finding, add: (String, String, String) -> Unit) {
+        val explanation = finding.explanation
+        add("summary", explanation.summary.label(), finding.summaryText(scanned)?.render() ?: NO_TEXT)
+        add("why", explanation.whyClassified.label(), finding.whyText()?.render() ?: NO_TEXT)
+        add(
+            "doesNotProve",
+            explanation.whatThisDoesNotProve?.label() ?: "-",
+            finding.doesNotProveText()?.render() ?: NO_TEXT,
+        )
+        val label = finding.classification.labelRes()?.let { text(it) } ?: NO_TEXT
+        add("label", finding.classification.name, label)
+        explanation.recommendedActions.forEach { add("action", it.name, text(it.labelRes())) }
+        val level = finding.evidenceLevel
+        level.descriptionRes()?.let { add("evidenceLevel", level.name, text(it)) }
+        explanation.whatChanged?.let {
+            add("whatChanged", it.label(), finding.whatChangedText()?.render() ?: NO_TEXT)
+        }
+        if (finding.showsSafetyNote) {
+            add("safetyNote", finding.ruleId, text(R.string.feature_appsecurity_safety_note))
+        }
+        finding.evidence.forEach { item ->
+            val detail = item.detail.toSortedMap().entries
+                .joinToString(",", "{", "}") { "${it.key}=${it.value}" }
+            add("evidence", "${item.kind}$detail", item.text(scanned).render())
+            val source = text(item.source.nameRes())
+            add("evidenceSource", item.source.name, source)
+            val from = text(R.string.feature_appsecurity_evidence_from, source, CHECKED)
+            add("evidenceFrom", item.source.name, from)
+        }
     }
 
     /** The summary, why, and does-not-prove keys (without `app`) and the actions of every R line of the snapshot. */
@@ -104,6 +121,18 @@ class FindingTextsGoldenTest {
             val fields = line.split(" | ").filter { "=" in it }
                 .associate { it.substringBefore("=") to it.substringAfter("=") }
             listOf("summary", "why", "doesNotProve").map { "appsecurity | $it | ${withoutApp(fields.getValue(it))}" } +
+                fields.getValue("actions").split(",").map { "appsecurity | action | $it" }
+        }.toSet()
+    }
+
+    /** V0.7 step 10b: the summary, why, does-not-prove, and what-changed keys and actions of the C-rule snapshot. */
+    private fun correlationSnapshotKeys(): Set<String> {
+        val snapshot = File(repositoryRoot(), "core/detection/src/test/resources/snapshot/correlation-outputs.txt")
+        return snapshot.readLines().filter { it.contains(" | rule=") }.flatMap { line ->
+            val fields = line.split(" | ").filter { "=" in it }
+                .associate { it.substringBefore("=") to it.substringAfter("=") }
+            listOf("summary", "why", "doesNotProve", "whatChanged").filter { fields.getValue(it) != "-" }
+                .map { "appsecurity | $it | ${withoutApp(fields.getValue(it))}" } +
                 fields.getValue("actions").split(",").map { "appsecurity | action | $it" }
         }.toSet()
     }
@@ -184,9 +213,8 @@ class FindingTextsGoldenTest {
     }
 
     private companion object {
-        val MODULE: File = File(repositoryRoot(), "feature/appsecurity")
-        const val RECORD = "src/test/resources/golden/finding-texts.txt"
-        const val TEMPLATES = "src/androidTest/assets/golden/string-templates.txt"
+        val MODULE: File = File(repositoryRoot(), "core/findingui")
+        const val RECORD = "src/test/resources/golden/appsecurity-finding-texts.txt"
         const val PROPERTY = "netmeter.recordFindingTexts"
         const val APP = "{App}"
         const val INSTALLER = "{Installer}"

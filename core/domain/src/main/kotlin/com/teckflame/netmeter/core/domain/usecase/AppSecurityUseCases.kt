@@ -42,8 +42,8 @@ import javax.inject.Inject
  *   repository leaves them out before their per-package reads ([InstalledAppsRepository.inventory]).
  * - Each app's install source is classified (OD-053); the rule set runs for every app except NetMeter itself.
  * - V0.7 (step 8): the correlation rules run once over all apps and the stored background history of the last 7
- *   complete days (one history read, RISK-060). While [CorrelationDisplay.IN_SCREENS] is false the scan shows the
- *   findings without correlation and keeps the correlation's results in [AppScan.correlation] only.
+ *   complete days (one history read, RISK-060). The scan shows the correlated findings ([CorrelationDisplay], true
+ *   since step 10) and keeps the correlation's status and results in [AppScan.correlation].
  * - Anything the detection engine kept back goes to [RejectionPolicy] (debug builds: fail fast; release: dropped).
  * - Stored marks are applied (`applyMarks`: OD-046, OD-071): a mark applies while the signer and the evidence
  *   fingerprint are unchanged, or the classification dropped; a finding shown again keeps its mark (not applied) for
@@ -134,7 +134,7 @@ class ScanAppsUseCase @Inject constructor(
 }
 
 /**
- * The findings the scan shows (V0.7 step 8): with [inScreens] false (until step 10, [CorrelationDisplay]) each app's
+ * The findings the scan shows (V0.7 step 8): with [inScreens] false (steps 8 and 9, [CorrelationDisplay]) each app's
  * findings without correlation, exactly as before V0.7; with it true, the correlated findings.
  */
 internal fun shownFindings(

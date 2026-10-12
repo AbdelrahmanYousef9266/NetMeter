@@ -129,12 +129,12 @@ data class CorrelationReport(
 )
 
 /**
- * **The single switch** that keeps correlation findings (C-01's escalation of R-02, C-02's findings) out of every
- * screen until V0.7 step 10 gives their keys words (`:core:findingui`). Today the feature mappers turn an unknown
- * explanation key into no text at all: a finding would show its label with an empty summary, why, and "what this
- * doesn't show". While false, the app scan shows the findings of R-01..R-09 exactly as before (and their marks apply
- * as before); the correlation runs and its results are only in [CorrelationReport]. Step 10 sets it to true.
+ * **The single switch** that kept correlation findings (C-01's escalation of R-02, C-02's findings) out of every
+ * screen until their keys had words. Step 8 set it false (the feature mappers turned an unknown key into no text);
+ * **step 10 set it true** after `CorrelationTextsTest` (`:core:findingui`) proved that every C key renders in the
+ * list and the detail. True: the app scan shows the correlated findings and applies marks to them; false: the
+ * findings of R-01..R-09 only, with the correlation's results in [CorrelationReport] alone.
  */
 object CorrelationDisplay {
-    const val IN_SCREENS: Boolean = false
+    const val IN_SCREENS: Boolean = true
 }

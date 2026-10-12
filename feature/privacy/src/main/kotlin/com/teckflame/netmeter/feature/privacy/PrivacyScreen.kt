@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
+import com.teckflame.netmeter.core.findingui.app.resolve
 
 /**
  * Stateless Privacy Monitor (UI-SCR-040, UI/UX spec §3d): the header (FR-PRIVACY-002), "What NetMeter checks",
@@ -86,6 +87,15 @@ internal fun PrivacyScreen(
                     is ScanContent.Result -> {
                         if (content.progress.checking) item(key = "checking") { CheckingBanner() }
                         if (content.progress.failed) item(key = "failed") { CheckFailed(onCheckAgain) }
+                        content.value.correlationStatus?.let { status ->
+                            item(key = "correlation") {
+                                Text(
+                                    text = status.resolve(appName = ""),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.testTag(PrivacyTestTags.CORRELATION_STATUS),
+                                )
+                            }
+                        }
                         groups(content.value, onOpenCapability)
                     }
                 }

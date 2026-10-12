@@ -16,9 +16,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
+import com.teckflame.netmeter.core.findingui.network.FindingItem
+import com.teckflame.netmeter.core.findingui.network.labelRes
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.teckflame.netmeter.core.findingui.R as FindingR
 
 /*
  * Network Security's findings (UI-SCR-050): the V0.5 finding-detail pattern (UI-SCR-031) inside expandable cards,
@@ -71,7 +74,7 @@ private fun FindingCard(finding: FindingItem, expanded: Boolean, actions: Networ
 private fun FindingDetail(finding: FindingItem, actions: NetworkSecurityActions) {
     SectionHeading(stringResource(R.string.feature_networksecurity_why_heading))
     Text(stringResource(finding.why))
-    Text(stringResource(R.string.feature_networksecurity_evidence_level_capability))
+    Text(stringResource(FindingR.string.feature_networksecurity_evidence_level_capability))
 
     SectionHeading(stringResource(R.string.feature_networksecurity_found_heading))
     val locale = LocalConfiguration.current.locales[0]
@@ -83,7 +86,7 @@ private fun FindingDetail(finding: FindingItem, actions: NetworkSecurityActions)
             Text(text = text, style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(
-                    R.string.feature_networksecurity_evidence_from,
+                    FindingR.string.feature_networksecurity_evidence_from,
                     stringResource(line.source),
                     checked,
                 ),

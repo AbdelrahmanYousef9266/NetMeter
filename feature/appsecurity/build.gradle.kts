@@ -7,6 +7,9 @@ android {
 }
 
 dependencies {
+    // V0.7 step 10 (OD-074): finding strings, the key-to-text mapping, and shared finding composables.
+    implementation(project(":core:findingui"))
+
     // V0.7 step 6 (option A): the real rules for the instrumented fixtures, through the domain ports only
     // (`:core:testing` depends on `:core:detection` with `implementation`, so no detection class is visible here).
     androidTestImplementation(project(":core:testing"))

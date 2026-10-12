@@ -16,6 +16,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.domain.model.finding.Finding
+import com.teckflame.netmeter.core.findingui.app.ClassificationLabel
+import com.teckflame.netmeter.core.findingui.app.resolve
+import com.teckflame.netmeter.core.findingui.app.summaryText
 
 /**
  * One app: icon, name, the summary of its most serious active finding, and its label as text; "Pre-installed"

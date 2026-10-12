@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.GetCapabilityViewUseCase
+import com.teckflame.netmeter.core.findingui.app.statusText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +29,14 @@ internal class PrivacyViewModel @Inject constructor(
 
     val uiState: StateFlow<PrivacyUiState> =
         combine(session.latest, progress, limitsExpanded) { scan, progress, limits ->
-            PrivacyUiState(content(scan, progress) { getCapabilityView(it).toOverview(sdkLevel.get()) }, limits)
+            PrivacyUiState(
+                content(scan, progress) { result ->
+                    getCapabilityView(result).toOverview(sdkLevel.get()).copy(
+                        correlationStatus = result.correlation?.let { it.status.statusText(it.storedDays) },
+                    )
+                },
+                limits,
+            )
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),

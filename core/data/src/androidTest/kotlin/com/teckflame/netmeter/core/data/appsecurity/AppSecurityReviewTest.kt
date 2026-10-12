@@ -140,10 +140,11 @@ class AppSecurityReviewTest {
             EvidenceKind.HTTP_PROXY,
             -> Fact("network evidence ${item.kind}", "not an app fact", "no Settings page", "none")
 
-            // V0.7 correlation evidence: only in C-01/C-02 findings, kept out of the scan's apps until step 10.
+            // V0.7 correlation evidence (C-01/C-02): from NetMeter's history, not a Settings fact. This review has no
+            // history (no Usage Access in its scan), so it never meets these; the phone check counts them.
             EvidenceKind.BACKGROUND_DATA,
             EvidenceKind.CAPABILITY_BEHAVIOUR_CORRELATION,
-            -> Fact("correlation evidence ${item.kind}", "not shown before step 10", "no Settings page", "none")
+            -> Fact("correlation evidence ${item.kind}", "from NetMeter's history", "no Settings page", "none")
         }
     }
 

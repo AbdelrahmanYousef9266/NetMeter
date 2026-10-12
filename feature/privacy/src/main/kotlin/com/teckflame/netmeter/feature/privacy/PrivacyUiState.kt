@@ -4,6 +4,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.CapabilityView
 import com.teckflame.netmeter.core.domain.model.appsecurity.PermissionGroup
 import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
+import com.teckflame.netmeter.core.findingui.app.UiText
 
 /** Where the current scan stands (OD-047, RISK-050): the last result stays on screen while a new scan runs. */
 internal data class ScanProgress(val checking: Boolean = false, val failed: Boolean = false)
@@ -49,11 +50,16 @@ internal sealed interface Capability {
 /** One row: the capability, how many apps are allowed it, and whether Android let NetMeter read it. */
 internal data class CapabilityRow(val capability: Capability, val count: Int, val readable: Boolean = true)
 
-/** UI-SCR-040's two groups; [privacyDashboardHint] is the header's second sentence (Android 12 and later). */
+/**
+ * UI-SCR-040's two groups; [privacyDashboardHint] is the header's second sentence (Android 12 and later).
+ * [correlationStatus] (V0.7 step 10, plan §3.4): why NetMeter did not compare what apps can do with the data they
+ * used (no Usage Access, not enough or unreadable history), or null when it did; never "nothing found" for these.
+ */
 internal data class PrivacyOverview(
     val specialAccess: List<CapabilityRow>,
     val permissions: List<CapabilityRow>,
     val privacyDashboardHint: Boolean,
+    val correlationStatus: UiText? = null,
 )
 
 /** UI-SCR-040 state. The card's expanded state survives recreation and process death. */

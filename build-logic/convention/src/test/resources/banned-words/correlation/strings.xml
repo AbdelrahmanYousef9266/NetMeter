@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- V0.7 step 10 fixture (RISK-058): wordings a correlation text must never use. -->
+    <string name="corr_bad_one">%1$s is recording while it sends data in the background.</string>
+    <string name="corr_bad_two">It’s listening and sent 5 MB.</string>
+    <string name="corr_bad_three">Possible eavesdropping by %1$s.</string>
+    <string name="corr_fine">Android recorded this as background data. Recorded by Android.</string>
+</resources>

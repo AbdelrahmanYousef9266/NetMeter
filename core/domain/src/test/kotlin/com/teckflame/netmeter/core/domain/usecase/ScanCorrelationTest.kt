@@ -37,7 +37,7 @@ import java.time.LocalDate
 /**
  * V0.7 step 8 (TC-V07-006, OD-069; RISK-060): the app scan runs the correlation rules once over all apps, on the
  * window before today in the phone's zone (moving at local midnight), never for NetMeter itself; correlation findings
- * stay out of the scan's apps while [CorrelationDisplay] says so, and are in its report; anything the engine kept back
+ * are in the scan's apps since step 10 ([CorrelationDisplay]) and in its report; anything the engine kept back
  * fails fast in debug builds and is dropped in release builds.
  */
 class ScanCorrelationTest {
@@ -65,16 +65,17 @@ class ScanCorrelationTest {
     private suspend fun scan(useCase: ScanAppsUseCase = scanUseCase()): AppScan =
         (useCase() as DomainResult.Success).value
 
+    /** V0.7 step 10: the switch is on, so the scan shows the correlated findings, and reports them. */
     @Test
-    fun correlationFindingsStayOutOfTheScreensAndAreReported() = runTest {
-        assertFalse("C findings stay out of every screen until step 10", CorrelationDisplay.IN_SCREENS)
+    fun correlationFindingsAreShownAndReported() = runTest {
+        assertTrue("C findings are shown since step 10", CorrelationDisplay.IN_SCREENS)
         installed.apps = listOf(microphone, reader, self)
 
         val scan = scan()
 
         val shown = scan.apps.associate { it.app.packageName to it.findings.map { f -> f.ruleId to f.classification } }
-        assertEquals(emptyList<Pair<String, Classification>>(), shown.getValue(MIC))
-        assertEquals(listOf("R-02" to Classification.INFORMATIONAL), shown.getValue(READER))
+        assertEquals(listOf("C-02" to Classification.INFORMATIONAL), shown.getValue(MIC))
+        assertEquals(listOf("R-02" to Classification.SUSPICIOUS), shown.getValue(READER))
         assertEquals(emptyList<Pair<String, Classification>>(), shown.getValue(NETMETER))
 
         val report = requireNotNull(scan.correlation)
@@ -140,6 +141,7 @@ class ScanCorrelationTest {
     @Test
     fun aRejectionIsDroppedInReleaseBuilds() = runTest {
         installed.apps = listOf(microphone)
+        history.history = { BackgroundHistory.NoUsageAccess } // only the app rules' (rejected) finding is in play
 
         val scan = scan(scanUseCase(rules = rejecting, rejections = RejectionPolicy.Drop))
 

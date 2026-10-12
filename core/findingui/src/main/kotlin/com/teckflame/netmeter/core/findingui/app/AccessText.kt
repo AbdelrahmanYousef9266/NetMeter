@@ -1,4 +1,4 @@
-package com.teckflame.netmeter.feature.appsecurity
+package com.teckflame.netmeter.core.findingui.app
 
 import androidx.annotation.StringRes
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
@@ -10,6 +10,7 @@ import com.teckflame.netmeter.core.domain.model.finding.EvidenceItem
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceSource
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
+import com.teckflame.netmeter.core.findingui.R
 
 /*
  * Install sources, access, evidence, and actions in words (UI/UX spec §3d, OD-053). Pure functions, JVM-tested.
@@ -17,7 +18,7 @@ import com.teckflame.netmeter.core.domain.model.finding.UserAction
 
 /** The button label. [UserAction.WIFI_SETTINGS] belongs to Network Security (V0.6); mapped for completeness. */
 @StringRes
-internal fun UserAction.labelRes(): Int = when (this) {
+fun UserAction.labelRes(): Int = when (this) {
     UserAction.APP_INFO -> R.string.feature_appsecurity_action_app_info
     UserAction.ACCESSIBILITY_SETTINGS -> R.string.feature_appsecurity_action_accessibility
     UserAction.NOTIFICATION_ACCESS_SETTINGS -> R.string.feature_appsecurity_action_notification_access
@@ -29,7 +30,7 @@ internal fun UserAction.labelRes(): Int = when (this) {
  * The app's install source in words (OD-053, UI/UX spec §3d). RESTORED and UNKNOWN are never called an app store;
  * the word "sideloaded" is not used.
  */
-internal fun ScannedApp.installSourceText(): UiText {
+fun ScannedApp.installSourceText(): UiText {
     val installer = installSource.installerPackage
     return when (installSource.category) {
         InstallSourceCategory.APP_STORE -> STORES[installer]?.let {
@@ -83,7 +84,7 @@ private val BROWSERS = mapOf(
 )
 
 @StringRes
-internal fun SpecialAccess.nameRes(): Int = when (this) {
+fun SpecialAccess.nameRes(): Int = when (this) {
     SpecialAccess.ACCESSIBILITY -> R.string.feature_appsecurity_access_accessibility
     SpecialAccess.NOTIFICATION_ACCESS -> R.string.feature_appsecurity_access_notifications
     SpecialAccess.DEVICE_ADMIN -> R.string.feature_appsecurity_access_device_admin
@@ -98,7 +99,7 @@ internal fun SpecialAccess.nameRes(): Int = when (this) {
  * A special access that is on, in words: accessibility, notification access, and device admin are "turned on"
  * (NetMeter reads the setting, not whether the app is running; probe P12); app-op accesses are "allowed".
  */
-internal fun SpecialAccess.onText(): UiText = when (this) {
+fun SpecialAccess.onText(): UiText = when (this) {
     SpecialAccess.VPN_SERVICE -> res(R.string.feature_appsecurity_offers_vpn)
 
     SpecialAccess.ACCESSIBILITY, SpecialAccess.NOTIFICATION_ACCESS, SpecialAccess.DEVICE_ADMIN -> res(
@@ -135,10 +136,10 @@ private val PERMISSION_GROUP_NAMES = mapOf(
 )
 
 @StringRes
-internal fun PermissionGroup.nameRes(): Int = PERMISSION_GROUP_NAMES.getValue(this)
+fun PermissionGroup.nameRes(): Int = PERMISSION_GROUP_NAMES.getValue(this)
 
 /** One evidence item in words (FR-PRIVACY-007): what was found, from the app's current scan. */
-internal fun EvidenceItem.text(app: ScannedApp): UiText = when (kind) {
+fun EvidenceItem.text(app: ScannedApp): UiText = when (kind) {
     EvidenceKind.SPECIAL_ACCESS_ENABLED ->
         detail["access"]?.let { name -> SpecialAccess.entries.firstOrNull { it.name == name } }?.onText()
             ?: res(R.string.feature_appsecurity_evidence_permission)
@@ -153,7 +154,7 @@ internal fun EvidenceItem.text(app: ScannedApp): UiText = when (kind) {
     EvidenceKind.MONITORING_TOOL_DECLARED ->
         res(R.string.feature_appsecurity_evidence_monitoring, TextArg.Text(res(monitoringKind(detail["value"]))))
 
-    EvidenceKind.PERMISSION_GRANTED -> res(R.string.feature_appsecurity_evidence_permission)
+    EvidenceKind.PERMISSION_GRANTED -> permissionText(detail["group"])
 
     // Network evidence (V0.6) belongs to Network Security findings, never to an app's; kept for a complete mapping.
     EvidenceKind.WIFI_SECURITY_TYPE,
@@ -161,11 +162,11 @@ internal fun EvidenceItem.text(app: ScannedApp): UiText = when (kind) {
     EvidenceKind.HTTP_PROXY,
     -> res(R.string.feature_appsecurity_evidence_network)
 
-    // V0.7 correlation evidence: only in C-01/C-02 findings, which the scan keeps out of every screen until step 10
-    // gives them words (CorrelationDisplay); reaching this is a programming error, never a wrong or empty text.
-    EvidenceKind.BACKGROUND_DATA,
-    EvidenceKind.CAPABILITY_BEHAVIOUR_CORRELATION,
-    -> error("Correlation evidence has no words before V0.7 step 10")
+    // V0.7 correlation evidence (C-01, C-02; step 10): the behaviour, and the capability and behaviour together.
+    EvidenceKind.BACKGROUND_DATA -> res(R.string.core_findingui_evidence_background_data)
+
+    EvidenceKind.CAPABILITY_BEHAVIOUR_CORRELATION ->
+        res(R.string.core_findingui_evidence_correlation, TextArg.Text(res(capabilityName(detail["capability"]))))
 }
 
 /**
@@ -175,7 +176,7 @@ internal fun EvidenceItem.text(app: ScannedApp): UiText = when (kind) {
  * (`CorrelationDisplay`).
  */
 @StringRes
-internal fun EvidenceSource.nameRes(): Int = when (this) {
+fun EvidenceSource.nameRes(): Int = when (this) {
     EvidenceSource.PACKAGE_MANAGER -> R.string.feature_appsecurity_source_package_manager
     EvidenceSource.APP_OPS -> R.string.feature_appsecurity_source_app_ops
     EvidenceSource.ACCESSIBILITY_SETTING -> R.string.feature_appsecurity_source_accessibility
@@ -185,5 +186,21 @@ internal fun EvidenceSource.nameRes(): Int = when (this) {
     EvidenceSource.WIFI_INFO -> R.string.feature_appsecurity_source_network
     EvidenceSource.NETWORK_CAPABILITIES -> R.string.feature_appsecurity_source_network
     EvidenceSource.LINK_PROPERTIES -> R.string.feature_appsecurity_source_network
-    EvidenceSource.NETWORK_STATS_HISTORY -> R.string.feature_appsecurity_source_network
+    EvidenceSource.NETWORK_STATS_HISTORY -> R.string.core_findingui_source_usage_history
 }
+
+private val ALLOWED = TextArg.Text(res(R.string.feature_appsecurity_allowed))
+
+/** The capability a correlation evidence item names (`capability` detail of C-01 and C-02). */
+@StringRes
+private fun capabilityName(capability: String?): Int = when (capability) {
+    "accessibility" -> R.string.feature_appsecurity_access_accessibility
+    "microphone" -> R.string.feature_appsecurity_permission_microphone
+    "camera" -> R.string.feature_appsecurity_permission_camera
+    else -> R.string.core_findingui_capability_both
+}
+
+/** A granted permission group (C-02's evidence, `group` detail) as "Microphone: allowed"; else the generic text. */
+private fun permissionText(group: String?): UiText = PermissionGroup.entries.firstOrNull { it.name == group }
+    ?.let { res(R.string.feature_appsecurity_access_line, TextArg.Text(res(it.nameRes())), ALLOWED) }
+    ?: res(R.string.feature_appsecurity_evidence_permission)

@@ -1,7 +1,6 @@
 package com.teckflame.netmeter.core.detection.snapshot
 
-import com.teckflame.netmeter.core.detection.appsecurity.AppSecurityRules
-import com.teckflame.netmeter.core.detection.networksecurity.NetworkSecurityRules
+import com.teckflame.netmeter.core.detection.DetectionRules
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSourceCategory
@@ -24,7 +23,9 @@ import java.io.File
  * TC-V07-001 part 1 (V0.7 Plan §1.4, §13 step 2; RISK-056, OD-066): a behaviour snapshot of every output of rules
  * R-01..R-09 and NS-01..NS-04 on fixed synthetic test data, taken on the code **before** the rules move to
  * `:core:detection`. After the move the same test, moved with the rules, must reproduce [RECORD] byte for byte: the
- * same findings, finding ids, and evidence fingerprints, so no stored mark (OD-046) stops applying.
+ * same findings, finding ids, and evidence fingerprints, so no stored mark (OD-046) stops applying. Since V0.7 step 7
+ * the rules are evaluated through the engine route the app uses (`DetectionRules`: deduplication and the V0.7
+ * ceiling), so the record also proves that the engine changes no existing output.
  *
  * One line per finding: the input's label, rule id, rule version, subject key, finding id, classification, evidence
  * level, `evidenceFingerprint()`, and every explanation key with its arguments (sorted) and the user actions. Lines
@@ -74,10 +75,10 @@ class RuleOutputSnapshotTest {
     /** Every finding of every fixture, one sorted line each. */
     private fun snapshotLines(): List<String> {
         val appLines = appFixtures().flatMap { (label, app, source) ->
-            AppSecurityRules.evaluate(app, source, AppSecurityTestData.scanTime).map { line(label, it) }
+            DetectionRules.app.evaluate(app, source, AppSecurityTestData.scanTime).map { line(label, it) }
         }
         val networkLines = NetworkSecurityTestData.allSnapshots.flatMap { snapshot ->
-            NetworkSecurityRules.evaluate(snapshot, AppSecurityTestData.scanTime).map { line(label(snapshot), it) }
+            DetectionRules.network.evaluate(snapshot, AppSecurityTestData.scanTime).map { line(label(snapshot), it) }
         }
         return (appLines + networkLines).sorted()
     }

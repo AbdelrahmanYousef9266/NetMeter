@@ -18,6 +18,8 @@ import java.time.Instant
 internal object R01 : AppSecurityRule {
     override val id = "R-01"
 
+    override val version = 1
+
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         if (!app.isHighRiskCombination(source)) return null
         val e = AppEvidence(app, source, scannedAt)
@@ -42,6 +44,8 @@ internal object R01 : AppSecurityRule {
 internal object R02 : AppSecurityRule {
     override val id = "R-02"
 
+    override val version = 1
+
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         val applies = !app.preinstalled &&
             source.category == InstallSourceCategory.SIDELOADED &&
@@ -59,6 +63,8 @@ internal object R02 : AppSecurityRule {
 internal object R03 : AppSecurityRule {
     override val id = "R-03"
 
+    override val version = 1
+
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         if (!app.isOn(SpecialAccess.ACCESSIBILITY) || source.category == InstallSourceCategory.SIDELOADED) return null
         val e = AppEvidence(app, source, scannedAt)
@@ -72,6 +78,8 @@ internal object R03 : AppSecurityRule {
 internal object R04 : AppSecurityRule {
     override val id = "R-04"
 
+    override val version = 1
+
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         if (!app.isOn(SpecialAccess.NOTIFICATION_ACCESS) || app.isHighRiskCombination(source)) return null
         val evidence = listOfNotNull(AppEvidence(app, source, scannedAt).notificationAccess)
@@ -83,6 +91,8 @@ internal object R04 : AppSecurityRule {
 /** R-05: an active device admin that is not pre-installed, unless R-01 already reports it. */
 internal object R05 : AppSecurityRule {
     override val id = "R-05"
+
+    override val version = 1
 
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         val applies = !app.preinstalled && app.isOn(SpecialAccess.DEVICE_ADMIN) && !app.isHighRiskCombination(source)
@@ -97,6 +107,8 @@ internal object R05 : AppSecurityRule {
 internal object R06 : AppSecurityRule {
     override val id = "R-06"
 
+    override val version = 1
+
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         if (app.preinstalled || app.targetSdk >= AppSecurityRules.OLD_TARGET_SDK_BELOW) return null
         val sdk = "targetSdk" to "${app.targetSdk}"
@@ -108,6 +120,8 @@ internal object R06 : AppSecurityRule {
 /** R-07: allowed to install other apps, not pre-installed. Not evaluated when NetMeter cannot read it. */
 internal object R07 : AppSecurityRule {
     override val id = "R-07"
+
+    override val version = 1
 
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         if (app.preinstalled || !app.isOn(SpecialAccess.INSTALL_UNKNOWN_APPS)) return null
@@ -121,6 +135,8 @@ internal object R07 : AppSecurityRule {
 internal object R08 : AppSecurityRule {
     override val id = "R-08"
 
+    override val version = 1
+
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         if (app.preinstalled || !app.debuggable) return null
         val text = explanation(this, app, WHY_CAPABILITY, listOf(UserAction.APP_INFO))
@@ -131,6 +147,8 @@ internal object R08 : AppSecurityRule {
 /** R-09: the app declares itself a monitoring tool (`isMonitoringTool` in `<application>`, probe P14). */
 internal object R09 : AppSecurityRule {
     override val id = "R-09"
+
+    override val version = 1
 
     override fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding? {
         val value = app.monitoringTool?.takeIf { it.isNotBlank() } ?: return null

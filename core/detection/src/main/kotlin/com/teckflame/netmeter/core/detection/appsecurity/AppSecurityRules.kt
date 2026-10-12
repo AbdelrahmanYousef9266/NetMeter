@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.core.detection.appsecurity
 
+import com.teckflame.netmeter.core.detection.DetectionRule
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
 import com.teckflame.netmeter.core.domain.model.finding.Classification
@@ -11,12 +12,11 @@ import com.teckflame.netmeter.core.domain.model.finding.Subject
 import java.time.Instant
 
 /**
- * One app-security rule (FR-APPSEC-003, V0.5 Plan §4.2, rule-set version [AppSecurityRules.VERSION]). Rules are
+ * One app-security rule (FR-APPSEC-003, V0.5 Plan §4.2), with its own id and version ([DetectionRule], V0.7). Rules are
  * deterministic and read only the [InstalledApp] and its [InstallSource]. Every V0.5 rule uses level-1
  * (capability) evidence, so nothing above Suspicious is possible, and only R-01 reaches Suspicious.
  */
-interface AppSecurityRule {
-    val id: String
+interface AppSecurityRule : DetectionRule {
 
     /** The finding this rule makes about [app], or null if it does not apply. */
     fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): Finding?
@@ -24,8 +24,6 @@ interface AppSecurityRule {
 
 /** The V0.5 rule set, R-01..R-09 (OD-044). Explanations are text keys only; the feature modules hold the words. */
 object AppSecurityRules {
-    const val VERSION = 1
-
     /**
      * Apps built for an Android version below this target SDK are reported (R-06): API 23 is Android 6, the
      * runtime-permission boundary; an app built for an earlier version gets every permission it asks for when it is
@@ -40,18 +38,18 @@ object AppSecurityRules {
     fun evaluate(app: InstalledApp, source: InstallSource, scannedAt: Instant): List<Finding> =
         all.mapNotNull { it.evaluate(app, source, scannedAt) }
 
-    /** [Finding.create] with this rule set's version; tests use it to check that the model refuses a finding. */
+    /** [Finding.create] with [rule]'s id and version; tests use it to check that the model refuses a finding. */
     @Suppress("LongParameterList") // One parameter per field of a finding a rule decides; named at every call.
     internal fun create(
-        rule: String,
+        rule: AppSecurityRule,
         app: InstalledApp,
         classification: Classification,
         evidence: List<EvidenceItem>,
         text: Explanation,
         at: Instant,
     ): FindingResult = Finding.create(
-        ruleId = rule,
-        ruleVersion = VERSION,
+        ruleId = rule.id,
+        ruleVersion = rule.version,
         subject = Subject.App(app.packageName),
         classification = classification,
         evidence = evidence,

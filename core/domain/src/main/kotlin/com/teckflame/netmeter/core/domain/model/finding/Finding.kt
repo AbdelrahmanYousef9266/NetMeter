@@ -37,6 +37,9 @@ enum class FindingViolation {
 
     /** [Finding.escalate] was asked for a classification that is not higher than the current one. */
     NOT_AN_ESCALATION,
+
+    /** Invariant 8 (V0.7, OD-067): an escalation must say what changed ([Explanation.whatChanged]). */
+    MISSING_WHAT_CHANGED,
 }
 
 /** The outcome of building a finding: invariants are checked once, so a [Finding] that exists is valid. */
@@ -68,7 +71,8 @@ data class Finding private constructor(
 ) {
     /**
      * Invariant 6 (FR-DETECT-006): a higher [classification] only with at least one evidence item not already in
-     * [evidence]. All other invariants are checked again on the combined evidence; [id] and [firstSeen] are kept.
+     * [evidence]. Invariant 8 (V0.7): [explanation] must say what changed ([Explanation.whatChanged]). All other
+     * invariants are checked again on the combined evidence; [id] and [firstSeen] are kept.
      */
     fun escalate(
         newEvidence: List<EvidenceItem>,
@@ -80,6 +84,8 @@ data class Finding private constructor(
 
         classification <= this.classification -> FindingResult.Rejected(FindingViolation.NOT_AN_ESCALATION)
 
+        explanation.whatChanged?.key.isNullOrBlank() -> FindingResult.Rejected(FindingViolation.MISSING_WHAT_CHANGED)
+
         else -> build(
             Draft(ruleId, ruleVersion, subject, classification, (evidence + newEvidence).distinct(), explanation),
             firstSeen = firstSeen,
@@ -90,6 +96,16 @@ data class Finding private constructor(
 
     /** The same finding with the user's handling (OD-046); the evidence and classification do not change. */
     fun withStatus(status: FindingStatus): Finding = copy(status = status)
+
+    /**
+     * Deduplication (FR-DETECT-005, V0.7): this finding, also seen as [other] (the same id: the same rule and
+     * subject). Keeps this finding's content and status; [firstSeen] becomes the earlier and [lastSeen] the later of
+     * the two. Content and classification never change here, so no invariant is affected.
+     */
+    fun observedAlso(other: Finding): Finding {
+        require(other.id == id) { "Only the same finding can be merged" }
+        return copy(firstSeen = minOf(firstSeen, other.firstSeen), lastSeen = maxOf(lastSeen, other.lastSeen))
+    }
 
     companion object {
         /** Builds a finding if, and only if, every invariant holds. */

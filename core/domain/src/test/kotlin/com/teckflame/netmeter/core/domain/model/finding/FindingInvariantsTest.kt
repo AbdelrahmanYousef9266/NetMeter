@@ -4,6 +4,7 @@ import com.teckflame.netmeter.core.domain.model.finding.FindingFixtures.accessib
 import com.teckflame.netmeter.core.domain.model.finding.FindingFixtures.app
 import com.teckflame.netmeter.core.domain.model.finding.FindingFixtures.create
 import com.teckflame.netmeter.core.domain.model.finding.FindingFixtures.created
+import com.teckflame.netmeter.core.domain.model.finding.FindingFixtures.escalated
 import com.teckflame.netmeter.core.domain.model.finding.FindingFixtures.explanation
 import com.teckflame.netmeter.core.domain.model.finding.FindingFixtures.item
 import com.teckflame.netmeter.core.domain.model.finding.FindingFixtures.later
@@ -150,11 +151,11 @@ class FindingInvariantsTest {
 
         rejected(
             FindingViolation.NO_NEW_EVIDENCE,
-            finding.escalate(listOf(accessibility), Classification.SUSPICIOUS, explanation, later),
+            finding.escalate(listOf(accessibility), Classification.SUSPICIOUS, escalated, later),
         )
         rejected(
             FindingViolation.NO_NEW_EVIDENCE,
-            finding.escalate(emptyList(), Classification.SUSPICIOUS, explanation, later),
+            finding.escalate(emptyList(), Classification.SUSPICIOUS, escalated, later),
         )
     }
 
@@ -164,7 +165,56 @@ class FindingInvariantsTest {
 
         rejected(
             FindingViolation.NOT_AN_ESCALATION,
-            finding.escalate(listOf(notificationAccess), Classification.INFORMATIONAL, explanation, later),
+            finding.escalate(listOf(notificationAccess), Classification.INFORMATIONAL, escalated, later),
+        )
+    }
+
+    /** Invariant 8 (V0.7, OD-067): an escalation must say what changed. */
+    @Test
+    fun escalationMustSayWhatChanged() {
+        val finding = created(create(evidence = listOf(accessibility, sideloaded)))
+
+        rejected(
+            FindingViolation.MISSING_WHAT_CHANGED,
+            finding.escalate(listOf(notificationAccess), Classification.SUSPICIOUS, explanation, later),
+        )
+        rejected(
+            FindingViolation.MISSING_WHAT_CHANGED,
+            finding.escalate(
+                listOf(notificationAccess),
+                Classification.SUSPICIOUS,
+                explanation.copy(whatChanged = TextKey(" ")),
+                later,
+            ),
+        )
+        val escalation = finding.escalate(listOf(notificationAccess), Classification.SUSPICIOUS, escalated, later)
+        assertEquals(escalated.whatChanged, created(escalation).explanation.whatChanged)
+    }
+
+    /** FR-DETECT-005 (V0.7): the same finding seen twice keeps its content, the earlier first and later last time. */
+    @Test
+    fun observedAlsoMergesOnlyTheTimesOfTheSameFinding() {
+        val first = created(create(evidence = listOf(accessibility, sideloaded)))
+        val again = created(
+            Finding.create(
+                ruleId = "R-02",
+                ruleVersion = 1,
+                subject = app,
+                classification = Classification.INFORMATIONAL,
+                evidence = listOf(accessibility, sideloaded),
+                explanation = explanation,
+                seenAt = later,
+            ),
+        )
+        val merged = again.observedAlso(first)
+        assertEquals(scan, merged.firstSeen)
+        assertEquals(later, merged.lastSeen)
+        assertEquals(again.evidence, merged.evidence)
+        assertEquals(merged, first.observedAlso(again).let { again.observedAlso(it) })
+        val other = created(create(ruleId = "R-03"))
+        assertEquals(
+            "Only the same finding can be merged",
+            runCatching { first.observedAlso(other) }.exceptionOrNull()?.message,
         )
     }
 
@@ -173,7 +223,7 @@ class FindingInvariantsTest {
         val finding = created(create(evidence = listOf(accessibility, sideloaded))).withStatus(FindingStatus.REVIEWED)
 
         val escalated =
-            created(finding.escalate(listOf(notificationAccess), Classification.SUSPICIOUS, explanation, later))
+            created(finding.escalate(listOf(notificationAccess), Classification.SUSPICIOUS, escalated, later))
 
         assertEquals(finding.id, escalated.id)
         assertEquals(scan, escalated.firstSeen)
@@ -182,7 +232,7 @@ class FindingInvariantsTest {
         assertEquals(listOf(accessibility, sideloaded, notificationAccess), escalated.evidence)
         rejected(
             FindingViolation.ABOVE_CEILING,
-            finding.escalate(listOf(notificationAccess), Classification.HIGH_RISK, explanation, later),
+            finding.escalate(listOf(notificationAccess), Classification.HIGH_RISK, FindingFixtures.escalated, later),
         )
     }
 

@@ -129,12 +129,17 @@ enum class UserAction {
     WIFI_SETTINGS,
 }
 
-/** Why a finding exists, in keys. [whatThisDoesNotProve] is required below Confirmed Threat (invariant 5). */
+/**
+ * Why a finding exists, in keys. [whatThisDoesNotProve] is required below Confirmed Threat (invariant 5).
+ * [whatChanged] (V0.7, OD-067) says what raised the classification; required on every escalation (invariant 8) and
+ * absent otherwise.
+ */
 data class Explanation(
     val summary: TextKey,
     val whyClassified: TextKey,
     val whatThisDoesNotProve: TextKey?,
     val recommendedActions: List<UserAction>,
+    val whatChanged: TextKey? = null,
 )
 
 /** The user's handling of a finding (OD-046). */

@@ -201,7 +201,7 @@ class AppSecurityRulesTest {
             assertTrue(finding.ruleId, finding.explanation.recommendedActions.isNotEmpty())
             assertTrue(finding.explanation.summary.key.startsWith("appsec_r"))
             assertTrue(finding.explanation.whatThisDoesNotProve?.key == "appsec_does_not_prove")
-            assertEquals(AppSecurityRules.VERSION, finding.ruleVersion)
+            assertEquals(AppSecurityRules.all.single { it.id == finding.ruleId }.version, finding.ruleVersion)
         }
         assertEquals((1..9).map { "R-0$it" }.toSet(), all.map { it.ruleId }.toSet())
     }
@@ -221,7 +221,7 @@ class AppSecurityRulesTest {
         val one = AppSecurityRules.evaluate(app, InstallSource(sideloaded, null), scanTime).getValue("R-01")
 
         val result = AppSecurityRules.create(
-            "R-01",
+            R01,
             app,
             Classification.SUSPICIOUS,
             one.evidence.take(1),

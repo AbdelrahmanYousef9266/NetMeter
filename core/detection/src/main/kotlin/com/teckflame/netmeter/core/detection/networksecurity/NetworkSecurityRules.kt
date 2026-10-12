@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.core.detection.networksecurity
 
+import com.teckflame.netmeter.core.detection.DetectionRule
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceItem
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
@@ -23,8 +24,7 @@ import java.time.Instant
  * [NetworkSecuritySnapshot] of the connected Wi-Fi network. Every V0.6 rule uses one level-1 (capability) evidence
  * item, "what the network allows", so the Finding model caps it at Informational ("For your information").
  */
-interface NetworkSecurityRule {
-    val id: String
+interface NetworkSecurityRule : DetectionRule {
 
     /** The finding this rule makes about the connected Wi-Fi network, or null if it does not apply. */
     fun evaluate(snapshot: NetworkSecuritySnapshot, checkedAt: Instant): Finding?
@@ -35,8 +35,6 @@ interface NetworkSecurityRule {
  * Nothing is stored (OD-059), and the subject identifies no network: [CURRENT_WIFI] is the same for every network.
  */
 object NetworkSecurityRules {
-    const val VERSION = 1
-
     /** "The Wi-Fi network you're connected to now": no SSID, BSSID, or address (OD-057). */
     val CURRENT_WIFI: Subject = Subject.Network("wifi:current")
 
@@ -50,17 +48,21 @@ object NetworkSecurityRules {
             emptyList()
         }
 
-    /** [Finding.create] with this rule set's version and subject; tests use it to check that the model refuses. */
-    internal fun create(rule: String, evidence: List<EvidenceItem>, text: Explanation, at: Instant): FindingResult =
-        Finding.create(
-            ruleId = rule,
-            ruleVersion = VERSION,
-            subject = CURRENT_WIFI,
-            classification = Classification.INFORMATIONAL,
-            evidence = evidence,
-            explanation = text,
-            seenAt = at,
-        )
+    /** [Finding.create] with [rule]'s id, version, and this rule set's subject; tests use it to check refusals. */
+    internal fun create(
+        rule: NetworkSecurityRule,
+        evidence: List<EvidenceItem>,
+        text: Explanation,
+        at: Instant,
+    ): FindingResult = Finding.create(
+        ruleId = rule.id,
+        ruleVersion = rule.version,
+        subject = CURRENT_WIFI,
+        classification = Classification.INFORMATIONAL,
+        evidence = evidence,
+        explanation = text,
+        seenAt = at,
+    )
 }
 
 /** Why every network finding is shown: a setting Android reports for this Wi-Fi network. */
@@ -70,6 +72,8 @@ internal const val NETSEC_WHY = "netsec_why_network_setting"
 internal object NS01 : NetworkSecurityRule {
     override val id = "NS-01"
 
+    override val version = 1
+
     override fun evaluate(snapshot: NetworkSecuritySnapshot, checkedAt: Instant): Finding? =
         securityTypeFinding(this, snapshot, WifiSecurity.OPEN, checkedAt)
 }
@@ -78,6 +82,8 @@ internal object NS01 : NetworkSecurityRule {
 internal object NS02 : NetworkSecurityRule {
     override val id = "NS-02"
 
+    override val version = 1
+
     override fun evaluate(snapshot: NetworkSecuritySnapshot, checkedAt: Instant): Finding? =
         securityTypeFinding(this, snapshot, WifiSecurity.WEP, checkedAt)
 }
@@ -85,6 +91,8 @@ internal object NS02 : NetworkSecurityRule {
 /** NS-03: the Wi-Fi network asks the user to sign in (captive portal). */
 internal object NS03 : NetworkSecurityRule {
     override val id = "NS-03"
+
+    override val version = 1
 
     override fun evaluate(snapshot: NetworkSecuritySnapshot, checkedAt: Instant): Finding? {
         if (!snapshot.captivePortal) return null
@@ -96,6 +104,8 @@ internal object NS03 : NetworkSecurityRule {
 /** NS-04: a proxy is set for the Wi-Fi network. The proxy host is not in the evidence, the text, or the id. */
 internal object NS04 : NetworkSecurityRule {
     override val id = "NS-04"
+
+    override val version = 1
 
     override fun evaluate(snapshot: NetworkSecuritySnapshot, checkedAt: Instant): Finding? {
         if (!snapshot.proxySet) return null
@@ -142,7 +152,7 @@ private fun networkFinding(rule: NetworkSecurityRule, item: EvidenceItem, at: In
         whatThisDoesNotProve = TextKey("${key}_does_not_prove"),
         recommendedActions = listOf(UserAction.WIFI_SETTINGS),
     )
-    return when (val result = NetworkSecurityRules.create(rule.id, listOf(item), text, at)) {
+    return when (val result = NetworkSecurityRules.create(rule, listOf(item), text, at)) {
         is FindingResult.Created -> result.finding
         is FindingResult.Rejected -> error("Rule ${rule.id} broke a Finding invariant: ${result.violation}")
     }

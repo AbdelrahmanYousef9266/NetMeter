@@ -33,6 +33,9 @@ internal object FindingFixtures {
         recommendedActions = listOf(UserAction.ACCESSIBILITY_SETTINGS, UserAction.APP_INFO),
     )
 
+    /** The explanation of an escalation: the same keys plus what changed (invariant 8). */
+    val escalated = explanation.copy(whatChanged = TextKey("finding_what_changed", mapOf("from" to "INFORMATIONAL")))
+
     fun create(
         classification: Classification = Classification.INFORMATIONAL,
         evidence: List<EvidenceItem> = listOf(accessibility),

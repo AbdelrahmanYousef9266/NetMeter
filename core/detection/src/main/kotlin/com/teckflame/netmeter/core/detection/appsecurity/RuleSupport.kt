@@ -33,7 +33,7 @@ internal fun ruleFinding(
     evidence: List<EvidenceItem>,
     text: Explanation,
     at: Instant,
-): Finding = when (val result = AppSecurityRules.create(rule.id, app, classification, evidence, text, at)) {
+): Finding = when (val result = AppSecurityRules.create(rule, app, classification, evidence, text, at)) {
     is FindingResult.Created -> result.finding
     is FindingResult.Rejected -> error("Rule ${rule.id} broke a Finding invariant: ${result.violation}")
 }

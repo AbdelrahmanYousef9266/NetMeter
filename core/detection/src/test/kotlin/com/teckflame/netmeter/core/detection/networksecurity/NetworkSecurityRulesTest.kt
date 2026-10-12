@@ -114,7 +114,7 @@ class NetworkSecurityRulesTest {
                 assertTrue(finding.explanation.recommendedActions.isNotEmpty())
                 assertEquals(listOf(UserAction.WIFI_SETTINGS), finding.explanation.recommendedActions)
                 assertEquals(NetworkSecurityRules.CURRENT_WIFI, finding.subject)
-                assertEquals(NetworkSecurityRules.VERSION, finding.ruleVersion)
+                assertEquals(NetworkSecurityRules.all.single { it.id == finding.ruleId }.version, finding.ruleVersion)
             }
         }
         assertTrue("some combinations make findings", findings > 0)
@@ -201,6 +201,6 @@ class NetworkSecurityRulesTest {
             seenAt = at,
         )
         assertEquals(FindingResult.Rejected(FindingViolation.ABOVE_CEILING), confirmed)
-        assertTrue(NetworkSecurityRules.create("NS-01", item, text, at) is FindingResult.Created)
+        assertTrue(NetworkSecurityRules.create(NS01, item, text, at) is FindingResult.Created)
     }
 }

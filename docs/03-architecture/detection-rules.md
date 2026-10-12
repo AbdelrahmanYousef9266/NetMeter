@@ -1,8 +1,8 @@
 # Detection Rules Catalogue
 
-> **Status:** Skeleton (V0.7 step 1) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-12
+> **Status:** Registered rules checked by `RuleCatalogueTest` (V0.7 step 7) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-12
 
-Every rule NetMeter evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). From V0.7 step 7 a JVM test (TC-V07-003) reads this file and fails if a registered rule has no section here, if the version differs from the code, or if the rationale or known-false-positives entry is empty. The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
+Every rule NetMeter evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). A JVM test in `:core:detection` (`RuleCatalogueTest`, TC-V07-003) reads this file and fails if a registered rule (`RuleRegistry`) has no section here, if a section here has no registered rule, if a version differs from the code, if the rationale or known-false-positives entry is empty, or if the registry repeats an id. A registered rule's section heading is `### <ID> <title>`; rules not yet registered are under "Planned rules" with the heading `### Planned: <ID> <title>`, which the test does not treat as registered. The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
 
 **Rules of this catalogue.**
 - A rule's **version** changes only when its logic changes (trigger, threshold, classification, evidence); the change is recorded under "History". The version is part of each finding's evidence fingerprint, so a new version re-shows earlier marks for that rule.
@@ -30,7 +30,7 @@ Every rule NetMeter evaluates, with its version, rationale, and known false posi
 | C-01 | Apps (correlation) | 1 (planned) | 3 Suspicious correlation | Escalates R-02 to Suspicious | High Risk (V0.7 cap: Suspicious) | V0.7 |
 | C-02 | Apps (correlation) | 1 (planned) | 3 Suspicious correlation | Informational | High Risk (V0.7 cap: Suspicious) | V0.7 |
 
-"Version" of R and NS rules: today the rule-set constant (`AppSecurityRules.VERSION`, `NetworkSecurityRules.VERSION`), 1 for every rule; from V0.7 step 7 a per-rule version, starting at 1 (OD-066: unchanged at the move).
+"Version": since V0.7 step 7 every rule declares its own version (`DetectionRule.version`); all are 1, the value the rule-set constants had (OD-066: no finding id or fingerprint changed).
 
 ## App rules (V0.5, [V0.5 Plan](../07-release/v0.5-plan.md) §4.2)
 
@@ -157,11 +157,13 @@ Subject `Network("wifi:current")` (no network identity); evaluated only on Wi-Fi
 - **Known false positives:** workplace and school proxies; proxies set by an app the user installed for that purpose.
 - **History:** V0.6 (version 1).
 
-## Correlation rules (V0.7, planned; [V0.7 Plan](../07-release/v0.7-plan.md) §3, OD-069)
+## Planned rules: correlation (V0.7 step 8; [V0.7 Plan](../07-release/v0.7-plan.md) §3, OD-069)
+
+Not registered yet: `RuleCatalogueTest` ignores `### Planned:` headings. Step 8 registers them and renames the headings to `### C-01 …` / `### C-02 …`.
 
 Apply only to apps that are not pre-installed and not from an app store, with Usage Access and at least 7 complete days of history; matched to history by exact package name; **apps with a shared user ID are excluded**. Without Usage Access or history they emit nothing and the screen states why. Thresholds are **fixed constants, part of each rule's version**, never adaptive (OD-077, decided 2026-10-12 from probe P25): **T = 5 MB** (5,000,000 bytes; 1 MB = 1,000,000 bytes) of background data **sent** (upload, Wi-Fi and mobile together) per stored day, on **at least N = 3 of the last 7 stored days**. A day without a history row counts as 0 bytes. Explanation keys: proposed `corr_<rule>_summary`, `corr_why_correlation`, `corr_<rule>_does_not_prove`, `corr_c01_what_changed`.
 
-### C-01 Accessibility with background upload
+### Planned: C-01 Accessibility with background upload
 
 - **Version:** 1 (planned). **Evidence level:** 3. **Classification:** escalates R-02 from Informational to Suspicious, only through `Finding.escalate` with `whatChanged`. **Ceiling:** High Risk (model); V0.7 cap Suspicious.
 - **Trigger:** R-02's trigger and background bytes sent ≥ 5,000,000 on ≥ 3 of the last 7 stored days (T = 5 MB, N = 3; OD-077).
@@ -171,7 +173,7 @@ Apply only to apps that are not pre-installed and not from an app store, with Us
 - **Reference phone (P25, 2026-10-12):** 0 apps (no app has accessibility on); covered by unit tests only.
 - **History:** planned for V0.7 (version 1: T = 5 MB, N = 3).
 
-### C-02 Microphone or camera with background upload
+### Planned: C-02 Microphone or camera with background upload
 
 - **Version:** 1 (planned). **Evidence level:** 3. **Classification:** Informational. **Ceiling:** High Risk (model); V0.7 cap Suspicious.
 - **Trigger:** not pre-installed, not from an app store, no shared user ID; microphone or camera permission granted; background bytes sent ≥ 5,000,000 on ≥ 3 of the last 7 stored days (T = 5 MB, N = 3; OD-077).

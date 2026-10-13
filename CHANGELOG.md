@@ -2,6 +2,49 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
+## [0.7.0] - 2026-10-13
+
+V0.7 adds Security Alerts: the findings of App Security and Network Security in one list. With Usage Access, NetMeter now also compares what each app is allowed to do, such as accessibility, the microphone, or the camera, with how much data it sent in the background on each of the last 7 days. Everything runs on this phone while you view the screens; NetMeter keeps no list of alerts, sends no notifications, and still has no internet access and no new permission.
+
+Verified on CI emulators for API 29, 33, and 36 and on a Samsung Galaxy S22 Ultra (Android 16): a full check of the apps, with the comparison, takes under 1 second on the phone. Evidence: [V0.7 Test Plan](docs/06-testing/v0.7-test-plan.md#8-results-summary-step-14c-2026-10-13), [Traceability Matrix](docs/02-requirements/traceability-matrix.md), and [V0.7 Release Readiness](docs/07-release/v0.7-release-readiness.md).
+
+### Added
+
+- Version 0.7.0 (version code 700).
+- **Security Alerts:** the findings of App Security and Network Security in one list, under "Review recommended", "For your information", "Reviewed", and "Dismissed", with filters by area ("All areas", "Apps", "Network") and type ("All types", "Review recommended", "For your information"). Each finding opens its detail: why you're seeing it, what NetMeter found and where it came from, what changed, what this doesn't show, and what you can do. A "What NetMeter checks" card says what is and isn't checked, including "NetMeter doesn't check when the microphone or the camera is used."
+- **Dashboard:** the Security Alerts card is available. It shows the counts of the last check ("Review recommended (n)", "For your information (n)", "Reviewed or dismissed (n)") and never runs a check itself.
+- **What apps can do compared with the data they sent** (with Usage Access), in App Security, Privacy Monitor, and Security Alerts:
+  - An app installed from a file or by another app that can see what's on your screen and act for you, and sent 5 MB or more in the background on 3 or more of the last 7 days: "Review recommended", with what changed ("Now also: …").
+  - An app that is allowed to use the microphone or the camera and sent 5 MB or more in the background on 3 or more of the last 7 days: "For your information", with "This doesn't mean it used the microphone." (or the camera).
+  - Without Usage Access, or with fewer than 3 days of usage history, the screens say why instead of showing nothing.
+- **About & Privacy:** what the comparison reads and that it stores nothing new; what Security Alerts keeps (only the marks you set); "Stored on this phone" now lists what a mark is saved with.
+- Tests: every rule's output recorded before and after the move to one engine, every finding text compared with the approved wording, the engine's limits (nothing above "Review recommended"), the database upgrade, and the new screens on API 29, 33, and 36.
+
+### Changed
+
+- **Marks:** "A mark stays on this phone until you undo it, reset reviewed findings, or delete all data, or until the marked app is uninstalled or signed with a different certificate." A marked finding shows again when its evidence changes, and always when new evidence makes it more serious; if the marked evidence returns, the mark applies again.
+- When a check couldn't read every app, App Security and Security Alerts say "Some apps couldn't be fully checked this time. Tap Check again." instead of "No findings", and the dashboard cards ask you to check again.
+- Network Security, open-network finding: "It doesn't show that anyone on this network is reading your traffic."
+- Finding texts are shared by App Security, Network Security, and Security Alerts; their wording is unchanged except where listed here.
+
+### Security & Privacy
+
+- Still no `INTERNET` permission and no new permission: the merged release manifest differs from 0.6.0 only by the version. Pull requests that add a notification permission, connect the screens to the rules directly, add banned wording to a finding text, change a threshold, leave a database change unrecorded, raise a finding above "Review recommended", or add untested rule code fail CI.
+- The comparison uses the usage history NetMeter already keeps on this phone; nothing new is read from outside the phone, stored, or logged.
+- Database version 3: a mark also stores the classification you marked and the kinds of evidence the finding had (not the evidence itself). Marks set with earlier versions are kept when you update. Delete all removes every mark.
+- No new library.
+
+### Fixed
+
+- A mark could be removed when a check couldn't read an app for a moment (for example while the app was updating) or couldn't read its signing certificate. Marks now stay until you remove them, the app is uninstalled, or its certificate changes.
+
+### Known limitations
+
+- NetMeter doesn't check when the microphone or the camera is used. The comparison shows only that an app is allowed something and sent data in the background; it can't see what was sent or why.
+- The comparison needs Usage Access and at least 3 days of usage history from the last 7 days.
+- No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.
+- Manual visual checks of the new screens on API 29 and 33 are deferred to V0.95 (waiver W-V07-001); the automated tests run there.
+
 ## [0.6.0] - 2026-10-11
 
 V0.6 adds Network Security: it shows how the Wi-Fi network you're connected to is set up, as Android reports it, and explains anything worth knowing about it. It is passive: it reads this only while you look at it, stores nothing, and doesn't look for other devices on the network. NetMeter still has no internet access and no new permission.

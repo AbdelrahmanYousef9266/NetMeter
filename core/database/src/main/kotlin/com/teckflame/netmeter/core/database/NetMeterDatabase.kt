@@ -70,7 +70,7 @@ abstract class NetMeterDatabase : RoomDatabase() {
          * The current schema version; `schemas/.../<VERSION>.json` must exist and be committed. Version 2 (V0.5)
          * adds the finding-marks table ([MIGRATION_1_2]); version 3 (V0.7) adds two columns to it ([MIGRATION_2_3]).
          */
-        const val VERSION = 3
+        const val VERSION = 4
 
         private const val CHECKPOINT_ATTEMPTS = 5
         private const val CHECKPOINT_RETRY_MILLIS = 50L

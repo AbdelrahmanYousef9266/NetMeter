@@ -38,6 +38,7 @@ data class FindingMarkEntity(
     @ColumnInfo(name = "marked_on") val markedOn: Long,
     @ColumnInfo(name = "classification") val classification: String? = null,
     @ColumnInfo(name = "evidence_kinds") val evidenceKinds: String? = null,
+    @ColumnInfo(name = "note") val note: String? = null,
 ) {
     companion object {
         const val TABLE = "finding_acknowledgement"

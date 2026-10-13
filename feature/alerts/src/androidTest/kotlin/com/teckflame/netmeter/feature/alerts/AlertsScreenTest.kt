@@ -198,9 +198,9 @@ class AlertsScreenTest {
     fun filtersShowTheirSelectionAndReport() {
         setContent(state(all, area = AreaFilter.NETWORK, classification = ClassificationFilter.FOR_YOUR_INFORMATION))
 
-        // "All" is in both filters: index 0 is the area filter, index 1 the classification filter.
-        composeRule.onAllNodesWithText("All")[0].assertIsNotSelected()
-        composeRule.onAllNodesWithText("All")[1].assertIsNotSelected()
+        // Step 12b: "All areas" and "All types" (one "All" each before).
+        composeRule.onNodeWithText("All areas").assertIsNotSelected()
+        composeRule.onNodeWithText("All types").assertIsNotSelected()
         composeRule.onNodeWithText("Network").assertIsSelected()
         composeRule.onNodeWithText("Apps").assertIsNotSelected()
         composeRule.onNodeWithText("For your information").assertIsSelected()
@@ -212,7 +212,7 @@ class AlertsScreenTest {
         composeRule.onAllNodes(hasTestTag(AlertsTestTags.CORRELATION_STATUS)).assertCountEquals(0)
 
         composeRule.onNodeWithText("Apps").performClick()
-        composeRule.onAllNodesWithText("All")[1].performClick()
+        composeRule.onNodeWithText("All types").performClick()
         composeRule.onNodeWithText("Review recommended").performClick()
         assertEquals(listOf(AreaFilter.APPS), areas)
         assertEquals(listOf(ClassificationFilter.ALL, ClassificationFilter.REVIEW_RECOMMENDED), classifications)
@@ -232,7 +232,8 @@ class AlertsScreenTest {
         scrollTo(AlertsTestTags.CORRELATION_STATUS)
         composeRule.onNodeWithTag(AlertsTestTags.CORRELATION_STATUS).assertIsDisplayed()
         composeRule.onNodeWithText(
-            "NetMeter needs Usage Access to compare what apps can do with how much data they used.",
+            "NetMeter needs Usage Access to compare what apps can do with how much data they sent in the " +
+                "background. You can allow it on the Traffic screen.",
         ).assertIsDisplayed()
     }
 
@@ -253,7 +254,7 @@ class AlertsScreenTest {
     fun aPartialScanShowsItsNoteAndNeverNoFindings() {
         setContent(state(alerts(plain, network = homeWifi).copy(incompleteApps = 1)))
 
-        val note = "Some apps couldn't be fully checked this time. Open this screen again to check again."
+        val note = "Some apps couldn't be fully checked this time. Tap Check again."
         scrollToText(note)
         composeRule.onNodeWithText(note).assertIsDisplayed()
         composeRule.onAllNodesWithText("No findings from the checks NetMeter can perform.").assertCountEquals(0)

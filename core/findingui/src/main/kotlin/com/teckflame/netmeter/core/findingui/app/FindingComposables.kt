@@ -25,6 +25,7 @@ fun UiText.resolve(appName: String, installerName: String? = null): String {
             TextArg.InstallerName -> installerName.orEmpty()
             is TextArg.Plain -> arg.value
             is TextArg.Text -> arg.text.resolve(appName, installerName)
+            is TextArg.Plural -> arg.plural.resolve()
         }
     }
     return stringResource(id, *values.toTypedArray())

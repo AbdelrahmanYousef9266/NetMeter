@@ -103,7 +103,7 @@ class AlertsAccessibilityTest {
 
         val labels = checkListAt(
             "What NetMeter checks",
-            "Classification",
+            "Type",
             "Try again",
             "Review recommended (1)",
             "For your information (1)",
@@ -118,7 +118,7 @@ class AlertsAccessibilityTest {
     fun listAtTwiceTheFontSizeInTheDarkTheme() {
         setContent(fontScale = 2f, darkTheme = true) { AlertsScreen(expanded, AlertsActions(), label = names) }
 
-        checkListAt("What NetMeter checks", "Classification", "Review recommended (1)", "Dismissed (1)")
+        checkListAt("What NetMeter checks", "Type", "Review recommended (1)", "Dismissed (1)")
         val row = AlertsTestTags.row(withMarks.app("com.example.debug").finding.id)
         composeRule.onNodeWithTag(AlertsTestTags.LIST).performScrollToNode(hasTestTag(row))
         composeRule.onNodeWithTag(row).assertIsDisplayed()
@@ -129,7 +129,7 @@ class AlertsAccessibilityTest {
         setContent { AlertsScreen(state(withMarks), AlertsActions(), label = names) }
         val list = composeRule.onNodeWithTag(AlertsTestTags.LIST)
 
-        listOf("Area", "Classification").forEach { composeRule.onNode(hasText(it) and isHeading()).assertIsDisplayed() }
+        listOf("Area", "Type").forEach { composeRule.onNode(hasText(it) and isHeading()).assertIsDisplayed() }
         list.performScrollToNode(hasText("Review recommended (1)"))
         val review = composeRule.onNode(hasText("Review recommended (1)") and isHeading()).fetchSemanticsNode()
         assertEquals("Expanded", review.config.getOrNull(SemanticsProperties.StateDescription))

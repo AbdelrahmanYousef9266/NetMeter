@@ -143,7 +143,7 @@ class AlertDetailScreenTest {
         composeRule.onNodeWithText(NS01_SUMMARY).assertIsDisplayed()
         composeRule.onNodeWithText(
             "Most apps and websites encrypt their own traffic (HTTPS). It doesn't show that anyone on this network " +
-                "is actually reading your traffic.",
+                "is reading your traffic.",
         ).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(UNMARKABLE).performScrollTo().assertIsDisplayed()
         listOf("Mark as reviewed", "Dismiss", "Undo").forEach { text ->

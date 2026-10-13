@@ -190,7 +190,7 @@ class AppSecurityScreensTest {
         val partial = AppScan(AppSecurityFixtures.scanTime, listOf(plain), 3, incompleteApps = 1)
         list(AppSecurityListUiState(content = ScanContent.Result(partial.toSections(), ScanProgress())))
 
-        val note = "Some apps couldn't be fully checked this time. Open this screen again to check again."
+        val note = "Some apps couldn't be fully checked this time. Tap Check again."
         scrollList(note)
         composeRule.onNodeWithText(note).assertIsDisplayed()
         composeRule.onAllNodesWithText("No findings from the checks NetMeter can perform.").assertCountEquals(0)

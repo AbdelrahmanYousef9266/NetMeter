@@ -26,6 +26,16 @@ class AndroidStringResources(val strings: Map<String, String>, val plurals: Map<
     }
 
     /**
+     * The text of plurals [name] for [count], as `getQuantityString(id, count, count)` gives it in English: "one"
+     * for 1, "other" otherwise (V0.7 step 12b).
+     */
+    fun renderPlural(name: String, count: Int): String {
+        val items = plurals[name] ?: error("No plurals resource '$name'")
+        val template = items[if (count == 1) "one" else "other"] ?: error("No quantity for $count in '$name'")
+        return String.format(Locale.US, template, count)
+    }
+
+    /**
      * Every template, one line each (`name=text`, plurals `name#quantity=text`), sorted; a line break in a text is
      * written as `\n`. The instrumented test reads this list and compares it with Android's resources.
      */

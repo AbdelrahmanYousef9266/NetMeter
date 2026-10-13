@@ -32,6 +32,9 @@ sealed interface TextArg {
     data class Text(val text: UiText) : TextArg
 
     data class Plain(val value: String) : TextArg
+
+    /** A plural phrase with its count, such as "2 days so far" (V0.7 step 12b). */
+    data class Plural(val plural: UiPlural) : TextArg
 }
 
 fun res(@StringRes id: Int, vararg args: TextArg) = UiText(id, args.toList())
@@ -115,7 +118,7 @@ fun Finding.whyText(): UiText? = when (explanation.whyClassified.key) {
     "appsec_why_capability" -> res(R.string.feature_appsecurity_why_capability, TextArg.AppName)
     "appsec_why_capability_combination" -> res(R.string.feature_appsecurity_why_combination, TextArg.AppName)
     "corr_c01_why" -> res(R.string.core_findingui_c01_why, TextArg.AppName)
-    "corr_c02_why" -> res(R.string.core_findingui_c02_why, TextArg.AppName)
+    "corr_c02_why" -> C02_WHYS[explanation.summary.key]?.let { res(it, TextArg.AppName) }
     else -> null
 }
 

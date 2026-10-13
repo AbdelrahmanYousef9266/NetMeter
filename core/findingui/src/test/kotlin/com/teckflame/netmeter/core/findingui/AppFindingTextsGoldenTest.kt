@@ -8,6 +8,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.TextKey
 import com.teckflame.netmeter.core.findingui.app.TextArg
+import com.teckflame.netmeter.core.findingui.app.UiPlural
 import com.teckflame.netmeter.core.findingui.app.UiText
 import com.teckflame.netmeter.core.findingui.app.descriptionRes
 import com.teckflame.netmeter.core.findingui.app.doesNotProveText
@@ -53,6 +54,7 @@ import java.io.File
 class AppFindingTextsGoldenTest {
     private val strings = AndroidStringResources.parse(File(MODULE, "src/main/res/values/strings.xml"))
     private val names = resourceNames(R.string::class.java)
+    private val pluralNames = resourceNames(R.plurals::class.java)
 
     @Test
     fun findingTextsMatchTheRecord() {
@@ -61,7 +63,7 @@ class AppFindingTextsGoldenTest {
 
     @Test
     fun theRecordCoversEveryKeyOfTheRuleSnapshot() {
-        val keys = lines().keys
+        val keys = lines().keys.map { it.substringBefore("#") }.toSet()
         val expected = ruleSnapshotKeys() + correlationSnapshotKeys()
         assertTrue("rule-outputs.txt has R-rule keys", expected.size > 20)
         assertTrue("correlation-outputs.txt has C keys", expected.any { "corr_c02_summary_both" in it })
@@ -86,7 +88,7 @@ class AppFindingTextsGoldenTest {
     private fun render(scanned: ScannedApp, finding: Finding, add: (String, String, String) -> Unit) {
         val explanation = finding.explanation
         add("summary", explanation.summary.label(), finding.summaryText(scanned)?.render() ?: NO_TEXT)
-        add("why", explanation.whyClassified.label(), finding.whyText()?.render() ?: NO_TEXT)
+        add("why", finding.whyLabel(), finding.whyText()?.render() ?: NO_TEXT)
         add(
             "doesNotProve",
             explanation.whatThisDoesNotProve?.label() ?: "-",
@@ -144,6 +146,19 @@ class AppFindingTextsGoldenTest {
         return "$name{${args.joinToString(",")}}"
     }
 
+    /**
+     * The why key; for C-02 with the capability its text names (V0.7 step 12b: one text per capability, chosen by the
+     * summary key, as the rule's why key has no capability argument), so each record line keeps one text.
+     */
+    private fun Finding.whyLabel(): String {
+        val label = explanation.whyClassified.label()
+        return if (explanation.whyClassified.key == "corr_c02_why") {
+            "$label#${explanation.summary.key.substringAfterLast('_')}"
+        } else {
+            label
+        }
+    }
+
     private fun TextKey.label(): String = key + args.filterKeys { it != "app" }.toSortedMap().entries
         .joinToString(",", "{", "}") { "${it.key}=${it.value}" }
 
@@ -155,9 +170,13 @@ class AppFindingTextsGoldenTest {
                 TextArg.InstallerName -> INSTALLER
                 is TextArg.Plain -> arg.value
                 is TextArg.Text -> arg.text.render()
+                is TextArg.Plural -> arg.plural.render()
             }
         },
     )
+
+    private fun UiPlural.render(): String =
+        strings.renderPlural(pluralNames[id] ?: error("No plurals name for $id"), count)
 
     private fun text(id: Int, vararg args: String): String = strings.render(names.getValue(id), args.toList())
 

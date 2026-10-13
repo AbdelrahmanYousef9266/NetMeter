@@ -1,5 +1,5 @@
 networksecurity | action | WIFI_SETTINGS | Open Wi-Fi settings
-networksecurity | doesNotProve | netsec_ns01_does_not_prove{} | Most apps and websites encrypt their own traffic (HTTPS). It doesn't show that anyone on this network is actually reading your traffic.
+networksecurity | doesNotProve | netsec_ns01_does_not_prove{} | Most apps and websites encrypt their own traffic (HTTPS). It doesn't show that anyone on this network is reading your traffic.
 networksecurity | doesNotProve | netsec_ns02_does_not_prove{} | It doesn't show that anyone has broken it.
 networksecurity | doesNotProve | netsec_ns03_does_not_prove{} | It doesn't show who runs the sign-in page.
 networksecurity | doesNotProve | netsec_ns04_does_not_prove{} | Apps can ignore the proxy setting. It doesn't show what the proxy does.

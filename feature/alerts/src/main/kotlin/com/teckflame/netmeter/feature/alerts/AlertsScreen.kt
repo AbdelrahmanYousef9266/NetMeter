@@ -35,7 +35,7 @@ import com.teckflame.netmeter.core.designsystem.R as DesignR
 
 /** "What NetMeter checks" on this screen (plan §7.1); the last line is the shared, approved one. */
 internal val AlertsLimits: List<Int> = listOf(
-    R.string.feature_alerts_limits_apps,
+    DesignR.string.core_designsystem_limits_visibility, // App Security's line (step 12b, owner decision)
     R.string.feature_alerts_limits_network,
     R.string.feature_alerts_limits_correlation,
     R.string.feature_alerts_limits_mic,
@@ -179,7 +179,7 @@ private fun Filters(uiState: AlertsUiState, actions: AlertsActions) {
                 )
             }
         }
-        FilterHeading(stringResource(R.string.feature_alerts_filter_classification))
+        FilterHeading(stringResource(R.string.feature_alerts_filter_type))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ClassificationFilter.entries.forEach { filter ->
                 FilterChip(
@@ -202,13 +202,13 @@ private fun FilterHeading(text: String) {
 }
 
 private fun AreaFilter.labelRes(): Int = when (this) {
-    AreaFilter.ALL -> R.string.feature_alerts_filter_all
+    AreaFilter.ALL -> R.string.feature_alerts_filter_all_areas
     AreaFilter.APPS -> R.string.feature_alerts_filter_apps
     AreaFilter.NETWORK -> R.string.feature_alerts_filter_network
 }
 
 private fun ClassificationFilter.labelRes(): Int = when (this) {
-    ClassificationFilter.ALL -> R.string.feature_alerts_filter_all
+    ClassificationFilter.ALL -> R.string.feature_alerts_filter_all_types
     ClassificationFilter.REVIEW_RECOMMENDED -> R.string.feature_alerts_filter_review
     ClassificationFilter.FOR_YOUR_INFORMATION -> R.string.feature_alerts_filter_info
 }

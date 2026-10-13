@@ -71,7 +71,7 @@
     <string name="feature_dashboard_network_security_last_not_wifi">Last check: not on Wi-Fi</string>
     <string name="feature_dashboard_network_security_no_findings">No findings from NetMeter\'s checks</string>
     <string name="feature_dashboard_network_security_info">For your information (%1$d)</string>
-    <!-- Security Alerts card (V0.7 step 11, plan §7.3; DRAFT for the step 12 review): counts only, no badge. -->
+    <!-- Security Alerts card (V0.7 step 11, plan §7.3; approved in step 12b): counts only, no badge. -->
     <string name="feature_dashboard_security_alerts_not_checked">Check your apps and network</string>
     <string name="feature_dashboard_security_alerts_no_findings">No findings from NetMeter\'s checks</string>
     <string name="feature_dashboard_security_alerts_review">Review recommended (%1$d)</string>

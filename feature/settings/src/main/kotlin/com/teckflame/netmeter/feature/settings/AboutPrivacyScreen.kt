@@ -120,6 +120,8 @@ private fun PrivacySection() {
             R.string.feature_settings_privacy_local_first,
             R.string.feature_settings_privacy_this_version,
             R.string.feature_settings_privacy_app_security,
+            R.string.feature_settings_privacy_correlation,
+            R.string.feature_settings_privacy_security_alerts,
             R.string.feature_settings_privacy_network_security,
             R.string.feature_settings_privacy_stored,
             R.string.feature_settings_privacy_marks_kept,

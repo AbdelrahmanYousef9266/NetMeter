@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Security Alerts (UI-SCR-060; UI/UX Specification §3f; V0.7 Plan §7; OD-071..OD-074). DRAFT text for the step 12
+    Security Alerts (UI-SCR-060; UI/UX Specification §3f; V0.7 Plan §7; OD-071..OD-074). Approved in the step 12b
     language review. The findings' own words (labels, summaries, details) come from :core:findingui. Wording rules:
     say what NetMeter checked and what it found; never that something is safe or that there are no problems.
     Checked by gate 14 (banned words, no exceptions).
@@ -14,8 +14,9 @@
 
     <!-- Filters (FR-ALERT-001 as amended: by classification and by area). -->
     <string name="feature_alerts_filter_area">Area</string>
-    <string name="feature_alerts_filter_classification">Classification</string>
-    <string name="feature_alerts_filter_all">All</string>
+    <string name="feature_alerts_filter_type">Type</string>
+    <string name="feature_alerts_filter_all_areas">All areas</string>
+    <string name="feature_alerts_filter_all_types">All types</string>
     <string name="feature_alerts_filter_apps">Apps</string>
     <string name="feature_alerts_filter_network">Network</string>
     <string name="feature_alerts_filter_review">Review recommended</string>
@@ -38,8 +39,7 @@
     <string name="feature_alerts_network_not_checked">The network check runs while this screen is open and needs a Wi-Fi connection.</string>
 
     <!-- "What NetMeter checks" on this screen (plan §7.1); the last line is the shared, approved one. -->
-    <string name="feature_alerts_limits_apps">NetMeter checks the apps it can see and the access Android allows them.</string>
-    <string name="feature_alerts_limits_network">It checks how the Wi-Fi network you\'re connected to is set up.</string>
+    <string name="feature_alerts_limits_network">NetMeter also checks how the Wi-Fi network you\'re connected to is set up.</string>
     <string name="feature_alerts_limits_correlation">With Usage Access, it also compares what apps can do with how much data they sent in the background.</string>
     <string name="feature_alerts_limits_mic">NetMeter doesn\'t check when the microphone or the camera is used.</string>
 </resources>

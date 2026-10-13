@@ -3,6 +3,7 @@ package com.teckflame.netmeter.core.findingui
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationStatus
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.findingui.app.TextArg
+import com.teckflame.netmeter.core.findingui.app.UiPlural
 import com.teckflame.netmeter.core.findingui.app.UiText
 import com.teckflame.netmeter.core.findingui.app.descriptionRes
 import com.teckflame.netmeter.core.findingui.app.doesNotProveText
@@ -35,6 +36,7 @@ class CorrelationTextsTest {
     private val strings =
         AndroidStringResources.parse(File(repositoryRoot(), "core/findingui/src/main/res/values/strings.xml"))
     private val names = resourceNames(R.string::class.java)
+    private val pluralNames = resourceNames(R.plurals::class.java)
     private val correlated = CorrelationFixtures.scanned().flatMap { scanned ->
         scanned.findings.filter { it.isCorrelation() }.map { scanned to it }
     }
@@ -96,7 +98,10 @@ class CorrelationTextsTest {
                 assertFalse(rendered, rendered.contains("no findings", ignoreCase = true))
             }
         }
-        assertTrue(requireNotNull(CorrelationStatus.NOT_ENOUGH_HISTORY.statusText(2)).render().contains("(2 so far)"))
+        val two = requireNotNull(CorrelationStatus.NOT_ENOUGH_HISTORY.statusText(2)).render()
+        assertTrue(two, two.contains("(2 days so far)"))
+        val one = requireNotNull(CorrelationStatus.NO_HISTORY.statusText(1)).render()
+        assertTrue(one, one.contains("(1 day so far)"))
     }
 
     private fun Finding.isCorrelation(): Boolean = ruleId == "C-02" || explanation.whatChanged != null
@@ -109,9 +114,13 @@ class CorrelationTextsTest {
                 TextArg.InstallerName -> "{Installer}"
                 is TextArg.Plain -> arg.value
                 is TextArg.Text -> arg.text.render()
+                is TextArg.Plural -> arg.plural.render()
             }
         },
     )
+
+    private fun UiPlural.render(): String =
+        strings.renderPlural(pluralNames[id] ?: error("No plurals name for $id"), count)
 
     private fun text(id: Int): String = strings.render(names[id] ?: error("No resource name for $id"))
 

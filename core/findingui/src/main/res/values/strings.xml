@@ -112,7 +112,7 @@
     <string name="feature_networksecurity_label_informational">For your information</string>
     <string name="feature_networksecurity_ns01_title">Open Wi-Fi network</string>
     <string name="feature_networksecurity_ns01_summary">This Wi-Fi network has no password and doesn\'t encrypt Wi-Fi traffic. Other people nearby can see what isn\'t encrypted by the apps or websites themselves.</string>
-    <string name="feature_networksecurity_ns01_does_not_prove">Most apps and websites encrypt their own traffic (HTTPS). It doesn\'t show that anyone on this network is actually reading your traffic.</string>
+    <string name="feature_networksecurity_ns01_does_not_prove">Most apps and websites encrypt their own traffic (HTTPS). It doesn\'t show that anyone on this network is reading your traffic.</string>
     <string name="feature_networksecurity_ns02_title">WEP Wi-Fi security</string>
     <string name="feature_networksecurity_ns02_summary">This Wi-Fi network uses WEP, an old kind of Wi-Fi security that can be broken in minutes. If it\'s your network, switch it to WPA2 or WPA3 in your router\'s settings.</string>
     <string name="feature_networksecurity_ns02_does_not_prove">It doesn\'t show that anyone has broken it.</string>
@@ -147,31 +147,37 @@
     <string name="feature_networksecurity_does_not_show_heading">What this doesn\'t show</string>
     <string name="feature_networksecurity_actions_heading">What you can do</string>
     <!--
-        V0.7 step 10 (C-01, C-02; V0.7 Plan §3.2, OD-069, OD-077). DRAFT text for the step 12 language review. RISK-058:
+        V0.7 step 10 (C-01, C-02; V0.7 Plan §3.2, OD-069, OD-077). Approved in the step 12b language review (2026-10-13). RISK-058:
         never say or imply that an app records, listens, watches, or spies (gate 14 checks the word forms of plan §10;
         TC-V07-007 checks the stems listen-, record-, spy-, eavesdrop-, watch- in every C-02 text). Say what the data
         shows (data sent in the background on some days) and what it doesn't show. %2$s is T in MB ("5"), %3$s the
         number of days that counted.
     -->
-    <string name="core_findingui_c01_summary">%1$s can see what\'s on your screen and act for you, and sent %2$s MB or more in the background on %3$s of the last 7 days. %1$s was installed from a file or by another app.</string>
-    <string name="core_findingui_c01_why">NetMeter recommends a review because both are true for %1$s: it can see what\'s on your screen and act for you, and it sent data in the background on several of the last 7 days. NetMeter compares what Android allows an app to do with how much data it used.</string>
+    <string name="core_findingui_c01_summary">%1$s can see what\'s on your screen and act for you, and sent %2$s MB or more in the background on %3$s of the last 7 days. It was installed from a file or by another app.</string>
+    <string name="core_findingui_c01_why">NetMeter recommends a review because both are true for %1$s: it can see what\'s on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
     <string name="core_findingui_c01_does_not_prove">This doesn\'t show what %1$s sent or why. Many apps sync in the background. NetMeter can\'t see the content of any data.</string>
-    <string name="core_findingui_c01_what_changed">New since NetMeter first showed this: %1$s sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
-    <string name="core_findingui_c02_summary_microphone">%1$s can use the microphone and sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
-    <string name="core_findingui_c02_summary_camera">%1$s can use the camera and sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
-    <string name="core_findingui_c02_summary_both">%1$s can use the microphone and the camera, and sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
-    <string name="core_findingui_c02_why">NetMeter shows this for your information because both are true for %1$s: Android allows it this access, and it sent data in the background on several of the last 7 days. NetMeter compares what Android allows an app to do with how much data it used.</string>
+    <string name="core_findingui_c01_what_changed">Now also: %1$s sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
+    <string name="core_findingui_c02_summary_microphone">%1$s is allowed to use the microphone and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone.</string>
+    <string name="core_findingui_c02_summary_camera">%1$s is allowed to use the camera and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the camera.</string>
+    <string name="core_findingui_c02_summary_both">%1$s is allowed to use the microphone and the camera, and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone or the camera.</string>
+    <string name="core_findingui_c02_why_microphone">Android allows %1$s to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_why_camera">Android allows %1$s to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_why_both">Android allows %1$s to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
     <string name="core_findingui_c02_does_not_prove">This doesn\'t show what %1$s sent, or that it used the microphone or the camera. Many apps sync in the background. NetMeter can\'t see the content of any data.</string>
-    <string name="core_findingui_evidence_background_data">Data sent in the background on several of the last 7 days</string>
-    <string name="core_findingui_evidence_correlation">%1$s and data sent in the background, together</string>
+    <string name="core_findingui_evidence_background_data">Data sent in the background on 3 or more of the last 7 days</string>
+    <string name="core_findingui_evidence_correlation">%1$s, plus data sent in the background</string>
     <string name="core_findingui_capability_both">Microphone and camera</string>
     <string name="core_findingui_source_usage_history">NetMeter\'s usage history (from Android\'s network statistics)</string>
     <string name="core_findingui_evidence_level_correlation">Based on two things together: what this app is allowed to do, and how much data it sent in the background. NetMeter didn\'t see what the app sent.</string>
     <string name="core_findingui_what_changed_heading">What changed</string>
-    <string name="core_findingui_status_no_usage_access">NetMeter needs Usage Access to compare what apps can do with how much data they used.</string>
-    <string name="core_findingui_status_not_enough_history">NetMeter needs at least 3 days of usage history from the last 7 days to compare what apps can do with how much data they used (%1$s so far).</string>
-    <!-- V0.7 step 11c (DRAFT for the step 12 language review): a scan in which some apps couldn't be read fully.
+    <string name="core_findingui_status_no_usage_access">NetMeter needs Usage Access to compare what apps can do with how much data they sent in the background. You can allow it on the Traffic screen.</string>
+    <string name="core_findingui_status_not_enough_history">NetMeter needs at least 3 days of usage history from the last 7 days to compare what apps can do with how much data they sent in the background (%1$s).</string>
+    <plurals name="core_findingui_days_so_far">
+        <item quantity="one">%1$d day so far</item>
+        <item quantity="other">%1$d days so far</item>
+    </plurals>
+    <!-- V0.7 step 11c (approved in step 12b): a scan in which some apps couldn't be read fully.
          Counts only, never app names; such a scan is never shown as complete or as "no findings". -->
-    <string name="core_findingui_partial_scan">Some apps couldn\'t be fully checked this time. Open this screen again to check again.</string>
-    <string name="core_findingui_status_unreadable">NetMeter couldn\'t read its usage history, so it didn\'t compare what apps can do with how much data they used.</string>
+    <string name="core_findingui_partial_scan">Some apps couldn\'t be fully checked this time. Tap Check again.</string>
+    <string name="core_findingui_status_unreadable">NetMeter couldn\'t read its usage history, so it didn\'t compare what apps can do with how much data they sent in the background.</string>
 </resources>

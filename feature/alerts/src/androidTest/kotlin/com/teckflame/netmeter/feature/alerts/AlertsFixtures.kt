@@ -136,8 +136,10 @@ internal object AlertsFixtures {
         "identifies a Wi-Fi network."
 
     val LIMITS = listOf(
-        "NetMeter checks the apps it can see and the access Android allows them.",
-        "It checks how the Wi-Fi network you're connected to is set up.",
+        "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app " +
+            "list. Apps that offer accessibility, notification access, device admin, or VPN services are checked " +
+            "even when they have no icon.",
+        "NetMeter also checks how the Wi-Fi network you're connected to is set up.",
         "With Usage Access, it also compares what apps can do with how much data they sent in the background.",
         "NetMeter doesn't check when the microphone or the camera is used.",
         "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.",

@@ -76,8 +76,8 @@ class CorrelationFindingScreensTest {
             "For your information",
             "Name of com.example.both can see what's on your screen and act for you, and sent 5 MB or more in the " +
                 "background on 4 of the last 7 days.",
-            "Name of com.example.both can use the microphone and sent 5 MB or more in the background on 4 of the " +
-                "last 7 days.",
+            "Name of com.example.both is allowed to use the microphone and sent 5 MB or more in the background on 4 " +
+                "of the last 7 days. This doesn't mean it used the microphone.",
         ).forEach { composeRule.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed() }
     }
 
@@ -90,7 +90,7 @@ class CorrelationFindingScreensTest {
             "Review recommended",
             "Based on two things together",
             "What changed",
-            "New since NetMeter first showed this: Name of com.example.both sent 5 MB or more in the background on 4",
+            "Now also: Name of com.example.both sent 5 MB or more in the background on 4 of the last 7 days.",
             "This doesn't show what Name of com.example.both sent or why.",
             "Open Accessibility settings",
         ).forEach { composeRule.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed() }
@@ -99,8 +99,8 @@ class CorrelationFindingScreensTest {
             items = listOf(
                 "Accessibility: turned on",
                 "Installed from a file or by another app (Name of com.google.android.packageinstaller)",
-                "Data sent in the background on several of the last 7 days",
-                "Accessibility and data sent in the background, together",
+                "Data sent in the background on 3 or more of the last 7 days",
+                "Accessibility, plus data sent in the background",
             ),
             sourceLines = mapOf(
                 "From Android accessibility settings, checked" to 1,
@@ -116,7 +116,8 @@ class CorrelationFindingScreensTest {
 
         listOf(
             "For your information",
-            "NetMeter shows this for your information because both are true for Name of com.example.both",
+            "Android allows Name of com.example.both to use the microphone, and it sent data in the background on " +
+                "3 or more of the last 7 days.",
             "This doesn't show what Name of com.example.both sent, or that it used the microphone or the camera.",
             "Open app info",
         ).forEach { composeRule.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed() }
@@ -124,8 +125,8 @@ class CorrelationFindingScreensTest {
             items = listOf(
                 "Microphone: allowed",
                 "Installed from a file or by another app (Name of com.google.android.packageinstaller)",
-                "Data sent in the background on several of the last 7 days",
-                "Microphone and data sent in the background, together",
+                "Data sent in the background on 3 or more of the last 7 days",
+                "Microphone, plus data sent in the background",
             ),
             // The permission and the install source come from the same source at the same time: one line for both.
             sourceLines = mapOf(

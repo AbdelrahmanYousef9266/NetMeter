@@ -1,4 +1,4 @@
-package com.teckflame.netmeter.feature.appsecurity
+package com.teckflame.netmeter.core.findingui
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -8,10 +8,11 @@ import android.provider.Settings
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
 
 /**
- * One of Android's settings pages (FR-APPSEC-005, V0.5 Plan §8.4, SEC-CTRL-008: documented actions only).
+ * One of Android's settings pages (FR-APPSEC-005, V0.5 Plan §8.4, SEC-CTRL-008: documented actions only). Moved
+ * from `:feature:appsecurity` in V0.7 step 11: App Security and Security Alerts open the same pages.
  * [forApp] adds the app's `package:` URI. NetMeter changes nothing itself: every action only opens a page.
  */
-internal data class SettingsLink(val action: String, val forApp: Boolean)
+data class SettingsLink(val action: String, val forApp: Boolean)
 
 private val APP_INFO = SettingsLink(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, forApp = true)
 
@@ -20,7 +21,7 @@ private val APP_INFO = SettingsLink(Settings.ACTION_APPLICATION_DETAILS_SETTINGS
  * does not open (TC-V05-014). Device admin has no public settings action, so its findings offer App info (R-05).
  * All eight pages of §8.4 opened on One UI 8 (probe P16).
  */
-internal fun UserAction.links(): List<SettingsLink> = when (this) {
+fun UserAction.links(): List<SettingsLink> = when (this) {
     UserAction.APP_INFO -> listOf(APP_INFO)
 
     UserAction.ACCESSIBILITY_SETTINGS -> listOf(SettingsLink(Settings.ACTION_ACCESSIBILITY_SETTINGS, false), APP_INFO)
@@ -35,16 +36,16 @@ internal fun UserAction.links(): List<SettingsLink> = when (this) {
 }
 
 /** "Open app info" on the app detail screen. */
-internal val appInfoLinks: List<SettingsLink> = UserAction.APP_INFO.links()
+val appInfoLinks: List<SettingsLink> = UserAction.APP_INFO.links()
 
-internal fun SettingsLink.intent(packageName: String): Intent =
+fun SettingsLink.intent(packageName: String): Intent =
     if (forApp) Intent(action, Uri.fromParts("package", packageName, null)) else Intent(action)
 
 /**
  * Starts the first of [links] for [packageName] that has an activity. Started directly rather than resolved first,
  * because resolving would need more package visibility (ADR-0013). False if none opened.
  */
-internal fun Context.openFirst(links: List<SettingsLink>, packageName: String): Boolean = links.any { link ->
+fun Context.openFirst(links: List<SettingsLink>, packageName: String): Boolean = links.any { link ->
     try {
         startActivity(link.intent(packageName))
         true

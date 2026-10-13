@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Security Alerts (UI-SCR-060; UI/UX Specification §3f; V0.7 Plan §7; OD-071..OD-074). DRAFT text for the step 12
+    language review. The findings' own words (labels, summaries, details) come from :core:findingui. Wording rules:
+    say what NetMeter checked and what it found; never that something is safe or that there are no problems.
+    Checked by gate 14 (banned words, no exceptions).
+-->
+<resources>
+    <string name="feature_alerts_title">Security Alerts</string>
+    <string name="feature_alerts_check_again">Check again</string>
+    <string name="feature_alerts_checking">Checking your apps and network…</string>
+    <string name="feature_alerts_error">Couldn\'t check your apps.</string>
+    <string name="feature_alerts_try_again">Try again</string>
+
+    <!-- Filters (FR-ALERT-001 as amended: by classification and by area). -->
+    <string name="feature_alerts_filter_area">Area</string>
+    <string name="feature_alerts_filter_classification">Classification</string>
+    <string name="feature_alerts_filter_all">All</string>
+    <string name="feature_alerts_filter_apps">Apps</string>
+    <string name="feature_alerts_filter_network">Network</string>
+    <string name="feature_alerts_filter_review">Review recommended</string>
+    <string name="feature_alerts_filter_info">For your information</string>
+
+    <!-- Sections, most serious first; "For your information", "Reviewed", and "Dismissed" start collapsed. -->
+    <string name="feature_alerts_section_review">Review recommended (%1$d)</string>
+    <string name="feature_alerts_section_info">For your information (%1$d)</string>
+    <string name="feature_alerts_section_reviewed">Reviewed (%1$d)</string>
+    <string name="feature_alerts_section_dismissed">Dismissed (%1$d)</string>
+
+    <!-- Rows and detail. -->
+    <string name="feature_alerts_network_subject">The Wi-Fi network you\'re connected to</string>
+    <string name="feature_alerts_network_unmarkable">Network findings can\'t be marked as reviewed or dismissed: NetMeter keeps nothing that identifies a Wi-Fi network.</string>
+    <string name="feature_alerts_finding_not_found">This finding no longer applies.</string>
+
+    <!-- Empty states: say what was checked; never that nothing is wrong. -->
+    <string name="feature_alerts_empty">No findings from the checks NetMeter can perform.</string>
+    <string name="feature_alerts_empty_filtered">No findings match these filters.</string>
+    <string name="feature_alerts_network_not_checked">The network check runs while this screen is open and needs a Wi-Fi connection.</string>
+
+    <!-- "What NetMeter checks" on this screen (plan §7.1); the last line is the shared, approved one. -->
+    <string name="feature_alerts_limits_apps">NetMeter checks the apps it can see and the access Android allows them.</string>
+    <string name="feature_alerts_limits_network">It checks how the Wi-Fi network you\'re connected to is set up.</string>
+    <string name="feature_alerts_limits_correlation">With Usage Access, it also compares what apps can do with how much data they sent in the background.</string>
+    <string name="feature_alerts_limits_mic">NetMeter doesn\'t check when the microphone or the camera is used.</string>
+</resources>

@@ -461,6 +461,42 @@ Expanded findings and the card's state survive recreation and process death (TC-
 
 - The Wi-Fi section (also when its details are not available under a VPN) ends with the button "Open Network Security" (*new*). The V0.2 security-type fact stays a fact there. Going between the two screens returns to the other one when it is the screen just behind.
 
+## 3f. V0.7 screens
+
+Approved scope: [V0.7 Plan](../07-release/v0.7-plan.md) §7 (2026-10-11, OD-071..074, [ADR-0017](../08-decisions/0017-v0.7-detection-engine-and-alert-center.md)). No new permission, no notification, no badge (notifications are V0.9, UI-SCR-080). Wording rules as §3d and §3e (gate 14, no allowlist). The findings' own words (labels, summaries, the detail sections) are the shared texts of `:core:findingui`, identical to App Security and Network Security (golden records, TC-V07-022). New copy is marked **DRAFT**: written in build step 11 (2026-10-12), in `:feature:alerts`' and `:feature:dashboard`'s `strings.xml`, checked by gate 14, and **for the step 12 language review**.
+
+### UI-SCR-060 Security Alerts (alert center)
+
+**Requirements:** FR-ALERT-001 (as amended), -002, -003 (as amended). **Component:** CMP-FEAT-ALERTS (`:feature:alerts`, depends only on `:core:domain`, `:core:designsystem`, `:core:findingui`). Opened from the dashboard's Security Alerts card only (no bottom bar, no other entry). While the list or an alert's detail is on screen, it runs App Security's scan and Network Security's check (the same in-memory sessions, `AlertSession`); nothing runs when neither is visible (OD-072). Nothing is stored except the marks App Security already stores (OD-071).
+
+Top app bar "Security Alerts" (DRAFT) with Up and a "Check again" text button (DRAFT). In order:
+1. Card "What NetMeter checks" (`VisibleLimitsCard`, starts expanded, state kept): "NetMeter checks the apps it can see and the access Android allows them." (DRAFT) · "It checks how the Wi-Fi network you're connected to is set up." (DRAFT) · "With Usage Access, it also compares what apps can do with how much data they sent in the background." (DRAFT) · "NetMeter doesn't check when the microphone or the camera is used." (DRAFT; OD-070) · "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see." (approved V0.5 line).
+2. Filters, each group with its own heading (announced as a heading): **"Area"** (DRAFT): chips "All" · "Apps" · "Network" (DRAFT); **"Classification"** (DRAFT): chips "All" · "Review recommended" · "For your information" (DRAFT; the label texts). Chips wrap at large font sizes; one chip per group is selected.
+3. The correlation status, when NetMeter couldn't compare access with data use (plan §3.4): the shared status texts of `:core:findingui` ("NetMeter needs Usage Access to compare what apps can do with how much data they used.", "… at least 3 days … ({n} so far)", "NetMeter couldn't read its usage history, …"); nothing when it compared. Hidden with the area filter "Network".
+4. Without a network check on Wi-Fi (and the area filter not "Apps"): "The network check runs while this screen is open and needs a Wi-Fi connection." (DRAFT).
+5. Sections, as expandable headings with their counts (announced "Expanded" / "Collapsed"), in this order: **"Review recommended ({n})"** (Suspicious, active; expanded at first), **"For your information ({n})"** (Informational, active; collapsed at first), **"Reviewed ({n})"**, **"Dismissed ({n})"** (app findings marked in App Security or here; collapsed at first) (DRAFT; the same words as App Security's sections). Empty sections are not shown. Within a section: highest classification first, then the most recent `lastSeen`, then rule and subject (stable).
+6. Rows (one button each, at least 48 dp high, read by TalkBack in this order): an **app finding**: the app's name, the label as text ("Review recommended" / "For your information"), the summary; a **network finding**: its title as on Network Security ("Open Wi-Fi network", "WEP Wi-Fi security", "Sign-in page", "Proxy set"), "The Wi-Fi network you're connected to" (DRAFT), the label, the summary. Tap opens the detail.
+
+| State | Presentation |
+|---|---|
+| Loading (the app scan has no result yet in this process; a network check alone, which usually finishes first, is not shown, so the empty state never appears before the apps were checked) | "Checking your apps and network…" (DRAFT) with a progress bar, under the card and the filters. |
+| Content | As above; while new checks run, the last result stays under "Checking your apps and network…". |
+| No findings at all | "No findings from the checks NetMeter can perform." (the approved V0.5/V0.6 sentence; plan §7.1 proposed "No alerts from NetMeter's checks.", not used so that the three screens say the same; step 12 review) and the card. Never "safe", "secure", or "no problems". |
+| No finding matches the filters | "No findings match these filters." (DRAFT) |
+| Error (the app scan failed and there is no earlier result) | "Couldn't check your apps." and "Try again" (the App Security texts, kept in `:feature:alerts`). A failed new scan shows them above the last result. |
+
+The filters, the sections' expanded state, and the card's state survive recreation and process death (`SavedStateHandle`); the list keeps its scroll position.
+
+**Alert detail** (same module, own route; the finding id is kept by navigation). Top app bar: the app's name, or "The Wi-Fi network you're connected to" (DRAFT), with Up. The shared finding detail of `:core:findingui`, the same sections and text as UI-SCR-031 and Network Security's cards: label and summary; **Why you're seeing this** with the evidence level in words; **What NetMeter found** (each evidence item with one "From {source}, checked {date and time}" line per run of items from the same source and time, step 10d); **What changed** (escalated or re-shown app findings only); **What this doesn't show**; **What you can do** (Android settings, at least one); the safety note for R-01 and R-09. **App findings:** "Mark as reviewed" / "Dismiss" (stacked from font scale 1.5), after marking "You marked this as {reviewed / dismissed} on {date}. …" with "Undo" (the App Security texts and marks: a mark set here shows in App Security and the other way round). **Network findings:** the title, then "Network findings can't be marked as reviewed or dismissed: NetMeter keeps nothing that identifies a Wi-Fi network." (DRAFT; OD-059); no mark buttons. A finding the last checks no longer have: "This finding no longer applies." The detail runs the checks while visible, like the list.
+
+Touch targets ≥ 48 dp (also at 200% font), dark theme, headings and expandable state for TalkBack (TC-V07-011); state restoration TC-V07-014.
+
+### UI-SCR-001 Dashboard (V0.7 change)
+
+- **Security Alerts** card becomes available (opens UI-SCR-060); the chip "Planned for V0.7" is removed. Icon: Material Symbols Outlined `notifications` (outlined bell), **no badge, no dot, no colour**. Description unchanged: "Explained findings from NetMeter's on-device checks."
+- Lines from the **last checks of this process** (`AlertSession`; the dashboard never starts a check, OD-072), the same counts as the alert center's sections: "Review recommended ({n})", "For your information ({n})", "Reviewed or dismissed ({n})" (each only when n > 0), or "No findings from NetMeter's checks"; before any app scan in this process (a network check alone is not enough): "Check your apps and network" (DRAFT, all five). Counts only, no warning words. Plan §7.3 lists the first two and the "before" line; the marked count and the "no findings" line follow the App Security card (V0.5 step 11).
+- **Changed in build step 11 (all cards):** a card with three summary parts now shows all three on screen, joined by " · " (before, only the first two were shown, while TalkBack read all of them; it affected the App Security card when it had a "Reviewed or dismissed" count).
+
 ## 4. Shared patterns (introduced later)
 
 | Pattern | Version | Specification |

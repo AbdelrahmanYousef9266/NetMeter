@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.teckflame.netmeter.core.domain.model.ProductAreaId
+import com.teckflame.netmeter.feature.alerts.AlertsTestTags
 import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import com.teckflame.netmeter.feature.network.NetworkTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -23,7 +24,7 @@ import org.junit.Test
 /**
  * TC-V01-008, TC-V02-009, TC-V03-010: Dashboard → Settings → About & Privacy, Dashboard → Network,
  * Dashboard → Traffic, and back step by step. TC-V06-007: Dashboard → Network Security, and the Network screen's
- * link to Network Security.
+ * link to Network Security. TC-V07-013: Dashboard → Security Alerts, back with Back and with Up.
  */
 @HiltAndroidTest
 class NavigationTest {
@@ -164,6 +165,30 @@ class NavigationTest {
 
         composeRule.onNodeWithContentDescription("Navigate up").performClick()
         composeRule.onNodeWithTag(NetworkTestTags.LIST).assertIsDisplayed()
+    }
+
+    /**
+     * TC-V07-013 (V0.7 step 11, UI-SCR-060): the Security Alerts card opens the alert center; Back returns to the
+     * dashboard, and so does Up. App Security and Network Security keep their own screens (tests above).
+     */
+    @Test
+    fun securityAlertsCardOpensTheAlertCenterAndBackAndUpReturn() {
+        openCard(ProductAreaId.SECURITY_ALERTS)
+        composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithTag(AlertsTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Security Alerts").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+
+        pressSystemBack()
+        composeRule.assertDashboardBannerDisplayed()
+
+        openCard(ProductAreaId.SECURITY_ALERTS)
+        composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithTag(AlertsTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithContentDescription("Navigate up").performClick()
+        composeRule.assertDashboardBannerDisplayed()
     }
 
     @Test

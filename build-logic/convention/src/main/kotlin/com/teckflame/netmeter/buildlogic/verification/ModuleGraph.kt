@@ -31,6 +31,13 @@ private val DETECTION_USERS = setOf(":app", ":core:testing")
  */
 private val FINDINGUI_DEPENDENCIES = setOf(":core:domain", ":core:designsystem")
 
+/**
+ * V0.7 (UI-SCR-060, OD-073, OD-074; step 11): the alert center reads findings through the domain and shows them with
+ * the shared finding text and composables; it may depend only on these modules (never on another feature, the data
+ * layer, or the detection engine).
+ */
+private val ALERTS_DEPENDENCIES = setOf(":core:domain", ":core:designsystem", ":core:findingui")
+
 /** V0.7: what `:core:testing` may depend on. */
 private val TESTING_DEPENDENCIES = setOf(":core:domain", ":core:detection")
 
@@ -72,6 +79,12 @@ fun verifyModuleGraph(modules: Collection<ModuleInfo>): List<String> {
             if (!module.isAndroid) violations += ":core:findingui must be an Android library (it holds string resources)"
             module.projectDependencies.filter { it !in FINDINGUI_DEPENDENCIES }.forEach {
                 violations += ":core:findingui may depend only on :core:domain and :core:designsystem, not on $it"
+            }
+        }
+        if (path == ":feature:alerts") {
+            module.projectDependencies.filter { it !in ALERTS_DEPENDENCIES }.forEach {
+                violations += ":feature:alerts may depend only on :core:domain, :core:designsystem, and :core:findingui, " +
+                    "not on $it"
             }
         }
         if (":core:testing" in module.projectDependencies) {

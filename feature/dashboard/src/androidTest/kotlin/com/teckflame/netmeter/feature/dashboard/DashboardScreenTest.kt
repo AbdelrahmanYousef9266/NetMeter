@@ -351,4 +351,52 @@ class DashboardScreenTest {
                 "App Security. Review apps' permissions and special access. Check the access your apps have.",
             )
     }
+
+    /**
+     * TC-V07-013 (UI-SCR-001 V0.7, step 11): the Security Alerts card is available, says what it checks before any
+     * check, then shows the alert center's counts only (no badge, no dot, no other number), and opens the alert
+     * center.
+     */
+    @Test
+    fun securityAlertsCardShowsCountsOnlyAndOpens() {
+        val opened = mutableListOf<ProductAreaId>()
+        val areas = productAreas.map {
+            if (it.id == ProductAreaId.SECURITY_ALERTS) ProductArea(it.id, Availability.Available) else it
+        }
+        var summary by mutableStateOf<SecurityAlertsCardSummary>(SecurityAlertsCardSummary.NotChecked)
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) {
+                DashboardScreen(
+                    uiState = DashboardUiState.Content(areas, securityAlertsSummary = summary),
+                    onOpenSettings = {},
+                    onRetry = {},
+                    onOpenProductArea = { opened += it },
+                )
+            }
+        }
+        val card = composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.SECURITY_ALERTS))
+        val description = "Security Alerts. Explained findings from NetMeter's on-device checks."
+
+        scrollTo(ProductAreaId.SECURITY_ALERTS)
+        card.assertContentDescriptionEquals("$description Check your apps and network.")
+        composeRule.onNodeWithText("Planned for V0.7", useUnmergedTree = true).assertDoesNotExist()
+
+        summary = SecurityAlertsCardSummary.Counts(reviewRecommended = 1, forYourInformation = 2, marked = 3)
+        card.assertContentDescriptionEquals(
+            "$description Review recommended (1). For your information (2). Reviewed or dismissed (3).",
+        )
+        composeRule.onNodeWithText(
+            "Review recommended (1) · For your information (2) · Reviewed or dismissed (3)",
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        val texts = card.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+        val numbers = texts.joinToString(" ").filter { it.isDigit() }
+        assertEquals("only the three counts", "123", numbers)
+
+        summary = SecurityAlertsCardSummary.Counts(reviewRecommended = 0, forYourInformation = 0, marked = 0)
+        card.assertContentDescriptionEquals("$description No findings from NetMeter's checks.")
+
+        card.performClick()
+        assertEquals(listOf(ProductAreaId.SECURITY_ALERTS), opened)
+    }
 }

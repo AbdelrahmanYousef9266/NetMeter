@@ -168,4 +168,47 @@ class ModuleGraphTest {
 
     private fun findingui(extra: String) =
         ModuleInfo(":core:findingui", true, setOf(":core:domain", ":core:designsystem", extra), emptySet())
+
+    /** V0.7 step 11 (OD-074): `:feature:alerts` may depend only on `:core:domain`, `:core:designsystem`, `:core:findingui`. */
+    @Test
+    fun alertsWithItsThreeModulesPasses() {
+        assertEquals(emptyList<String>(), check(validGraph + alerts()))
+    }
+
+    @Test
+    fun alertsDependingOnDetectionFails() {
+        assertEquals(
+            listOf(
+                ":feature:alerts must not depend on :core:detection (only :app wires the detection engine)",
+                alertsRule(":core:detection"),
+            ),
+            check(validGraph + alerts(":core:detection")),
+        )
+    }
+
+    @Test
+    fun alertsDependingOnDataFails() {
+        assertEquals(
+            listOf(":feature:alerts must not depend on :core:data", alertsRule(":core:data")),
+            check(validGraph + alerts(":core:data")),
+        )
+    }
+
+    @Test
+    fun alertsDependingOnAnotherFeatureFails() {
+        assertEquals(
+            listOf(":feature:alerts must not depend on :feature:settings", alertsRule(":feature:settings")),
+            check(validGraph + alerts(":feature:settings")),
+        )
+    }
+
+    private fun alerts(vararg extra: String) = ModuleInfo(
+        ":feature:alerts",
+        true,
+        setOf(":core:domain", ":core:designsystem", ":core:findingui") + extra,
+        setOf("androidx.navigation"),
+    )
+
+    private fun alertsRule(target: String) =
+        ":feature:alerts may depend only on :core:domain, :core:designsystem, and :core:findingui, not on $target"
 }

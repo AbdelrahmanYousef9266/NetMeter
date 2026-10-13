@@ -98,13 +98,13 @@ private fun CardContent(productArea: ProductArea, name: String, description: Str
     }
 }
 
-/** "Wi-Fi · Internet access verified", or a single part such as "No connection". */
+/**
+ * "Wi-Fi · Internet access verified", a single part such as "No connection", or every part joined the same way: the
+ * card shows all of them, as TalkBack reads them (V0.7 step 11: a third count was left out on screen before).
+ */
 @Composable
-private fun summaryText(parts: List<String>): String = if (parts.size >= 2) {
-    stringResource(R.string.feature_dashboard_network_summary_two, parts[0], parts[1])
-} else {
-    parts.first()
-}
+private fun summaryText(parts: List<String>): String =
+    parts.reduce { shown, next -> stringResource(R.string.feature_dashboard_network_summary_two, shown, next) }
 
 /**
  * Non-interactive "Planned for V0.x" label styled as a chip. A plain surface is used instead of a

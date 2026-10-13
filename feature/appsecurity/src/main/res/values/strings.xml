@@ -56,15 +56,6 @@
     <!-- Finding summaries, one per rule (V0.5 Plan §4.2). %1$s is the app's name. -->
 
     <!-- Finding detail (UI-SCR-031). -->
-    <string name="feature_appsecurity_why_heading">Why you\'re seeing this</string>
-    <string name="feature_appsecurity_found_heading">What NetMeter found</string>
-    <string name="feature_appsecurity_does_not_show_heading">What this doesn\'t show</string>
-    <string name="feature_appsecurity_actions_heading">What you can do</string>
-    <string name="feature_appsecurity_mark_reviewed">Mark as reviewed</string>
-    <string name="feature_appsecurity_dismiss">Dismiss</string>
-    <string name="feature_appsecurity_marked_reviewed">You marked this as reviewed on %1$s. It shows again if the app\'s access or signing certificate changes.</string>
-    <string name="feature_appsecurity_marked_dismissed">You marked this as dismissed on %1$s. It shows again if the app\'s access or signing certificate changes.</string>
-    <string name="feature_appsecurity_undo">Undo</string>
 
     <!-- Evidence items: what was found and where it came from. -->
 

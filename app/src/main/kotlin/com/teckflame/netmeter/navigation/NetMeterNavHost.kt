@@ -6,6 +6,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.teckflame.netmeter.feature.alerts.navigation.alertsScreens
+import com.teckflame.netmeter.feature.alerts.navigation.navigateToSecurityAlerts
 import com.teckflame.netmeter.feature.appsecurity.navigation.appSecurityScreens
 import com.teckflame.netmeter.feature.appsecurity.navigation.navigateToAppDetail
 import com.teckflame.netmeter.feature.appsecurity.navigation.navigateToAppSecurity
@@ -33,7 +35,8 @@ import com.teckflame.netmeter.feature.traffic.navigation.trafficScreens
  * Dashboard → Network (V0.2), Dashboard → Traffic → App usage / Usage Access rationale (V0.3),
  * Dashboard → Settings → About & Privacy, Dashboard → App Security → app detail → finding (V0.5), and
  * Dashboard → Privacy Monitor → capability list → App Security's app detail (V0.5), and Dashboard → Network
- * Security, with links between Network and Network Security both ways (V0.6). System and predictive back return
+ * Security, with links between Network and Network Security both ways (V0.6), and Dashboard → Security Alerts → an
+ * alert (V0.7). System and predictive back return
  * to the previous screen.
  * Features never navigate to each other directly; `:app` connects them here.
  */
@@ -52,6 +55,7 @@ fun NetMeterNavHost(versionName: String, versionCode: Long, modifier: Modifier =
             onOpenAppSecurity = navController::navigateToAppSecurity,
             onOpenPrivacy = navController::navigateToPrivacy,
             onOpenNetworkSecurity = navController::navigateToNetworkSecurity,
+            onOpenSecurityAlerts = navController::navigateToSecurityAlerts,
         )
         networkScreen(
             onNavigateUp = navController::navigateUp,
@@ -65,6 +69,7 @@ fun NetMeterNavHost(versionName: String, versionCode: Long, modifier: Modifier =
         )
         trafficScreens(navController)
         appSecurityScreens(navController)
+        alertsScreens(navController)
         privacyScreens(navController, onOpenApp = navController::navigateToAppDetail)
         settingsScreen(
             onNavigateUp = navController::navigateUp,

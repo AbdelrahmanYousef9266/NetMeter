@@ -16,9 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.domain.model.finding.Finding
-import com.teckflame.netmeter.core.findingui.app.ClassificationLabel
-import com.teckflame.netmeter.core.findingui.app.resolve
-import com.teckflame.netmeter.core.findingui.app.summaryText
+import com.teckflame.netmeter.core.findingui.app.AppFindingSummary
 
 /**
  * One app: icon, name, the summary of its most serious active finding, and its label as text; "Pre-installed"
@@ -40,13 +38,9 @@ internal fun AppRow(row: AppRowUi, display: DisplayLookups, onOpen: () -> Unit) 
     }
 }
 
+/** The shared list-row text of a finding (`:core:findingui`, V0.7 step 11): label and summary. */
 @Composable
-private fun FindingSummary(finding: Finding, row: AppRowUi, name: String) {
-    ClassificationLabel(finding.classification)
-    finding.summaryText(row.app)?.let { summary ->
-        Text(text = summary.resolve(name), style = MaterialTheme.typography.bodyMedium)
-    }
-}
+private fun FindingSummary(finding: Finding, row: AppRowUi, name: String) = AppFindingSummary(finding, row.app, name)
 
 /** One marked finding in "Reviewed" or "Dismissed": the app's name, label, and the finding's summary. */
 @Composable

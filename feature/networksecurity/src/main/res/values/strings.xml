@@ -44,10 +44,6 @@
     <string name="feature_networksecurity_no_findings">No findings from the checks NetMeter can perform.</string>
 
     <!-- Finding detail (the V0.5 pattern, UI-SCR-031). -->
-    <string name="feature_networksecurity_why_heading">Why you\'re seeing this</string>
-    <string name="feature_networksecurity_found_heading">What NetMeter found</string>
-    <string name="feature_networksecurity_does_not_show_heading">What this doesn\'t show</string>
-    <string name="feature_networksecurity_actions_heading">What you can do</string>
 
     <!-- "What NetMeter checks" (VisibleLimitsCard with this screen's lines; the last line is the shared one). -->
     <string name="feature_networksecurity_limits_checks">NetMeter checks only the Wi-Fi network you\'re connected to now: its security type (Android 12 and later), whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set.</string>

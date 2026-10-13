@@ -17,6 +17,7 @@ import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceSource
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
+import com.teckflame.netmeter.core.findingui.SettingsLink
 import com.teckflame.netmeter.core.findingui.app.TextArg
 import com.teckflame.netmeter.core.findingui.app.UiText
 import com.teckflame.netmeter.core.findingui.app.doesNotProveText
@@ -28,6 +29,8 @@ import com.teckflame.netmeter.core.findingui.app.showsSafetyNote
 import com.teckflame.netmeter.core.findingui.app.summaryText
 import com.teckflame.netmeter.core.findingui.app.text
 import com.teckflame.netmeter.core.findingui.app.whyText
+import com.teckflame.netmeter.core.findingui.appInfoLinks
+import com.teckflame.netmeter.core.findingui.links
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile

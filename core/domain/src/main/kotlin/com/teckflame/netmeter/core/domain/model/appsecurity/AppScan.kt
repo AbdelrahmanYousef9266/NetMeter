@@ -52,18 +52,35 @@ data class AppScan(
 )
 
 /**
- * How long one scan took (V0.7 step 11e: the breakdown of the alert center's time to first content, TC-V07-020):
+ * How long one scan took (V0.7 steps 11e, 11f: the breakdown of the screens' time to first content, TC-V07-020):
  * [startedAt] and [finishedAt] in milliseconds since boot (elapsed real time, the clock a phone check reads too), and
- * the durations of the package inventory, the correlation's history read, and the marks read. Kept in memory with
- * the scan only, never stored or logged (as the history copy's timing).
+ * the scan's parts in order, measured as consecutive laps, so they add up to [totalMs] exactly ([partsMs]):
+ * the package inventory (with the signer and incompleteness checks, data layer); install-source classification and
+ * the R rules (each app's engine pass is inside the rules port); the correlation's history read; the C rules (with
+ * the engine's escalation); the correlation report, rejections, shown findings, and signers; the marks read; the ids
+ * an installed app could have (step 11c); applying the marks (signer, fingerprint, absence); removing stale marks;
+ * and building the result. Kept in memory with the scan only, never stored or logged (as the history copy's timing).
  */
 data class ScanTimings(
     val startedAt: Long,
     val inventoryMs: Long,
+    val rulesMs: Long,
     val historyReadMs: Long,
+    val correlationMs: Long,
+    val reportMs: Long,
     val marksReadMs: Long,
+    val installedIdsMs: Long,
+    val applyMarksMs: Long,
+    val removeMarksMs: Long,
+    val assembleMs: Long,
     val finishedAt: Long,
-)
+) {
+    val totalMs: Long get() = finishedAt - startedAt
+
+    val partsMs: Long
+        get() = inventoryMs + rulesMs + historyReadMs + correlationMs + reportMs + marksReadMs + installedIdsMs +
+            applyMarksMs + removeMarksMs + assembleMs
+}
 
 /** One special access and the apps that hold it; [readable] is false when no app's state could be read. */
 data class SpecialAccessEntry(val access: SpecialAccess, val apps: List<ScannedApp>, val readable: Boolean)

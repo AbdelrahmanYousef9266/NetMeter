@@ -141,11 +141,7 @@ class AlertCenterPhoneCheckTest {
         return listOf(
             "tap listComposedMs=${listComposed ?: "none"} firstContentMs=$firstContentMs",
             "sampled ${sampler.line()}",
-            "scan startMs=${timings?.let { it.startedAt - start } ?: "none"} " +
-                "endMs=${timings?.let { it.finishedAt - start } ?: "none"} " +
-                "totalMs=${timings?.let { it.finishedAt - it.startedAt } ?: "none"} " +
-                "inventoryMs=${timings?.inventoryMs ?: "none"} historyReadMs=${timings?.historyReadMs ?: "none"} " +
-                "marksReadMs=${timings?.marksReadMs ?: "none"}",
+        ) + timings.lines(start) + listOf(
             "scanCalls atFirstContent=$callsAtFirstContent atEnd=${appScanSession.scanCalls - callsBefore}",
         )
     }

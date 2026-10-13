@@ -151,9 +151,28 @@ data class Finding private constructor(
 }
 
 /** SHA-256 of [text] (UTF-8), in lowercase hex. Finding ids and evidence fingerprints use it. */
-fun sha256Hex(text: String): String = MessageDigest.getInstance("SHA-256")
-    .digest(text.toByteArray(Charsets.UTF_8))
-    .joinToString("") { "%02x".format(it) }
+fun sha256Hex(text: String): String {
+    val digest = SHA_256.get().digest(text.toByteArray(Charsets.UTF_8))
+    val hex = CharArray(digest.size * 2)
+    digest.forEachIndexed { index, byte ->
+        val value = byte.toInt() and BYTE_MASK
+        hex[index * 2] = HEX_DIGITS[value ushr NIBBLE_BITS]
+        hex[index * 2 + 1] = HEX_DIGITS[value and NIBBLE_MASK]
+    }
+    return String(hex)
+}
+
+/*
+ * V0.7 step 11g (RISK-060): the same output as before (lowercase hex of SHA-256 over UTF-8), faster. One
+ * `MessageDigest` per thread (`digest()` resets it, and no instance is shared between threads), and a lookup table
+ * instead of `String.format("%02x")` per byte, which made the 11c installed-ids computation take about 0.7 s on the
+ * phone. `Sha256HexTest` compares it with the old implementation on 10,000 random inputs.
+ */
+private val SHA_256: ThreadLocal<MessageDigest> = ThreadLocal.withInitial { MessageDigest.getInstance("SHA-256") }
+private val HEX_DIGITS = "0123456789abcdef".toCharArray()
+private const val BYTE_MASK = 0xff
+private const val NIBBLE_MASK = 0x0f
+private const val NIBBLE_BITS = 4
 
 /** The fields the invariants are checked on, before a [Finding] exists. */
 private class Draft(

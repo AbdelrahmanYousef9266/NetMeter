@@ -28,6 +28,9 @@ import javax.inject.Inject
  * Step 8c adds per-rule counts (R-01..R-09 shown, reviewed, dismissed) and the rules of any finding about this test
  * APK itself.
  *
+ * Step 11f: also writes the scan's breakdown (`AppScan.timings`, milliseconds only; the parts add up to the total),
+ * to compare the scan without UI with the screens' time to first content (V0.7 Plan §18.6).
+ *
  * Measures the **first** scan of the process (cold: a new process for every `am instrument`, so five runs give five
  * cold times), then writes **counts only** to `files/phonecheck/v07-step8-<run>.txt` of NetMeter: no package name, app
  * name, byte value, or finding id. Runs only with `-e runPhoneCheck V07-8` (never in a full test run). Like opening
@@ -71,7 +74,7 @@ class CorrelationPhoneCheckTest {
             "inventory.apps=${scan.apps.size} withSharedUid=${scan.apps.count { it.app.sharedUid }}",
             "shown.findings=${shown.size} shown.correlation=$shownCorrelation " +
                 "correlationInScreens=${CorrelationDisplay.IN_SCREENS}",
-        ) + perRule(scan)
+        ) + scan.timings.lines() + perRule(scan)
         File(context.filesDir, "phonecheck").apply { mkdirs() }
             .resolve("v07-step8-${arguments.getString("run") ?: "default"}.txt")
             .writeText(lines.joinToString("\n", postfix = "\n"))

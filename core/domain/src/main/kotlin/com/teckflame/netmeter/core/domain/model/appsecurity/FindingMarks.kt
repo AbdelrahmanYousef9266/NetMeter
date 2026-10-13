@@ -102,9 +102,10 @@ data class MarkedFindings(
  * again when the finding returns with the marked evidence. A finding can be absent for a moment (Android didn't
  * report an access, or had no package information for the app during its update), and before step 11c such a gap
  * deleted the mark for good. The only absence that removes a mark is an **uninstalled app**: [installedFindingIds]
- * holds the id of every finding the apps in the package list could have (each rule id with each listed package), and
- * a mark whose id is not among them belongs to an app that is no longer installed. Null when the package list cannot
- * prove that (empty): then no absent mark is removed.
+ * holds ids that the apps in the package list could have (each rule id with each listed package; since step 11g the
+ * scan passes only those of the absent marks, which are the only ones looked at), and a mark whose id is not among
+ * them belongs to an app that is no longer installed. Null when the package list cannot prove that (empty): then no
+ * absent mark is removed.
  */
 fun applyMarks(
     findings: List<SignedFinding>,

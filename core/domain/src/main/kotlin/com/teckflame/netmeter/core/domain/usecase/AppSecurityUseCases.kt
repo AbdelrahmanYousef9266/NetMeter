@@ -4,6 +4,8 @@ import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.model.appsecurity.CapabilityView
+import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
+import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.appsecurity.PermissionGroup
 import com.teckflame.netmeter.core.domain.model.appsecurity.PermissionGroupEntry
@@ -67,7 +69,7 @@ class ScanAppsUseCase @Inject constructor(
 ) {
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // any read failure is shown; nothing is logged
     suspend operator fun invoke(): DomainResult<AppScan> {
-        val startedAt = clock.elapsedRealtimeMillis()
+        val laps = Laps(clock)
         val inventory = try {
             installedApps.inventory()
         } catch (cancellation: CancellationException) {
@@ -75,30 +77,33 @@ class ScanAppsUseCase @Inject constructor(
         } catch (error: Exception) {
             return DomainResult.Failure(DomainError.DataUnavailable)
         }
-        val inventoryDone = clock.elapsedRealtimeMillis()
+        laps.lap() // inventory
         val scannedAt = clock.now()
         // Defensive: a repository's inventory never lists core components, but they must never be evaluated.
         val (core, visible) = inventory.apps.partition { it.isCoreComponent }
         val rejected = mutableListOf<RuleRejection>()
-        val classified = visible.map { app ->
-            val source = InstallSourceClassifier.classify(app)
-            val findings = if (app.packageName == installedApps.ownPackageName) {
-                emptyList()
-            } else {
-                rules.check(app, source, scannedAt).also { rejected += it.rejected }.findings
-            }
-            AppFindings(app, source, findings)
-        }
-        val (correlated, report, historyReadMs) = correlate(classified, scannedAt)
+        val classified = evaluate(visible, scannedAt, rejected)
+        laps.lap() // rules
+        val window = CorrelationWindow.before(scannedAt.atZone(clock.zone()).toLocalDate(), clock.zone())
+        val read = history.read(window)
+        laps.lap() // history read
+        val candidates = classified.filter { it.app.packageName != installedApps.ownPackageName }
+        val outcome = correlationRules.evaluate(candidates, read, scannedAt)
+        laps.lap() // correlation
+        val (correlated, report) = correlate(classified, outcome)
         rejected += correlated.rejected
         rejections.onRejected(rejected)
         val shown = shownFindings(classified, correlated.apps, CorrelationDisplay.IN_SCREENS)
         val signed = shown.flatMap { entry -> entry.findings.map { SignedFinding(it, entry.app.signerDigest) } }
-        val marksStart = clock.elapsedRealtimeMillis()
+        laps.lap() // report
         val stored = marks.marks()
-        val marksReadMs = clock.elapsedRealtimeMillis() - marksStart
-        val marked = applyMarks(signed, stored, installedFindingIds(inventory.listedPackages))
+        laps.lap() // marks read
+        val installedIds = installedAbsentIds(inventory.listedPackages, stored, signed)
+        laps.lap() // installed ids
+        val marked = applyMarks(signed, stored, installedIds)
+        laps.lap() // apply marks
         if (marked.staleMarkIds.isNotEmpty()) marks.remove(marked.staleMarkIds)
+        laps.lap() // remove marks
         val byId = marked.findings.associateBy { it.id }
         val apps = shown.map { entry ->
             ScannedApp(entry.app, entry.source, entry.findings.map { byId.getValue(it.id) })
@@ -114,42 +119,33 @@ class ScanAppsUseCase @Inject constructor(
             sinceMarked = marked.sinceMarked,
             incompleteApps = inventory.incompletePackages.size,
         )
-        val timings = ScanTimings(
-            startedAt = startedAt,
-            inventoryMs = inventoryDone - startedAt,
-            historyReadMs = historyReadMs,
-            marksReadMs = marksReadMs,
-            finishedAt = clock.elapsedRealtimeMillis(),
-        )
-        return DomainResult.Success(scan.copy(timings = timings))
+        laps.lap() // assemble
+        return DomainResult.Success(scan.copy(timings = laps.timings()))
     }
 
-    /**
-     * The id of every finding an app in the package list could have (V0.7 step 11c), or null for an empty list,
-     * which proves nothing about what is installed.
-     */
-    private fun installedFindingIds(listed: Set<String>): Set<String>? {
-        if (listed.isEmpty()) return null
-        val ruleIds = rules.ruleIds + correlationRules.ruleIds
-        return listed.flatMapTo(HashSet()) { packageName ->
-            ruleIds.map { Finding.stableId(it, Subject.App(packageName)) }
-        }
-    }
-
-    /**
-     * The correlation pass over every app except NetMeter itself, on the window before today in the clock's zone, its
-     * report (the findings C-01 escalated and C-02 created), and how long the history read took (step 11e).
-     */
-    private suspend fun correlate(
-        classified: List<AppFindings>,
+    /** Install-source classification and the R rules for every app except NetMeter itself. */
+    private fun evaluate(
+        visible: List<InstalledApp>,
         scannedAt: Instant,
-    ): Triple<CorrelationOutcome, CorrelationReport, Long> {
-        val window = CorrelationWindow.before(scannedAt.atZone(clock.zone()).toLocalDate(), clock.zone())
-        val candidates = classified.filter { it.app.packageName != installedApps.ownPackageName }
-        val readStart = clock.elapsedRealtimeMillis()
-        val read = history.read(window)
-        val historyReadMs = clock.elapsedRealtimeMillis() - readStart
-        val outcome = correlationRules.evaluate(candidates, read, scannedAt)
+        rejected: MutableList<RuleRejection>,
+    ): List<AppFindings> = visible.map { app ->
+        val source = InstallSourceClassifier.classify(app)
+        val findings = if (app.packageName == installedApps.ownPackageName) {
+            emptyList()
+        } else {
+            rules.check(app, source, scannedAt).also { rejected += it.rejected }.findings
+        }
+        AppFindings(app, source, findings)
+    }
+
+    /**
+     * The correlation [outcome] merged into every app (in the input order) and its report: the findings C-01
+     * escalated and C-02 created.
+     */
+    private fun correlate(
+        classified: List<AppFindings>,
+        outcome: CorrelationOutcome,
+    ): Pair<CorrelationOutcome, CorrelationReport> {
         val byPackage = outcome.apps.associateBy { it.app.packageName }
         val apps = classified.map { byPackage[it.app.packageName] ?: it }
         val before = classified.flatMap { it.findings }.associateBy { it.id }
@@ -161,7 +157,40 @@ class ScanAppsUseCase @Inject constructor(
             escalated = after.filter { it.id in before && it != before[it.id] },
             created = after.filter { it.id !in before },
         )
-        return Triple(outcome.copy(apps = apps), report, historyReadMs)
+        return outcome.copy(apps = apps) to report
+    }
+
+    /**
+     * For the stored marks whose finding is **absent** from this scan, the ones that an app in the package list could
+     * have (V0.7 steps 11c, 11g): what [applyMarks] needs to tell "absent" (kept) from "app uninstalled" (removed).
+     * Null for an empty list, which proves nothing about what is installed. [applyMarks] looks only at absent marks,
+     * so nothing is computed when there is none (no marks, or every marked finding shown), and the search stops as soon
+     * as every absent mark is found among the listed packages. A mark stores only a hash of its rule id and package
+     * (no schema change), so neither can be read back: each rule id is tried with each listed package.
+     */
+    private fun installedAbsentIds(
+        listed: Set<String>,
+        stored: List<FindingMark>,
+        shown: List<SignedFinding>,
+    ): Set<String>? {
+        if (listed.isEmpty()) return null
+        val shownIds = shown.mapTo(HashSet()) { it.finding.id }
+        val absent = stored.map { it.findingId }.filterTo(HashSet()) { it !in shownIds }
+        return if (absent.isEmpty()) emptySet() else listedAmong(absent, listed)
+    }
+
+    /** The ids of [absent] that some package of [listed] could have, stopping when all are found. */
+    private fun listedAmong(absent: Set<String>, listed: Set<String>): Set<String> {
+        val ruleIds = rules.ruleIds + correlationRules.ruleIds
+        val found = HashSet<String>()
+        for (packageName in listed) {
+            ruleIds.forEach { ruleId ->
+                val id = Finding.stableId(ruleId, Subject.App(packageName))
+                if (id in absent) found += id
+            }
+            if (found.size == absent.size) break
+        }
+        return found
     }
 }
 
@@ -234,5 +263,43 @@ class UpdateFindingMarksUseCase @Inject constructor(
 
             MarkChange.ResetAll -> marks.removeAll()
         }
+    }
+}
+
+/**
+ * Consecutive laps on the elapsed-real-time clock (V0.7 step 11f): each [lap] is the time since the previous one; the
+ * scan takes them in the order of [ScanTimings]' parts, so [timings] maps them by position.
+ */
+private class Laps(private val clock: Clock) {
+    private val startedAt: Long = clock.elapsedRealtimeMillis()
+    private var last: Long = startedAt
+    private val laps = mutableListOf<Long>()
+
+    fun lap() {
+        val now = clock.elapsedRealtimeMillis()
+        laps += now - last
+        last = now
+    }
+
+    fun timings(): ScanTimings {
+        check(laps.size == PARTS) { "a scan takes $PARTS laps" }
+        return ScanTimings(
+            startedAt = startedAt,
+            inventoryMs = laps[0],
+            rulesMs = laps[1],
+            historyReadMs = laps[2],
+            correlationMs = laps[3],
+            reportMs = laps[4],
+            marksReadMs = laps[5],
+            installedIdsMs = laps[6],
+            applyMarksMs = laps[7],
+            removeMarksMs = laps[8],
+            assembleMs = laps[9],
+            finishedAt = last,
+        )
+    }
+
+    private companion object {
+        const val PARTS = 10
     }
 }

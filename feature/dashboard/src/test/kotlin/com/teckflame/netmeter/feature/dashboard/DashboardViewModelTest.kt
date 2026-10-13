@@ -9,6 +9,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.network.Transport
 import com.teckflame.netmeter.core.domain.result.DomainError
 import com.teckflame.netmeter.core.domain.result.DomainResult
+import com.teckflame.netmeter.core.domain.usecase.AlertSession
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.DeleteAllDataUseCase
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
@@ -24,6 +25,7 @@ import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.network.NetworkTestData
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeDashboardRepository
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
@@ -32,6 +34,7 @@ import com.teckflame.netmeter.core.testing.repository.FakeNetworkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
 import com.teckflame.netmeter.core.testing.repository.FakeTrafficRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import com.teckflame.netmeter.core.testing.traffic.TrafficTestData
 import kotlinx.coroutines.launch
@@ -56,19 +59,29 @@ class DashboardViewModelTest {
             ObserveLiveTrafficUseCase(trafficRepository),
             session,
             networkSecuritySession,
+            AlertSession(session, networkSecuritySession),
         )
     }
 
     private val networkSecuritySource = FakeNetworkSecuritySource()
     private val networkSecuritySession =
-        NetworkSecuritySession(ObserveNetworkSecurityUseCase(networkSecuritySource, FakeClock()))
+        NetworkSecuritySession(
+            ObserveNetworkSecurityUseCase(networkSecuritySource, FakeClock(), TestFindingRules.network),
+        )
 
     private val installedApps = FakeInstalledAppsRepository()
     private val marks = FakeFindingMarkRepository()
     private val clock = FakeClock()
     private val session by lazy {
         AppScanSession(
-            ScanAppsUseCase(installedApps, marks, clock),
+            ScanAppsUseCase(
+                installedApps,
+                marks,
+                clock,
+                TestFindingRules.app,
+                TestFindingRules.correlation,
+                FakeBackgroundHistorySource(),
+            ),
             UpdateFindingMarksUseCase(marks, clock),
             clock,
             mainDispatcherRule.testDispatcher,
@@ -253,6 +266,36 @@ class DashboardViewModelTest {
                 NetworkSecurityCardSummary.LastCheck(onWifi = true, findings = 1),
                 after.networkSecuritySummary,
             )
+            screen.cancel()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /**
+     * TC-V07-013 (V0.7 step 11, OD-072): the Security Alerts card shows the alert center's counts from the last
+     * checks of this process; the dashboard itself never scans or reads the network for it.
+     */
+    @Test
+    fun securityAlertsSummaryFollowsTheLastChecksAndTheDashboardNeverChecks() = runTest {
+        installedApps.apps = listOf(AppSecurityTestData.app(packageName = "com.example.debug", debuggable = true))
+        networkSecuritySource.send(NetworkSecurityTestData.openWifi)
+        viewModel.uiState.test {
+            assertEquals(DashboardUiState.Loading, awaitItem())
+            repository.emit(DomainResult.Success(productAreas))
+            val before = awaitItem() as DashboardUiState.Content
+            assertEquals(SecurityAlertsCardSummary.NotChecked, before.securityAlertsSummary)
+            assertEquals("The dashboard read no apps", 0, installedApps.scans)
+            assertEquals("The dashboard reads no network security data", 0, networkSecuritySource.subscribers.value)
+
+            // As the alert center does while it is visible.
+            val screen = backgroundScope.launch { networkSecuritySession.checks().collect {} }
+            session.scan()
+
+            // The app scan and the network check arrive one after the other: wait for both (R-08 and NS-01).
+            val expected = SecurityAlertsCardSummary.Counts(reviewRecommended = 0, forYourInformation = 2, marked = 0)
+            var summary = (expectMostRecentItem() as DashboardUiState.Content).securityAlertsSummary
+            while (summary != expected) summary = (awaitItem() as DashboardUiState.Content).securityAlertsSummary
+            assertEquals(expected, summary)
             screen.cancel()
             cancelAndIgnoreRemainingEvents()
         }

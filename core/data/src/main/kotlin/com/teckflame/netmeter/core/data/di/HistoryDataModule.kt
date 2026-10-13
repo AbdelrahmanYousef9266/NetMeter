@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.teckflame.netmeter.core.data.repository.DefaultHistorySettingsRepository
 import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
+import com.teckflame.netmeter.core.data.repository.SettingsDataStoreHolder
 import com.teckflame.netmeter.core.data.repository.WalTruncation
 import com.teckflame.netmeter.core.data.repository.createHistorySettingsDataStore
 import com.teckflame.netmeter.core.database.FindingMarkDao
@@ -60,16 +61,22 @@ internal abstract class HistoryDataModule {
         @Provides
         fun provideWalTruncation(database: NetMeterDatabase): WalTruncation = WalTruncation { database.truncateWal() }
 
-        /** The only settings DataStore: two instances on one file would corrupt it. */
+        /**
+         * The only settings DataStore: two instances on one file would corrupt it. One per process
+         * ([SettingsDataStoreHolder], V0.7 step 11d), also when Hilt builds the singleton component again (tests).
+         */
         @Provides
         @Singleton
         fun provideSettingsDataStore(
             @ApplicationContext context: Context,
             @IoDispatcher ioDispatcher: CoroutineDispatcher,
             clock: Clock,
-        ): DataStore<Preferences> = createHistorySettingsDataStore(
-            scope = CoroutineScope(SupervisorJob() + ioDispatcher),
-            now = clock::now,
-        ) { context.preferencesDataStoreFile(DefaultHistorySettingsRepository.DATASTORE_NAME) }
+        ): DataStore<Preferences> {
+            val file = context.preferencesDataStoreFile(DefaultHistorySettingsRepository.DATASTORE_NAME)
+            return SettingsDataStoreHolder.getOrCreate(file) {
+                val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
+                createHistorySettingsDataStore(scope = scope, now = clock::now) { file }
+            }
+        }
     }
 }

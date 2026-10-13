@@ -29,7 +29,7 @@ import kotlin.coroutines.CoroutineContext
 abstract class NetMeterDatabase : RoomDatabase() {
     abstract fun historyDao(): HistoryDao
 
-    /** Finding marks (schema version 2, OD-046). */
+    /** Finding marks (schema version 2, OD-046; two columns added in version 3, OD-071). */
     abstract fun findingMarkDao(): FindingMarkDao
 
     /**
@@ -68,9 +68,9 @@ abstract class NetMeterDatabase : RoomDatabase() {
 
         /**
          * The current schema version; `schemas/.../<VERSION>.json` must exist and be committed. Version 2 (V0.5)
-         * adds the finding-marks table ([MIGRATION_1_2]).
+         * adds the finding-marks table ([MIGRATION_1_2]); version 3 (V0.7) adds two columns to it ([MIGRATION_2_3]).
          */
-        const val VERSION = 2
+        const val VERSION = 3
 
         private const val CHECKPOINT_ATTEMPTS = 5
         private const val CHECKPOINT_RETRY_MILLIS = 50L
@@ -103,8 +103,21 @@ abstract class NetMeterDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * 2 → 3 (V0.7, OD-071, RISK-057): adds the nullable columns `classification` and `evidence_kinds` to
+         * `finding_acknowledgement`. Additive only: no row and no other column changes, and every existing mark gets
+         * null in both ("marked before V0.7": it keeps applying while its fingerprint matches; "what changed since
+         * you marked it" is omitted for it). The history tables are not touched. SQL as in `schemas/.../3.json`.
+         */
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("ALTER TABLE `finding_acknowledgement` ADD COLUMN `classification` TEXT")
+                connection.execSQL("ALTER TABLE `finding_acknowledgement` ADD COLUMN `evidence_kinds` TEXT")
+            }
+        }
+
         /** Every migration, oldest first. */
-        val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2)
+        val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3)
 
         /**
          * Builds the database. [queryContext] is where Room runs every query and transaction (the I/O dispatcher),

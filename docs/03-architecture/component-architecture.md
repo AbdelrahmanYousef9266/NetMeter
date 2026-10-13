@@ -39,7 +39,8 @@ Each is added only in the version that needs it.
 | CMP-FEAT-APPSECURITY | `:feature:appsecurity` | Android library | V0.5 | App Security screens (UI-SCR-030, -031). *V0.5 (ADR-0015):* explanation keys mapped to strings here. *Step 10:* the process's one in-memory scan is `AppScanSession` in `:core:domain` (a singleton: one scan at a time, on the I/O dispatcher, started only by a visible screen and cancelled when it leaves; marks applied in memory at once), so `:feature:privacy` and the dashboard (step 11) share it without depending on this module. |
 | CMP-FEAT-PRIVACY | `:feature:privacy` | Android library | V0.5 | Privacy Monitor screens (UI-SCR-040). Opens the app detail through a route registered in `:app`. *Step 11:* reads the same `AppScanSession` scan as App Security (no second scan); capability list per special access and permission group. |
 | CMP-FEAT-NETSECURITY | `:feature:networksecurity` | Android library | V0.6 | Network Security screens. |
-| CMP-DETECTION | `:core:detection` | Pure Kotlin/JVM | V0.7 | Rule engine, explanation generation, baseline (V0.9). |
+| CMP-DETECTION | `:core:detection` | Pure Kotlin/JVM | V0.7 | Rule engine: the rules R-01..R-09, NS-01..NS-04, C-01, C-02, the registry, deduplication, escalation, and the V0.7 ceiling; explanation keys and arguments (no text); baseline (V0.9). Depends only on `:core:domain`; **the Finding model stays in `:core:domain`** (OD-066, ADR-0017). |
+| CMP-FINDING-UI | `:core:findingui` | Android library | V0.7 | Finding strings, the explanation-key-to-text mapping, and shared finding card and detail composables, used by App Security, Network Security, and the alert center. **No rule logic.** Depends only on `:core:domain` and `:core:designsystem` (OD-074). |
 | CMP-FEAT-ALERTS | `:feature:alerts` | Android library | V0.7 | Alert center. |
 | CMP-VPN | `:core:vpn` | Android library | V0.8 | VpnService, packet parsing, metadata extraction. Isolated so it can be excluded by flag. |
 
@@ -48,11 +49,12 @@ Each is added only in the version that needs it.
 | Module | May depend on | Must not depend on |
 |---|---|---|
 | `:app` | every module | — |
-| `:feature:*` | `:core:domain`, `:core:designsystem` (+ `:core:testing` for tests) | `:core:data`, `:core:database`, `:core:vpn`, other `:feature:*` |
+| `:feature:*` | `:core:domain`, `:core:designsystem`, `:core:findingui` (V0.7) (+ `:core:testing` for tests) | `:core:data`, `:core:database`, `:core:detection`, `:core:vpn`, other `:feature:*` |
 | `:core:data` | `:core:domain`, later `:core:database`, `:core:vpn` | `:feature:*`, `:core:designsystem` |
 | `:core:domain` | Kotlin stdlib, kotlinx-coroutines-core, `javax.inject` | any Android artifact |
-| `:core:detection` | `:core:domain` (or an extracted model module) | any Android artifact |
-| `:core:testing` | `:core:domain`, JUnit, kotlinx-coroutines-test | any Android artifact |
+| `:core:detection` | `:core:domain` only (OD-066); declared in production code only by `:app` (gate) | any Android artifact, any other module |
+| `:core:findingui` | `:core:domain`, `:core:designsystem` | `:core:data`, `:core:database`, `:core:detection`, `:feature:*` |
+| `:core:testing` | `:core:domain`, `:core:detection` (**`implementation` only**, V0.7 step 6 option A: the real rules offered to tests only as the domain ports, `TestFindingRules`), JUnit, kotlinx-coroutines-test | any Android artifact, any other module; **never a production dependency**: it may appear only in test and androidTest configurations (module-graph gate) |
 
 Feature modules navigate to one another only through routes registered in `:app`. These rules are enforced in CI (TC-V01-017).
 
@@ -71,7 +73,7 @@ To apply NFR-MAINT-006:
 
 ## Finding model
 
-*V0.5 implementation decisions (OD-043, ADR-0015):* built in `:core:domain` with a factory that enforces the invariants; `Explanation` holds keys and arguments, and the feature modules map them to text; the V0.5 rules (R-01..R-09) and the app inventory models live in `:core:domain` until V0.7 moves them to `:core:detection`; V0.5 findings are level 1 only (ceiling Suspicious); `NORMAL` is not emitted; `status` comes from the stored marks (OD-046).
+*V0.5 implementation decisions (OD-043, ADR-0015):* built in `:core:domain` with a factory that enforces the invariants; `Explanation` holds keys and arguments, and the feature modules map them to text; the V0.5 rules (R-01..R-09) and the app inventory models live in `:core:domain`; *V0.7 (OD-066, ADR-0017):* the rules (R-01..R-09, NS-01..NS-04) move to `:core:detection` behind domain ports, while the Finding model and the inventory models stay in `:core:domain` (features and the domain's own use cases need them, and `:core:domain` may depend on no other module); V0.5 findings are level 1 only (ceiling Suspicious); `NORMAL` is not emitted; `status` comes from the stored marks (OD-046).
 
 The Finding model is introduced in V0.5 in `:core:domain` and is shared by App Security, Privacy Monitor, Network Security, the Detection Engine, and Security Alerts. **Classification** (severity) and **evidence level** (strength of evidence) are separate fields. The evidence level caps the classification.
 
@@ -132,5 +134,6 @@ Enforced in the model's factory function (construction fails otherwise) and cove
 5. `explanation.whyClassified` is non-empty, and `whatThisDoesNotProve` is non-empty unless the classification is `CONFIRMED_THREAT`.
 6. Escalation of an existing finding requires at least one new evidence item (FR-DETECT-006).
 7. Every finding offers at least one user action (added 2026-10-09, V0.5 Test Plan §3.1).
+8. *(V0.7, OD-067; built in V0.7 step 7)* A finding produced by an escalation carries `Explanation.whatChanged` (what changed and why the classification rose).
 
 The wording rules for explanations are in [Design Principles](../05-design/design-principles.md#language-rules).

@@ -22,11 +22,13 @@ interface InstalledAppsRepository {
     /**
      * What the scan uses (V0.5 step 13b, RISK-050): the visible apps without Android's core components, and how many
      * core components were left out. The default separates them from [installedApps]; the data layer overrides it
-     * to leave core components out **before** their per-package reads, which gives the same result faster.
+     * to leave core components out **before** their per-package reads, which gives the same result faster, and
+     * reports the package list's names and the apps it couldn't read fully (V0.7 step 11c).
      */
     suspend fun inventory(): AppInventory {
-        val (core, apps) = installedApps().partition { it.isCoreComponent }
-        return AppInventory(apps, core.size)
+        val all = installedApps()
+        val (core, apps) = all.partition { it.isCoreComponent }
+        return AppInventory(apps, core.size, listedPackages = all.map { it.packageName }.toSet())
     }
 }
 

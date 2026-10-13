@@ -28,6 +28,19 @@ class BannedWordsVerificationTest {
     private fun strings(value: String, name: String = "text") =
         "<resources>\n    <string name=\"$name\">$value</string>\n</resources>\n"
 
+    /** V0.7 step 10 (RISK-058): a correlation text that says or implies recording or listening fails. */
+    @Test
+    fun correlationWordingThatImpliesRecordingFails() {
+        assertEquals(
+            listOf(
+                "correlation/strings.xml:4: banned word: is recording (is recording)",
+                "correlation/strings.xml:5: banned word: it’s listening (is listening)",
+                "correlation/strings.xml:6: banned word: eavesdropping (eavesdrop)",
+            ),
+            violations("correlation/strings.xml"),
+        )
+    }
+
     @Test
     fun cleanFixturePasses() {
         assertEquals(emptyList<String>(), violations("clean/strings.xml"))
@@ -129,7 +142,8 @@ class BannedWordsVerificationTest {
 
     @Test
     fun theListIsThePlansWithTheirForms() {
-        assertEquals(16, BANNED_WORDS.size)
+        assertEquals(21, BANNED_WORDS.size)
+        assertTrue(BANNED_WORDS.containsAll(listOf("is recording", "is listening", "is watching", "eavesdrop", "wiretap")))
         assertTrue(BANNED_WORDS.containsAll(listOf("virus", "stalkerware", "is safe", "is secure", "protected")))
         BANNED_WORD_FORMS.forEach { (word, forms) -> assertTrue("$word lists itself", word in forms) }
     }
@@ -165,5 +179,6 @@ class BannedWordsVerificationTest {
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/ExportUsageHistoryUseCase.kt") })
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/Rules.kt") })
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/RuleSupport.kt") })
+        assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/correlation/CorrelationRules.kt") })
     }
 }

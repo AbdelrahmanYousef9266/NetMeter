@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-13
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -189,18 +189,40 @@ Planned in build steps 0–1 (2026-10-11, OD-056..063). Test IDs and procedures:
 | NFR-TRUST-001 (V0.6) | — | Language rules, gate 14, OD-058, OD-064, OD-065 | Every network finding "For your information"; coverage card; no safety claim; `NetworkSecurityText.kt` on gate 14's list | TC-V06-004 (gate 14 ✓), TC-V06-011 (language review ✓ 2026-10-11, 82 strings, 2 changed) | v0.6.0 | Verified |
 | NFR-COMPAT-004 (V0.6) | — | OD-057 | Security type on API 29–30: "Not available on this device" with one line why | TC-V06-001 (JVM ✓), -005 (API 36 ✓; API 29 pending, release step 11), -006 (Compose ✓); API 29/33 ✓ (manual CI run on the final `plan/v0.6` commit, 2026-10-11) | v0.6.0 | Verified |
 
-## V0.7 – V1.0
+## V0.7
+
+Planned in build steps 0–1 (2026-10-11, OD-066..076, [ADR-0017](../08-decisions/0017-v0.7-detection-engine-and-alert-center.md)). *Step 14 (2026-10-13):* implementation and test results updated; **Verified** = every test passed; **Implemented** = passed except a phone part of step 14 ([V0.7 Plan §18.9](../07-release/v0.7-plan.md)). *Step 14c (2026-10-13):* the phone pass passed; every V0.7 row is **Verified** (NFR-PERF-007 on a debug build; its release-build timing is carried to V0.95). The Release column is set to `v0.7.0` on the tag day. Test IDs and procedures: [V0.7 Test Plan](../06-testing/v0.7-test-plan.md); design: [V0.7 Plan](../07-release/v0.7-plan.md); rule catalogue: [Detection rules](../03-architecture/detection-rules.md).
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| FR-DETECT-004 | US-016 | CMP-DETECTION, OD-067, rule catalogue | `DetectionRule` (id, per-rule version 1), `RuleRegistry` (refuses repeated ids), catalogue `docs/03-architecture/detection-rules.md` (15 rules: rationale, known false positives) in `:core:detection` (steps 6–8) | TC-V07-003 (JVM ✓ `RuleCatalogueTest`) | | Verified |
+| FR-DETECT-005 | US-016 | CMP-DETECTION, OD-067 | `DetectionEngine`: one finding per finding id, independent of input order, earliest first and latest last seen (step 7) | TC-V07-004 (JVM ✓ `DeduplicationPropertyTest`) | | Verified |
+| FR-DETECT-006 | US-016, UC-07 | Finding model invariant 6, new invariant 8, OD-067 | Escalation only through `Finding.escalate` with `Explanation.whatChanged` (invariant 8); C-01 escalates R-02 through the engine (steps 7–8) | TC-V07-005 (JVM ✓), -010 (JVM ✓, CI ✓) | | Verified |
+| FR-DETECT-007 | US-016 | OD-067, OD-074 | Keys and arguments from the rules; one wording per key in `:core:findingui`; golden records of every rendered text (steps 7, 10, 12b) | TC-V07-007 (JVM ✓, gate 14 ✓, #35 red), -022 (JVM ✓; `StringTemplatesTest` CI re-run pending) | | Verified |
+| FR-DETECT-001..003, -008 (V0.7) | US-012 | Finding model, OD-066, OD-068 | Model unchanged in `:core:domain`; rules moved behaviour-identically; V0.7 ceiling Suspicious; Confirmed Threat unreachable (steps 2, 6, 7) | TC-V07-001 (JVM ✓ snapshot byte-identical), -005 (JVM ✓ `CeilingTest`; #39 red) | | Verified |
+| FR-PRIVACY-004 | US-017 | CMP-DETECTION, OD-069 | C-01, C-02 in `:core:detection` (`CorrelationRuleSet`): background bytes sent per app and day from the stored history, T = 5 MB on 3 of the last 7 days (OD-077), exact package-name matching, shared-UID apps excluded and counted, statuses instead of "nothing found" (steps 4–5, 8, 8b, 10) | TC-V07-006 (JVM ✓, phone ✓ 2026-10-12), -016 (P25 ✓), -019 (phone ✓ 2026-10-13: 11 findings, all expected) | | Verified |
+| FR-ALERT-001 | US-016, UC-07 | CMP-FEAT-ALERTS, UI-SCR-060, OD-073 (amended), UI/UX spec §3f | `:core:domain`: `model/alerts/SecurityAlerts.kt` (`Alert.AppAlert` / `NetworkAlert`, one list from the last app scan and network check, most serious first, counts), `usecase/AlertSession.kt` (in memory, combines `AppScanSession` and `NetworkSecuritySession`); `:feature:alerts` (depends only on `:core:domain`, `:core:designsystem`, `:core:findingui`; module rule): `AlertsViewModel` (sections "Review recommended", "For your information" (collapsed), "Reviewed", "Dismissed"; area and classification filters; correlation status; empty states; saved state), `AlertsCheckViewModel` (checks only while visible, OD-072), `AlertsScreen`, `AlertRow` (label and summary on every row) (step 11) | TC-V07-011 (JVM ✓; CI `b3bea94` API 29/33/36 ✓ except `StringTemplatesTest`, fixed in 13b; by hand ✓ 2026-10-13) | | Verified |
+| FR-ALERT-002 | US-016, UC-07 | UI-SCR-060, OD-073, OD-074 | `AlertDetailViewModel`, `AlertDetailScreen` (`:feature:alerts`) on the shared `AppFindingDetail` and `NetworkFindingDetail` moved to `:core:findingui` (also used by App Security's UI-SCR-031 and Network Security's cards; golden records byte-identical): classification as text, evidence level in words, each evidence item with one source line per run, what changed, what this doesn't show, actions (step 11) | TC-V07-012 (JVM ✓; CI `b3bea94` API 29/33/36 ✓ except `StringTemplatesTest`, fixed in 13b; by hand ✓ 2026-10-13) | | Verified |
+| FR-ALERT-003 | US-016, UC-07 | OD-071 (amended), OD-059 | Schema 3 mark columns and mark semantics (step 9); in the alert center (step 11): "Mark as reviewed" / "Dismiss" / "Undo" on app findings through the same `AppScanSession` marks as App Security; network findings show why they can't be marked and have no mark action | TC-V07-009 (CI ✓; real upgrade ✓ 2026-10-13, Secure Folder, hand check), -010 (JVM ✓, CI ✓; absent mark kept and applied again on the phone ✓), -012 (JVM ✓, CI ✓) | | Verified |
+| FR-DASH-005 (V0.7) | US-016 | UI-SCR-001 (V0.7) | `StaticProductAreaSource` (Security Alerts Available); `SecurityAlertsCardSummary` from `AlertSession.latest` (the dashboard starts no check); outlined bell, no badge; `navigateToSecurityAlerts` in `:app`; every summary part shown on the card (step 11) | TC-V07-013 (JVM ✓; CI `b3bea94` API 29/33/36 ✓ except `StringTemplatesTest`, fixed in 13b; card = alert center counts on the phone ✓ (`AlertCenterPhoneCheckTest`); by hand ✓ 2026-10-13) | | Verified |
+| NFR-MAINT-002 (V0.7) | — | OD-076 | `jacocoTestCoverageVerification` at 90 % lines for `:core:detection` (built-in JaCoCo), part of `check` (step 6) | TC-V07-008 (99.1 % lines; #40 red at 0.89) | | Verified |
+| NFR-MAINT-003 (V0.7) | — | Component Architecture dependency rules, OD-066, OD-074 | `PURE_JVM_MODULES` + `:core:detection`; module rules for `:core:detection`, `:core:testing`, `:core:findingui`, `:feature:alerts` with failing fixtures (steps 6, 10, 11) | TC-V07-002 (build-logic ✓; #34 red) | | Verified |
+| NFR-BATTERY-001 (V0.7) | — | OD-072 | The engine runs only in the scans of the four screens while visible; the dashboard reads the last results; no job, alarm, service, or WorkManager (steps 8, 11) | TC-V07-015 (JVM ✓; phone ✓ 2026-10-13) | | Verified |
+| NFR-TRUST-001 (V0.7) | — | Language rules, gate 14, RISK-058 | Golden explanations; gate 14 additions (step 10); language review approved (step 12b, OD-078) | TC-V07-007 (✓), -018 (✓) | | Verified |
+| NFR-PRIVACY-009 (V0.7) | US-002 | PRIV-CTRL-008 | About statements P1–P3 and the marks line; data inventory; Data safety draft (steps 11c, 12, 12b) | TC-V07-018 (✓ `AboutPrivacyScreenTest`, review approved; release build ✓ 2026-10-13) | | Verified |
+| NFR-PERM-002 (V0.7) | — | SEC-CTRL-001 | Merged release manifest = 0.6.0 except the version; dependencies 147 → 147 (step 13) | TC-V07-017 (✓; #34–#40 red as intended) | | Verified |
+| NFR-PERF-007 (V0.7) | — | OD-010 (proposed) | Scan with the correlation pass; 11c regression fixed in 11g (`sha256Hex`, absence search only for absent marks); `ScanTimings` breakdown | TC-V07-020 (phone, debug build ✓: median 680 ms; with an absent mark 634–750 ms, search 9 ms; release-build scan time carried to V0.95) | | Verified |
+
+## V0.8 – V1.0
 
 Design references are initial. Tests are defined in each version's test plan.
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-PRIVACY-003, -004 | US-017 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
+| FR-PRIVACY-003 | US-017 | Platform Constraints §3 | TBD | TBD (deferred 2026-10-11 by OD-070: re-evaluated in V0.8 or later; not committed) | | Deferred |
 | FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (V0.8) | | Draft |
 | FR-PRIVACY-006 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | FR-NETSEC-003 | US-015, UC-06 | SEC-CTRL-014; design kept in the V0.6 Plan, Appendix A | TBD | TBD (deferred from V0.6 by OD-056: V0.8 if VPN monitoring stays in scope, otherwise re-decided at V0.95) | | Draft |
-| FR-DETECT-004..007 | US-016 | CMP-DETECTION | TBD | TBD (V0.7) | | Draft |
-| FR-ALERT-001..003 | US-016, UC-07 | CMP-FEAT-ALERTS, UI-SCR-060 | TBD | TBD (V0.7) | | Draft |
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |
 | FR-VPN-001..006 | US-018, UC-08 | CMP-VPN, UI-SCR-070, SEC-CTRL-013, PRIV-CTRL-007, -009 | TBD | TBD (V0.8) | | Draft |
 | FR-BASELINE-001..004 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |

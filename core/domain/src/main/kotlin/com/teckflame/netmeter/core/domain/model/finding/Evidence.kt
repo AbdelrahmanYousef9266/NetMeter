@@ -63,6 +63,15 @@ enum class EvidenceKind {
 
     /** V0.6: a proxy is set for the Wi-Fi network (NS-04); the proxy host is never part of the evidence. */
     HTTP_PROXY,
+
+    /**
+     * V0.7 (C-01, C-02): background data sent on enough days of the correlation window. Detail: the number of
+     * qualifying days, the window, N, and T; never a byte value per day.
+     */
+    BACKGROUND_DATA,
+
+    /** V0.7 (C-01, C-02): a capability and a behaviour coincide as the rule documents. Detail: rule, kinds. */
+    CAPABILITY_BEHAVIOUR_CORRELATION,
 }
 
 /** The Android data source an evidence item came from. None of them is admissible for level 4. */
@@ -82,6 +91,9 @@ enum class EvidenceSource {
 
     /** V0.6: `LinkProperties` of the connected Wi-Fi network. */
     LINK_PROPERTIES,
+
+    /** V0.7: NetMeter's own stored usage history (V0.4), copied from Android's network statistics. */
+    NETWORK_STATS_HISTORY,
 }
 
 /**
@@ -129,12 +141,17 @@ enum class UserAction {
     WIFI_SETTINGS,
 }
 
-/** Why a finding exists, in keys. [whatThisDoesNotProve] is required below Confirmed Threat (invariant 5). */
+/**
+ * Why a finding exists, in keys. [whatThisDoesNotProve] is required below Confirmed Threat (invariant 5).
+ * [whatChanged] (V0.7, OD-067) says what raised the classification; required on every escalation (invariant 8) and
+ * absent otherwise.
+ */
 data class Explanation(
     val summary: TextKey,
     val whyClassified: TextKey,
     val whatThisDoesNotProve: TextKey?,
     val recommendedActions: List<UserAction>,
+    val whatChanged: TextKey? = null,
 )
 
 /** The user's handling of a finding (OD-046). */

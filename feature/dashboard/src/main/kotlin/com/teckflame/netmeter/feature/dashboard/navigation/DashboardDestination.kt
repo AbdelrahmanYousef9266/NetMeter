@@ -17,6 +17,7 @@ fun NavGraphBuilder.dashboardScreen(
     onOpenAppSecurity: () -> Unit = {},
     onOpenPrivacy: () -> Unit = {},
     onOpenNetworkSecurity: () -> Unit = {},
+    onOpenSecurityAlerts: () -> Unit = {},
 ) {
     composable<DashboardDestination> {
         DashboardRoute(
@@ -26,6 +27,7 @@ fun NavGraphBuilder.dashboardScreen(
             onOpenAppSecurity = onOpenAppSecurity,
             onOpenPrivacy = onOpenPrivacy,
             onOpenNetworkSecurity = onOpenNetworkSecurity,
+            onOpenSecurityAlerts = onOpenSecurityAlerts,
         )
     }
 }

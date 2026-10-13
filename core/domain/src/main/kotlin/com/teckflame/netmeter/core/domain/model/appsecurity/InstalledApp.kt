@@ -89,6 +89,12 @@ data class InstalledApp(
     val monitoringTool: String?,
     val firstInstalled: Instant?,
     val lastUpdated: Instant?,
+    /**
+     * V0.7 (plan §3.3): the app shares its user ID with other packages (`PackageInfo.sharedUserId` is set). Its stored
+     * history may include another app's traffic, so the correlation rules never match it. Only whether one is set
+     * is kept, never the ID itself; the repository always reads it, fixtures default to false.
+     */
+    val sharedUid: Boolean = false,
 ) {
     fun access(access: SpecialAccess): AccessState = specialAccess[access] ?: AccessState.NOT_AVAILABLE
 

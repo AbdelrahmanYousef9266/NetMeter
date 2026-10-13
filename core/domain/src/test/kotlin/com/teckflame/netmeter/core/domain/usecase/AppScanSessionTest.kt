@@ -11,10 +11,12 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.acces
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeHistorySettingsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +51,14 @@ class AppScanSessionTest {
     )
 
     private fun session(apps: InstalledAppsRepository) = AppScanSession(
-        ScanAppsUseCase(apps, marks, clock),
+        ScanAppsUseCase(
+            apps,
+            marks,
+            clock,
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        ),
         UpdateFindingMarksUseCase(marks, clock),
         clock,
         Dispatchers.Unconfined,
@@ -139,7 +148,15 @@ class AppScanSessionTest {
     @Test
     fun aMarkBeforeAnyScanIsStoredOnly() = runTest {
         installed.apps = listOf(reader)
-        val scan = ScanAppsUseCase(installed, marks, clock)().let { (it as DomainResult.Success).value }
+        val scan = ScanAppsUseCase(
+            installed,
+            marks,
+            clock,
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        )()
+            .let { (it as DomainResult.Success).value }
 
         val app = scan.apps.single()
         session.update(MarkChange.Mark(app, app.findings.single(), MarkStatus.REVIEWED))

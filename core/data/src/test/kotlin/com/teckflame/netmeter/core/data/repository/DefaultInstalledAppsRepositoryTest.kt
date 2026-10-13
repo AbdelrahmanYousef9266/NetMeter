@@ -12,7 +12,9 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -71,6 +73,8 @@ class DefaultInstalledAppsRepositoryTest {
         assertEquals(AccessState.ON, app.access(SpecialAccess.OVERLAY))
         assertEquals(AccessState.ON, app.access(SpecialAccess.INSTALL_UNKNOWN_APPS))
         assertEquals(AccessState.ON, app.access(SpecialAccess.UNRESTRICTED_BATTERY))
+        assertEquals("V0.7: shared user ID", true, app.sharedUid)
+        assertEquals(false, apps.single { it.packageName == INSTALLER }.sharedUid)
     }
 
     @Test
@@ -98,10 +102,71 @@ class DefaultInstalledAppsRepositoryTest {
         assertEquals("core components are counted, not returned (step 13b)", listOf(INSTALLER, OWN), names)
     }
 
+    /**
+     * V0.7 step 11c: the inventory reports every listed package (what decides "still installed") and the apps it
+     * couldn't read fully: a listed app without package information is still listed and counted.
+     */
+    @Test
+    fun aListedAppWithoutPackageInformationIsListedAndIncomplete() = runTest {
+        packages.removed += SIDELOADED
+
+        val inventory = repository(StandardTestDispatcher(testScheduler)).inventory()
+
+        assertEquals(setOf(SIDELOADED, INSTALLER, OWN, CORE), inventory.listedPackages)
+        assertEquals(setOf(SIDELOADED), inventory.incompletePackages)
+    }
+
+    @Test
+    fun aFullyReadInventoryIsComplete() = runTest {
+        val inventory = repository(StandardTestDispatcher(testScheduler)).inventory()
+
+        assertEquals(setOf(SIDELOADED, INSTALLER, OWN, CORE), inventory.listedPackages)
+        assertTrue(inventory.incompletePackages.isEmpty())
+    }
+
+    /** A failed access list leaves every read app incomplete; one app's failed read only that app. */
+    @Test
+    fun failedAccessReadsMakeTheirAppsIncomplete() = runTest {
+        access.failBattery = setOf(OWN)
+        assertEquals(setOf(OWN), repository(StandardTestDispatcher(testScheduler)).inventory().incompletePackages)
+
+        access.failSettings = true
+        assertEquals(
+            setOf(SIDELOADED, INSTALLER, OWN),
+            repository(StandardTestDispatcher(testScheduler)).inventory().incompletePackages,
+        )
+    }
+
+    /** Step 11e: an app without signing certificates (unknown signer) is not fully read. */
+    @Test
+    fun anAppWithoutSigningCertificatesIsIncomplete() = runTest {
+        packages.noSigner += SIDELOADED
+
+        val inventory = repository(StandardTestDispatcher(testScheduler)).inventory()
+
+        assertEquals(setOf(SIDELOADED), inventory.incompletePackages)
+        assertTrue(inventory.apps.single { it.packageName == SIDELOADED }.signerDigests.isEmpty())
+    }
+
+    /** An app-op Android refuses for every app is a limit of the phone ("Not available"), not a gap of this scan. */
+    @Test
+    fun anAppOpRefusedForEveryAppIsNotAGap() = runTest {
+        access.failAppOps = true
+
+        assertTrue(repository(StandardTestDispatcher(testScheduler)).inventory().incompletePackages.isEmpty())
+    }
+
     @Test
     fun coreAndOwnPackageAreReturnedForTheUseCaseToLeaveOut() = runTest {
         val repository = repository(StandardTestDispatcher(testScheduler))
-        val scan = ScanAppsUseCase(repository, FakeFindingMarkRepository(), FakeClock())()
+        val scan = ScanAppsUseCase(
+            repository,
+            FakeFindingMarkRepository(),
+            FakeClock(),
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        )()
 
         val result = (scan as DomainResult.Success).value
         assertEquals(1, result.coreComponentsLeftOut)
@@ -128,6 +193,7 @@ class DefaultInstalledAppsRepositoryTest {
     private class FakePackageInventory : PackageInventorySource {
         val names = listOf(SIDELOADED, INSTALLER, OWN, CORE)
         val removed = mutableSetOf<String>()
+        val noSigner = mutableSetOf<String>()
         var listReads = 0
         var appReads = 0
         var onRead: () -> Unit = {}
@@ -151,31 +217,36 @@ class DefaultInstalledAppsRepositoryTest {
             appReads++
             onRead()
             if (packageName in removed) return null
-            return when (packageName) {
-                SIDELOADED -> RawAppPackage(
-                    packageName = SIDELOADED,
-                    uid = 10_123,
-                    flags = AppSecurityMappers.FLAG_DEBUGGABLE,
-                    targetSdk = 28,
-                    grantedPermissions = setOf("android.permission.CAMERA"),
-                    signingCertificates = listOf("abc".toByteArray()),
-                    firstInstallTime = 1_000,
-                    lastUpdateTime = 0,
-                    monitoringTool = "other",
-                    requestedPermissions = setOf(
-                        "android.permission.CAMERA",
-                        "android.permission.PACKAGE_USAGE_STATS",
-                        "android.permission.SYSTEM_ALERT_WINDOW",
-                        "android.permission.REQUEST_INSTALL_PACKAGES",
-                    ),
-                )
-
-                CORE -> raw(CORE, uid = 1_000, flags = AppSecurityMappers.FLAG_SYSTEM)
-
-                INSTALLER -> raw(INSTALLER, uid = 10_050, flags = AppSecurityMappers.FLAG_SYSTEM)
-
-                else -> raw(packageName, uid = 10_300, flags = 0)
+            return rawPackage(packageName).let {
+                if (packageName in noSigner) it.copy(signingCertificates = emptyList()) else it
             }
+        }
+
+        private fun rawPackage(packageName: String): RawAppPackage = when (packageName) {
+            SIDELOADED -> RawAppPackage(
+                packageName = SIDELOADED,
+                uid = 10_123,
+                flags = AppSecurityMappers.FLAG_DEBUGGABLE,
+                targetSdk = 28,
+                grantedPermissions = setOf("android.permission.CAMERA"),
+                signingCertificates = listOf("abc".toByteArray()),
+                firstInstallTime = 1_000,
+                lastUpdateTime = 0,
+                monitoringTool = "other",
+                requestedPermissions = setOf(
+                    "android.permission.CAMERA",
+                    "android.permission.PACKAGE_USAGE_STATS",
+                    "android.permission.SYSTEM_ALERT_WINDOW",
+                    "android.permission.REQUEST_INSTALL_PACKAGES",
+                ),
+                sharedUid = true,
+            )
+
+            CORE -> raw(CORE, uid = 1_000, flags = AppSecurityMappers.FLAG_SYSTEM)
+
+            INSTALLER -> raw(INSTALLER, uid = 10_050, flags = AppSecurityMappers.FLAG_SYSTEM)
+
+            else -> raw(packageName, uid = 10_300, flags = 0)
         }
 
         override fun installSource(packageName: String): RawInstallSource? = when (packageName) {
@@ -190,6 +261,7 @@ class DefaultInstalledAppsRepositoryTest {
     private class FakeSpecialAccess : SpecialAccessSource {
         var failSettings = false
         var failAppOps = false
+        var failBattery: Set<String> = emptySet()
         var reads = 0
 
         private fun <T> read(fail: Boolean, value: T): Result<T> {
@@ -214,7 +286,7 @@ class DefaultInstalledAppsRepositoryTest {
             },
         )
 
-        override fun batteryExempt(packageName: String) = read(false, packageName == SIDELOADED)
+        override fun batteryExempt(packageName: String) = read(packageName in failBattery, packageName == SIDELOADED)
     }
 
     private companion object {

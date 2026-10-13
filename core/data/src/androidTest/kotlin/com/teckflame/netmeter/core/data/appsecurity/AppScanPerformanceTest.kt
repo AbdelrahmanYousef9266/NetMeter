@@ -11,6 +11,8 @@ import com.teckflame.netmeter.core.data.time.AndroidClock
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
@@ -44,7 +46,14 @@ class AppScanPerformanceTest {
             AndroidSpecialAccessSource(context),
             Dispatchers.IO,
         )
-        val scan = ScanAppsUseCase(repository, InMemoryFindingMarks(), AndroidClock())
+        val scan = ScanAppsUseCase(
+            repository,
+            InMemoryFindingMarks(),
+            AndroidClock(),
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        )
         val times = (0..RUNS).map {
             val start = SystemClock.elapsedRealtimeNanos()
             val result = scan()

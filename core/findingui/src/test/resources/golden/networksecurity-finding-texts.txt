@@ -1,0 +1,26 @@
+networksecurity | action | WIFI_SETTINGS | Open Wi-Fi settings
+networksecurity | doesNotProve | netsec_ns01_does_not_prove{} | Most apps and websites encrypt their own traffic (HTTPS). It doesn't show that anyone on this network is reading your traffic.
+networksecurity | doesNotProve | netsec_ns02_does_not_prove{} | It doesn't show that anyone has broken it.
+networksecurity | doesNotProve | netsec_ns03_does_not_prove{} | It doesn't show who runs the sign-in page.
+networksecurity | doesNotProve | netsec_ns04_does_not_prove{} | Apps can ignore the proxy setting. It doesn't show what the proxy does.
+networksecurity | evidence | CAPTIVE_PORTAL{captive=true} | Android reports that this network asks you to sign in
+networksecurity | evidence | HTTP_PROXY{proxySet=true} | A proxy is set for this network
+networksecurity | evidence | WIFI_SECURITY_TYPE{securityType=OPEN} | Security type: Open (no password)
+networksecurity | evidence | WIFI_SECURITY_TYPE{securityType=WEP} | Security type: WEP
+networksecurity | evidenceFrom | LINK_PROPERTIES | From Android connection settings, checked {checked}
+networksecurity | evidenceFrom | NETWORK_CAPABILITIES | From Android network information, checked {checked}
+networksecurity | evidenceFrom | WIFI_INFO | From Android Wi-Fi information, checked {checked}
+networksecurity | evidenceLevel | CAPABILITY | Based on the network's settings. NetMeter doesn't look at your traffic.
+networksecurity | evidenceSource | LINK_PROPERTIES | Android connection settings
+networksecurity | evidenceSource | NETWORK_CAPABILITIES | Android network information
+networksecurity | evidenceSource | WIFI_INFO | Android Wi-Fi information
+networksecurity | label | INFORMATIONAL | For your information
+networksecurity | summary | netsec_ns01_summary{} | This Wi-Fi network has no password and doesn't encrypt Wi-Fi traffic. Other people nearby can see what isn't encrypted by the apps or websites themselves.
+networksecurity | summary | netsec_ns02_summary{} | This Wi-Fi network uses WEP, an old kind of Wi-Fi security that can be broken in minutes. If it's your network, switch it to WPA2 or WPA3 in your router's settings.
+networksecurity | summary | netsec_ns03_summary{} | This Wi-Fi network asks you to sign in before it gives internet access. Sign-in pages are run by whoever runs the network.
+networksecurity | summary | netsec_ns04_summary{} | Web traffic on this network is set to go through a proxy. Workplaces and schools often use one. If you didn't set it up, check your Wi-Fi settings, or ask whoever manages this phone.
+networksecurity | title | NS-01 | Open Wi-Fi network
+networksecurity | title | NS-02 | WEP Wi-Fi security
+networksecurity | title | NS-03 | Sign-in page
+networksecurity | title | NS-04 | Proxy set
+networksecurity | why | netsec_why_network_setting{} | NetMeter shows this for your information: it describes how the Wi-Fi network you're connected to is set up, as Android reports it.

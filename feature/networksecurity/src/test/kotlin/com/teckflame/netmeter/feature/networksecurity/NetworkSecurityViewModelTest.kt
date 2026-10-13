@@ -8,6 +8,7 @@ import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkSecurityUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -35,7 +36,8 @@ class NetworkSecurityViewModelTest {
     val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 
     private val source = FakeNetworkSecuritySource()
-    private val session = NetworkSecuritySession(ObserveNetworkSecurityUseCase(source, FakeClock()))
+    private val session =
+        NetworkSecuritySession(ObserveNetworkSecurityUseCase(source, FakeClock(), TestFindingRules.network))
 
     private fun viewModel(
         savedState: SavedStateHandle = SavedStateHandle(),
@@ -105,7 +107,8 @@ class NetworkSecurityViewModelTest {
                 emit(NetworkSecurityTestData.homeWifi)
             }
         }
-        val failingSession = NetworkSecuritySession(ObserveNetworkSecurityUseCase(failingOnce, FakeClock()))
+        val failingSession =
+            NetworkSecuritySession(ObserveNetworkSecurityUseCase(failingOnce, FakeClock(), TestFindingRules.network))
         val viewModel = viewModel(session = failingSession)
         val collector = launch { viewModel.uiState.collect {} }
         runCurrent()

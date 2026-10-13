@@ -1,7 +1,6 @@
 package com.teckflame.netmeter.feature.appsecurity
 
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimits
-import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
@@ -18,18 +17,34 @@ import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceSource
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
+import com.teckflame.netmeter.core.findingui.SettingsLink
+import com.teckflame.netmeter.core.findingui.app.TextArg
+import com.teckflame.netmeter.core.findingui.app.UiText
+import com.teckflame.netmeter.core.findingui.app.doesNotProveText
+import com.teckflame.netmeter.core.findingui.app.installSourceText
+import com.teckflame.netmeter.core.findingui.app.labelRes
+import com.teckflame.netmeter.core.findingui.app.nameRes
+import com.teckflame.netmeter.core.findingui.app.onText
+import com.teckflame.netmeter.core.findingui.app.showsSafetyNote
+import com.teckflame.netmeter.core.findingui.app.summaryText
+import com.teckflame.netmeter.core.findingui.app.text
+import com.teckflame.netmeter.core.findingui.app.whyText
+import com.teckflame.netmeter.core.findingui.appInfoLinks
+import com.teckflame.netmeter.core.findingui.links
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromPlay
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.noInstaller
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.teckflame.netmeter.core.designsystem.R as DesignR
+import com.teckflame.netmeter.core.findingui.R as FindingR
 
 /**
  * TC-V05-005 (key-to-string part), TC-V05-012 (logic), TC-V05-014 (links): every finding any V0.5 rule can make
@@ -78,7 +93,7 @@ class AppSecurityPresentationTest {
 
     private fun scanned(app: InstalledApp): ScannedApp {
         val source = InstallSourceClassifier.classify(app)
-        return ScannedApp(app, source, AppSecurityRules.evaluate(app, source, scanTime))
+        return ScannedApp(app, source, TestFindingRules.app.evaluate(app, source, scanTime))
     }
 
     @Test
@@ -86,7 +101,7 @@ class AppSecurityPresentationTest {
         val all = everyApp.map { scanned(it) }
         val findings = all.flatMap { app -> app.findings.map { app to it } }
         val rules = findings.map { it.second.ruleId }.toSet()
-        assertEquals("Every rule fires somewhere", AppSecurityRules.all.map { it.id }.toSet(), rules)
+        assertEquals("Every rule fires somewhere", (1..9).map { "R-0$it" }.toSet(), rules)
 
         findings.forEach { (app, finding) ->
             val where = "${finding.ruleId} ${finding.explanation.summary}"
@@ -101,8 +116,8 @@ class AppSecurityPresentationTest {
 
     @Test
     fun onlyTheTwoV05LabelsExistAndOnlyR01ReviewRecommended() {
-        assertEquals(R.string.feature_appsecurity_label_informational, Classification.INFORMATIONAL.labelRes())
-        assertEquals(R.string.feature_appsecurity_label_suspicious, Classification.SUSPICIOUS.labelRes())
+        assertEquals(FindingR.string.feature_appsecurity_label_informational, Classification.INFORMATIONAL.labelRes())
+        assertEquals(FindingR.string.feature_appsecurity_label_suspicious, Classification.SUSPICIOUS.labelRes())
         assertNull(Classification.NORMAL.labelRes())
         assertNull(Classification.HIGH_RISK.labelRes())
         assertNull(Classification.CONFIRMED_THREAT.labelRes())
@@ -121,10 +136,13 @@ class AppSecurityPresentationTest {
             return app.findings.single { it.ruleId == "R-01" }.summaryText(app)!!.id
         }
 
-        assertEquals(R.string.feature_appsecurity_r01_summary_notifications, summary(SpecialAccess.NOTIFICATION_ACCESS))
-        assertEquals(R.string.feature_appsecurity_r01_summary_device_admin, summary(SpecialAccess.DEVICE_ADMIN))
         assertEquals(
-            R.string.feature_appsecurity_r01_summary_both,
+            FindingR.string.feature_appsecurity_r01_summary_notifications,
+            summary(SpecialAccess.NOTIFICATION_ACCESS),
+        )
+        assertEquals(FindingR.string.feature_appsecurity_r01_summary_device_admin, summary(SpecialAccess.DEVICE_ADMIN))
+        assertEquals(
+            FindingR.string.feature_appsecurity_r01_summary_both,
             summary(SpecialAccess.NOTIFICATION_ACCESS, SpecialAccess.DEVICE_ADMIN),
         )
     }
@@ -132,11 +150,11 @@ class AppSecurityPresentationTest {
     @Test
     fun r06NamesTheAndroidVersionOrTheApiLevel() {
         val old = scanned(app(targetSdk = 22)).let { app -> app.findings.single().summaryText(app)!! }
-        assertEquals(R.string.feature_appsecurity_r06_summary, old.id)
+        assertEquals(FindingR.string.feature_appsecurity_r06_summary, old.id)
         assertEquals(TextArg.Plain("5.1"), old.args[1])
 
         val older = scanned(app(targetSdk = 20)).let { app -> app.findings.single().summaryText(app)!! }
-        assertEquals(R.string.feature_appsecurity_r06_summary_api, older.id)
+        assertEquals(FindingR.string.feature_appsecurity_r06_summary_api, older.id)
         assertEquals(TextArg.Plain("20"), older.args[1])
     }
 
@@ -145,9 +163,9 @@ class AppSecurityPresentationTest {
         fun kind(value: String) = scanned(app(monitoringTool = value)).let { app ->
             ((app.findings.single().summaryText(app)!!.args[1] as TextArg.Text).text.id)
         }
-        assertEquals(R.string.feature_appsecurity_r09_parental, kind("child_monitoring"))
-        assertEquals(R.string.feature_appsecurity_r09_employee, kind("enterprise_management"))
-        assertEquals(R.string.feature_appsecurity_r09_monitoring, kind("other"))
+        assertEquals(FindingR.string.feature_appsecurity_r09_parental, kind("child_monitoring"))
+        assertEquals(FindingR.string.feature_appsecurity_r09_employee, kind("enterprise_management"))
+        assertEquals(FindingR.string.feature_appsecurity_r09_monitoring, kind("other"))
     }
 
     @Test
@@ -165,30 +183,42 @@ class AppSecurityPresentationTest {
         fun named(id: Int, name: Int) = UiText(id, listOf(TextArg.Text(UiText(name))))
 
         assertEquals(
-            named(R.string.feature_appsecurity_source_store, R.string.feature_appsecurity_store_google_play),
+            named(
+                FindingR.string.feature_appsecurity_source_store,
+                FindingR.string.feature_appsecurity_store_google_play,
+            ),
             text(fromPlay),
         )
-        assertEquals(UiText(R.string.feature_appsecurity_source_restored), text(restored))
-        assertEquals(UiText(R.string.feature_appsecurity_source_unknown), text(noInstaller))
-        assertEquals(UiText(R.string.feature_appsecurity_source_preinstalled), text(fromPlay, preinstalled = true))
+        assertEquals(UiText(FindingR.string.feature_appsecurity_source_restored), text(restored))
+        assertEquals(UiText(FindingR.string.feature_appsecurity_source_unknown), text(noInstaller))
         assertEquals(
-            named(R.string.feature_appsecurity_source_web, R.string.feature_appsecurity_browser_chrome),
+            UiText(FindingR.string.feature_appsecurity_source_preinstalled),
+            text(fromPlay, preinstalled = true),
+        )
+        assertEquals(
+            named(FindingR.string.feature_appsecurity_source_web, FindingR.string.feature_appsecurity_browser_chrome),
             text(chrome),
         )
         assertEquals(
-            UiText(R.string.feature_appsecurity_source_web_unnamed),
+            UiText(FindingR.string.feature_appsecurity_source_web_unnamed),
             text(noInstaller, packageName = "org.chromium.webapk.a1"),
         )
-        assertEquals(UiText(R.string.feature_appsecurity_source_file_usb), text(adb))
-        assertEquals(UiText(R.string.feature_appsecurity_source_file_by, listOf(TextArg.InstallerName)), text(fromFile))
+        assertEquals(UiText(FindingR.string.feature_appsecurity_source_file_usb), text(adb))
+        assertEquals(
+            UiText(FindingR.string.feature_appsecurity_source_file_by, listOf(TextArg.InstallerName)),
+            text(fromFile),
+        )
         val fileNoInstaller = InstallerInfo(null, null, PackageSource.LOCAL_FILE, null)
-        assertEquals(UiText(R.string.feature_appsecurity_source_file), text(fileNoInstaller))
+        assertEquals(UiText(FindingR.string.feature_appsecurity_source_file), text(fileNoInstaller))
 
         val storeWords =
-            setOf(R.string.feature_appsecurity_source_store, R.string.feature_appsecurity_source_store_unnamed)
+            setOf(
+                FindingR.string.feature_appsecurity_source_store,
+                FindingR.string.feature_appsecurity_source_store_unnamed,
+            )
         listOf(restored, noInstaller).forEach { assertTrue(text(it).id !in storeWords) }
         val unnamedStore = ScannedApp(app(), InstallSource(InstallSourceCategory.APP_STORE, null), emptyList())
-        assertEquals(UiText(R.string.feature_appsecurity_source_store_unnamed), unnamedStore.installSourceText())
+        assertEquals(UiText(FindingR.string.feature_appsecurity_source_store_unnamed), unnamedStore.installSourceText())
     }
 
     @Test
@@ -232,6 +262,15 @@ class AppSecurityPresentationTest {
         assertEquals(1, sections.noFindings.size)
     }
 
+    /** V0.7 step 11c: a scan that couldn't read every app is never "No findings"; the count reaches the screen. */
+    @Test
+    fun aPartialScanIsNeverNoFindings() {
+        val sections = AppScan(scanTime, listOf(scanned(app())), 0, incompleteApps = 2).toSections()
+
+        assertTrue(!sections.noFindingsAtAll)
+        assertEquals(2, sections.incompleteApps)
+    }
+
     @Test
     fun accessLinesShowDefaultWithPermissionAsAllowed() {
         val states = access(SpecialAccess.ACCESSIBILITY) +
@@ -260,12 +299,12 @@ class AppSecurityPresentationTest {
     @Test
     fun settingsAccessIsTurnedOnAndAppOpsAreAllowed() {
         listOf(SpecialAccess.ACCESSIBILITY, SpecialAccess.NOTIFICATION_ACCESS, SpecialAccess.DEVICE_ADMIN).forEach {
-            assertEquals(TextArg.Text(UiText(R.string.feature_appsecurity_turned_on)), it.onText().args[1])
+            assertEquals(TextArg.Text(UiText(FindingR.string.feature_appsecurity_turned_on)), it.onText().args[1])
         }
         listOf(SpecialAccess.USAGE_ACCESS, SpecialAccess.OVERLAY, SpecialAccess.INSTALL_UNKNOWN_APPS).forEach {
-            assertEquals(TextArg.Text(UiText(R.string.feature_appsecurity_allowed)), it.onText().args[1])
+            assertEquals(TextArg.Text(UiText(FindingR.string.feature_appsecurity_allowed)), it.onText().args[1])
         }
-        assertEquals(UiText(R.string.feature_appsecurity_offers_vpn), SpecialAccess.VPN_SERVICE.onText())
+        assertEquals(UiText(FindingR.string.feature_appsecurity_offers_vpn), SpecialAccess.VPN_SERVICE.onText())
         SpecialAccess.entries.forEach { it.nameRes() }
         PermissionGroup.entries.forEach { it.nameRes() }
         EvidenceSource.entries.forEach { it.nameRes() }
@@ -277,15 +316,15 @@ class AppSecurityPresentationTest {
         val byKind = app.findings.flatMap { it.evidence }.associateBy { it.kind }
 
         assertEquals(
-            UiText(R.string.feature_appsecurity_evidence_target_sdk, listOf(TextArg.Plain("22"))),
+            UiText(FindingR.string.feature_appsecurity_evidence_target_sdk, listOf(TextArg.Plain("22"))),
             byKind.getValue(EvidenceKind.TARGET_SDK).text(app),
         )
         assertEquals(
-            UiText(R.string.feature_appsecurity_evidence_debuggable),
+            UiText(FindingR.string.feature_appsecurity_evidence_debuggable),
             byKind.getValue(EvidenceKind.DEBUGGABLE).text(app),
         )
         assertEquals(
-            R.string.feature_appsecurity_evidence_monitoring,
+            FindingR.string.feature_appsecurity_evidence_monitoring,
             byKind.getValue(EvidenceKind.MONITORING_TOOL_DECLARED).text(app).id,
         )
     }

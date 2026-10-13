@@ -65,10 +65,20 @@ class AboutPrivacyScreenTest {
                 "whether a proxy is set. It reads this on this phone only, while you view it, and stores nothing. " +
                 "It doesn't read the network's name, any address, or the proxy's host, and doesn't look for other " +
                 "devices on the network. NetMeter still has no internet access.",
+            "With Usage Access, App Security, Privacy Monitor, and Security Alerts compare what each app is " +
+                "allowed to do, such as accessibility, the microphone, or the camera, with how much data it sent in " +
+                "the background on each of the last 7 days. The comparison uses the usage history NetMeter already " +
+                "keeps on this phone, runs on this phone while you view these screens, and stores nothing new.",
+            "Security Alerts shows the findings of App Security and Network Security in one list. It is built from " +
+                "the checks NetMeter runs while you view it: NetMeter keeps no list of alerts and sends no " +
+                "notifications. The only thing it stores is the marks you set.",
             "Stored on this phone: your daily usage history, your settings, and the findings you marked as " +
-                "reviewed or dismissed. A mark is saved with a code made from the app's package name and with a " +
-                "fingerprint of the app's signing certificate, so the finding shows again if the app changes. " +
-                "Together they identify the app.",
+                "reviewed or dismissed. A mark is saved with a code made from the app's package name, a fingerprint " +
+                "of the app's signing certificate, the classification you marked, and the kinds of evidence the " +
+                "finding had (not the evidence itself), so the finding shows again if the app changes. Together " +
+                "they identify the app.",
+            "A mark stays on this phone until you undo it, reset reviewed findings, or delete all data, or until " +
+                "the marked app is uninstalled or signed with a different certificate.",
             "Delete all data, in Settings › Data management, removes the usage history and the marks from " +
                 "NetMeter's files and resets your settings.",
             "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.",

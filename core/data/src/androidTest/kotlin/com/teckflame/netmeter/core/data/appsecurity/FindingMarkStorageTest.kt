@@ -6,6 +6,7 @@ import com.teckflame.netmeter.core.data.repository.DefaultFindingMarkRepository
 import com.teckflame.netmeter.core.data.time.AndroidClock
 import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
+import com.teckflame.netmeter.core.domain.model.appsecurity.AppInventory
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallerInfo
@@ -17,6 +18,8 @@ import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.MarkChange
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
 import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -30,7 +33,8 @@ import java.io.File
 /**
  * TC-V05-009 (Room part; FR-APPSEC-004, OD-046): marks stored in the real database (its own file) through
  * [DefaultFindingMarkRepository] and the domain use cases. A mark keeps its finding's status at the next scan; undo
- * removes it; a new signer or new evidence resets it and removes the row; a removed app's mark is removed.
+ * removes it; a new signer resets it and removes the row; new evidence shows the finding again and keeps the row
+ * (V0.7 step 9, OD-071); a removed app's mark is removed.
  */
 @RunWith(AndroidJUnit4::class)
 class FindingMarkStorageTest {
@@ -53,7 +57,17 @@ class FindingMarkStorageTest {
         context.deleteDatabase(TEST_DB)
     }
 
-    private suspend fun scan(): AppScan = (ScanAppsUseCase(apps, marks, AndroidClock())() as DomainResult.Success).value
+    private suspend fun scan(): AppScan {
+        val scanApps = ScanAppsUseCase(
+            apps,
+            marks,
+            AndroidClock(),
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        )
+        return (scanApps() as DomainResult.Success).value
+    }
 
     private suspend fun markTheOnlyFinding(status: MarkStatus) {
         val app = scan().apps.single()
@@ -82,14 +96,31 @@ class FindingMarkStorageTest {
         assertEquals(0, database.findingMarkDao().count())
     }
 
+    /**
+     * V0.7 step 9 (OD-071, plan §17): new evidence shows the finding again, but the mark is **kept** (it no longer
+     * applies); when the marked evidence returns, it applies again; marking again replaces it.
+     */
     @Test
-    fun newEvidenceResetsTheMark() = runBlocking {
+    fun newEvidenceReopensTheMark() = runBlocking {
         markTheOnlyFinding(MarkStatus.REVIEWED)
+        val marked = database.findingMarkDao().all().single()
 
         apps.installer = GALAXY_STORE // still an app store, but a different installer: different evidence
+        val reopened = scan()
 
-        assertEquals(FindingStatus.ACTIVE, scan().apps.single().findings.single().status)
-        assertEquals(0, database.findingMarkDao().count())
+        assertEquals(FindingStatus.ACTIVE, reopened.apps.single().findings.single().status)
+        assertEquals("the mark is still stored", listOf(marked), database.findingMarkDao().all())
+        assertTrue("and no longer applies", reopened.markedOn.isEmpty())
+        assertTrue("what changed since is known", reopened.sinceMarked.containsKey(marked.findingId))
+
+        apps.installer = PLAY // the marked evidence returns
+        assertEquals(FindingStatus.REVIEWED, scan().apps.single().findings.single().status)
+
+        apps.installer = GALAXY_STORE
+        markTheOnlyFinding(MarkStatus.DISMISSED) // marked again on the new evidence: replaces the old mark
+        assertEquals(1, database.findingMarkDao().count())
+        assertEquals(FindingStatus.DISMISSED, scan().apps.single().findings.single().status)
+        assertTrue(database.findingMarkDao().all().single().evidenceFingerprint != marked.evidenceFingerprint)
     }
 
     @Test
@@ -122,6 +153,16 @@ class FindingMarkStorageTest {
         var installer = PLAY
 
         override val ownPackageName = "com.teckflame.netmeter"
+
+        /**
+         * V0.7 step 11c: an uninstalled app is absent from a package list that isn't empty (a device always lists
+         * other packages, NetMeter at least); an empty list removes no mark.
+         */
+        override suspend fun inventory(): AppInventory = if (installed) {
+            AppInventory(installedApps(), 0)
+        } else {
+            AppInventory(emptyList(), 0, listedPackages = setOf(ownPackageName))
+        }
 
         override suspend fun installedApps(): List<InstalledApp> = if (!installed) {
             emptyList()

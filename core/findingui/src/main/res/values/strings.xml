@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Finding texts (CMP-FINDING-UI; V0.7 Plan §7.4, §13 step 10; OD-074). Moved from :feature:appsecurity and
+    :feature:networksecurity in V0.7 step 10 with identical text and names (golden records in src/test/resources/
+    golden, TC-V07-022). Wording rules: say what an app can do and how Android lets the user allow it; never that
+    it is doing it; describe how the Wi-Fi network is set up; never claim it is fine or unsafe. Checked by gate 14.
+-->
+<resources>
+    <!-- From :feature:appsecurity (V0.5 / V0.6). -->
+    <string name="feature_appsecurity_label_informational">For your information</string>
+    <string name="feature_appsecurity_label_suspicious">Review recommended</string>
+    <string name="feature_appsecurity_access_line">%1$s: %2$s</string>
+    <string name="feature_appsecurity_turned_on">turned on</string>
+    <string name="feature_appsecurity_allowed">allowed</string>
+    <string name="feature_appsecurity_offers_vpn">Offers a VPN service</string>
+    <string name="feature_appsecurity_access_accessibility">Accessibility</string>
+    <string name="feature_appsecurity_access_notifications">Notification access</string>
+    <string name="feature_appsecurity_access_device_admin">Device admin</string>
+    <string name="feature_appsecurity_access_vpn">VPN</string>
+    <string name="feature_appsecurity_access_usage">Usage Access</string>
+    <string name="feature_appsecurity_access_overlay">Display over other apps</string>
+    <string name="feature_appsecurity_access_install">Install unknown apps</string>
+    <string name="feature_appsecurity_access_battery">Unrestricted battery use</string>
+    <string name="feature_appsecurity_permission_camera">Camera</string>
+    <string name="feature_appsecurity_permission_microphone">Microphone</string>
+    <string name="feature_appsecurity_permission_location">Location</string>
+    <string name="feature_appsecurity_permission_background_location">Location in the background</string>
+    <string name="feature_appsecurity_permission_contacts">Contacts</string>
+    <string name="feature_appsecurity_permission_sms">SMS</string>
+    <string name="feature_appsecurity_permission_call_logs">Call logs</string>
+    <string name="feature_appsecurity_permission_phone">Phone</string>
+    <string name="feature_appsecurity_permission_calendar">Calendar</string>
+    <string name="feature_appsecurity_permission_nearby">Nearby devices</string>
+    <string name="feature_appsecurity_permission_activity">Physical activity</string>
+    <string name="feature_appsecurity_permission_sensors">Body sensors</string>
+    <string name="feature_appsecurity_permission_photos">Photos and videos</string>
+    <string name="feature_appsecurity_permission_audio">Music and audio</string>
+    <string name="feature_appsecurity_permission_files">Files</string>
+    <string name="feature_appsecurity_permission_notifications">Notifications</string>
+    <string name="feature_appsecurity_source_store">Installed from %1$s</string>
+    <string name="feature_appsecurity_source_store_unnamed">Installed from an app store</string>
+    <string name="feature_appsecurity_source_preinstalled">Pre-installed or installed by the phone maker or carrier</string>
+    <string name="feature_appsecurity_source_restored">Restored from another phone — original source unknown</string>
+    <string name="feature_appsecurity_source_web">Web app installed by %1$s</string>
+    <string name="feature_appsecurity_source_web_unnamed">Web app installed by a browser</string>
+    <string name="feature_appsecurity_source_file">Installed from a file or by another app</string>
+    <string name="feature_appsecurity_source_file_by">Installed from a file or by another app (%1$s)</string>
+    <string name="feature_appsecurity_source_file_usb">Installed from a file or by another app (from a computer over USB)</string>
+    <string name="feature_appsecurity_source_unknown">Install source unknown</string>
+    <string name="feature_appsecurity_store_google_play" translatable="false">Google Play</string>
+    <string name="feature_appsecurity_store_galaxy_store" translatable="false">Galaxy Store</string>
+    <string name="feature_appsecurity_store_amazon" translatable="false">Amazon Appstore</string>
+    <string name="feature_appsecurity_store_appgallery" translatable="false">AppGallery</string>
+    <string name="feature_appsecurity_store_fdroid" translatable="false">F-Droid</string>
+    <string name="feature_appsecurity_browser_chrome" translatable="false">Chrome</string>
+    <string name="feature_appsecurity_browser_chrome_beta" translatable="false">Chrome Beta</string>
+    <string name="feature_appsecurity_browser_samsung" translatable="false">Samsung Internet</string>
+    <string name="feature_appsecurity_browser_edge" translatable="false">Microsoft Edge</string>
+    <string name="feature_appsecurity_browser_firefox" translatable="false">Firefox</string>
+    <string name="feature_appsecurity_r01_summary_notifications">%1$s can see what\'s on your screen and act for you (accessibility), and can also read your notifications.</string>
+    <string name="feature_appsecurity_r01_summary_device_admin">%1$s can see what\'s on your screen and act for you (accessibility), and can also stop you from uninstalling it (device admin).</string>
+    <string name="feature_appsecurity_r01_summary_both">%1$s can see what\'s on your screen and act for you (accessibility), and can also read your notifications and stop you from uninstalling it (device admin).</string>
+    <string name="feature_appsecurity_r02_summary">%1$s can see what\'s on your screen and act for you. This can only be turned on in Settings › Accessibility. %1$s was installed from a file or by another app.</string>
+    <string name="feature_appsecurity_r03_summary">%1$s can see what\'s on your screen and act for you. Many apps use this for good reasons, such as password managers and automation tools. %2$s.</string>
+    <string name="feature_appsecurity_r04_summary">%1$s can read your notifications, including message previews.</string>
+    <string name="feature_appsecurity_r05_summary">%1$s is a device administrator. It can, for example, lock the screen or stop you from uninstalling it until you turn this off. Work and school apps often use this.</string>
+    <string name="feature_appsecurity_r06_summary">%1$s was built for an older Android version (Android %2$s). Android applies some older, less strict rules to it.</string>
+    <string name="feature_appsecurity_r06_summary_api">%1$s was built for an older Android version (API level %2$s). Android applies some older, less strict rules to it.</string>
+    <string name="feature_appsecurity_r07_summary">%1$s is allowed to install other apps.</string>
+    <string name="feature_appsecurity_r08_summary">%1$s is a test (debuggable) version. Apps from app stores normally aren\'t.</string>
+    <string name="feature_appsecurity_r09_summary">%1$s declares itself a %2$s app. Apps like this are required to say so. If you didn\'t install it or don\'t expect it on this phone, review it.</string>
+    <string name="feature_appsecurity_r09_parental">parental control</string>
+    <string name="feature_appsecurity_r09_employee">employee management</string>
+    <string name="feature_appsecurity_r09_monitoring">monitoring</string>
+    <string name="feature_appsecurity_why_capability">NetMeter shows this for your information: it describes what %1$s can do or how it was built. Many apps have this for good reasons.</string>
+    <string name="feature_appsecurity_why_combination">%1$s was installed from a file or by another app, not from an app store, and has this combination of access. Some legitimate tools use this access, but it\'s also the access that monitoring apps rely on. This doesn\'t mean %1$s is misusing it. If you don\'t recognise %1$s or don\'t remember allowing this, review its access.</string>
+    <string name="feature_appsecurity_evidence_level_capability">Based on what this app is allowed to do. NetMeter didn\'t observe what the app does.</string>
+    <string name="feature_appsecurity_does_not_prove">Having this access doesn\'t show that %1$s misuses it. NetMeter can\'t see what %1$s does with it.</string>
+    <string name="feature_appsecurity_safety_note">If you think someone else installed this app to monitor you, think about your safety before removing it: removing it or turning off its access may alert the person who installed it. You can get advice from a support service first.</string>
+    <string name="feature_appsecurity_evidence_target_sdk">Built for API level %1$s</string>
+    <string name="feature_appsecurity_evidence_debuggable">Test (debuggable) version</string>
+    <string name="feature_appsecurity_evidence_monitoring">Declares itself a %1$s app</string>
+    <string name="feature_appsecurity_evidence_permission">A permission is allowed</string>
+    <string name="feature_appsecurity_evidence_network">A setting of the Wi-Fi network you\'re connected to</string>
+    <string name="feature_appsecurity_evidence_from">From %1$s, checked %2$s</string>
+    <string name="feature_appsecurity_source_package_manager">Android package information</string>
+    <string name="feature_appsecurity_source_app_ops">Android special app access settings</string>
+    <string name="feature_appsecurity_source_accessibility">Android accessibility settings</string>
+    <string name="feature_appsecurity_source_notification_access">Android notification access settings</string>
+    <string name="feature_appsecurity_source_device_policy">Android device admin settings</string>
+    <string name="feature_appsecurity_source_power">Android battery settings</string>
+    <string name="feature_appsecurity_source_network">Android network information</string>
+    <string name="feature_appsecurity_action_app_info">Open app info</string>
+    <string name="feature_appsecurity_action_accessibility">Open Accessibility settings</string>
+    <string name="feature_appsecurity_action_notification_access">Open Notification access settings</string>
+    <string name="feature_appsecurity_action_install_unknown_apps">Open Install unknown apps settings</string>
+    <string name="feature_appsecurity_action_wifi">Open Wi-Fi settings</string>
+    <!-- From :feature:networksecurity (V0.5 / V0.6). -->
+    <string name="feature_networksecurity_type_open">Open (no password)</string>
+    <string name="feature_networksecurity_type_enhanced_open">Enhanced Open (encrypted, no password)</string>
+    <string name="feature_networksecurity_type_wep">WEP</string>
+    <string name="feature_networksecurity_type_wpa_personal">WPA/WPA2-Personal (password)</string>
+    <string name="feature_networksecurity_type_wpa3_personal">WPA3-Personal</string>
+    <string name="feature_networksecurity_type_wpa_enterprise">WPA/WPA2-Enterprise</string>
+    <string name="feature_networksecurity_type_wpa3_enterprise">WPA3-Enterprise</string>
+    <string name="feature_networksecurity_type_wpa3_enterprise_192">WPA3-Enterprise 192-bit</string>
+    <string name="feature_networksecurity_type_wapi_personal">WAPI-Personal</string>
+    <string name="feature_networksecurity_type_wapi_enterprise">WAPI-Enterprise</string>
+    <string name="feature_networksecurity_type_passpoint">Passpoint</string>
+    <string name="feature_networksecurity_type_osen">OSEN</string>
+    <string name="feature_networksecurity_type_dpp">Wi-Fi Easy Connect (DPP)</string>
+    <string name="feature_networksecurity_label_informational">For your information</string>
+    <string name="feature_networksecurity_ns01_title">Open Wi-Fi network</string>
+    <string name="feature_networksecurity_ns01_summary">This Wi-Fi network has no password and doesn\'t encrypt Wi-Fi traffic. Other people nearby can see what isn\'t encrypted by the apps or websites themselves.</string>
+    <string name="feature_networksecurity_ns01_does_not_prove">Most apps and websites encrypt their own traffic (HTTPS). It doesn\'t show that anyone on this network is reading your traffic.</string>
+    <string name="feature_networksecurity_ns02_title">WEP Wi-Fi security</string>
+    <string name="feature_networksecurity_ns02_summary">This Wi-Fi network uses WEP, an old kind of Wi-Fi security that can be broken in minutes. If it\'s your network, switch it to WPA2 or WPA3 in your router\'s settings.</string>
+    <string name="feature_networksecurity_ns02_does_not_prove">It doesn\'t show that anyone has broken it.</string>
+    <string name="feature_networksecurity_ns03_title">Sign-in page</string>
+    <string name="feature_networksecurity_ns03_summary">This Wi-Fi network asks you to sign in before it gives internet access. Sign-in pages are run by whoever runs the network.</string>
+    <string name="feature_networksecurity_ns03_does_not_prove">It doesn\'t show who runs the sign-in page.</string>
+    <string name="feature_networksecurity_ns04_title">Proxy set</string>
+    <string name="feature_networksecurity_ns04_summary">Web traffic on this network is set to go through a proxy. Workplaces and schools often use one. If you didn\'t set it up, check your Wi-Fi settings, or ask whoever manages this phone.</string>
+    <string name="feature_networksecurity_ns04_does_not_prove">Apps can ignore the proxy setting. It doesn\'t show what the proxy does.</string>
+    <string name="feature_networksecurity_why_network_setting">NetMeter shows this for your information: it describes how the Wi-Fi network you\'re connected to is set up, as Android reports it.</string>
+    <string name="feature_networksecurity_evidence_level_capability">Based on the network\'s settings. NetMeter doesn\'t look at your traffic.</string>
+    <string name="feature_networksecurity_evidence_security_type">Security type: %1$s</string>
+    <string name="feature_networksecurity_evidence_sign_in">Android reports that this network asks you to sign in</string>
+    <string name="feature_networksecurity_evidence_proxy">A proxy is set for this network</string>
+    <string name="feature_networksecurity_evidence_from">From %1$s, checked %2$s</string>
+    <string name="feature_networksecurity_source_wifi_info">Android Wi-Fi information</string>
+    <string name="feature_networksecurity_source_network_capabilities">Android network information</string>
+    <string name="feature_networksecurity_source_link_properties">Android connection settings</string>
+    <string name="feature_networksecurity_action_wifi">Open Wi-Fi settings</string>
+    <!-- V0.7 step 11: the finding detail's headings and marks, moved with the shared detail composables (identical text). -->
+    <string name="feature_appsecurity_why_heading">Why you\'re seeing this</string>
+    <string name="feature_appsecurity_found_heading">What NetMeter found</string>
+    <string name="feature_appsecurity_does_not_show_heading">What this doesn\'t show</string>
+    <string name="feature_appsecurity_actions_heading">What you can do</string>
+    <string name="feature_appsecurity_mark_reviewed">Mark as reviewed</string>
+    <string name="feature_appsecurity_dismiss">Dismiss</string>
+    <string name="feature_appsecurity_marked_reviewed">You marked this as reviewed on %1$s. It shows again if the app\'s access or signing certificate changes.</string>
+    <string name="feature_appsecurity_marked_dismissed">You marked this as dismissed on %1$s. It shows again if the app\'s access or signing certificate changes.</string>
+    <string name="feature_appsecurity_undo">Undo</string>
+    <string name="feature_networksecurity_why_heading">Why you\'re seeing this</string>
+    <string name="feature_networksecurity_found_heading">What NetMeter found</string>
+    <string name="feature_networksecurity_does_not_show_heading">What this doesn\'t show</string>
+    <string name="feature_networksecurity_actions_heading">What you can do</string>
+    <!--
+        V0.7 step 10 (C-01, C-02; V0.7 Plan §3.2, OD-069, OD-077). Approved in the step 12b language review (2026-10-13). RISK-058:
+        never say or imply that an app records, listens, watches, or spies (gate 14 checks the word forms of plan §10;
+        TC-V07-007 checks the stems listen-, record-, spy-, eavesdrop-, watch- in every C-02 text). Say what the data
+        shows (data sent in the background on some days) and what it doesn't show. %2$s is T in MB ("5"), %3$s the
+        number of days that counted.
+    -->
+    <string name="core_findingui_c01_summary">%1$s can see what\'s on your screen and act for you, and sent %2$s MB or more in the background on %3$s of the last 7 days. It was installed from a file or by another app.</string>
+    <string name="core_findingui_c01_why">NetMeter recommends a review because both are true for %1$s: it can see what\'s on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c01_does_not_prove">This doesn\'t show what %1$s sent or why. Many apps sync in the background. NetMeter can\'t see the content of any data.</string>
+    <string name="core_findingui_c01_what_changed">Now also: %1$s sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
+    <string name="core_findingui_c02_summary_microphone">%1$s is allowed to use the microphone and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone.</string>
+    <string name="core_findingui_c02_summary_camera">%1$s is allowed to use the camera and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the camera.</string>
+    <string name="core_findingui_c02_summary_both">%1$s is allowed to use the microphone and the camera, and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone or the camera.</string>
+    <string name="core_findingui_c02_why_microphone">Android allows %1$s to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_why_camera">Android allows %1$s to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_why_both">Android allows %1$s to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_does_not_prove">This doesn\'t show what %1$s sent, or that it used the microphone or the camera. Many apps sync in the background. NetMeter can\'t see the content of any data.</string>
+    <string name="core_findingui_evidence_background_data">Data sent in the background on 3 or more of the last 7 days</string>
+    <string name="core_findingui_evidence_correlation">%1$s, plus data sent in the background</string>
+    <string name="core_findingui_capability_both">Microphone and camera</string>
+    <string name="core_findingui_source_usage_history">NetMeter\'s usage history (from Android\'s network statistics)</string>
+    <string name="core_findingui_evidence_level_correlation">Based on two things together: what this app is allowed to do, and how much data it sent in the background. NetMeter didn\'t see what the app sent.</string>
+    <string name="core_findingui_what_changed_heading">What changed</string>
+    <string name="core_findingui_status_no_usage_access">NetMeter needs Usage Access to compare what apps can do with how much data they sent in the background. You can allow it on the Traffic screen.</string>
+    <string name="core_findingui_status_not_enough_history">NetMeter needs at least 3 days of usage history from the last 7 days to compare what apps can do with how much data they sent in the background (%1$s).</string>
+    <plurals name="core_findingui_days_so_far">
+        <item quantity="one">%1$d day so far</item>
+        <item quantity="other">%1$d days so far</item>
+    </plurals>
+    <!-- V0.7 step 11c (approved in step 12b): a scan in which some apps couldn't be read fully.
+         Counts only, never app names; such a scan is never shown as complete or as "no findings". -->
+    <string name="core_findingui_partial_scan">Some apps couldn\'t be fully checked this time. Tap Check again.</string>
+    <string name="core_findingui_status_unreadable">NetMeter couldn\'t read its usage history, so it didn\'t compare what apps can do with how much data they sent in the background.</string>
+</resources>

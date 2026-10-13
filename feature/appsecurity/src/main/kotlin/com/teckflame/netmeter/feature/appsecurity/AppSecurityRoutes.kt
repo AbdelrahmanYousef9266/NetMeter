@@ -8,6 +8,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
+import com.teckflame.netmeter.core.findingui.appInfoLinks
+import com.teckflame.netmeter.core.findingui.links
+import com.teckflame.netmeter.core.findingui.openFirst
 
 /*
  * Routes connect each ViewModel to its stateless screen. Each screen scans when it is resumed (first display, back

@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.core.data.di
 
+import com.teckflame.netmeter.core.data.repository.DefaultBackgroundHistorySource
 import com.teckflame.netmeter.core.data.repository.DefaultFindingMarkRepository
 import com.teckflame.netmeter.core.data.repository.DefaultInstalledAppsRepository
 import com.teckflame.netmeter.core.data.source.appsecurity.AndroidPackageInventorySource
@@ -8,6 +9,7 @@ import com.teckflame.netmeter.core.data.source.appsecurity.PackageInventorySourc
 import com.teckflame.netmeter.core.data.source.appsecurity.SpecialAccessSource
 import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
+import com.teckflame.netmeter.core.domain.rules.BackgroundHistorySource
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.InMemoryScanReset
 import dagger.Binds
@@ -27,6 +29,10 @@ internal abstract class AppSecurityDataModule {
 
     @Binds
     abstract fun bindFindingMarkRepository(repository: DefaultFindingMarkRepository): FindingMarkRepository
+
+    /** V0.7 (step 8): the stored background history the correlation rules read. */
+    @Binds
+    abstract fun bindBackgroundHistorySource(source: DefaultBackgroundHistorySource): BackgroundHistorySource
 
     @Binds
     abstract fun bindPackageInventorySource(source: AndroidPackageInventorySource): PackageInventorySource

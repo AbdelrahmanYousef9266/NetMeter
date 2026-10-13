@@ -5,6 +5,14 @@
 *.sh     text eol=lf
 gradlew  text eol=lf
 
+# V0.7 step 2b: the rule-output snapshot (TC-V07-001) is compared line by line; keep it LF in every working tree.
+# V0.7 step 8: the same rule covers the correlation-output snapshot (correlation-outputs.txt) in the same folder.
+core/detection/src/test/resources/snapshot/*.txt text eol=lf
+
+# V0.7 step 10a: the golden finding texts (TC-V07-022) and the string templates the instrumented check reads.
+feature/*/src/test/resources/golden/*.txt text eol=lf
+feature/*/src/androidTest/assets/golden/*.txt text eol=lf
+
 # Windows scripts keep CRLF.
 *.bat    text eol=crlf
 *.cmd    text eol=crlf

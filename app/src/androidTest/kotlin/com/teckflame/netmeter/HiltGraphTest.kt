@@ -12,10 +12,14 @@ import com.teckflame.netmeter.core.domain.repository.DashboardRepository
 import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
 import com.teckflame.netmeter.core.domain.repository.NetworkSecuritySource
+import com.teckflame.netmeter.core.domain.rules.BackgroundHistorySource
+import com.teckflame.netmeter.core.domain.rules.RejectionPolicy
+import com.teckflame.netmeter.di.DetectionModule
 import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -49,6 +53,14 @@ class HiltGraphTest {
     @Inject
     lateinit var networkSecuritySource: NetworkSecuritySource
 
+    /** V0.7 (step 8): the history port resolves to the data layer. */
+    @Inject
+    lateinit var backgroundHistorySource: BackgroundHistorySource
+
+    /** V0.7 (step 8): what the use cases do with a finding the engine kept back. */
+    @Inject
+    lateinit var rejectionPolicy: RejectionPolicy
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -60,6 +72,15 @@ class HiltGraphTest {
         assertTrue(installedAppsRepository::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
         assertTrue(findingMarkRepository::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
         assertTrue(networkSecuritySource::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
+        assertTrue(backgroundHistorySource::class.qualifiedName!!.startsWith("com.teckflame.netmeter.core.data."))
+    }
+
+    /** V0.7 step 8: a rejection fails fast in the debug build these tests run; a release build drops it. */
+    @Test
+    fun debugBuildsFailFastOnARejection() {
+        assertTrue(BuildConfig.DEBUG)
+        assertSame(RejectionPolicy.FailFast, rejectionPolicy)
+        assertSame(RejectionPolicy.Drop, DetectionModule.rejectionPolicy(debug = false))
     }
 
     @Test

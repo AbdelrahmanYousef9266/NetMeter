@@ -5,6 +5,8 @@ import com.teckflame.netmeter.core.database.FindingMarkEntity
 import com.teckflame.netmeter.core.domain.dispatcher.IoDispatcher
 import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
+import com.teckflame.netmeter.core.domain.model.finding.Classification
+import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -20,7 +22,8 @@ internal fun interface WalTruncation {
 }
 
 /**
- * The user's finding marks in Room (schema version 2, OD-046): only "reviewed" and "dismissed", keyed by finding id,
+ * The user's finding marks in Room (schema version 2, OD-046; schema 3 adds the marked classification and evidence
+ * kinds, OD-071): only "reviewed" and "dismissed", keyed by finding id,
  * with the signer digest and evidence fingerprint the domain checks before a mark applies. Stale marks (an app
  * removed, a rule no longer triggering, signer or evidence changed) are removed by the scan use case; Delete all
  * removes every mark before the history is deleted and the files are erased (FR-APP-005, PRIV-CTRL-005).
@@ -58,14 +61,36 @@ internal class DefaultFindingMarkRepository @Inject constructor(
         signerDigest = signerDigest,
         evidenceFingerprint = evidenceFingerprint,
         markedOn = markedOn.toEpochDay(),
+        classification = classification?.name,
+        evidenceKinds = evidenceKinds?.map { it.name }?.sorted()?.joinToString(KIND_SEPARATOR),
     )
 
-    /** A row with an unknown status (never written by this version) is ignored, so it can never hide a finding. */
+    /**
+     * A row with an unknown status (never written by this version) is ignored, so it can never hide a finding.
+     * Schema 3 (V0.7): a null classification or evidence-kind list is a mark set before V0.7 (unknown); so is a value
+     * this version does not know (never written by it): only "what changed since you marked it" is then omitted.
+     */
     private fun FindingMarkEntity.toMark(): FindingMark? = MarkStatus.entries.getOrNull(status)?.let { mark ->
-        FindingMark(findingId, mark, signerDigest, evidenceFingerprint, LocalDate.ofEpochDay(markedOn))
+        FindingMark(
+            findingId = findingId,
+            status = mark,
+            signerDigest = signerDigest,
+            evidenceFingerprint = evidenceFingerprint,
+            markedOn = LocalDate.ofEpochDay(markedOn),
+            classification = classification?.let { name -> Classification.entries.firstOrNull { it.name == name } },
+            evidenceKinds = evidenceKinds?.let(::kinds),
+        )
+    }
+
+    /** `"A,B"` to its kinds; `""` is no kind; null if any name is unknown. */
+    private fun kinds(stored: String): Set<EvidenceKind>? {
+        val names = stored.split(KIND_SEPARATOR).filter { it.isNotEmpty() }
+        val kinds = names.mapNotNull { name -> EvidenceKind.entries.firstOrNull { it.name == name } }
+        return kinds.toSet().takeIf { kinds.size == names.size }
     }
 
     private companion object {
         const val MAX_IDS_PER_DELETE = 500
+        const val KIND_SEPARATOR = ","
     }
 }

@@ -65,11 +65,15 @@ internal data class AppSecuritySections(
     val noFindings: List<AppRowUi>,
     val reviewed: List<FindingRowUi>,
     val dismissed: List<FindingRowUi>,
+    val incompleteApps: Int = 0,
 ) {
-    /** "No findings from the checks NetMeter can perform." */
+    /**
+     * "No findings from the checks NetMeter can perform.": never for a scan that couldn't read every app (V0.7 step
+     * 11c), which shows "Some apps couldn't be fully checked this time. …" instead.
+     */
     val noFindingsAtAll: Boolean
-        get() = reviewRecommended.isEmpty() && forYourInformation.isEmpty() && reviewed.isEmpty() &&
-            dismissed.isEmpty()
+        get() = incompleteApps == 0 && reviewRecommended.isEmpty() && forYourInformation.isEmpty() &&
+            reviewed.isEmpty() && dismissed.isEmpty()
 
     val hasMarks: Boolean get() = reviewed.isNotEmpty() || dismissed.isNotEmpty()
 }
@@ -92,6 +96,7 @@ internal fun AppScan.toSections(): AppSecuritySections {
         noFindings = apps.filter { it.findings.isEmpty() }.map { AppRowUi(it, null) },
         reviewed = marked(FindingStatus.REVIEWED),
         dismissed = marked(FindingStatus.DISMISSED),
+        incompleteApps = incompleteApps,
     )
 }
 

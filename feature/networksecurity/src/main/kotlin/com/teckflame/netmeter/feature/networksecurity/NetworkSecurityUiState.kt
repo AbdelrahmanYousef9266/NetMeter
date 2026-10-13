@@ -1,8 +1,7 @@
 package com.teckflame.netmeter.feature.networksecurity
 
 import androidx.annotation.StringRes
-import com.teckflame.netmeter.core.domain.model.finding.UserAction
-import java.time.Instant
+import com.teckflame.netmeter.core.findingui.network.FindingItem
 
 /**
  * UI state of Network Security (UI-SCR-050). [expandedFindings] (rule ids) and [limitsExpanded] are kept in the
@@ -35,24 +34,4 @@ internal data class FactRow(
     @param:StringRes val value: Int,
     @param:StringRes val note: Int? = null,
     val opensNetwork: Boolean = false,
-)
-
-/** One evidence item: [text] with an optional resource [argument], where it came from, and when. */
-internal data class EvidenceLine(
-    @param:StringRes val text: Int,
-    @param:StringRes val argument: Int?,
-    @param:StringRes val source: Int,
-    val checkedAt: Instant,
-)
-
-/** One finding in words, in the V0.5 finding-detail order (UI-SCR-031); no mark or dismiss (OD-059). */
-internal data class FindingItem(
-    val ruleId: String,
-    @param:StringRes val title: Int,
-    @param:StringRes val label: Int,
-    @param:StringRes val summary: Int,
-    @param:StringRes val why: Int,
-    val evidence: List<EvidenceLine>,
-    @param:StringRes val doesNotShow: Int,
-    val actions: List<UserAction>,
 )

@@ -1,6 +1,5 @@
 package com.teckflame.netmeter.core.domain.model.appsecurity
 
-import com.teckflame.netmeter.core.domain.appsecurity.AppSecurityRules
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.OTHER_SIGNER
@@ -8,6 +7,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.SIGNE
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -15,13 +15,14 @@ import java.time.LocalDate
 
 /**
  * TC-V05-009 (FR-APPSEC-004, OD-046, approval addition 3): a mark applies only while the app's signer and the
- * finding's evidence are unchanged; otherwise the finding shows again and the mark is stale.
+ * finding's evidence are unchanged; otherwise the finding shows again. Another signer or a gone finding makes the mark
+ * stale; since V0.7 (OD-071, `MarkSemanticsTest`) a mark whose evidence changed is kept but does not apply.
  */
 class FindingMarksTest {
     private val day = LocalDate.of(2026, 10, 9)
 
     private fun accessibilityFinding(vararg on: SpecialAccess, at: java.time.Instant = scanTime): Finding =
-        AppSecurityRules.evaluate(
+        TestFindingRules.app.evaluate(
             app(specialAccess = access(SpecialAccess.ACCESSIBILITY, *on)),
             InstallSource(InstallSourceCategory.APP_STORE, "com.android.vending"),
             at,
@@ -52,10 +53,11 @@ class FindingMarksTest {
         assertEquals(setOf(finding.id), result.staleMarkIds)
     }
 
+    /** V0.7 (OD-071): the mark stops applying; it is kept, not removed, so "what changed since" can be shown. */
     @Test
     fun evidenceChangeResetsTheMark() {
         val before = accessibilityFinding()
-        val after = AppSecurityRules.evaluate(
+        val after = TestFindingRules.app.evaluate(
             app(specialAccess = access(SpecialAccess.ACCESSIBILITY)),
             InstallSource(InstallSourceCategory.RESTORED, "com.sec.android.easyMover"),
             scanTime,
@@ -65,18 +67,27 @@ class FindingMarksTest {
         val result = applyMarks(listOf(SignedFinding(after, SIGNER)), listOf(mark(before)))
 
         assertEquals(FindingStatus.ACTIVE, result.findings.single().status)
-        assertEquals(setOf(before.id), result.staleMarkIds)
+        assertEquals(emptySet<String>(), result.staleMarkIds)
+        assertEquals("a mark from before V0.7 knows no since", emptyMap<String, SinceMarked>(), result.sinceMarked)
     }
 
+    /**
+     * Step 11c: a mark whose finding is absent is kept unless its id is none an installed app could have (the app is
+     * gone); without a package list nothing absent is removed.
+     */
     @Test
-    fun markForAnUnknownFindingIsIgnoredAndStale() {
+    fun markForAnAbsentFindingIsStaleOnlyWhenItsAppIsGone() {
         val finding = accessibilityFinding()
         val unknown = FindingMark("no-such-finding", MarkStatus.DISMISSED, SIGNER, "fingerprint", day)
 
-        val result = applyMarks(listOf(SignedFinding(finding, SIGNER)), listOf(unknown))
+        val gone = applyMarks(listOf(SignedFinding(finding, SIGNER)), listOf(unknown), setOf(finding.id))
+        val installed = applyMarks(listOf(SignedFinding(finding, SIGNER)), listOf(unknown), setOf("no-such-finding"))
+        val noList = applyMarks(listOf(SignedFinding(finding, SIGNER)), listOf(unknown))
 
-        assertEquals(FindingStatus.ACTIVE, result.findings.single().status)
-        assertEquals(setOf("no-such-finding"), result.staleMarkIds)
+        assertEquals(FindingStatus.ACTIVE, gone.findings.single().status)
+        assertEquals(setOf("no-such-finding"), gone.staleMarkIds)
+        assertEquals(emptySet<String>(), installed.staleMarkIds)
+        assertEquals(emptySet<String>(), noList.staleMarkIds)
     }
 
     @Test
@@ -86,7 +97,7 @@ class FindingMarksTest {
 
         assertEquals(now.evidenceFingerprint(), tomorrow.evidenceFingerprint())
         assertEquals(64, now.evidenceFingerprint().length)
-        val other = AppSecurityRules.evaluate(
+        val other = TestFindingRules.app.evaluate(
             app(specialAccess = access(SpecialAccess.ACCESSIBILITY)),
             InstallSource(InstallSourceCategory.APP_STORE, "com.sec.android.app.samsungapps"),
             scanTime,

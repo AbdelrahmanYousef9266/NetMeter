@@ -1,0 +1,92 @@
+appsecurity | action | ACCESSIBILITY_SETTINGS | Open Accessibility settings
+appsecurity | action | APP_INFO | Open app info
+appsecurity | action | INSTALL_UNKNOWN_APPS_SETTINGS | Open Install unknown apps settings
+appsecurity | action | NOTIFICATION_ACCESS_SETTINGS | Open Notification access settings
+appsecurity | doesNotProve | appsec_does_not_prove{} | Having this access doesn't show that {App} misuses it. NetMeter can't see what {App} does with it.
+appsecurity | doesNotProve | corr_c01_does_not_prove{} | This doesn't show what {App} sent or why. Many apps sync in the background. NetMeter can't see the content of any data.
+appsecurity | doesNotProve | corr_c02_does_not_prove{} | This doesn't show what {App} sent, or that it used the microphone or the camera. Many apps sync in the background. NetMeter can't see the content of any data.
+appsecurity | evidence | BACKGROUND_DATA{condition=met} | Data sent in the background on 3 or more of the last 7 days
+appsecurity | evidence | CAPABILITY_BEHAVIOUR_CORRELATION{behaviour=BACKGROUND_DATA,capability=accessibility,condition=met,rule=C-01,ruleVersion=1} | Accessibility, plus data sent in the background
+appsecurity | evidence | CAPABILITY_BEHAVIOUR_CORRELATION{behaviour=BACKGROUND_DATA,capability=both,condition=met,rule=C-02,ruleVersion=1} | Microphone and camera, plus data sent in the background
+appsecurity | evidence | CAPABILITY_BEHAVIOUR_CORRELATION{behaviour=BACKGROUND_DATA,capability=camera,condition=met,rule=C-02,ruleVersion=1} | Camera, plus data sent in the background
+appsecurity | evidence | CAPABILITY_BEHAVIOUR_CORRELATION{behaviour=BACKGROUND_DATA,capability=microphone,condition=met,rule=C-02,ruleVersion=1} | Microphone, plus data sent in the background
+appsecurity | evidence | DEBUGGABLE{debuggable=true} | Test (debuggable) version
+appsecurity | evidence | INSTALL_SOURCE{category=APP_STORE,installer=test.installer.store} | Installed from an app store
+appsecurity | evidence | INSTALL_SOURCE{category=PREINSTALLED_OR_OEM,installer=test.installer.oem} | Pre-installed or installed by the phone maker or carrier
+appsecurity | evidence | INSTALL_SOURCE{category=PREINSTALLED_OR_OEM,installer=} | Pre-installed or installed by the phone maker or carrier
+appsecurity | evidence | INSTALL_SOURCE{category=RESTORED,installer=} | Restored from another phone — original source unknown
+appsecurity | evidence | INSTALL_SOURCE{category=SIDELOADED,installer=test.installer.files} | Installed from a file or by another app ({Installer})
+appsecurity | evidence | INSTALL_SOURCE{category=SIDELOADED,installer=} | Installed from a file or by another app
+appsecurity | evidence | INSTALL_SOURCE{category=UNKNOWN,installer=} | Install source unknown
+appsecurity | evidence | INSTALL_SOURCE{category=WEB_APP,installer=test.installer.browser} | Web app installed by a browser
+appsecurity | evidence | INSTALL_SOURCE{category=WEB_APP,installer=} | Web app installed by a browser
+appsecurity | evidence | MONITORING_TOOL_DECLARED{value=child_monitoring} | Declares itself a parental control app
+appsecurity | evidence | MONITORING_TOOL_DECLARED{value=enterprise_management} | Declares itself a employee management app
+appsecurity | evidence | MONITORING_TOOL_DECLARED{value=other_value} | Declares itself a monitoring app
+appsecurity | evidence | PERMISSION_GRANTED{group=CAMERA} | Camera: allowed
+appsecurity | evidence | PERMISSION_GRANTED{group=MICROPHONE} | Microphone: allowed
+appsecurity | evidence | SPECIAL_ACCESS_ENABLED{access=ACCESSIBILITY} | Accessibility: turned on
+appsecurity | evidence | SPECIAL_ACCESS_ENABLED{access=DEVICE_ADMIN} | Device admin: turned on
+appsecurity | evidence | SPECIAL_ACCESS_ENABLED{access=INSTALL_UNKNOWN_APPS} | Install unknown apps: allowed
+appsecurity | evidence | SPECIAL_ACCESS_ENABLED{access=NOTIFICATION_ACCESS} | Notification access: turned on
+appsecurity | evidence | TARGET_SDK{targetSdk=1} | Built for API level 1
+appsecurity | evidence | TARGET_SDK{targetSdk=21} | Built for API level 21
+appsecurity | evidence | TARGET_SDK{targetSdk=22} | Built for API level 22
+appsecurity | evidenceFrom | ACCESSIBILITY_SETTING | From Android accessibility settings, checked {checked}
+appsecurity | evidenceFrom | APP_OPS | From Android special app access settings, checked {checked}
+appsecurity | evidenceFrom | DEVICE_POLICY | From Android device admin settings, checked {checked}
+appsecurity | evidenceFrom | NETWORK_STATS_HISTORY | From NetMeter's usage history (from Android's network statistics), checked {checked}
+appsecurity | evidenceFrom | NOTIFICATION_LISTENER_SETTING | From Android notification access settings, checked {checked}
+appsecurity | evidenceFrom | PACKAGE_MANAGER | From Android package information, checked {checked}
+appsecurity | evidenceLevel | CAPABILITY | Based on what this app is allowed to do. NetMeter didn't observe what the app does.
+appsecurity | evidenceLevel | SUSPICIOUS_CORRELATION | Based on two things together: what this app is allowed to do, and how much data it sent in the background. NetMeter didn't see what the app sent.
+appsecurity | evidenceSource | ACCESSIBILITY_SETTING | Android accessibility settings
+appsecurity | evidenceSource | APP_OPS | Android special app access settings
+appsecurity | evidenceSource | DEVICE_POLICY | Android device admin settings
+appsecurity | evidenceSource | NETWORK_STATS_HISTORY | NetMeter's usage history (from Android's network statistics)
+appsecurity | evidenceSource | NOTIFICATION_LISTENER_SETTING | Android notification access settings
+appsecurity | evidenceSource | PACKAGE_MANAGER | Android package information
+appsecurity | label | INFORMATIONAL | For your information
+appsecurity | label | SUSPICIOUS | Review recommended
+appsecurity | safetyNote | R-01 | If you think someone else installed this app to monitor you, think about your safety before removing it: removing it or turning off its access may alert the person who installed it. You can get advice from a support service first.
+appsecurity | safetyNote | R-09 | If you think someone else installed this app to monitor you, think about your safety before removing it: removing it or turning off its access may alert the person who installed it. You can get advice from a support service first.
+appsecurity | summary | appsec_r01_summary{with=both} | {App} can see what's on your screen and act for you (accessibility), and can also read your notifications and stop you from uninstalling it (device admin).
+appsecurity | summary | appsec_r01_summary{with=device_admin} | {App} can see what's on your screen and act for you (accessibility), and can also stop you from uninstalling it (device admin).
+appsecurity | summary | appsec_r01_summary{with=notification_access} | {App} can see what's on your screen and act for you (accessibility), and can also read your notifications.
+appsecurity | summary | appsec_r02_summary{} | {App} can see what's on your screen and act for you. This can only be turned on in Settings › Accessibility. {App} was installed from a file or by another app.
+appsecurity | summary | appsec_r03_summary{source=APP_STORE} | {App} can see what's on your screen and act for you. Many apps use this for good reasons, such as password managers and automation tools. Installed from an app store.
+appsecurity | summary | appsec_r03_summary{source=PREINSTALLED_OR_OEM} | {App} can see what's on your screen and act for you. Many apps use this for good reasons, such as password managers and automation tools. Pre-installed or installed by the phone maker or carrier.
+appsecurity | summary | appsec_r03_summary{source=RESTORED} | {App} can see what's on your screen and act for you. Many apps use this for good reasons, such as password managers and automation tools. Restored from another phone — original source unknown.
+appsecurity | summary | appsec_r03_summary{source=UNKNOWN} | {App} can see what's on your screen and act for you. Many apps use this for good reasons, such as password managers and automation tools. Install source unknown.
+appsecurity | summary | appsec_r03_summary{source=WEB_APP} | {App} can see what's on your screen and act for you. Many apps use this for good reasons, such as password managers and automation tools. Web app installed by a browser.
+appsecurity | summary | appsec_r04_summary{} | {App} can read your notifications, including message previews.
+appsecurity | summary | appsec_r05_summary{} | {App} is a device administrator. It can, for example, lock the screen or stop you from uninstalling it until you turn this off. Work and school apps often use this.
+appsecurity | summary | appsec_r06_summary{targetSdk=1} | {App} was built for an older Android version (API level 1). Android applies some older, less strict rules to it.
+appsecurity | summary | appsec_r06_summary{targetSdk=21} | {App} was built for an older Android version (Android 5.0). Android applies some older, less strict rules to it.
+appsecurity | summary | appsec_r06_summary{targetSdk=22} | {App} was built for an older Android version (Android 5.1). Android applies some older, less strict rules to it.
+appsecurity | summary | appsec_r07_summary{} | {App} is allowed to install other apps.
+appsecurity | summary | appsec_r08_summary{} | {App} is a test (debuggable) version. Apps from app stores normally aren't.
+appsecurity | summary | appsec_r09_summary{value=child_monitoring} | {App} declares itself a parental control app. Apps like this are required to say so. If you didn't install it or don't expect it on this phone, review it.
+appsecurity | summary | appsec_r09_summary{value=enterprise_management} | {App} declares itself a employee management app. Apps like this are required to say so. If you didn't install it or don't expect it on this phone, review it.
+appsecurity | summary | appsec_r09_summary{value=other_value} | {App} declares itself a monitoring app. Apps like this are required to say so. If you didn't install it or don't expect it on this phone, review it.
+appsecurity | summary | corr_c01_summary{days=3,minDays=3,thresholdBytes=5000000} | {App} can see what's on your screen and act for you, and sent 5 MB or more in the background on 3 of the last 7 days. It was installed from a file or by another app.
+appsecurity | summary | corr_c01_summary{days=4,minDays=3,thresholdBytes=5000000} | {App} can see what's on your screen and act for you, and sent 5 MB or more in the background on 4 of the last 7 days. It was installed from a file or by another app.
+appsecurity | summary | corr_c01_summary{days=7,minDays=3,thresholdBytes=5000000} | {App} can see what's on your screen and act for you, and sent 5 MB or more in the background on 7 of the last 7 days. It was installed from a file or by another app.
+appsecurity | summary | corr_c02_summary_both{days=3,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and the camera, and sent 5 MB or more in the background on 3 of the last 7 days. This doesn't mean it used the microphone or the camera.
+appsecurity | summary | corr_c02_summary_both{days=4,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and the camera, and sent 5 MB or more in the background on 4 of the last 7 days. This doesn't mean it used the microphone or the camera.
+appsecurity | summary | corr_c02_summary_both{days=7,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and the camera, and sent 5 MB or more in the background on 7 of the last 7 days. This doesn't mean it used the microphone or the camera.
+appsecurity | summary | corr_c02_summary_camera{days=3,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the camera and sent 5 MB or more in the background on 3 of the last 7 days. This doesn't mean it used the camera.
+appsecurity | summary | corr_c02_summary_camera{days=4,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the camera and sent 5 MB or more in the background on 4 of the last 7 days. This doesn't mean it used the camera.
+appsecurity | summary | corr_c02_summary_camera{days=7,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the camera and sent 5 MB or more in the background on 7 of the last 7 days. This doesn't mean it used the camera.
+appsecurity | summary | corr_c02_summary_microphone{days=3,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and sent 5 MB or more in the background on 3 of the last 7 days. This doesn't mean it used the microphone.
+appsecurity | summary | corr_c02_summary_microphone{days=4,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and sent 5 MB or more in the background on 4 of the last 7 days. This doesn't mean it used the microphone.
+appsecurity | summary | corr_c02_summary_microphone{days=7,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and sent 5 MB or more in the background on 7 of the last 7 days. This doesn't mean it used the microphone.
+appsecurity | whatChanged | corr_c01_what_changed{days=3,minDays=3,thresholdBytes=5000000} | Now also: {App} sent 5 MB or more in the background on 3 of the last 7 days.
+appsecurity | whatChanged | corr_c01_what_changed{days=4,minDays=3,thresholdBytes=5000000} | Now also: {App} sent 5 MB or more in the background on 4 of the last 7 days.
+appsecurity | whatChanged | corr_c01_what_changed{days=7,minDays=3,thresholdBytes=5000000} | Now also: {App} sent 5 MB or more in the background on 7 of the last 7 days.
+appsecurity | why | appsec_why_capability_combination{} | {App} was installed from a file or by another app, not from an app store, and has this combination of access. Some legitimate tools use this access, but it's also the access that monitoring apps rely on. This doesn't mean {App} is misusing it. If you don't recognise {App} or don't remember allowing this, review its access.
+appsecurity | why | appsec_why_capability{} | NetMeter shows this for your information: it describes what {App} can do or how it was built. Many apps have this for good reasons.
+appsecurity | why | corr_c01_why{} | NetMeter recommends a review because both are true for {App}: it can see what's on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.
+appsecurity | why | corr_c02_why{}#both | Android allows {App} to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.
+appsecurity | why | corr_c02_why{}#camera | Android allows {App} to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.
+appsecurity | why | corr_c02_why{}#microphone | Android allows {App} to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.

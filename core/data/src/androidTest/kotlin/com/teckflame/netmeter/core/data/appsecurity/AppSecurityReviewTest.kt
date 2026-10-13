@@ -18,6 +18,8 @@ import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
@@ -55,7 +57,14 @@ class AppSecurityReviewTest {
             AndroidSpecialAccessSource(context),
             Dispatchers.IO,
         )
-        val scanApps = ScanAppsUseCase(repository, InMemoryFindingMarks(), AndroidClock())
+        val scanApps = ScanAppsUseCase(
+            repository,
+            InMemoryFindingMarks(),
+            AndroidClock(),
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        )
         val scan = (scanApps() as DomainResult.Success).value
         val truth = GroundTruth(::shell)
         val blocks = scan.apps.flatMap { app -> app.findings.map { finding -> app to finding } }
@@ -130,6 +139,12 @@ class AppSecurityReviewTest {
             EvidenceKind.CAPTIVE_PORTAL,
             EvidenceKind.HTTP_PROXY,
             -> Fact("network evidence ${item.kind}", "not an app fact", "no Settings page", "none")
+
+            // V0.7 correlation evidence (C-01/C-02): from NetMeter's history, not a Settings fact. This review has no
+            // history (no Usage Access in its scan), so it never meets these; the phone check counts them.
+            EvidenceKind.BACKGROUND_DATA,
+            EvidenceKind.CAPABILITY_BEHAVIOUR_CORRELATION,
+            -> Fact("correlation evidence ${item.kind}", "from NetMeter's history", "no Settings page", "none")
         }
     }
 

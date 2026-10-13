@@ -128,8 +128,17 @@ internal class AndroidPackageInventorySource @Inject constructor(
             lastUpdateTime = lastUpdateTime,
             monitoringTool = app?.metaData?.getString(MONITORING_TOOL_KEY),
             requestedPermissions = requested.toSet(),
+            sharedUid = hasSharedUserId(),
         )
     }
+
+    /**
+     * Whether the app shares its user ID (V0.7 plan §3.3). `sharedUserId` is deprecated from API 33 (shared user IDs
+     * are discouraged for new apps) but still set for apps that declare one, and it is the only public signal on
+     * API 29-36; no permission is needed. Only whether it is set is kept, never the ID.
+     */
+    @Suppress("DEPRECATION")
+    private fun PackageInfo.hasSharedUserId(): Boolean = sharedUserId != null
 
     private companion object {
         const val FLAGS = PackageManager.GET_PERMISSIONS or

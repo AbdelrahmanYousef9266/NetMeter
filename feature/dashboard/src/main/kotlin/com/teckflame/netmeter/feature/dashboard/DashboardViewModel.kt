@@ -3,7 +3,11 @@ package com.teckflame.netmeter.feature.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.model.ProductArea
+import com.teckflame.netmeter.core.domain.model.alerts.SecurityAlerts
+import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
+import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.domain.result.DomainResult
+import com.teckflame.netmeter.core.domain.usecase.AlertSession
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.GetDashboardModulesUseCase
 import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
@@ -38,6 +42,9 @@ import javax.inject.Inject
  * V0.6: the Network Security card's summary comes from [NetworkSecuritySession.latest], the last check the Network
  * Security screen showed in this process. The dashboard **never reads the network for it** (no callback); before the
  * screen was opened, the card says "Check the Wi-Fi network you're connected to".
+ *
+ * V0.7: the Security Alerts card's counts come from [AlertSession.latest] (the same two last results combined); the
+ * dashboard never starts a check for it either (OD-072). Counts only, no badge.
  */
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
@@ -46,6 +53,7 @@ class DashboardViewModel @Inject constructor(
     private val observeLiveTraffic: ObserveLiveTrafficUseCase,
     private val appScanSession: AppScanSession,
     private val networkSecuritySession: NetworkSecuritySession,
+    private val alertSession: AlertSession,
 ) : ViewModel() {
     /** Incremented on every retry; each value restarts loading. */
     private val loadRequests = MutableStateFlow(0)
@@ -57,14 +65,14 @@ class DashboardViewModel @Inject constructor(
                 getDashboardModules(),
                 networkSummaries(),
                 trafficSummaries(),
-                appScanSession.latest,
-                networkSecuritySession.latest,
-            ) { result, network, traffic, scan, networkSecurity ->
+                combine(appScanSession.latest, networkSecuritySession.latest, alertSession.latest, ::Last),
+            ) { result, network, traffic, last ->
                 result.toUiState(
                     networkSummary = network,
                     trafficSummary = traffic,
-                    appSecuritySummary = AppSecurityCardSummary.of(scan),
-                    networkSecuritySummary = NetworkSecurityCardSummary.of(networkSecurity),
+                    appSecuritySummary = AppSecurityCardSummary.of(last.scan),
+                    networkSecuritySummary = NetworkSecurityCardSummary.of(last.networkSecurity),
+                    securityAlertsSummary = SecurityAlertsCardSummary.of(last.alerts),
                 )
             }
                 .onStart { emit(DashboardUiState.Loading) }
@@ -97,14 +105,24 @@ class DashboardViewModel @Inject constructor(
     }
 }
 
+/** The last results of this process the cards read. */
+private data class Last(val scan: AppScan?, val networkSecurity: NetworkSecurityCheck?, val alerts: SecurityAlerts?)
+
 private fun DomainResult<List<ProductArea>>.toUiState(
     networkSummary: NetworkCardSummary?,
     trafficSummary: TrafficCardSummary?,
     appSecuritySummary: AppSecurityCardSummary,
     networkSecuritySummary: NetworkSecurityCardSummary,
+    securityAlertsSummary: SecurityAlertsCardSummary,
 ): DashboardUiState = when (this) {
-    is DomainResult.Success ->
-        DashboardUiState.Content(value, networkSummary, trafficSummary, appSecuritySummary, networkSecuritySummary)
+    is DomainResult.Success -> DashboardUiState.Content(
+        productAreas = value,
+        networkSummary = networkSummary,
+        trafficSummary = trafficSummary,
+        appSecuritySummary = appSecuritySummary,
+        networkSecuritySummary = networkSecuritySummary,
+        securityAlertsSummary = securityAlertsSummary,
+    )
 
     is DomainResult.Failure -> DashboardUiState.Error
 }

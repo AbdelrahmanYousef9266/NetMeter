@@ -67,13 +67,21 @@ internal fun Lint.configureLintAsErrors() {
     disable += PUBLICATION_DEPENDENT_LINT_CHECKS
 }
 
-/** Line-coverage minimums (NFR-MAINT-002). Detection engine (≥ 90%) is added with `:core:detection` in V0.7. */
+/** Line-coverage minimums (NFR-MAINT-002): domain 80 %, the detection engine 90 % (V0.7, OD-076), ViewModels 80 %. */
 private val DOMAIN_MIN_LINE_COVERAGE = BigDecimal("0.80")
+private val DETECTION_MIN_LINE_COVERAGE = BigDecimal("0.90")
 private val VIEW_MODEL_MIN_LINE_COVERAGE = BigDecimal("0.80")
 
+/** Pure JVM modules with an enforced line-coverage minimum. */
+private val JVM_MIN_LINE_COVERAGE = mapOf(
+    ":core:domain" to DOMAIN_MIN_LINE_COVERAGE,
+    ":core:detection" to DETECTION_MIN_LINE_COVERAGE,
+)
+
 /**
- * JaCoCo for pure JVM modules: XML/HTML report after tests. `:core:domain` must reach 80% line coverage,
- * enforced by `jacocoTestCoverageVerification`, which `check` depends on.
+ * JaCoCo (Gradle's built-in plugin) for pure JVM modules: XML/HTML report after tests. `:core:domain` must reach
+ * 80 % and `:core:detection` 90 % line coverage, enforced by `jacocoTestCoverageVerification`, which `check` (and so
+ * `build`) depends on.
  */
 internal fun Project.configureJvmCoverage() {
     pluginManager.apply("jacoco")
@@ -84,13 +92,14 @@ internal fun Project.configureJvmCoverage() {
         }
     }
     tasks.named("test") { finalizedBy("jacocoTestReport") }
-    if (path == ":core:domain") {
+    val minimumLineCoverage = JVM_MIN_LINE_COVERAGE[path]
+    if (minimumLineCoverage != null) {
         tasks.withType<JacocoCoverageVerification>().configureEach {
             violationRules {
                 rule {
                     limit {
                         counter = "LINE"
-                        minimum = DOMAIN_MIN_LINE_COVERAGE
+                        minimum = minimumLineCoverage
                     }
                 }
             }

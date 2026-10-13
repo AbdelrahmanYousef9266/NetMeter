@@ -30,6 +30,9 @@ import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
+import com.teckflame.netmeter.core.findingui.PartialScanNote
+import com.teckflame.netmeter.core.findingui.app.UiPlural
+import com.teckflame.netmeter.core.findingui.app.resolve
 
 /**
  * Stateless App Security list (UI-SCR-030, UI/UX spec §3d): the "What NetMeter checks" card first, then "Review
@@ -116,6 +119,7 @@ private fun LazyListScope.sections(
     actions: AppSecurityListActions,
     display: DisplayLookups,
 ) {
+    if (sections.incompleteApps > 0) item(key = "partialScan") { PartialScanNote() }
     if (sections.noFindingsAtAll) {
         item(key = "noFindingsAtAll") {
             Text(

@@ -11,7 +11,9 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -59,7 +61,14 @@ internal fun testSession(
 ): AppScanSession {
     val clock = FakeClock(now = AppSecurityTestData.scanTime, zone = ZoneId.of("UTC"))
     return AppScanSession(
-        ScanAppsUseCase(installed, marks, clock),
+        ScanAppsUseCase(
+            installed,
+            marks,
+            clock,
+            TestFindingRules.app,
+            TestFindingRules.correlation,
+            FakeBackgroundHistorySource(),
+        ),
         UpdateFindingMarksUseCase(marks, clock),
         clock,
         dispatcher,

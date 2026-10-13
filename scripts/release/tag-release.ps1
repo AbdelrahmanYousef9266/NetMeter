@@ -26,7 +26,7 @@
     powershell -ExecutionPolicy Bypass -File scripts\release\tag-release.ps1 -Version 0.6.0 -DryRun
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\release\tag-release.ps1 -Version 0.6.0 -Title "Network security"
+    powershell -ExecutionPolicy Bypass -File scripts\release\tag-release.ps1 -Version 0.7.0 -Title "Detection engine and alert center"
 #>
 [CmdletBinding()]
 param(

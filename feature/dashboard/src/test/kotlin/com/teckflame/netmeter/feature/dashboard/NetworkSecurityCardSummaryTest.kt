@@ -2,8 +2,8 @@ package com.teckflame.netmeter.feature.dashboard
 
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecuritySnapshot
-import com.teckflame.netmeter.core.domain.networksecurity.NetworkSecurityRules
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
@@ -11,7 +11,7 @@ import java.time.Instant
 /** TC-V06-007 (UI-SCR-001 V0.6): the Network Security card's lines, from the screen's last check only. */
 class NetworkSecurityCardSummaryTest {
     private fun summary(snapshot: NetworkSecuritySnapshot) = NetworkSecurityCardSummary.of(
-        NetworkSecurityCheck(snapshot, NetworkSecurityRules.evaluate(snapshot, Instant.EPOCH)),
+        NetworkSecurityCheck(snapshot, TestFindingRules.network.evaluate(snapshot, Instant.EPOCH)),
     )
 
     @Test

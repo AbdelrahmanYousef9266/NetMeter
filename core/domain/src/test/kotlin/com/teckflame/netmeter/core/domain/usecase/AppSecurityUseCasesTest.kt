@@ -18,8 +18,11 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.noInstaller
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
+import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
+import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
+import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -40,7 +43,14 @@ class AppSecurityUseCasesTest {
     private val clock = FakeClock(now = scanTime, zone = ZoneId.of("America/New_York"))
     private val installed = FakeInstalledAppsRepository()
     private val marks = FakeFindingMarkRepository()
-    private val scan = ScanAppsUseCase(installed, marks, clock)
+    private val scan = ScanAppsUseCase(
+        installed,
+        marks,
+        clock,
+        TestFindingRules.app,
+        TestFindingRules.correlation,
+        FakeBackgroundHistorySource(),
+    )
     private val updateMarks = UpdateFindingMarksUseCase(marks, clock)
     private val capabilityView = GetCapabilityViewUseCase()
 
@@ -112,6 +122,44 @@ class AppSecurityUseCasesTest {
         assertEquals(LocalDate.of(2026, 10, 9), stored.markedOn)
         assertEquals(first.findings.single().evidenceFingerprint(), stored.evidenceFingerprint)
         assertEquals(first.app.signerDigest, stored.signerDigest)
+        assertEquals("V0.7 schema 3", Classification.SUSPICIOUS, stored.classification)
+        assertEquals(first.findings.single().evidence.map { it.kind }.toSet(), stored.evidenceKinds)
+    }
+
+    /** TC-V07-010 (OD-071): changed evidence shows the finding again; the mark is kept for "what changed since". */
+    @Test
+    fun changedEvidenceShowsTheFindingAgainKeepsTheMarkAndSaysWhatChanged() = runTest {
+        installed.apps = listOf(monitor)
+        val first = scanned().apps.single()
+        updateMarks(MarkChange.Mark(first, first.findings.single(), MarkStatus.DISMISSED))
+
+        val more = access(SpecialAccess.ACCESSIBILITY, SpecialAccess.NOTIFICATION_ACCESS, SpecialAccess.DEVICE_ADMIN)
+        installed.apps = listOf(monitor.copy(specialAccess = more))
+        val again = scanned()
+
+        val finding = again.apps.single().findings.single()
+        assertEquals(first.findings.single().id, finding.id)
+        assertEquals(FindingStatus.ACTIVE, finding.status)
+        assertEquals("kept", 1, marks.current.size)
+        assertTrue("no 'you marked this on' for a finding that is shown again", again.markedOn.isEmpty())
+        val since = again.sinceMarked.getValue(finding.id)
+        assertEquals(Classification.SUSPICIOUS, since.markedClassification)
+        assertEquals(LocalDate.of(2026, 10, 9), since.markedOn)
+        val change = MarkChange.Mark(again.apps.single(), finding, MarkStatus.REVIEWED)
+        val remarked = again.withChange(change, LocalDate.of(2026, 10, 10))
+        assertTrue("marked again: nothing to say", remarked.sinceMarked.isEmpty())
+    }
+
+    @Test
+    fun aNetworkFindingCannotBeMarked() = runTest {
+        installed.apps = listOf(monitor)
+        val scanned = scanned().apps.single()
+        val network = TestFindingRules.network.evaluate(NetworkSecurityTestData.openWifi, scanTime).first()
+
+        val refused = runCatching { updateMarks(MarkChange.Mark(scanned, network, MarkStatus.DISMISSED)) }
+
+        assertTrue(refused.exceptionOrNull() is IllegalArgumentException)
+        assertTrue("nothing stored", marks.current.isEmpty())
     }
 
     @Test
@@ -133,7 +181,8 @@ class AppSecurityUseCasesTest {
         val first = scanned().apps.single()
         updateMarks(MarkChange.Mark(first, first.findings.single(), MarkStatus.REVIEWED))
 
-        installed.apps = emptyList()
+        // Step 11c: removed = absent from a package list that isn't empty (an empty list removes nothing).
+        installed.apps = listOf(app(packageName = "test.app.other"))
         scanned()
 
         assertTrue(marks.current.isEmpty())

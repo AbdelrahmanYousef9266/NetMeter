@@ -18,7 +18,7 @@ The initial allowlist holds one entry, added by AndroidX Core: the signature-lev
 
 V0.1 privacy acceptance criterion: **NetMeter V0.1 has no INTERNET permission and cannot transmit application data to an Internet service.**
 
-INTERNET is expected to be introduced in V0.6 for LAN features, through a new ADR together with the network egress controls in the [Privacy Architecture](../04-security-privacy/privacy-architecture.md#network-egress-controls-from-v06).
+INTERNET is expected to be introduced in V0.6 for LAN features, through a new ADR together with the network egress controls in the [Privacy Architecture](../04-security-privacy/privacy-architecture.md#network-egress-controls-from-v06). *Updated 2026-10-14: that expectation was not met. V0.6 kept `INTERNET` out ([ADR-0016](0016-v0.6-network-security-and-internet.md), OD-056), and V0.8 is a spike that keeps it out of the app ([ADR-0018](0018-v0.8-vpn-spike-default-defer.md)). This decision still applies to every release build.*
 
 ## Alternatives considered
 

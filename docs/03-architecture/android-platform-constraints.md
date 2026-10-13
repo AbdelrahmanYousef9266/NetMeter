@@ -1,6 +1,6 @@
 # Android Platform Constraints
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 This document records what a normal third-party app (not system, not privileged, not root, installed from Google Play) can and cannot observe on API 29–36. Requirements are designed around it. Policy constraints from Google Play are in the [Risk Register](../07-release/risk-register.md) and [Permissions Strategy](../04-security-privacy/permissions-strategy.md).
 
@@ -79,7 +79,7 @@ This matrix drives FR-PRIVACY. The column **Attribution** states whether NetMete
 
 - NetMeter performs no background work through V0.3 (NFR-BATTERY-001).
 - Deferred work from V0.4 uses WorkManager.
-- VpnService monitoring (V0.8) runs as a foreground service with a persistent notification. The correct foreground-service type and Play declaration for a monitoring VPN on API 34+ must be confirmed in the V0.8 spike (Verify, RISK-004).
+- VpnService monitoring (V0.8, only if the spike's verdict is C, [ADR-0018](../08-decisions/0018-v0.8-vpn-spike-default-defer.md)) would run as a foreground service with a persistent notification. *2026-10-14:* Android's documentation lists VPN apps ("configured using Settings > Network & Internet > VPN") among those allowed the `systemExempted` foreground-service type (`FOREGROUND_SERVICE_SYSTEM_EXEMPTED`); `specialUse` is the fallback, with a Play review. Acceptance on API 36 is probe P28 (Verify); the Play VpnService declaration is RISK-003. Without `POST_NOTIFICATIONS` (API 33+), a foreground-service notice shows only in the Task Manager, not in the notification drawer.
 - Only one VPN can be active at a time. Enabling NetMeter's VPN disconnects the user's existing VPN, and an always-on VPN set by the user or an administrator prevents it.
 
 ## 6. Manifest effects of libraries

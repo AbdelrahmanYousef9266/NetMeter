@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-13
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 Each version lists its objective, features (by requirement group), dependencies, risks (from the [Risk Register](risk-register.md)), testing requirements, and exit criteria. Every version must also meet the [Definition of Done](definition-of-done.md). Platform limits behind these plans are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
 
@@ -122,11 +122,13 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 ### V0.8 — Optional, experimental VpnService monitoring
 
 - **Objective:** Opt-in, metadata-only connection monitoring, behind a build flag. Must not block V1.0.
-- **Features:** FR-VPN-001..006, FR-PRIVACY-005. `:core:vpn`. If VPN monitoring stays in scope, `INTERNET` is expected here (forwarding traffic needs it; to confirm in the spike), and FR-NETSEC-003 (LAN discovery, deferred from V0.6 by OD-056) is planned with it.
+- **Features:** FR-VPN-001..006, FR-PRIVACY-005. `:core:vpn`. *Decided 2026-10-14 (OD-079, [ADR-0018](../08-decisions/0018-v0.8-vpn-spike-default-defer.md)):* **V0.8 is a spike**: probes on the phone and a verdict, no product code. Every VPN shape needs `INTERNET` (forwarding needs sockets). The default verdict is **D** (VPN monitoring deferred past V1.0, OD-003 "excluded from V1.0"); a DNS-only VPN (C) only if every criterion passes and the owner then approves an experimental flavor. FR-NETSEC-003 stays deferred to V0.95 (OD-086); FR-PRIVACY-003 until after V1.0 (OD-087).
 - **Dependencies:** V0.7 engine. V0.4 storage. OD-003 governs release inclusion.
 - **Risks (high):** RISK-003 (Play VpnService policy), RISK-004 (technical: one VPN at a time, throughput, battery, IPv6, QUIC, DNS-over-HTTPS visibility, FGS type).
 - **Testing:** Throughput and battery benchmarks (NFR-PERF-005, NFR-BATTERY-004). Packet-parser fuzzing. Long-run stability. Always-on and lockdown modes. Conflict with another VPN.
-- **Exit criteria:** No browsing regression beyond NFR-PERF-005. Privacy review approves metadata-only capture. If not met, the flag stays off for release and OD-003 is closed as "excluded from V1.0".
+- **Exit criteria:** No browsing regression beyond NFR-PERF-005. Privacy review approves metadata-only capture. If not met, the flag stays off for release and OD-003 is closed as "excluded from V1.0". *Spike exit (2026-10-14):* the verdict recorded with its probe numbers ([V0.8 Plan](v0.8-plan.md) §12.1).
+- **Plan:** [V0.8 Plan](v0.8-plan.md), approved 2026-10-14 as a spike (OD-079, OD-086, OD-087; OD-080..085 pending the verdict).
+- **Status:** *In progress (spike).*
 
 ### V0.9 — Notifications and behavioral baseline
 

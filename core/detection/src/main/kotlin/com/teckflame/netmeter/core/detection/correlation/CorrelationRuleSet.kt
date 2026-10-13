@@ -37,7 +37,7 @@ internal interface CorrelationRule : DetectionRule
  */
 object CorrelationRuleSet {
     /** T: 5 MB (1 MB = 1,000,000 bytes) sent in the background on a day (OD-077). */
-    const val THRESHOLD_BYTES = 5_000_000L
+    const val THRESHOLD_BYTES = 4_000_000L
 
     /** N: the condition needs at least this many counting days in the window (OD-077). */
     const val MIN_DAYS = 3

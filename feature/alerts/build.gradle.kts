@@ -10,6 +10,7 @@ android {
 // feature convention) and :core:findingui (module gate); never on another feature, :core:data, or :core:detection.
 dependencies {
     implementation(project(":core:findingui"))
+    implementation(project(":core:detection"))
 
     androidTestImplementation(project(":core:testing"))
 }

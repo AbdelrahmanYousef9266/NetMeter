@@ -65,7 +65,9 @@ internal class DefaultInstalledAppsRepository @Inject constructor(
         val apps = raw.map { app ->
             ensureActive()
             val battery = access.batteryExempt(app.packageName)
-            if (listFailed || battery.isFailure || opReadFailed(app, opReads)) incomplete += app.packageName
+            // V0.7 step 11e: no signing certificates = an unknown signer; such an app is not fully read either.
+            val readFailed = battery.isFailure || opReadFailed(app, opReads)
+            if (listFailed || app.signingCertificates.isEmpty() || readFailed) incomplete += app.packageName
             val special = mapOf(
                 SpecialAccess.ACCESSIBILITY to AppSecurityMappers.membership(accessibility, app.packageName),
                 SpecialAccess.NOTIFICATION_ACCESS to AppSecurityMappers.membership(listeners, app.packageName),

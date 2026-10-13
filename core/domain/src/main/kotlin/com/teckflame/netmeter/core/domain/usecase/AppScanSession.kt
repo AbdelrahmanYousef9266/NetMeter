@@ -49,11 +49,20 @@ class AppScanSession @Inject constructor(
     /** Incremented by [reset]; a scan that started before a reset does not publish its (older) result. */
     private val generation = AtomicInteger()
 
+    private val calls = AtomicInteger()
+
+    /**
+     * How many times [scan] was called in this process (V0.7 step 11e, phone checks: whether a screen scans twice);
+     * a call that waits for a running scan counts too. In memory only.
+     */
+    val scanCalls: Int get() = calls.get()
+
     /** The last successful scan of this process, with the user's later marks applied; null before the first. */
     val latest: StateFlow<AppScan?> = latestScan.asStateFlow()
 
     /** Scans now, on the I/O dispatcher; a success replaces [latest], a failure keeps the previous result. */
     suspend fun scan(): DomainResult<AppScan> = withContext(ioDispatcher) {
+        calls.incrementAndGet()
         running.withLock {
             val started = generation.get()
             scanApps().also { result ->

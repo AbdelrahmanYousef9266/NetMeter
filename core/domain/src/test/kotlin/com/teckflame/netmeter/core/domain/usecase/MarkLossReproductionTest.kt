@@ -11,6 +11,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.evidenceFingerprint
 import com.teckflame.netmeter.core.domain.model.correlation.BackgroundHistory
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.core.domain.result.DomainResult
+import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
@@ -215,6 +216,59 @@ class MarkLossReproductionTest {
         assertEquals(false, off.markedOn.containsKey(step8Mark(notifier, "R-04", MarkStatus.REVIEWED).findingId))
         installed.apps = listOf(notifier, sideloaded, debug)
         assertBothMarksKeptAndApplied(scan())
+    }
+
+    /**
+     * Step 11e: Android gave no signing certificates for the app in this scan (unknown signer): the mark is kept and
+     * doesn't apply, and the app counts as not fully read; with the signer back, it applies again.
+     */
+    @Test
+    fun anUnknownSignerKeepsTheMarkUnapplied() = runTest {
+        writeStep8Marks()
+        installed.apps = listOf(notifier.copy(signerDigests = emptyList()), sideloaded, debug)
+        installed.readFailures = setOf(NOTIFIER)
+
+        val unknown = scan()
+
+        assertEquals(2, marks.marks().size)
+        assertEquals(FindingStatus.ACTIVE, unknown.statusOf(NOTIFIER, "R-04"))
+        assertEquals(1, unknown.incompleteApps)
+        installed.apps = listOf(notifier, sideloaded, debug)
+        installed.readFailures = emptySet()
+        assertBothMarksKeptAndApplied(scan())
+    }
+
+    /** Step 11e: a mark set while the signer was unknown is kept (never applied) when a known signer is read. */
+    @Test
+    fun aMarkWithAnUnknownSignerIsKeptWhenTheSignerIsKnown() = runTest {
+        val unknown = step8Mark(notifier, "R-04", MarkStatus.REVIEWED).copy(signerDigest = "")
+        marks.save(unknown)
+
+        val scan = scan()
+
+        assertEquals(listOf(unknown), marks.marks())
+        assertEquals(FindingStatus.ACTIVE, scan.statusOf(NOTIFIER, "R-04"))
+    }
+
+    /** Step 11e: the same known signer: the mark applies. */
+    @Test
+    fun theSameKnownSignerApplies() = runTest {
+        writeStep8Marks()
+
+        assertBothMarksKeptAndApplied(scan())
+    }
+
+    /** Step 11e: another known signer (the app was replaced by another publisher's): the mark is removed. */
+    @Test
+    fun anotherKnownSignerRemovesTheMark() = runTest {
+        writeStep8Marks()
+        val replaced = notifier.copy(signerDigests = listOf(AppSecurityTestData.OTHER_SIGNER))
+        installed.apps = listOf(replaced, sideloaded, debug)
+
+        val scan = scan()
+
+        assertEquals(listOf(step8Mark(sideloaded, "R-07", MarkStatus.DISMISSED)), marks.marks())
+        assertEquals(FindingStatus.ACTIVE, scan.statusOf(NOTIFIER, "R-04"))
     }
 
     private companion object {

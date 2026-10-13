@@ -85,6 +85,9 @@ data class MarkedFindings(
 /**
  * Applies the user's [marks] to [findings] (OD-046, OD-071, FR-ALERT-003 as amended). For a finding with a mark:
  * - **Another signer:** the finding is active and the mark is stale (removed): it was set for another publisher.
+ *   Only when **both** signers are known (V0.7 step 11e): if Android didn't give the app's signing certificates in
+ *   this scan, or the mark was set without them, the signer is unknown (empty); the mark is then kept and doesn't
+ *   apply, and the inventory counts the app as not fully read.
  * - **Same fingerprint:** the mark applies (reviewed or dismissed). A mark set before V0.7 (no classification known)
  *   keeps applying in exactly this case, as in V0.5.
  * - **Lower classification** than the one marked (for example C-01's escalation of R-02 lapsed): the mark still
@@ -114,6 +117,7 @@ fun applyMarks(
     val since = mutableMapOf<String, SinceMarked>()
     val result = findings.map { (finding, signer) ->
         val mark = byId[finding.id] ?: return@map finding.active()
+        if (mark.signerDigest.isEmpty() || signer.isEmpty()) return@map finding.active() // unknown signer: kept
         if (mark.signerDigest != signer) {
             otherSigner += mark.findingId
             return@map finding.active()

@@ -38,7 +38,7 @@ data class ScannedApp(val app: InstalledApp, val installSource: InstallSource, v
  * out of the screens, its findings; null only for a scan made without one (test fixtures). [sinceMarked] (V0.7,
  * OD-071) gives, for each finding shown again after a mark, what changed since the mark, when the mark knows it.
  * [incompleteApps] (V0.7 step 11c) is how many apps couldn't be fully read in this scan: above 0, the screens say so,
- * and the scan is never shown as complete.
+ * and the scan is never shown as complete. [timings] (V0.7 step 11e) says how long its parts took.
  */
 data class AppScan(
     val scannedAt: Instant,
@@ -48,6 +48,21 @@ data class AppScan(
     val correlation: CorrelationReport? = null,
     val sinceMarked: Map<String, SinceMarked> = emptyMap(),
     val incompleteApps: Int = 0,
+    val timings: ScanTimings? = null,
+)
+
+/**
+ * How long one scan took (V0.7 step 11e: the breakdown of the alert center's time to first content, TC-V07-020):
+ * [startedAt] and [finishedAt] in milliseconds since boot (elapsed real time, the clock a phone check reads too), and
+ * the durations of the package inventory, the correlation's history read, and the marks read. Kept in memory with
+ * the scan only, never stored or logged (as the history copy's timing).
+ */
+data class ScanTimings(
+    val startedAt: Long,
+    val inventoryMs: Long,
+    val historyReadMs: Long,
+    val marksReadMs: Long,
+    val finishedAt: Long,
 )
 
 /** One special access and the apps that hold it; [readable] is false when no app's state could be read. */

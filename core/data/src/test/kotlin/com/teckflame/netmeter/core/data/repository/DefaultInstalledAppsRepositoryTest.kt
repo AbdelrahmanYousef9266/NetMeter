@@ -137,6 +137,17 @@ class DefaultInstalledAppsRepositoryTest {
         )
     }
 
+    /** Step 11e: an app without signing certificates (unknown signer) is not fully read. */
+    @Test
+    fun anAppWithoutSigningCertificatesIsIncomplete() = runTest {
+        packages.noSigner += SIDELOADED
+
+        val inventory = repository(StandardTestDispatcher(testScheduler)).inventory()
+
+        assertEquals(setOf(SIDELOADED), inventory.incompletePackages)
+        assertTrue(inventory.apps.single { it.packageName == SIDELOADED }.signerDigests.isEmpty())
+    }
+
     /** An app-op Android refuses for every app is a limit of the phone ("Not available"), not a gap of this scan. */
     @Test
     fun anAppOpRefusedForEveryAppIsNotAGap() = runTest {
@@ -182,6 +193,7 @@ class DefaultInstalledAppsRepositoryTest {
     private class FakePackageInventory : PackageInventorySource {
         val names = listOf(SIDELOADED, INSTALLER, OWN, CORE)
         val removed = mutableSetOf<String>()
+        val noSigner = mutableSetOf<String>()
         var listReads = 0
         var appReads = 0
         var onRead: () -> Unit = {}
@@ -205,32 +217,36 @@ class DefaultInstalledAppsRepositoryTest {
             appReads++
             onRead()
             if (packageName in removed) return null
-            return when (packageName) {
-                SIDELOADED -> RawAppPackage(
-                    packageName = SIDELOADED,
-                    uid = 10_123,
-                    flags = AppSecurityMappers.FLAG_DEBUGGABLE,
-                    targetSdk = 28,
-                    grantedPermissions = setOf("android.permission.CAMERA"),
-                    signingCertificates = listOf("abc".toByteArray()),
-                    firstInstallTime = 1_000,
-                    lastUpdateTime = 0,
-                    monitoringTool = "other",
-                    requestedPermissions = setOf(
-                        "android.permission.CAMERA",
-                        "android.permission.PACKAGE_USAGE_STATS",
-                        "android.permission.SYSTEM_ALERT_WINDOW",
-                        "android.permission.REQUEST_INSTALL_PACKAGES",
-                    ),
-                    sharedUid = true,
-                )
-
-                CORE -> raw(CORE, uid = 1_000, flags = AppSecurityMappers.FLAG_SYSTEM)
-
-                INSTALLER -> raw(INSTALLER, uid = 10_050, flags = AppSecurityMappers.FLAG_SYSTEM)
-
-                else -> raw(packageName, uid = 10_300, flags = 0)
+            return rawPackage(packageName).let {
+                if (packageName in noSigner) it.copy(signingCertificates = emptyList()) else it
             }
+        }
+
+        private fun rawPackage(packageName: String): RawAppPackage = when (packageName) {
+            SIDELOADED -> RawAppPackage(
+                packageName = SIDELOADED,
+                uid = 10_123,
+                flags = AppSecurityMappers.FLAG_DEBUGGABLE,
+                targetSdk = 28,
+                grantedPermissions = setOf("android.permission.CAMERA"),
+                signingCertificates = listOf("abc".toByteArray()),
+                firstInstallTime = 1_000,
+                lastUpdateTime = 0,
+                monitoringTool = "other",
+                requestedPermissions = setOf(
+                    "android.permission.CAMERA",
+                    "android.permission.PACKAGE_USAGE_STATS",
+                    "android.permission.SYSTEM_ALERT_WINDOW",
+                    "android.permission.REQUEST_INSTALL_PACKAGES",
+                ),
+                sharedUid = true,
+            )
+
+            CORE -> raw(CORE, uid = 1_000, flags = AppSecurityMappers.FLAG_SYSTEM)
+
+            INSTALLER -> raw(INSTALLER, uid = 10_050, flags = AppSecurityMappers.FLAG_SYSTEM)
+
+            else -> raw(packageName, uid = 10_300, flags = 0)
         }
 
         override fun installSource(packageName: String): RawInstallSource? = when (packageName) {

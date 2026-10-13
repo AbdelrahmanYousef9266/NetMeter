@@ -7,6 +7,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.CapabilityView
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.appsecurity.PermissionGroup
 import com.teckflame.netmeter.core.domain.model.appsecurity.PermissionGroupEntry
+import com.teckflame.netmeter.core.domain.model.appsecurity.ScanTimings
 import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.SignedFinding
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
@@ -66,6 +67,7 @@ class ScanAppsUseCase @Inject constructor(
 ) {
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // any read failure is shown; nothing is logged
     suspend operator fun invoke(): DomainResult<AppScan> {
+        val startedAt = clock.elapsedRealtimeMillis()
         val inventory = try {
             installedApps.inventory()
         } catch (cancellation: CancellationException) {
@@ -73,6 +75,7 @@ class ScanAppsUseCase @Inject constructor(
         } catch (error: Exception) {
             return DomainResult.Failure(DomainError.DataUnavailable)
         }
+        val inventoryDone = clock.elapsedRealtimeMillis()
         val scannedAt = clock.now()
         // Defensive: a repository's inventory never lists core components, but they must never be evaluated.
         val (core, visible) = inventory.apps.partition { it.isCoreComponent }
@@ -86,12 +89,14 @@ class ScanAppsUseCase @Inject constructor(
             }
             AppFindings(app, source, findings)
         }
-        val (correlated, report) = correlate(classified, scannedAt)
+        val (correlated, report, historyReadMs) = correlate(classified, scannedAt)
         rejected += correlated.rejected
         rejections.onRejected(rejected)
         val shown = shownFindings(classified, correlated.apps, CorrelationDisplay.IN_SCREENS)
         val signed = shown.flatMap { entry -> entry.findings.map { SignedFinding(it, entry.app.signerDigest) } }
+        val marksStart = clock.elapsedRealtimeMillis()
         val stored = marks.marks()
+        val marksReadMs = clock.elapsedRealtimeMillis() - marksStart
         val marked = applyMarks(signed, stored, installedFindingIds(inventory.listedPackages))
         if (marked.staleMarkIds.isNotEmpty()) marks.remove(marked.staleMarkIds)
         val byId = marked.findings.associateBy { it.id }
@@ -109,7 +114,14 @@ class ScanAppsUseCase @Inject constructor(
             sinceMarked = marked.sinceMarked,
             incompleteApps = inventory.incompletePackages.size,
         )
-        return DomainResult.Success(scan)
+        val timings = ScanTimings(
+            startedAt = startedAt,
+            inventoryMs = inventoryDone - startedAt,
+            historyReadMs = historyReadMs,
+            marksReadMs = marksReadMs,
+            finishedAt = clock.elapsedRealtimeMillis(),
+        )
+        return DomainResult.Success(scan.copy(timings = timings))
     }
 
     /**
@@ -125,16 +137,19 @@ class ScanAppsUseCase @Inject constructor(
     }
 
     /**
-     * The correlation pass over every app except NetMeter itself, on the window before today in the clock's zone, and
-     * its report: the findings C-01 escalated and C-02 created.
+     * The correlation pass over every app except NetMeter itself, on the window before today in the clock's zone, its
+     * report (the findings C-01 escalated and C-02 created), and how long the history read took (step 11e).
      */
     private suspend fun correlate(
         classified: List<AppFindings>,
         scannedAt: Instant,
-    ): Pair<CorrelationOutcome, CorrelationReport> {
+    ): Triple<CorrelationOutcome, CorrelationReport, Long> {
         val window = CorrelationWindow.before(scannedAt.atZone(clock.zone()).toLocalDate(), clock.zone())
         val candidates = classified.filter { it.app.packageName != installedApps.ownPackageName }
-        val outcome = correlationRules.evaluate(candidates, history.read(window), scannedAt)
+        val readStart = clock.elapsedRealtimeMillis()
+        val read = history.read(window)
+        val historyReadMs = clock.elapsedRealtimeMillis() - readStart
+        val outcome = correlationRules.evaluate(candidates, read, scannedAt)
         val byPackage = outcome.apps.associateBy { it.app.packageName }
         val apps = classified.map { byPackage[it.app.packageName] ?: it }
         val before = classified.flatMap { it.findings }.associateBy { it.id }
@@ -146,7 +161,7 @@ class ScanAppsUseCase @Inject constructor(
             escalated = after.filter { it.id in before && it != before[it.id] },
             created = after.filter { it.id !in before },
         )
-        return outcome.copy(apps = apps) to report
+        return Triple(outcome.copy(apps = apps), report, historyReadMs)
     }
 }
 

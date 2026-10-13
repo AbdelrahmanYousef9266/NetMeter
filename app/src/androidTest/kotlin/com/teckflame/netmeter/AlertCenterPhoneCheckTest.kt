@@ -18,6 +18,7 @@ import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
 import com.teckflame.netmeter.feature.alerts.AlertsTestTags
+import com.teckflame.netmeter.feature.appsecurity.AppSecurityTestTags
 import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -27,7 +28,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import kotlin.concurrent.thread
 
 /**
  * V0.7 step 11 phone check (plan §18.4; TC-V07-011, -013 on the phone; OD-072). Runs inside NetMeter's process on the
@@ -36,9 +39,16 @@ import javax.inject.Inject
  * alert center's own app scan is in the time). Then waits for the network check, reads the alert center's counts
  * from the sessions, goes Back, and checks that the dashboard card shows the same counts.
  *
- * Writes **counts only** to `files/phonecheck/v07-step11-<run>.txt` of NetMeter: no package name, app name, finding
- * id, or network name. Runs only with `-e runPhoneCheck V07-11` (never in a full test run). Like opening Security
- * Alerts, the scan removes marks that no longer apply; it writes nothing else, and it marks nothing.
+ * Step 11e (plan §18.5): the time is broken down, in ms after the tap: the screen's list composed (sampled through
+ * Compose, so about one frame late), the first `scan` call, the scan's own start and end with its inventory,
+ * history-read, and marks-read durations (`AppScan.timings`), the app result and the network result (sampled on a
+ * background thread every 5 ms, never waiting for the UI), the first frame after the app result, and how many times
+ * `scan` was called. [appSecurityOnThePhone] measures App Security the same way, for comparison. Run each method in
+ * its own `am instrument` (`#method`), so each is cold.
+ *
+ * Writes **counts and milliseconds only** to `files/phonecheck/v07-step11e-<screen>-<run>.txt` of NetMeter: no package
+ * name, app name, finding id, or network name. Runs only with `-e runPhoneCheck V07-11` ([PhoneCheckRule]). Like
+ * opening the screens, the scan removes marks that no longer apply; it writes nothing else, and it marks nothing.
  */
 @HiltAndroidTest
 class AlertCenterPhoneCheckTest {
@@ -66,57 +76,136 @@ class AlertCenterPhoneCheckTest {
         hiltRule.inject()
     }
 
-    private fun scrollToCard(): String {
+    private fun scrollToCard(area: ProductAreaId): String {
         composeRule.waitUntil(WAIT_MILLIS) {
             composeRule.onAllNodesWithTag(DashboardTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
         }
-        val card = DashboardTestTags.productAreaCard(ProductAreaId.SECURITY_ALERTS)
+        val card = DashboardTestTags.productAreaCard(area)
         composeRule.onNodeWithTag(DashboardTestTags.LIST).performScrollToNode(hasTestTag(card))
         return card
+    }
+
+    /** The first time (ms after [start]) each probe was true, sampled on its own thread every 5 ms. */
+    private class Sampler(private val start: Long, private val probes: Map<String, () -> Boolean>) {
+        val firstSeen = ConcurrentHashMap<String, Long>()
+
+        @Volatile
+        private var running = true
+
+        private val worker = thread(isDaemon = true, name = "phonecheck-sampler") {
+            while (running) {
+                probes.forEach { (name, probe) ->
+                    if (!firstSeen.containsKey(name) && probe()) firstSeen[name] = SystemClock.elapsedRealtime() - start
+                }
+                Thread.sleep(SAMPLE_MILLIS)
+            }
+        }
+
+        fun stop() {
+            running = false
+            worker.join()
+        }
+
+        fun line(): String = probes.keys.joinToString(" ") { "$it=${firstSeen[it] ?: "none"}" }
+    }
+
+    /**
+     * Taps [card] and measures until the app scan's result is on screen ([listTag] is the screen's list). Returns
+     * the lines of the breakdown; the sampler keeps running until [after] has run (for the network result).
+     */
+    private fun measure(card: String, listTag: String, after: () -> Unit = {}): List<String> {
+        val callsBefore = appScanSession.scanCalls
+        val start = SystemClock.elapsedRealtime()
+        val sampler = Sampler(
+            start,
+            linkedMapOf(
+                "scanCalledMs" to { appScanSession.scanCalls > callsBefore },
+                "appResultMs" to { appScanSession.latest.value != null },
+                "networkResultMs" to { networkSecuritySession.latest.value != null },
+            ),
+        )
+        composeRule.onNodeWithTag(card).performClick()
+        var listComposed: Long? = null
+        composeRule.waitUntil(WAIT_MILLIS) {
+            if (listComposed == null && composeRule.onAllNodesWithTag(listTag).fetchSemanticsNodes().isNotEmpty()) {
+                listComposed = SystemClock.elapsedRealtime() - start
+            }
+            appScanSession.latest.value != null
+        }
+        composeRule.waitForIdle()
+        val firstContentMs = SystemClock.elapsedRealtime() - start
+        val callsAtFirstContent = appScanSession.scanCalls - callsBefore
+        after()
+        sampler.stop()
+        val timings = appScanSession.latest.value?.timings
+        return listOf(
+            "tap listComposedMs=${listComposed ?: "none"} firstContentMs=$firstContentMs",
+            "sampled ${sampler.line()}",
+            "scan startMs=${timings?.let { it.startedAt - start } ?: "none"} " +
+                "endMs=${timings?.let { it.finishedAt - start } ?: "none"} " +
+                "totalMs=${timings?.let { it.finishedAt - it.startedAt } ?: "none"} " +
+                "inventoryMs=${timings?.inventoryMs ?: "none"} historyReadMs=${timings?.historyReadMs ?: "none"} " +
+                "marksReadMs=${timings?.marksReadMs ?: "none"}",
+            "scanCalls atFirstContent=$callsAtFirstContent atEnd=${appScanSession.scanCalls - callsBefore}",
+        )
+    }
+
+    private fun write(screen: String, lines: List<String>) {
+        val run = arguments.getString("run") ?: "default"
+        val header = "v07-step11e $screen run=$run api=${android.os.Build.VERSION.SDK_INT}"
+        File(context.filesDir, "phonecheck").apply { mkdirs() }
+            .resolve("v07-step11e-$screen-$run.txt")
+            .writeText((listOf(header) + lines).joinToString("\n", postfix = "\n"))
     }
 
     @Test
     fun alertCenterOnThePhone() {
         assertNull("no check before the alert center opens (OD-072)", appScanSession.latest.value)
-        val card = scrollToCard()
-        val start = SystemClock.elapsedRealtime()
-        composeRule.onNodeWithTag(card).performClick()
-        composeRule.waitUntil(WAIT_MILLIS) { appScanSession.latest.value != null }
-        composeRule.waitForIdle()
-        val firstContentMs = SystemClock.elapsedRealtime() - start
-        composeRule.waitUntil(WAIT_MILLIS) {
-            composeRule.onAllNodesWithTag(AlertsTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
-        }
-        val network = runCatching {
-            composeRule.waitUntil(WAIT_MILLIS) { networkSecuritySession.latest.value != null }
-            SystemClock.elapsedRealtime() - start
+        val card = scrollToCard(ProductAreaId.SECURITY_ALERTS)
+        val timing = measure(card, AlertsTestTags.LIST) {
+            runCatching { composeRule.waitUntil(WAIT_MILLIS) { networkSecuritySession.latest.value != null } }
         }
         composeRule.waitForIdle()
         val alerts = requireNotNull(SecurityAlerts.of(appScanSession.latest.value, networkSecuritySession.latest.value))
 
         composeRule.onNodeWithContentDescription("Navigate up").performClick()
-        val cardText = composeRule.onNodeWithTag(scrollToCard()).fetchSemanticsNode()
+        val cardText = composeRule.onNodeWithTag(scrollToCard(ProductAreaId.SECURITY_ALERTS)).fetchSemanticsNode()
             .config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
 
-        val lines = listOf(
-            "v07-step11 run=${arguments.getString("run") ?: "default"} api=${android.os.Build.VERSION.SDK_INT}",
-            "coldFirstContentMs=$firstContentMs networkCheckMs=${network.getOrNull() ?: "none"} " +
-                "onWifi=${alerts.onWifi}",
-            "center reviewRecommended=${alerts.reviewRecommended} forYourInformation=${alerts.forYourInformation} " +
-                "reviewed=${alerts.reviewed} dismissed=${alerts.dismissed}",
-            "center apps=${alerts.alerts.count { it is Alert.AppAlert }} " +
-                "network=${alerts.alerts.count { it is Alert.NetworkAlert }}",
-            "center c02.active=${alerts.count("C-02", FindingStatus.ACTIVE)} c02.all=${alerts.count("C-02", null)} " +
-                "r08=${alerts.count("R-08", null)}",
-            "testApk.visible=${testApkVisible()}",
-            "card ${cardCounts(cardText)}",
+        write(
+            "alerts",
+            timing + listOf(
+                "onWifi=${alerts.onWifi} incompleteApps=${alerts.incompleteApps}",
+                "center reviewRecommended=${alerts.reviewRecommended} " +
+                    "forYourInformation=${alerts.forYourInformation} reviewed=${alerts.reviewed} " +
+                    "dismissed=${alerts.dismissed}",
+                "center apps=${alerts.alerts.count { it is Alert.AppAlert }} " +
+                    "network=${alerts.alerts.count { it is Alert.NetworkAlert }}",
+                "center c02.active=${alerts.count("C-02", FindingStatus.ACTIVE)} " +
+                    "c02.all=${alerts.count("C-02", null)} r08=${alerts.count("R-08", null)}",
+                "testApk.visible=${testApkVisible()}",
+                "card ${cardCounts(cardText)}",
+            ),
         )
-        File(context.filesDir, "phonecheck").apply { mkdirs() }
-            .resolve("v07-step11-${arguments.getString("run") ?: "default"}.txt")
-            .writeText(lines.joinToString("\n", postfix = "\n"))
 
         // The card shows the alert center's counts (UI-SCR-001 V0.7): no other numbers.
         assertEquals(expectedCard(alerts), cardCounts(cardText))
+    }
+
+    /** Step 11e: App Security's cold time from the tap to its content, measured the same way, for comparison. */
+    @Test
+    fun appSecurityOnThePhone() {
+        assertNull("no scan before App Security opens", appScanSession.latest.value)
+        val card = scrollToCard(ProductAreaId.APP_SECURITY)
+
+        val timing = measure(card, AppSecurityTestTags.LIST)
+
+        val scan = requireNotNull(appScanSession.latest.value)
+        write(
+            "appsecurity",
+            timing + "apps=${scan.apps.size} findings=${scan.apps.sumOf { it.findings.size }} " +
+                "incompleteApps=${scan.incompleteApps}",
+        )
     }
 
     private fun SecurityAlerts.count(rule: String, status: FindingStatus?): Int =
@@ -140,5 +229,6 @@ class AlertCenterPhoneCheckTest {
 
     private companion object {
         const val WAIT_MILLIS = 30_000L
+        const val SAMPLE_MILLIS = 5L
     }
 }

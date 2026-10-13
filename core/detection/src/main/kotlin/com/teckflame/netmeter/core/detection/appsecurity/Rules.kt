@@ -36,7 +36,7 @@ internal object R01 : AppSecurityRule {
             UserAction.APP_INFO,
         )
         val text = explanation(this, app, WHY_COMBINATION, actions, "with" to with)
-        return ruleFinding(this, app, Classification.SUSPICIOUS, evidence, text, scannedAt)
+        return ruleFinding(this, app, Classification.HIGH_RISK, evidence, text, scannedAt)
     }
 }
 

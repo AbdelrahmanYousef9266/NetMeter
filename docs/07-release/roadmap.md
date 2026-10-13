@@ -117,7 +117,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Testing:** Table-driven rule tests. Golden explanation tests. Escalation property tests.
 - **Exit criteria:** At least 90% unit coverage of the engine. Every alert traceable to evidence.
 - **Plan:** [V0.7 Plan](v0.7-plan.md), approved 2026-10-11 (OD-066..076, [ADR-0017](../08-decisions/0017-v0.7-detection-engine-and-alert-center.md)).
-- **Status:** *Released 0.7.0 (2026-10-13):* pull request #33 squash-merged as `52cdd8a`; tag `v0.7.0` (pre-release) pending, made only by the tagging guard on the docs-final merge. All exit criteria met ([V0.7 Release Readiness](v0.7-release-readiness.md)). Waiver W-V07-001: manual visual checks on API 29 and 33 deferred to V0.95. Carried to V0.95: NFR-PERF-007 on a release build, OD-078 (V0.7 Release Readiness, section 7).
+- **Status:** *Released 0.7.0 (2026-10-13):* pull request #33 squash-merged as `52cdd8a` "plan: start V0.7 (detection engine and alert center) (#33)" (GitHub pre-filled the title; planned "V0.7: Detection engine and alert center (#33)"); tag `v0.7.0` (pre-release) pending, made only by the tagging guard on the docs-final merge. All exit criteria met ([V0.7 Release Readiness](v0.7-release-readiness.md)). Waiver W-V07-001: manual visual checks on API 29 and 33 deferred to V0.95. Carried to V0.95: NFR-PERF-007 on a release build, OD-078 (V0.7 Release Readiness, section 7).
 
 ### V0.8 — Optional, experimental VpnService monitoring
 

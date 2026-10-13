@@ -19,4 +19,7 @@ tasks.withType<Test>().configureEach {
     listOf("netmeter.recordSnapshot", "netmeter.recordCorrelationSnapshot").forEach { name ->
         providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }
     }
+    // V0.7 step 13b: RuleCatalogueTest reads the rule catalogue from docs at run time; declared so an edit re-runs it.
+    inputs.file(rootProject.file("docs/03-architecture/detection-rules.md"))
+        .withPropertyName("ruleCatalogue").withPathSensitivity(PathSensitivity.RELATIVE)
 }

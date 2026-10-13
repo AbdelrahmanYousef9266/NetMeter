@@ -30,7 +30,17 @@ dependencies {
 
 // V0.7 step 10a (TC-V07-022): the golden records are recorded only with -Pnetmeter.recordFindingTexts=true (never in
 // CI); without it the tests only compare with the committed records.
+// V0.7 step 13b: the golden tests read these files from disk at run time, so they are declared as inputs: a change
+// to any of them (a text-only edit of strings.xml included) re-runs the tests instead of leaving them up to date.
 tasks.withType<Test>().configureEach {
     val name = "netmeter.recordFindingTexts"
     providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }
+    inputs.files(
+        "src/main/res/values/strings.xml",
+        "src/androidTest/assets/golden/string-templates.txt",
+        "src/test/resources/golden/appsecurity-finding-texts.txt",
+        "src/test/resources/golden/networksecurity-finding-texts.txt",
+        rootProject.file("core/detection/src/test/resources/snapshot/rule-outputs.txt"),
+        rootProject.file("core/detection/src/test/resources/snapshot/correlation-outputs.txt"),
+    ).withPropertyName("findingTextSources").withPathSensitivity(PathSensitivity.RELATIVE)
 }

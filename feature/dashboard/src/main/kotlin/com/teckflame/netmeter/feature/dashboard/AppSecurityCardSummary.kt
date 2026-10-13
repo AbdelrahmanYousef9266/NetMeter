@@ -22,15 +22,21 @@ sealed interface AppSecurityCardSummary {
     data class Part(@param:StringRes val text: Int, val count: Int? = null)
 
     companion object {
+        /**
+         * V0.7 step 11c: a scan that couldn't read every app and counted nothing is [NotChecked] ("Check the access
+         * your apps have"), never "No findings from NetMeter's checks".
+         */
         fun of(scan: AppScan?): AppSecurityCardSummary {
             if (scan == null) return NotChecked
-            return Counts(
+            val counts = Counts(
                 reviewRecommended = scan.apps.count { it.highestActive == Classification.SUSPICIOUS },
                 forYourInformation = scan.apps.count { it.highestActive == Classification.INFORMATIONAL },
                 marked = scan.apps.sumOf { app ->
                     app.findings.count { it.status == FindingStatus.REVIEWED || it.status == FindingStatus.DISMISSED }
                 },
             )
+            val nothingCounted = counts.reviewRecommended + counts.forYourInformation + counts.marked == 0
+            return if (nothingCounted && scan.incompleteApps > 0) NotChecked else counts
         }
     }
 }

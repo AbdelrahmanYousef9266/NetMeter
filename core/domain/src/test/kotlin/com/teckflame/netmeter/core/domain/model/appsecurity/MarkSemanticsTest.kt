@@ -47,8 +47,8 @@ class MarkSemanticsTest {
             .apps.single().findings
     }
 
-    private fun apply(findings: List<Finding>, marks: List<FindingMark>, keep: Set<String> = emptySet()) =
-        applyMarks(findings.map { SignedFinding(it, SIGNER) }, marks, keep)
+    private fun apply(findings: List<Finding>, marks: List<FindingMark>, installed: Set<String>? = null) =
+        applyMarks(findings.map { SignedFinding(it, SIGNER) }, marks, installed)
 
     /** A mark as V0.5 and V0.6 stored it: no classification, no kinds (schema 2 rows after the 2 → 3 migration). */
     private fun oldMark(finding: Finding, status: MarkStatus = MarkStatus.DISMISSED) =
@@ -131,22 +131,22 @@ class MarkSemanticsTest {
         assertEquals(FindingStatus.DISMISSED, result.findings.single().status)
     }
 
+    /**
+     * Step 11c (replaces step 9's C-02 "candidates"): a lapsed finding keeps its mark while the app is installed (its
+     * id is among the ids an installed app could have) and loses it only when the app is gone.
+     */
     @Test
-    fun aLapsedCorrelationFindingKeepsItsMarkOnlyWhileItCanReturn() {
+    fun aLapsedCorrelationFindingKeepsItsMarkWhileTheAppIsInstalled() {
         val c02 = findings(talker, countingDays = 4).single { it.ruleId == "C-02" }
         val mark = c02.markAs(MarkStatus.REVIEWED, SIGNER, day)
         val lapsed = findings(talker, countingDays = 1)
-        val source = InstallSourceClassifier.classify(talker)
-        val candidates = TestFindingRules.correlation.evaluate(
-            listOf(AppFindings(talker, source, lapsed)),
-            BackgroundHistory.NoUsageAccess,
-            at,
-        ).candidates
-        assertEquals(setOf(c02.id), candidates)
+        assertTrue("C-02 lapsed", lapsed.none { it.ruleId == "C-02" })
 
-        assertTrue("kept during the lapse", apply(lapsed, listOf(mark), candidates).staleMarkIds.isEmpty())
-        assertEquals("not a candidate: removed", setOf(c02.id), apply(lapsed, listOf(mark)).staleMarkIds)
-        val back = apply(findings(talker, countingDays = 6), listOf(mark), candidates)
+        assertTrue("kept during the lapse", apply(lapsed, listOf(mark), setOf(c02.id)).staleMarkIds.isEmpty())
+        assertTrue("no package list: kept", apply(lapsed, listOf(mark)).staleMarkIds.isEmpty())
+        val uninstalled = apply(emptyList(), listOf(mark), installed = emptySet())
+        assertEquals("app uninstalled: removed", setOf(c02.id), uninstalled.staleMarkIds)
+        val back = apply(findings(talker, countingDays = 6), listOf(mark), setOf(c02.id))
         assertEquals(FindingStatus.REVIEWED, back.findings.single { it.ruleId == "C-02" }.status)
     }
 

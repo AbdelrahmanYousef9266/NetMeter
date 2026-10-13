@@ -71,15 +71,23 @@ class FindingMarksTest {
         assertEquals("a mark from before V0.7 knows no since", emptyMap<String, SinceMarked>(), result.sinceMarked)
     }
 
+    /**
+     * Step 11c: a mark whose finding is absent is kept unless its id is none an installed app could have (the app is
+     * gone); without a package list nothing absent is removed.
+     */
     @Test
-    fun markForAnUnknownFindingIsIgnoredAndStale() {
+    fun markForAnAbsentFindingIsStaleOnlyWhenItsAppIsGone() {
         val finding = accessibilityFinding()
         val unknown = FindingMark("no-such-finding", MarkStatus.DISMISSED, SIGNER, "fingerprint", day)
 
-        val result = applyMarks(listOf(SignedFinding(finding, SIGNER)), listOf(unknown))
+        val gone = applyMarks(listOf(SignedFinding(finding, SIGNER)), listOf(unknown), setOf(finding.id))
+        val installed = applyMarks(listOf(SignedFinding(finding, SIGNER)), listOf(unknown), setOf("no-such-finding"))
+        val noList = applyMarks(listOf(SignedFinding(finding, SIGNER)), listOf(unknown))
 
-        assertEquals(FindingStatus.ACTIVE, result.findings.single().status)
-        assertEquals(setOf("no-such-finding"), result.staleMarkIds)
+        assertEquals(FindingStatus.ACTIVE, gone.findings.single().status)
+        assertEquals(setOf("no-such-finding"), gone.staleMarkIds)
+        assertEquals(emptySet<String>(), installed.staleMarkIds)
+        assertEquals(emptySet<String>(), noList.staleMarkIds)
     }
 
     @Test

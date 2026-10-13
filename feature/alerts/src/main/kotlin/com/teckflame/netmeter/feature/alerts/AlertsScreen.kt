@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
+import com.teckflame.netmeter.core.findingui.PartialScanNote
 import com.teckflame.netmeter.core.findingui.app.resolve
 import com.teckflame.netmeter.core.designsystem.R as DesignR
 
@@ -109,6 +110,7 @@ private fun LazyListScope.result(
 ) {
     if (content.progress.checking) item(key = "checking") { CheckingBanner() }
     if (content.progress.failed) item(key = "failed") { CheckFailed(actions.onCheckAgain) }
+    if (content.incompleteApps > 0) item(key = "partialScan") { PartialScanNote() }
     content.correlationStatus?.let { status ->
         item(key = "correlation") {
             Text(
@@ -126,7 +128,8 @@ private fun LazyListScope.result(
             )
         }
     }
-    if (content.sections.isEmpty()) {
+    // V0.7 step 11c: a scan that couldn't read every app is never shown as "No findings" (the note above says why).
+    if (content.sections.isEmpty() && (content.anyAlert || content.incompleteApps == 0)) {
         item(key = "empty") {
             Text(
                 text = stringResource(

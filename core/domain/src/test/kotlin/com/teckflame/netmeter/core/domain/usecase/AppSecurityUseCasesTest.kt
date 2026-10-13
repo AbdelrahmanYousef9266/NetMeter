@@ -181,7 +181,8 @@ class AppSecurityUseCasesTest {
         val first = scanned().apps.single()
         updateMarks(MarkChange.Mark(first, first.findings.single(), MarkStatus.REVIEWED))
 
-        installed.apps = emptyList()
+        // Step 11c: removed = absent from a package list that isn't empty (an empty list removes nothing).
+        installed.apps = listOf(app(packageName = "test.app.other"))
         scanned()
 
         assertTrue(marks.current.isEmpty())

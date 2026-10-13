@@ -14,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +31,11 @@ import javax.inject.Inject
  */
 @HiltAndroidTest
 class MarkUpgradePhoneCheckTest {
-    @get:Rule
+    /** Outermost (step 11d): a skipped check builds no Hilt graph. */
+    @get:Rule(order = 0)
+    val phoneCheck = PhoneCheckRule("V07-9")
+
+    @get:Rule(order = 1)
     val hiltRule = HiltAndroidRule(this)
 
     @Inject
@@ -49,7 +52,6 @@ class MarkUpgradePhoneCheckTest {
 
     @Before
     fun setUp() {
-        assumeTrue("Runs only with -e runPhoneCheck V07-9", arguments.getString("runPhoneCheck") == "V07-9")
         hiltRule.inject()
     }
 

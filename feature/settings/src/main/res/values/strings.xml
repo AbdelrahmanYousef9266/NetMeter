@@ -48,6 +48,8 @@
     <!-- V0.6 (build step 8, TC-V06-011): what Network Security reads; nothing stored, no internet access. -->
     <string name="feature_settings_privacy_network_security">Network Security reads the security type of the Wi-Fi network you\'re connected to, whether Android verified its internet access, whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set. It reads this on this phone only, while you view it, and stores nothing. It doesn\'t read the network\'s name, any address, or the proxy\'s host, and doesn\'t look for other devices on the network. NetMeter still has no internet access.</string>
     <string name="feature_settings_privacy_stored">Stored on this phone: your daily usage history, your settings, and the findings you marked as reviewed or dismissed. A mark is saved with a code made from the app\'s package name and with a fingerprint of the app\'s signing certificate, so the finding shows again if the app changes. Together they identify the app.</string>
+    <!-- V0.7 step 11c, DRAFT for the step 12 language review: when a mark ends. -->
+    <string name="feature_settings_privacy_marks_kept">A mark stays on this phone until you undo it, reset reviewed findings, or delete all data, or until the marked app is uninstalled or signed with a different certificate.</string>
     <string name="feature_settings_privacy_delete_all">Delete all data, in Settings › Data management, removes the usage history and the marks from NetMeter\'s files and resets your settings.</string>
     <string name="feature_settings_privacy_backup">Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.</string>
 

@@ -10,8 +10,18 @@ import java.time.LocalDate
 /**
  * The apps a scan evaluates (V0.5 step 13b): every visible app except Android's core components (UID below 10 000),
  * which are only counted ([coreComponentsLeftOut]) for the "What NetMeter checks" card.
+ *
+ * V0.7 step 11c: [listedPackages] is every package name of the package list itself (core components included), which
+ * is what decides whether an app is still installed; [incompletePackages] are the listed apps NetMeter couldn't read
+ * fully in this scan (no package information at that moment, or a read of its access that failed). Such an app is
+ * still installed: its marks are kept, and the scan counts it ([AppScan.incompleteApps]).
  */
-data class AppInventory(val apps: List<InstalledApp>, val coreComponentsLeftOut: Int)
+data class AppInventory(
+    val apps: List<InstalledApp>,
+    val coreComponentsLeftOut: Int,
+    val listedPackages: Set<String> = apps.map { it.packageName }.toSet(),
+    val incompletePackages: Set<String> = emptySet(),
+)
 
 /** One scanned app: what was read, its install-source category, and its findings with the user's marks applied. */
 data class ScannedApp(val app: InstalledApp, val installSource: InstallSource, val findings: List<Finding>) {
@@ -27,6 +37,8 @@ data class ScannedApp(val app: InstalledApp, val installSource: InstallSource, v
  * [correlation] (V0.7) is the correlation pass of this scan: its status and, while `CorrelationDisplay` keeps them
  * out of the screens, its findings; null only for a scan made without one (test fixtures). [sinceMarked] (V0.7,
  * OD-071) gives, for each finding shown again after a mark, what changed since the mark, when the mark knows it.
+ * [incompleteApps] (V0.7 step 11c) is how many apps couldn't be fully read in this scan: above 0, the screens say so,
+ * and the scan is never shown as complete.
  */
 data class AppScan(
     val scannedAt: Instant,
@@ -35,6 +47,7 @@ data class AppScan(
     val markedOn: Map<String, LocalDate> = emptyMap(),
     val correlation: CorrelationReport? = null,
     val sinceMarked: Map<String, SinceMarked> = emptyMap(),
+    val incompleteApps: Int = 0,
 )
 
 /** One special access and the apps that hold it; [readable] is false when no app's state could be read. */

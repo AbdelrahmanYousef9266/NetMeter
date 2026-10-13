@@ -19,6 +19,7 @@ import com.teckflame.netmeter.core.domain.model.correlation.CorrelationOutcome
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationReport
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationWindow
 import com.teckflame.netmeter.core.domain.model.finding.Finding
+import com.teckflame.netmeter.core.domain.model.finding.Subject
 import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
 import com.teckflame.netmeter.core.domain.result.DomainError
@@ -47,8 +48,11 @@ import javax.inject.Inject
  * - Anything the detection engine kept back goes to [RejectionPolicy] (debug builds: fail fast; release: dropped).
  * - Stored marks are applied (`applyMarks`: OD-046, OD-071): a mark applies while the signer and the evidence
  *   fingerprint are unchanged, or the classification dropped; a finding shown again keeps its mark (not applied) for
- *   "what changed since you marked it". Marks for another signer or for a finding that is gone are removed, except
- *   those of correlation findings that can return ([CorrelationOutcome.candidates]).
+ *   "what changed since you marked it". **V0.7 step 11c:** a mark is removed only when its app's signer changed or
+ *   the app is no longer in the package list (each rule id with each listed package gives the ids an installed app
+ *   could have). A finding absent from one scan keeps its mark; an empty package list removes nothing (a failed one
+ *   fails the scan before any mark is read). Apps NetMeter couldn't read fully are counted
+ *   ([AppScan.incompleteApps]).
  * - A package list that cannot be read gives [DomainError.DataUnavailable].
  */
 class ScanAppsUseCase @Inject constructor(
@@ -88,7 +92,7 @@ class ScanAppsUseCase @Inject constructor(
         val shown = shownFindings(classified, correlated.apps, CorrelationDisplay.IN_SCREENS)
         val signed = shown.flatMap { entry -> entry.findings.map { SignedFinding(it, entry.app.signerDigest) } }
         val stored = marks.marks()
-        val marked = applyMarks(signed, stored, correlated.candidates)
+        val marked = applyMarks(signed, stored, installedFindingIds(inventory.listedPackages))
         if (marked.staleMarkIds.isNotEmpty()) marks.remove(marked.staleMarkIds)
         val byId = marked.findings.associateBy { it.id }
         val apps = shown.map { entry ->
@@ -103,8 +107,21 @@ class ScanAppsUseCase @Inject constructor(
             markedOn = markedOn,
             correlation = report,
             sinceMarked = marked.sinceMarked,
+            incompleteApps = inventory.incompletePackages.size,
         )
         return DomainResult.Success(scan)
+    }
+
+    /**
+     * The id of every finding an app in the package list could have (V0.7 step 11c), or null for an empty list,
+     * which proves nothing about what is installed.
+     */
+    private fun installedFindingIds(listed: Set<String>): Set<String>? {
+        if (listed.isEmpty()) return null
+        val ruleIds = rules.ruleIds + correlationRules.ruleIds
+        return listed.flatMapTo(HashSet()) { packageName ->
+            ruleIds.map { Finding.stableId(it, Subject.App(packageName)) }
+        }
     }
 
     /**

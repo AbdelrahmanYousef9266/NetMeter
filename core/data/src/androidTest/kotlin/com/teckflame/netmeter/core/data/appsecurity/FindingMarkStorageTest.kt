@@ -6,6 +6,7 @@ import com.teckflame.netmeter.core.data.repository.DefaultFindingMarkRepository
 import com.teckflame.netmeter.core.data.time.AndroidClock
 import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
+import com.teckflame.netmeter.core.domain.model.appsecurity.AppInventory
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallerInfo
@@ -152,6 +153,16 @@ class FindingMarkStorageTest {
         var installer = PLAY
 
         override val ownPackageName = "com.teckflame.netmeter"
+
+        /**
+         * V0.7 step 11c: an uninstalled app is absent from a package list that isn't empty (a device always lists
+         * other packages, NetMeter at least); an empty list removes no mark.
+         */
+        override suspend fun inventory(): AppInventory = if (installed) {
+            AppInventory(installedApps(), 0)
+        } else {
+            AppInventory(emptyList(), 0, listedPackages = setOf(ownPackageName))
+        }
 
         override suspend fun installedApps(): List<InstalledApp> = if (!installed) {
             emptyList()

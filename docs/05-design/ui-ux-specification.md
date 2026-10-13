@@ -491,6 +491,10 @@ The filters, the sections' expanded state, and the card's state survive recreati
 
 Touch targets ≥ 48 dp (also at 200% font), dark theme, headings and expandable state for TalkBack (TC-V07-011); state restoration TC-V07-014.
 
+**Partial scans (V0.7 step 11c, App Security UI-SCR-030 and Security Alerts UI-SCR-060):** when the last app scan couldn't read every app (Android had no package information for a listed app at that moment, or an access read failed), the list shows "Some apps couldn't be fully checked this time. Open this screen again to check again." (DRAFT, `:core:findingui`; no app names) above the sections, and **never** "No findings from the checks NetMeter can perform." for that scan. The dashboard's App Security and Security Alerts cards then show their "check" line ("Check the access your apps have", "Check your apps and network") instead of "No findings from NetMeter's checks" when nothing was counted.
+
+**About & Privacy (V0.7 step 11c):** after "Stored on this phone: …", the statement "A mark stays on this phone until you undo it, reset reviewed findings, or delete all data, or until the marked app is uninstalled or signed with a different certificate." (DRAFT for step 12).
+
 ### UI-SCR-001 Dashboard (V0.7 change)
 
 - **Security Alerts** card becomes available (opens UI-SCR-060); the chip "Planned for V0.7" is removed. Icon: Material Symbols Outlined `notifications` (outlined bell), **no badge, no dot, no colour**. Description unchanged: "Explained findings from NetMeter's on-device checks."

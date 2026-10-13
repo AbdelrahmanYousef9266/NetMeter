@@ -39,7 +39,8 @@ sealed interface Alert {
  * The alert center's content: [alerts] in their order (the most serious classification first, then the most recent
  * `lastSeen`, then the rule and the subject, so the order never depends on the scan order); whether each check has run
  * in this process ([appsChecked], [networkChecked]) and whether the network check saw Wi-Fi ([onWifi]); the
- * correlation's status ([correlation]) for the screen to state.
+ * correlation's status ([correlation]) for the screen to state; how many apps the last scan couldn't read fully
+ * ([incompleteApps], V0.7 step 11c: the screen says so and never shows such a result as complete).
  */
 data class SecurityAlerts(
     val alerts: List<Alert>,
@@ -47,6 +48,7 @@ data class SecurityAlerts(
     val networkChecked: Boolean,
     val onWifi: Boolean,
     val correlation: CorrelationReport?,
+    val incompleteApps: Int = 0,
 ) {
     private val active: List<Alert> get() = alerts.filter { it.finding.status == FindingStatus.ACTIVE }
 
@@ -74,6 +76,7 @@ data class SecurityAlerts(
                 networkChecked = check != null,
                 onWifi = check?.snapshot?.transport == NetworkSecurityTransport.WIFI,
                 correlation = scan?.correlation,
+                incompleteApps = scan?.incompleteApps ?: 0,
             )
         }
 

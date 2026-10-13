@@ -95,21 +95,29 @@ data class MarkedFindings(
  *   [MarkedFindings.sinceMarked] says what changed since it (when the mark knows), and the mark applies again if the
  *   marked evidence returns. Marking the finding again replaces it.
  *
- * A mark whose finding is absent is stale, except for the ids in [keepWhenAbsent]: findings that can come back
- * without any change on the phone (a correlation finding whose condition lapsed, V0.7 step 8b), so a mark set before
- * the lapse applies again when it returns.
+ * A mark whose finding is **absent** from this scan is **kept** (V0.7 step 11c): it does not apply, and it applies
+ * again when the finding returns with the marked evidence. A finding can be absent for a moment (Android didn't
+ * report an access, or had no package information for the app during its update), and before step 11c such a gap
+ * deleted the mark for good. The only absence that removes a mark is an **uninstalled app**: [installedFindingIds]
+ * holds the id of every finding the apps in the package list could have (each rule id with each listed package), and
+ * a mark whose id is not among them belongs to an app that is no longer installed. Null when the package list cannot
+ * prove that (empty): then no absent mark is removed.
  */
 fun applyMarks(
     findings: List<SignedFinding>,
     marks: List<FindingMark>,
-    keepWhenAbsent: Set<String> = emptySet(),
+    installedFindingIds: Set<String>? = null,
 ): MarkedFindings {
     val byId = marks.associateBy { it.findingId }
-    val kept = mutableSetOf<String>()
+    val shown = findings.map { it.finding.id }.toSet()
+    val otherSigner = mutableSetOf<String>()
     val since = mutableMapOf<String, SinceMarked>()
     val result = findings.map { (finding, signer) ->
-        val mark = byId[finding.id]?.takeIf { it.signerDigest == signer } ?: return@map finding.active()
-        kept += mark.findingId
+        val mark = byId[finding.id] ?: return@map finding.active()
+        if (mark.signerDigest != signer) {
+            otherSigner += mark.findingId
+            return@map finding.active()
+        }
         val marked = mark.classification
         val applies = mark.evidenceFingerprint == finding.evidenceFingerprint() ||
             (marked != null && finding.classification < marked)
@@ -120,8 +128,8 @@ fun applyMarks(
             finding.active()
         }
     }
-    val absentKept = byId.keys.filter { it in keepWhenAbsent && findings.none { (f, _) -> f.id == it } }
-    return MarkedFindings(result, byId.keys - kept - absentKept.toSet(), since)
+    val uninstalled = installedFindingIds?.let { installed -> byId.keys.filter { it !in shown && it !in installed } }
+    return MarkedFindings(result, otherSigner + uninstalled.orEmpty(), since)
 }
 
 private fun Finding.active(): Finding = withStatus(FindingStatus.ACTIVE)

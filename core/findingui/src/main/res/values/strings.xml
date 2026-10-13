@@ -170,5 +170,8 @@
     <string name="core_findingui_what_changed_heading">What changed</string>
     <string name="core_findingui_status_no_usage_access">NetMeter needs Usage Access to compare what apps can do with how much data they used.</string>
     <string name="core_findingui_status_not_enough_history">NetMeter needs at least 3 days of usage history from the last 7 days to compare what apps can do with how much data they used (%1$s so far).</string>
+    <!-- V0.7 step 11c (DRAFT for the step 12 language review): a scan in which some apps couldn't be read fully.
+         Counts only, never app names; such a scan is never shown as complete or as "no findings". -->
+    <string name="core_findingui_partial_scan">Some apps couldn\'t be fully checked this time. Open this screen again to check again.</string>
     <string name="core_findingui_status_unreadable">NetMeter couldn\'t read its usage history, so it didn\'t compare what apps can do with how much data they used.</string>
 </resources>

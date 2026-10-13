@@ -86,6 +86,16 @@ class SecurityAlertsCardSummaryTest {
         )
     }
 
+    /** V0.7 step 11c: a partial scan that counted nothing asks to check again, never "No findings". */
+    @Test
+    fun aPartialScanWithoutCountsAsksToCheckAgain() {
+        val partial = AppScan(scanTime, listOf(plain), 0, incompleteApps = 1)
+        assertEquals(
+            SecurityAlertsCardSummary.NotChecked,
+            SecurityAlertsCardSummary.of(SecurityAlerts.of(partial, check(open = false))),
+        )
+    }
+
     @Test
     fun noFindingsSaysWhatWasChecked() {
         assertEquals(

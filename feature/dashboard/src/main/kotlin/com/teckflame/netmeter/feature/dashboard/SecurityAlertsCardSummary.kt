@@ -22,10 +22,15 @@ sealed interface SecurityAlertsCardSummary {
     data class Part(@param:StringRes val text: Int, val count: Int? = null)
 
     companion object {
-        fun of(alerts: SecurityAlerts?): SecurityAlertsCardSummary = if (alerts == null || !alerts.appsChecked) {
-            NotChecked
-        } else {
-            Counts(alerts.reviewRecommended, alerts.forYourInformation, alerts.reviewed + alerts.dismissed)
+        /**
+         * V0.7 step 11c: a scan that couldn't read every app and counted nothing is [NotChecked], never "No findings
+         * from NetMeter's checks".
+         */
+        fun of(alerts: SecurityAlerts?): SecurityAlertsCardSummary {
+            if (alerts == null || !alerts.appsChecked) return NotChecked
+            val counts = Counts(alerts.reviewRecommended, alerts.forYourInformation, alerts.reviewed + alerts.dismissed)
+            val nothingCounted = counts.reviewRecommended + counts.forYourInformation + counts.marked == 0
+            return if (nothingCounted && alerts.incompleteApps > 0) NotChecked else counts
         }
     }
 }

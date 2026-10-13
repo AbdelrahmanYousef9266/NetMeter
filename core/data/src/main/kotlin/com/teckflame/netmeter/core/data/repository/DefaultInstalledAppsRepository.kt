@@ -60,28 +60,42 @@ internal class DefaultInstalledAppsRepository @Inject constructor(
         val listeners = access.enabledNotificationListeners().map(AppSecurityMappers::packagesInComponentList)
         val admins = access.activeAdminPackages()
         val vpn = access.vpnServicePackages()
-        raw.map { app ->
+        val listFailed = listOf(accessibility, listeners, admins, vpn).any { it.isFailure }
+        val incomplete = mutableSetOf<String>()
+        val apps = raw.map { app ->
             ensureActive()
+            val battery = access.batteryExempt(app.packageName)
+            if (listFailed || battery.isFailure || opReadFailed(app, opReads)) incomplete += app.packageName
             val special = mapOf(
                 SpecialAccess.ACCESSIBILITY to AppSecurityMappers.membership(accessibility, app.packageName),
                 SpecialAccess.NOTIFICATION_ACCESS to AppSecurityMappers.membership(listeners, app.packageName),
                 SpecialAccess.DEVICE_ADMIN to AppSecurityMappers.membership(admins, app.packageName),
                 SpecialAccess.VPN_SERVICE to AppSecurityMappers.membership(vpn, app.packageName),
-            ) + appOps(app, opReads)
+                SpecialAccess.UNRESTRICTED_BATTERY to AppSecurityMappers.booleanAccess(battery),
+            ) + APP_OPS.associate { op -> op.access to opState(app, op, opReads.getValue(op)) }
             val installer = AppSecurityMappers.installerInfo(packages.installSource(app.packageName), preinstalled)
             app.toInstalledApp(special, installer)
-        }.let { apps -> AppInventory(apps, core.size) }
+        }
+        // V0.7 step 11c: a listed app without package information at this moment (for example during its update) is
+        // still installed; it is counted as not fully read, like an app whose access read failed.
+        val read = raw.map { it.packageName }.toSet()
+        incomplete += visible.map { it.packageName }.filter { it !in read }
+        AppInventory(
+            apps = apps,
+            coreComponentsLeftOut = core.size,
+            listedPackages = listed.map { it.packageName }.toSet(),
+            incompletePackages = incomplete,
+        )
     }
 
-    /** Usage Access, overlay, install unknown apps (effective app-op modes) and battery exemption (probe P12). */
-    private fun appOps(
-        app: RawAppPackage,
-        reads: Map<AppOp, Map<String, Result<Int>>>,
-    ): Map<SpecialAccess, AccessState> {
-        val battery = AppSecurityMappers.booleanAccess(access.batteryExempt(app.packageName))
-        return APP_OPS.associate { op -> op.access to opState(app, op, reads.getValue(op)) } +
-            (SpecialAccess.UNRESTRICTED_BATTERY to battery)
-    }
+    /**
+     * Whether one of [app]'s own app-op reads failed in this scan (V0.7 step 11c). An op that Android refused for
+     * every app is "Not available on this device" (see [opState]), a limit of the phone, not a gap of this scan.
+     */
+    private fun opReadFailed(app: RawAppPackage, reads: Map<AppOp, Map<String, Result<Int>>>): Boolean =
+        reads.values.any { byApp ->
+            byApp[app.packageName]?.isFailure == true && !byApp.values.all { it.isFailure }
+        }
 
     /**
      * One app-op's state for [app] (V0.5 step 13b, RISK-050). The op is read only for apps that **request** its

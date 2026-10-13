@@ -42,7 +42,8 @@ internal sealed interface AlertsContent {
      * The last checks' alerts after the filters. [anyAlert] is whether the checks found anything at all (before the
      * filters), so the empty state can say "no findings" or "none match these filters". [correlationStatus] says why
      * NetMeter didn't compare access with data use (plan §3.4); shown unless the area filter is Network.
-     * [networkChecked] is whether the network check saw a Wi-Fi network.
+     * [networkChecked] is whether the network check saw a Wi-Fi network. [incompleteApps] (V0.7 step 11c) is how
+     * many apps the last scan couldn't read fully: above 0 the screen says so and never shows "No findings".
      */
     data class Result(
         val sections: List<SectionUi>,
@@ -50,6 +51,7 @@ internal sealed interface AlertsContent {
         val correlationStatus: UiText?,
         val networkChecked: Boolean,
         val progress: CheckProgress,
+        val incompleteApps: Int = 0,
     ) : AlertsContent
 }
 
@@ -126,5 +128,6 @@ internal fun SecurityAlerts.toResult(
             ?.let { it.status.statusText(it.storedDays) },
         networkChecked = networkChecked && onWifi,
         progress = progress,
+        incompleteApps = incompleteApps,
     )
 }

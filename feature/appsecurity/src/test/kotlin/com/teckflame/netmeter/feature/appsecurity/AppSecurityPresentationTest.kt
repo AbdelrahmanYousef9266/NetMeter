@@ -262,6 +262,15 @@ class AppSecurityPresentationTest {
         assertEquals(1, sections.noFindings.size)
     }
 
+    /** V0.7 step 11c: a scan that couldn't read every app is never "No findings"; the count reaches the screen. */
+    @Test
+    fun aPartialScanIsNeverNoFindings() {
+        val sections = AppScan(scanTime, listOf(scanned(app())), 0, incompleteApps = 2).toSections()
+
+        assertTrue(!sections.noFindingsAtAll)
+        assertEquals(2, sections.incompleteApps)
+    }
+
     @Test
     fun accessLinesShowDefaultWithPermissionAsAllowed() {
         val states = access(SpecialAccess.ACCESSIBILITY) +

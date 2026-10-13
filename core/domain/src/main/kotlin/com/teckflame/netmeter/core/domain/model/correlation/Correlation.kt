@@ -102,9 +102,9 @@ data class AppFindings(val app: InstalledApp, val source: InstallSource, val fin
 /**
  * What the correlation rules return: [apps] in the input order, each with its findings after correlation (C-01
  * escalates R-02 in place, C-02 adds its own finding), [storedDays] in the window, how many candidate apps a shared
- * user ID excluded, and anything the engine kept back (always a programming error). [candidates] (V0.7 step 9) are
- * the ids of the findings the rules could make for these apps whatever the history (in scope, capability, no shared
- * user ID): a mark of such a finding is kept while its condition has lapsed (step 8b), so it applies when it returns.
+ * user ID excluded, and anything the engine kept back (always a programming error). Step 9's `candidates` (the C-02
+ * findings whose marks survived a lapse) were replaced in step 11c: no absent finding loses its mark while its app is
+ * installed.
  */
 data class CorrelationOutcome(
     val status: CorrelationStatus,
@@ -112,7 +112,6 @@ data class CorrelationOutcome(
     val sharedUidExcluded: Int,
     val apps: List<AppFindings>,
     val rejected: List<RuleRejection> = emptyList(),
-    val candidates: Set<String> = emptySet(),
 )
 
 /**

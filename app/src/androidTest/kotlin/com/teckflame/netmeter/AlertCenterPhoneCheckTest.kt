@@ -23,7 +23,6 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -43,10 +42,14 @@ import javax.inject.Inject
  */
 @HiltAndroidTest
 class AlertCenterPhoneCheckTest {
+    /** Outermost (step 11d): a skipped check builds no Hilt graph and launches no activity. */
     @get:Rule(order = 0)
-    val hiltRule = HiltAndroidRule(this)
+    val phoneCheck = PhoneCheckRule("V07-11")
 
     @get:Rule(order = 1)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 2)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Inject
@@ -60,7 +63,6 @@ class AlertCenterPhoneCheckTest {
 
     @Before
     fun setUp() {
-        assumeTrue("Runs only with -e runPhoneCheck V07-11", arguments.getString("runPhoneCheck") == "V07-11")
         hiltRule.inject()
     }
 

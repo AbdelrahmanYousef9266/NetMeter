@@ -102,6 +102,49 @@ class DefaultInstalledAppsRepositoryTest {
         assertEquals("core components are counted, not returned (step 13b)", listOf(INSTALLER, OWN), names)
     }
 
+    /**
+     * V0.7 step 11c: the inventory reports every listed package (what decides "still installed") and the apps it
+     * couldn't read fully: a listed app without package information is still listed and counted.
+     */
+    @Test
+    fun aListedAppWithoutPackageInformationIsListedAndIncomplete() = runTest {
+        packages.removed += SIDELOADED
+
+        val inventory = repository(StandardTestDispatcher(testScheduler)).inventory()
+
+        assertEquals(setOf(SIDELOADED, INSTALLER, OWN, CORE), inventory.listedPackages)
+        assertEquals(setOf(SIDELOADED), inventory.incompletePackages)
+    }
+
+    @Test
+    fun aFullyReadInventoryIsComplete() = runTest {
+        val inventory = repository(StandardTestDispatcher(testScheduler)).inventory()
+
+        assertEquals(setOf(SIDELOADED, INSTALLER, OWN, CORE), inventory.listedPackages)
+        assertTrue(inventory.incompletePackages.isEmpty())
+    }
+
+    /** A failed access list leaves every read app incomplete; one app's failed read only that app. */
+    @Test
+    fun failedAccessReadsMakeTheirAppsIncomplete() = runTest {
+        access.failBattery = setOf(OWN)
+        assertEquals(setOf(OWN), repository(StandardTestDispatcher(testScheduler)).inventory().incompletePackages)
+
+        access.failSettings = true
+        assertEquals(
+            setOf(SIDELOADED, INSTALLER, OWN),
+            repository(StandardTestDispatcher(testScheduler)).inventory().incompletePackages,
+        )
+    }
+
+    /** An app-op Android refuses for every app is a limit of the phone ("Not available"), not a gap of this scan. */
+    @Test
+    fun anAppOpRefusedForEveryAppIsNotAGap() = runTest {
+        access.failAppOps = true
+
+        assertTrue(repository(StandardTestDispatcher(testScheduler)).inventory().incompletePackages.isEmpty())
+    }
+
     @Test
     fun coreAndOwnPackageAreReturnedForTheUseCaseToLeaveOut() = runTest {
         val repository = repository(StandardTestDispatcher(testScheduler))
@@ -202,6 +245,7 @@ class DefaultInstalledAppsRepositoryTest {
     private class FakeSpecialAccess : SpecialAccessSource {
         var failSettings = false
         var failAppOps = false
+        var failBattery: Set<String> = emptySet()
         var reads = 0
 
         private fun <T> read(fail: Boolean, value: T): Result<T> {
@@ -226,7 +270,7 @@ class DefaultInstalledAppsRepositoryTest {
             },
         )
 
-        override fun batteryExempt(packageName: String) = read(false, packageName == SIDELOADED)
+        override fun batteryExempt(packageName: String) = read(packageName in failBattery, packageName == SIDELOADED)
     }
 
     private companion object {

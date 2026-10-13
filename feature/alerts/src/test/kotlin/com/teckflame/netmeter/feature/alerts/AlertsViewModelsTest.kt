@@ -248,6 +248,21 @@ class AlertsViewModelsTest {
         assertEquals(AlertsContent.Error, list.uiState.value.content)
     }
 
+    /** V0.7 step 11c: an incomplete scan reaches the screen as its count (then the screen never says "No findings"). */
+    @Test
+    fun aPartialScanIsCountedOnScreen() = runTest(mainDispatcherRule.testDispatcher) {
+        installed.apps = listOf(app(packageName = "test.app.plain"))
+        installed.listedWithoutInfo = setOf("test.app.updating")
+        collect(list.uiState)
+        network.send(NetworkSecurityTestData.homeWifi)
+        list.onVisible()
+        runCurrent()
+
+        assertEquals(1, result.incompleteApps)
+        assertTrue(result.sections.isEmpty())
+        assertFalse(result.anyAlert)
+    }
+
     @Test
     fun aNetworkCheckAloneStaysLoadingUntilTheAppsAreChecked() {
         val snapshot = NetworkSecurityTestData.openWifi

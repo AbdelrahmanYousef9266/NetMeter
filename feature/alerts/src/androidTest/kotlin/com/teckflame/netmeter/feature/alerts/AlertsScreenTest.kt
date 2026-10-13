@@ -248,6 +248,18 @@ class AlertsScreenTest {
         assertNoBannedWords()
     }
 
+    /** V0.7 step 11c: a partial scan shows its note and never "No findings from the checks NetMeter can perform." */
+    @Test
+    fun aPartialScanShowsItsNoteAndNeverNoFindings() {
+        setContent(state(alerts(plain, network = homeWifi).copy(incompleteApps = 1)))
+
+        val note = "Some apps couldn't be fully checked this time. Open this screen again to check again."
+        scrollToText(note)
+        composeRule.onNodeWithText(note).assertIsDisplayed()
+        composeRule.onAllNodesWithText("No findings from the checks NetMeter can perform.").assertCountEquals(0)
+        assertNoBannedWords()
+    }
+
     @Test
     fun emptyAfterFiltersSaysSo() {
         setContent(state(alerts(debug), classification = ClassificationFilter.REVIEW_RECOMMENDED))

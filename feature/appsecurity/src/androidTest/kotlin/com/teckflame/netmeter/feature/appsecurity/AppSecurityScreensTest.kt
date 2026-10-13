@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
+import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
@@ -181,6 +182,19 @@ class AppSecurityScreensTest {
         scrollList("No findings from the checks NetMeter can perform.")
         composeRule.onNodeWithText("No findings from the checks NetMeter can perform.").assertIsDisplayed()
         composeRule.onAllNodesWithText("Reset reviewed findings").assertCountEquals(0)
+    }
+
+    /** V0.7 step 11c: a partial scan shows its note and never "No findings from the checks NetMeter can perform." */
+    @Test
+    fun aPartialScanShowsItsNoteAndNeverNoFindings() {
+        val partial = AppScan(AppSecurityFixtures.scanTime, listOf(plain), 3, incompleteApps = 1)
+        list(AppSecurityListUiState(content = ScanContent.Result(partial.toSections(), ScanProgress())))
+
+        val note = "Some apps couldn't be fully checked this time. Open this screen again to check again."
+        scrollList(note)
+        composeRule.onNodeWithText(note).assertIsDisplayed()
+        composeRule.onAllNodesWithText("No findings from the checks NetMeter can perform.").assertCountEquals(0)
+        assertNoBannedWords()
     }
 
     @Test

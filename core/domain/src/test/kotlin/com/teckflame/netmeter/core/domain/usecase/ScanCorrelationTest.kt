@@ -2,6 +2,8 @@ package com.teckflame.netmeter.core.domain.usecase
 
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
+import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
+import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
 import com.teckflame.netmeter.core.domain.model.correlation.BackgroundHistory
@@ -152,8 +154,11 @@ class ScanCorrelationTest {
     @Test
     fun aCorrelationRejectionFailsFastToo() = runTest {
         installed.apps = listOf(microphone)
-        val correlation = CorrelationRules { apps, _, _ ->
-            CorrelationOutcome(CorrelationStatus.CHECKED, 7, 0, apps, listOf(RuleRejection("C-02", "REFUSED")))
+        val correlation = object : CorrelationRules {
+            override val ruleIds = setOf("C-02")
+
+            override fun evaluate(apps: List<AppFindings>, history: BackgroundHistory, at: Instant) =
+                CorrelationOutcome(CorrelationStatus.CHECKED, 7, 0, apps, listOf(RuleRejection("C-02", "REFUSED")))
         }
 
         val failing = runCatching { scanUseCase(correlation = correlation)() }.exceptionOrNull()
@@ -163,8 +168,11 @@ class ScanCorrelationTest {
         assertEquals(CorrelationStatus.CHECKED, dropped.correlation?.status)
     }
 
-    private val rejecting = AppFindingRules { _, _, _ ->
-        RuleOutcome(emptyList(), listOf(RuleRejection("R-99", "ABOVE_CEILING:HIGH_RISK")))
+    private val rejecting = object : AppFindingRules {
+        override val ruleIds = setOf("R-99")
+
+        override fun check(app: InstalledApp, source: InstallSource, at: Instant) =
+            RuleOutcome(emptyList(), listOf(RuleRejection("R-99", "ABOVE_CEILING:HIGH_RISK")))
     }
 
     private companion object {

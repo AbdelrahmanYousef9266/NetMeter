@@ -27,7 +27,13 @@ data class RuleRejection(val ruleId: String, val reason: String)
 data class RuleOutcome(val findings: List<Finding>, val rejected: List<RuleRejection> = emptyList())
 
 /** The app rules (R-01..R-09): every finding about [app], installed from [source], checked at [at]. */
-fun interface AppFindingRules {
+interface AppFindingRules {
+    /**
+     * The id of every rule these rules can report (V0.7 step 11c). With the package list, the scan knows the id of
+     * every finding an installed app could have, so it removes a mark only for an app that is no longer installed.
+     */
+    val ruleIds: Set<String>
+
     fun check(app: InstalledApp, source: InstallSource, at: Instant): RuleOutcome
 
     /** [check]'s findings only; for callers that cannot get a rejection (tests: `TestFindingRules` fails on one). */
@@ -47,7 +53,13 @@ fun interface NetworkFindingRules {
  * background history. Without Usage Access or enough history they emit nothing and say why
  * ([CorrelationOutcome.status]).
  */
-fun interface CorrelationRules {
+interface CorrelationRules {
+    /**
+     * The id of every rule that makes its own finding (V0.7 step 11c: C-02; C-01 escalates R-02's finding, whose id
+     * is R-02's), for the same purpose as [AppFindingRules.ruleIds].
+     */
+    val ruleIds: Set<String>
+
     fun evaluate(apps: List<AppFindings>, history: BackgroundHistory, at: Instant): CorrelationOutcome
 }
 

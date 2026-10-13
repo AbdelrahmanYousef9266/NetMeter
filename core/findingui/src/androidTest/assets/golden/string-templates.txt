@@ -11,6 +11,7 @@ core_findingui_capability_both=Microphone and camera
 core_findingui_evidence_background_data=Data sent in the background on several of the last 7 days
 core_findingui_evidence_correlation=%1$s and data sent in the background, together
 core_findingui_evidence_level_correlation=Based on two things together: what this app is allowed to do, and how much data it sent in the background. NetMeter didn't see what the app sent.
+core_findingui_partial_scan=Some apps couldn't be fully checked this time. Open this screen again to check again.
 core_findingui_source_usage_history=NetMeter's usage history (from Android's network statistics)
 core_findingui_status_no_usage_access=NetMeter needs Usage Access to compare what apps can do with how much data they used.
 core_findingui_status_not_enough_history=NetMeter needs at least 3 days of usage history from the last 7 days to compare what apps can do with how much data they used (%1$s so far).

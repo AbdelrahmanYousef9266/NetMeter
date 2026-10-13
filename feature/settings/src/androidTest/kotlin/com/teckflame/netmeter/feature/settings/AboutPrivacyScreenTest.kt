@@ -69,6 +69,8 @@ class AboutPrivacyScreenTest {
                 "reviewed or dismissed. A mark is saved with a code made from the app's package name and with a " +
                 "fingerprint of the app's signing certificate, so the finding shows again if the app changes. " +
                 "Together they identify the app.",
+            "A mark stays on this phone until you undo it, reset reviewed findings, or delete all data, or until " +
+                "the marked app is uninstalled or signed with a different certificate.",
             "Delete all data, in Settings › Data management, removes the usage history and the marks from " +
                 "NetMeter's files and resets your settings.",
             "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.",

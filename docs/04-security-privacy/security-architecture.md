@@ -1,6 +1,6 @@
 # Security Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 This document lists NetMeter's security controls and the version that introduces each. The threats they address are in the [Threat Model](threat-model.md). Privacy-specific controls are in the [Privacy Architecture](privacy-architecture.md#privacy-controls).
 
@@ -20,7 +20,7 @@ This document lists NetMeter's security controls and the version that introduces
 | SEC-CTRL-010 | **Android Keystore.** Any key or secret NetMeter creates is generated in the Keystore and is non-exportable. A Keystore wrapper is introduced only when the first secret exists. *V0.4 creates no key or secret (OD-002), so this is not yet triggered.* | V0.4 | NFR-SECURITY-005 | TM-004 |
 | SEC-CTRL-011 | **Database protection.** *Decided 2026-10-07 (OD-002, ADR-0014):* Android file-based encryption only. The history database lives in credential-encrypted app storage, is excluded from backup and device transfer (PRIV-CTRL-003), holds DC-3 data only, and is limited by retention and delete all. No SQLCipher; revisit when DC-4 data is stored (V0.8). | V0.4 | NFR-SECURITY-006 | TM-004 |
 | SEC-CTRL-012 | **Export through Android's file picker.** *Changed 2026-10-07 (OD-035, ADR-0014):* CSV export uses `ACTION_CREATE_DOCUMENT`; NetMeter writes only to the URI the user picks and keeps no copy. No `FileProvider` or other provider is added. A warning comes first; cells that could start a spreadsheet formula are neutralised. | V0.4 | FR-TRAFFIC-008 | TM-002, TM-016 |
-| SEC-CTRL-013 | **VPN service protection.** The VpnService is protected by `BIND_VPN_SERVICE`, is not otherwise exported, and parses packets defensively with bounds checks and fuzz tests. | V0.8 | FR-VPN | TM-010 |
+| SEC-CTRL-013 | **VPN service protection.** The VpnService is protected by `BIND_VPN_SERVICE`, is not otherwise exported, and parses packets defensively with bounds checks and fuzz tests. | After V1.0 (not committed) (V0.8 spike verdict D) | FR-VPN | TM-010 |
 | SEC-CTRL-014 | **LAN scan limits.** User-initiated only, ownership confirmation, rate limiting, private address ranges only. | Deferred (OD-056, 2026-10-11: V0.6 has no LAN discovery; with FR-NETSEC-003) | FR-NETSEC-003 | TM-011 |
 | SEC-CTRL-015 | **StrictMode in debug builds** to detect main-thread I/O and leaked resources. | V0.1 | NFR-PERF-006 | — |
 | SEC-CTRL-016 | **Package-visibility check.** CI fails if the merged manifest contains a `<queries>` entry that is not on `config/manifest/queries-allowlist.txt`, such as a `<package>` or `<provider>` query or another intent. V0.3: the launcher intent (`android.intent.action.MAIN` + `android.intent.category.LAUNCHER`) only. *From V0.5 (OD-041, ADR-0015; added in build step 8, 2026-10-09):* also the four intents of the app scanner (below); fixture tests: the V0.5 set passes, one more intent fails. `QUERY_ALL_PACKAGES` stays forbidden. | V0.3 | FR-TRAFFIC-009, NFR-PERM-001 | TM-005 |

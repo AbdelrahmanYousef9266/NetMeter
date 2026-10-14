@@ -1,6 +1,6 @@
 # Scope
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 This document defines the product boundary for NetMeter up to and including V1.0. The version in which each capability arrives is defined in the [Development Roadmap](../07-release/roadmap.md). Detailed behaviour is in [Functional Requirements](../02-requirements/functional-requirements.md).
 
@@ -18,11 +18,11 @@ This document defines the product boundary for NetMeter up to and including V1.0
 | Detection Engine | Shared rule engine producing classified, explained findings. | FR-DETECT |
 | Security Alerts | In-app alert center and, later, rate-limited notifications. | FR-ALERT |
 | Behavioral baseline | Per-app baseline of normal network behaviour, used to detect deviations. | FR-BASELINE |
-| VPN-based monitoring | **Optional, experimental, opt-in.** Local VpnService that records connection metadata only. Must not block V1.0. | FR-VPN |
+| VPN-based monitoring | **Not in V1.0** (V0.8 spike verdict D, 2026-10-14, OD-003 closed). After V1.0, not committed: optional, experimental, opt-in; a local VpnService that would record connection metadata only. | FR-VPN |
 
 ## Conditionally in scope
 
-- **VpnService monitoring (V0.8).** Ships in V1.0 only if it meets its exit criteria. The inclusion decision is open (OD-003 in [Open Decisions](../07-release/open-decisions.md)).
+- **VpnService monitoring:** *closed 2026-10-14.* The V0.8 spike's verdict is D ([ADR-0018](../08-decisions/0018-v0.8-vpn-spike-default-defer.md)), so OD-003 is closed as "excluded from V1.0" ([Open Decisions](../07-release/open-decisions.md)). Nothing is conditionally in scope for V1.0 now.
 
 ## Out of scope for V1.0
 

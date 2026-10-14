@@ -1,6 +1,6 @@
 # System Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 This document describes NetMeter's overall structure, layers, runtime model, and how it evolves by version. Module-level detail and the Finding model are in [Component Architecture](component-architecture.md). Platform limits are in [Android Platform Constraints](android-platform-constraints.md).
 
@@ -55,7 +55,7 @@ flowchart TB
 - V0.1 has no services, receivers, providers, or background work.
 - Components added later, all reviewed under [SEC-CTRL-002](../04-security-privacy/security-architecture.md):
   - V0.4: WorkManager workers (not exported) and a non-exported `FileProvider` for CSV export.
-  - V0.8: VpnService, protected by `BIND_VPN_SERVICE`, run as a foreground service.
+  - VpnService, protected by `BIND_VPN_SERVICE`, run as a foreground service: not before V1.0 (V0.8 spike verdict D, 2026-10-14).
   - V0.9: Notification channels.
 
 ## 4. V0.1 end-to-end data path
@@ -108,5 +108,5 @@ The data source returns the product areas defined in FR-DASH-001 with status `Pl
 | V0.5 | PackageManager-based inventory sources. Finding model in `:core:domain`. `:feature:appsecurity`, `:feature:privacy`. The first Room migration (schema 1 → 2, the finding-marks table `finding_acknowledgement`); four targeted `<queries>` entries (accessibility service, notification listener, device admin, VPN service) next to the launcher query (ADR-0015); the shared in-memory `AppScanSession` (one scan at a time, only while a screen is visible); CI gate 14 (banned words in user-facing text). *Completed 2026-10-11 (V0.7 step 1d).* |
 | V0.6 | **No `INTERNET` permission** (OD-056 option B, [ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md)): passive Network Security reads the connected Wi-Fi network's security type, sign-in state, Private DNS status, and whether a proxy is set from `ConnectivityManager` callbacks while visible; nothing stored. `:feature:networksecurity`. LAN discovery and the network-egress controls ([Privacy Architecture](../04-security-privacy/privacy-architecture.md#network-egress-controls-from-v06)) are deferred until a version adds `INTERNET`. *Corrected 2026-10-11 (V0.7 step 1b).* |
 | V0.7 | `:core:detection` (pure JVM rule engine: rules, deduplication, escalation, correlation; depends only on `:core:domain`). **The Finding model stays in `:core:domain`** (OD-066, ADR-0017). `:core:findingui` (shared finding text and composables, OD-074). `:feature:alerts`. Alerts are built from the current checks, not stored (OD-071). |
-| V0.8 | `:core:vpn` behind a build-time flag. |
+| V0.8 | Closed as a spike (2026-10-14, verdict D): no `:core:vpn`, no app change; VPN monitoring not in V1.0 ([ADR-0018](../08-decisions/0018-v0.8-vpn-spike-default-defer.md)). |
 | V0.9 | Baseline computation in `:core:detection`. Notifications. |

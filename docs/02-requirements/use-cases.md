@@ -1,6 +1,6 @@
 # Use Cases
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 Use cases describe user–system interactions for flows with meaningful branches. The primary actor is always the device owner. Screens are specified in the [UI/UX Specification](../05-design/ui-ux-specification.md).
 
@@ -57,7 +57,7 @@ Use cases describe user–system interactions for flows with meaningful branches
 
 ## UC-06 Run a LAN discovery scan (deferred from V0.6, OD-056)
 
-*Deferred 2026-10-11: planned with the first version that needs `INTERNET` (V0.8 if VPN monitoring stays in scope), otherwise re-decided at V0.95 ([ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md)).*
+*Deferred 2026-10-11: planned with the first version that needs `INTERNET` (V0.8 if VPN monitoring stays in scope), otherwise re-decided at V0.95. 2026-10-14: V0.8 closed with verdict D, so re-decided at V0.95 (OD-086) ([ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md)).*
 
 - **Requirements:** FR-NETSEC-003
 - **Main flow:**
@@ -81,7 +81,7 @@ Use cases describe user–system interactions for flows with meaningful branches
   - 3b. New evidence escalates a reviewed or dismissed finding: it always reappears, with an explanation of what changed (FR-DETECT-006).
 - *Amended 2026-10-11 (V0.7 step 1b) to match FR-ALERT-001 and FR-ALERT-003 as amended (OD-071, OD-073).*
 
-## UC-08 Start and stop VPN monitoring (V0.8, experimental)
+## UC-08 Start and stop VPN monitoring (after V1.0, not committed; V0.8 spike verdict D)
 
 - **Requirements:** FR-VPN-001..006
 - **Precondition:** The feature is included in the build.

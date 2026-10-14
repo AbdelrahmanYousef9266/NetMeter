@@ -13,7 +13,7 @@ Each version lists its objective, features (by requirement group), dependencies,
 | V0.5 | App security scanner, shared Finding model, Privacy Monitor capability view | None. Targeted `<queries>` intents instead of `QUERY_ALL_PACKAGES` (OD-041, ADR-0015) |
 | V0.6 | Network security (passive) | None. `INTERNET` not added (OD-056, ADR-0016); LAN discovery deferred |
 | V0.7 | Detection engine, alert center, Privacy Monitor correlation | None |
-| V0.8 | Optional, experimental VpnService monitoring | VPN consent, foreground service, notifications |
+| V0.8 | Spike: VpnService monitoring (closed 2026-10-14, verdict D: not in V1.0) | None (probe test APK only, never merged) |
 | V0.9 | Notifications and behavioral baseline | `POST_NOTIFICATIONS` |
 | V0.95 | Release candidate and production hardening | None |
 | V1.0 | Google Play production release | None |
@@ -26,7 +26,7 @@ The Privacy Monitor is delivered in stages because each stage depends on data th
 |---|---|---|---|
 | Capability view | V0.5 | Which apps hold microphone, camera, accessibility, overlay, notification access, device admin, VPN, or Usage Access (FR-PRIVACY-001, -002, -007, -008). Evidence level 1 only. | Needs the app inventory and special-access detection built by the App Security scanner in the same version, and the shared Finding model. |
 | Correlation | V0.7 | Correlates capabilities with observed behaviour from usage statistics and stored history (V0.3/V0.4), and unattributed microphone or camera in-use signals while NetMeter runs (FR-PRIVACY-003, -004). Evidence level 3 at most. | Needs the Detection Engine for rules, deduplication, and explanations. |
-| Destinations | V0.8 | Unusual destinations and outbound volume per app when VPN monitoring is on (FR-PRIVACY-005). | Destinations are only observable through VpnService. Optional, like V0.8 itself. |
+| Destinations | After V1.0 (not committed) | Unusual destinations and outbound volume per app when VPN monitoring is on (FR-PRIVACY-005). | Destinations are only observable through VpnService; the V0.8 spike's verdict is D, so not in V1.0. |
 | Baseline | V0.9 | "Unusual" measured against the app's own history (FR-PRIVACY-006). | Needs the behavioral baseline. |
 
 The dashboard card shows "Planned for V0.5", the version in which the Privacy Monitor first becomes usable.
@@ -127,14 +127,14 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Risks (high):** RISK-003 (Play VpnService policy), RISK-004 (technical: one VPN at a time, throughput, battery, IPv6, QUIC, DNS-over-HTTPS visibility, FGS type).
 - **Testing:** Throughput and battery benchmarks (NFR-PERF-005, NFR-BATTERY-004). Packet-parser fuzzing. Long-run stability. Always-on and lockdown modes. Conflict with another VPN.
 - **Exit criteria:** No browsing regression beyond NFR-PERF-005. Privacy review approves metadata-only capture. If not met, the flag stays off for release and OD-003 is closed as "excluded from V1.0". *Spike exit (2026-10-14):* the verdict recorded with its probe numbers ([V0.8 Plan](v0.8-plan.md) §12.1).
-- **Plan:** [V0.8 Plan](v0.8-plan.md), approved 2026-10-14 as a spike (OD-079, OD-086, OD-087; OD-080..085 pending the verdict).
-- **Status:** *In progress (spike).*
+- **Plan:** [V0.8 Plan](v0.8-plan.md), approved 2026-10-14 as a spike (OD-079, OD-086, OD-087); closed 2026-10-14 with verdict D (OD-080..085 closed as not applicable).
+- **Status:** *Closed as a spike, verdict D (2026-10-14).* P26 (DNS app attribution, tested first) wasn't measurable: the tunnel was not established in the last of three attempts ([V0.8 Plan](v0.8-plan.md) §9.1). **VPN monitoring is not part of V1.0:** OD-003 closed as "excluded from V1.0"; FR-VPN-001..006 and FR-PRIVACY-005 move to after V1.0, not committed. FR-NETSEC-003 stays at V0.95 (OD-086); FR-PRIVACY-003 after V1.0 (OD-087). No version bump.
 
 ### V0.9 — Notifications and behavioral baseline
 
 - **Objective:** Detect deviations from each app's own normal behaviour, and notify only about what matters.
 - **Features:** FR-BASELINE-001..004, FR-ALERT-004, -005, FR-PRIVACY-006.
-- **Dependencies:** V0.4 history, V0.7 engine. Optionally V0.8 destination data.
+- **Dependencies:** V0.4 history, V0.7 engine. (No destination data: V0.8 closed with verdict D.)
 - **Risks:** RISK-007 (false positives and alert fatigue), RISK-006.
 - **Testing:** Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002). Rate limiting and quiet hours.
 - **Exit criteria:** NFR-TRUST-002 met. Notification limits verified. Battery budget NFR-BATTERY-003 met.
@@ -142,8 +142,8 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 ### V0.95 — Release candidate and production hardening
 
 - **Objective:** Production quality and Play compliance.
-- **Features:** Accessibility audit. Performance budgets (NFR-PERF-001, -002). Data Safety declaration. Privacy policy. Restricted-permission and VPN declarations. Closed testing track.
-- **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided. FR-NETSEC-003 re-decided here with targetSdk 37 if V0.8 did not bring `INTERNET` (OD-056).
+- **Features:** Accessibility audit. Performance budgets (NFR-PERF-001, -002). Data Safety declaration. Privacy policy. Restricted-permission declarations (no VPN declaration: VPN monitoring is not in V1.0). Closed testing track.
+- **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided. FR-NETSEC-003 re-decided here with targetSdk 37 (OD-056, OD-086; V0.8 did not bring `INTERNET`).
 - **Risks:** RISK-008, RISK-009, RISK-010.
 - **Testing:** Full regression on the device matrix. Release-build smoke tests. Accessibility audit. Macrobenchmarks.
 - **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met. The manual visual checks deferred from V0.1 under waiver W-002 have passed on API 29 and API 33: release smoke test (TC-V01-019), edge-to-edge (TC-V01-020), predictive back (TC-V01-021), and theme with the fallback palette on API 29 and dynamic color on API 33 (TC-V01-023), with their V0.95 equivalents. The manual visual checks of the Network screen deferred from V0.2 under waiver W-V02-001 have passed on API 29 and API 33 (TC-V02-014 and the visual part of TC-V02-006, with their V0.95 equivalents).
@@ -153,6 +153,6 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Objective:** Public release on Google Play.
 - **Features:** Play App Signing. Staged rollout. Release notes. Support channel (OD-011).
 - **Dependencies:** V0.95 exit. NFR-COMPLY-002 (target API requirement in force).
-- **Risks:** Play review rejection (RISK-001, -003, -010, -011).
+- **Risks:** Play review rejection (RISK-001, -010, -011; RISK-003 closed: no VPN in V1.0).
 - **Testing:** Pre-launch report review. Smoke test of the production build from Play.
 - **Exit criteria:** Play review approved. Stability tracked through Play Console vitals only, with no in-app telemetry.

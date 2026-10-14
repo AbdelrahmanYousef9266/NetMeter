@@ -1,15 +1,15 @@
 # Initial Threat Model
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-13
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
-This is the initial threat model. It is revisited at V0.4 (first stored data), V0.5 (app inventory), V0.6 (first network access), V0.7 (detection engine, correlation, and marks that outlive a scan), and V0.8 (VpnService). Controls are defined in [Security Architecture](security-architecture.md) and [Privacy Architecture](privacy-architecture.md).
+This is the initial threat model. It is revisited at V0.4 (first stored data), V0.5 (app inventory), V0.6 (first network access), V0.7 (detection engine, correlation, and marks that outlive a scan), and V0.8 (closed as a spike, verdict D, 2026-10-14: no VpnService before V1.0, so no V0.8 review was triggered). Controls are defined in [Security Architecture](security-architecture.md) and [Privacy Architecture](privacy-architecture.md).
 
 ## Assets
 
 | Asset | Class | Present from |
 |---|---|---|
 | A1 Usage history, findings, baselines, app inventory | DC-3 | V0.4–V0.9 |
-| A2 DNS/destination metadata, SSID/BSSID, LAN device data | DC-4 | V0.2 (display), V0.8 (stored) |
+| A2 DNS/destination metadata, SSID/BSSID, LAN device data | DC-4 | V0.2 (display); stored only with VPN monitoring (after V1.0, not committed: V0.8 spike verdict D) |
 | A3 Integrity of NetMeter's code and release | — | V0.1 |
 | A4 User trust: correctness and honesty of findings | — | V0.5 |
 | A5 The user's network and other users on it | — | V0.6 |
@@ -38,7 +38,7 @@ This is the initial threat model. It is revisited at V0.4 (first stored data), V
 | TM-007 | **Tampering:** compromised dependency, Gradle plugin, or GitHub Action. | A3 | V0.1 | SEC-CTRL-005, -006. Review of every dependency change. | Medium (inherent to the ecosystem) |
 | TM-008 | **Elevation:** code injection through dynamic loading or WebView. | A3 | V0.1 | SEC-CTRL-007 | Low |
 | TM-009 | **Spoofing:** release key loss or theft enables malicious updates. | A3 | V0.95 | SEC-CTRL-009, Play App Signing | Low |
-| TM-010 | **Tampering / DoS:** malformed packets crash or exploit the VPN packet parser. | A2, A3 | V0.8 | SEC-CTRL-013, fuzz tests | Medium |
+| TM-010 | **Tampering / DoS:** malformed packets crash or exploit the VPN packet parser. | A2, A3 | After V1.0 (not committed) (V0.8 spike verdict D) | SEC-CTRL-013, fuzz tests. *Not triggered before V1.0: no VPN in the app.* | Medium |
 | TM-011 | **Repudiation / abuse:** NetMeter's LAN scan is used against a network the user does not own, or triggers an intrusion detection system. | A5 | V0.6 | SEC-CTRL-014. *V0.6 (2026-10-11): not triggered: no LAN scan in V0.6 (OD-056 B); moves with FR-NETSEC-003.* | Low |
 | TM-012 | **Trust harm:** a false positive frightens a user or leads them to remove a legitimate app. A false negative falsely reassures. | A4 | V0.5 | Finding model invariants. Evidence levels. Language rules. False-positive budget (NFR-TRUST-002). "What this does not prove" text. *V0.5 (planned, 2026-10-08):* level-1 evidence only, so nothing above "Review recommended" (rule R-01 only, which needs four conditions); pre-installed and app-store apps never reach it; banned-word CI gate over every user-facing text (gate 14); the screens say what is not checked and "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see." (RISK-043); phone false-positive review (TC-V05-019). *V0.6 (2026-10-11):* network findings NS-01..NS-04 are "For your information" only (evidence level 1); "What NetMeter checks" ends "No findings doesn't mean nothing is wrong."; no screen says a network is safe or secure (gate 14, language review); the dashboard card says "Last check:" because the network may have changed since. *V0.7 (2026-10-13):* one engine for every rule (`:core:detection`); nothing above Suspicious can be built (the Finding invariant inside each rule, the engine's ceiling, `CeilingTest`; negative pull request #39 red); C-01 ("Review recommended") only for an app installed from a file or by another app with accessibility on that sent data in the background on 3 or more of the last 7 days; C-02 "For your information", and every C-02 row says "This doesn't mean it used …"; a scan that couldn't read some apps says so and never shows "No findings" (false reassurance); phone false-positive review in the V0.7 phone pass. | Medium |
 | TM-013 | **Abuse:** a person with physical access uses NetMeter to inspect the owner's app usage and destinations. | A1, A2 | V0.4 | No hidden mode. No remote export. Visible VPN notification. Retention limits. App lock considered for V0.9 (OD-015). *V0.4:* history shows daily totals per app (Android's own Settings shows the same to anyone holding the unlocked phone); delete all; export only through the system file picker after a warning. | Medium |

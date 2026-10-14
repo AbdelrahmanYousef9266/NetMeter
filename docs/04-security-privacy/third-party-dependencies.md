@@ -1,6 +1,6 @@
 # Third-Party Dependency Policy and Register
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 ## Policy
 
@@ -194,5 +194,5 @@ Transitive test-only components (not in the APK): androidx.test:monitor 1.8.0, a
 |---|---|---|---|
 | Room | V0.4 | Persistence ([ADR-0008](../08-decisions/0008-room-deferred-until-persistence.md)) | Planned |
 | DataStore (Preferences) | V0.2 | Settings | Planned |
-| WorkManager | V0.4 | Retention purge | Planned |
+| WorkManager | — | — | **Not used, not planned:** V0.4 runs the purge at app open (OD-034, ADR-0014); V0.9 has no background work (OD-088, [ADR-0019](../08-decisions/0019-v0.9-baseline-without-notifications.md)) |
 | SQLCipher | V0.4 | Only if OD-002 selects it | Open |

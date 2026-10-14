@@ -75,7 +75,7 @@ Severity definitions (P0–P3) are in the [Release Strategy](../07-release/relea
 | V0.6 | Lab network. Rate limiting. Consent and denied paths. |
 | V0.7 | Engine table tests. Golden explanations. Deduplication and escalation property tests. |
 | V0.8 | Spike only (2026-10-14): probe P26 on the phone; verdict D, so no VPN test suite before V1.0. Packet-parser fuzzing, throughput and battery benchmarks, VPN conflict, always-on and lockdown modes, and long-run stability apply if VPN monitoring returns after V1.0. |
-| V0.9 | Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002). Notification rate limits and quiet hours. |
+| V0.9 | Replay tests on synthetic datasets (including sporadic traffic). False-positive budget (NFR-TRUST-002, as replaced by OD-094). Baseline statistic property tests (seeded, no library). Probes P33..P35. No background work: source gate `verifyNoBackgroundScheduling` and 24-hour `batterystats`. No notifications (OD-089). |
 | V0.95 | Full regression. Accessibility audit. Performance budgets. Release-build smoke on the full device matrix. |
 
 ## 8. Database schemas and migrations (from V0.4, ADR-0014)

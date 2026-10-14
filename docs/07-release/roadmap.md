@@ -14,7 +14,7 @@ Each version lists its objective, features (by requirement group), dependencies,
 | V0.6 | Network security (passive) | None. `INTERNET` not added (OD-056, ADR-0016); LAN discovery deferred |
 | V0.7 | Detection engine, alert center, Privacy Monitor correlation | None |
 | V0.8 | Spike: VpnService monitoring (closed 2026-10-14, verdict D: not in V1.0) | None (probe test APK only, never merged) |
-| V0.9 | Notifications and behavioral baseline | `POST_NOTIFICATIONS` |
+| V0.9 | Behavioral baseline (notifications after V1.0, not committed: OD-089) | None |
 | V0.95 | Release candidate and production hardening | None |
 | V1.0 | Google Play production release | None |
 
@@ -132,12 +132,14 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 
 ### V0.9 — Notifications and behavioral baseline
 
-- **Objective:** Detect deviations from each app's own normal behaviour, and notify only about what matters.
-- **Features:** FR-BASELINE-001..004, FR-ALERT-004, -005, FR-PRIVACY-006.
+- **Objective:** Detect deviations from each app's own normal behaviour, and notify only about what matters. *Decided 2026-10-14 (OD-088, OD-089, [ADR-0019](../08-decisions/0019-v0.9-baseline-without-notifications.md)): no notifications in V0.9; an in-app "New since your last visit" digest instead.*
+- **Features:** FR-BASELINE-001..004, FR-PRIVACY-006 (rule B-01), the in-app digest (OD-096). FR-ALERT-004, -005 moved to after V1.0, not committed (OD-089). No new permission, no background work.
 - **Dependencies:** V0.4 history, V0.7 engine. (No destination data: V0.8 closed with verdict D.)
-- **Risks:** RISK-007 (false positives and alert fatigue), RISK-006.
-- **Testing:** Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002). Rate limiting and quiet hours.
-- **Exit criteria:** NFR-TRUST-002 met. Notification limits verified. Battery budget NFR-BATTERY-003 met.
+- **Risks:** RISK-007 (false positives), RISK-006 (battery: no background work in V0.9), RISK-067..070.
+- **Testing:** Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002, as replaced by OD-094). Probes P33..P35. No background work (source gate). [V0.9 Test Plan](../06-testing/v0.9-test-plan.md).
+- **Exit criteria:** NFR-TRUST-002 (as replaced) met. Battery budget NFR-BATTERY-003 met (no background work). Scan cold median ≤ 1 s with the baseline. Merged release manifest = 0.7.0 except the version.
+- **Plan:** [V0.9 Plan](v0.9-plan.md), approved 2026-10-14 (OD-088..098).
+- **Status:** *In progress.*
 
 ### V0.95 — Release candidate and production hardening
 

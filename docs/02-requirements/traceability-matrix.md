@@ -221,15 +221,15 @@ Design references are initial. Tests are defined in each version's test plan. *2
 |---|---|---|---|---|---|---|
 | FR-PRIVACY-003 | US-017 | Platform Constraints §3 | TBD | TBD (deferred 2026-10-11 by OD-070; 2026-10-14, OD-087: after V1.0, not committed) | | Deferred |
 | FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D, OD-003) | | Deferred |
-| FR-PRIVACY-006 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
+| FR-PRIVACY-006 | US-017 | CMP-DETECTION, OD-092 | Planned: rule B-01 in `:core:detection` (V0.9 Plan §3) | TC-V09-004, -005, -006 (V0.9) | | Approved |
 | FR-NETSEC-003 | US-015, UC-06 | SEC-CTRL-014; design kept in the V0.6 Plan, Appendix A | TBD | TBD (deferred from V0.6 by OD-056; 2026-10-14, OD-086: V0.95) | | Draft |
-| FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |
+| FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (after V1.0, not committed: OD-089, 2026-10-14) | | Deferred |
 | FR-VPN-001..006 | US-018, UC-08 | CMP-VPN, UI-SCR-070, SEC-CTRL-013, PRIV-CTRL-007, -009 | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D, OD-003) | | Deferred |
-| FR-BASELINE-001..004 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
+| FR-BASELINE-001..004 | US-017 | CMP-DETECTION, OD-090, OD-091, OD-093 | Planned: baseline computed on demand from the stored history; schema 4 anchors (V0.9 Plan §2, §6) | TC-V09-002, -003, -007, -008 (V0.9) | | Approved |
 | NFR-PERF-001, -002 | — | — | TBD | TBD (V0.95) | | Draft |
 | NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D) | | Deferred |
-| NFR-BATTERY-002 | — | WorkManager | TBD | TBD (V0.9; moved from V0.4, OD-034) | | Draft |
-| NFR-BATTERY-003 | — | — | TBD | TBD (V0.9) | | Draft |
-| NFR-TRUST-002 | — | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
+| NFR-BATTERY-002 | — | — (no background work; OD-088) | TBD | TBD (after V1.0, not committed: OD-088, 2026-10-14; moved from V0.4, OD-034) | | Deferred |
+| NFR-BATTERY-003 | — | OD-095, OD-097 | Planned: no background work; source gate `verifyNoBackgroundScheduling` | TC-V09-012 (V0.9) | | Approved |
+| NFR-TRUST-002 | — | CMP-DETECTION, OD-094 (replaced 2026-10-14) | Planned: synthetic replay, the owner's installed set, real-history replay | TC-V09-007, -013 (V0.9) | | Approved |
 | NFR-COMPLY-001 | — | Release strategy | — | I (V0.95) | | Draft |
 | NFR-COMPLY-002 | — | OD-007 | — | I (V1.0) | | Draft |

@@ -24,4 +24,4 @@ Personas (P1–P4) are defined in [Stakeholders](../01-project-overview/stakehol
 | US-016 | P3 | As a concerned user, I want one place listing everything NetMeter found, ordered by severity, that I can mark as reviewed. | FR-ALERT-001..003 | V0.7 |
 | US-017 | P3 | As a concerned user, I want NetMeter to point out when an app with sensitive capabilities also behaves unusually, with honest wording about what that means. | FR-PRIVACY-004, FR-PRIVACY-006, FR-BASELINE-001..003 | V0.7–V0.9 |
 | US-018 | P2 | As a technical user, I want to optionally see which domains each app connects to, and to turn this off at any time. | FR-VPN-001..005, FR-PRIVACY-005 | After V1.0 (not committed) |
-| US-019 | P1 | As a user, I want to be notified only about important findings, and not at night. | FR-ALERT-004, FR-ALERT-005 | V0.9 |
+| US-019 | P1 | As a user, I want to be notified only about important findings, and not at night. | FR-ALERT-004, FR-ALERT-005 | After V1.0 (not committed) (OD-089, 2026-10-14) |

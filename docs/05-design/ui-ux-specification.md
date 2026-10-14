@@ -532,4 +532,4 @@ Touch targets ≥ 48 dp (also at 200% font), dark theme, headings and expandable
 | UI-SCR-050 | Network Security (§3e; LAN scan consent deferred with FR-NETSEC-003, OD-056) | V0.6 | FR-NETSEC |
 | UI-SCR-060 | Alert center | V0.7 | FR-ALERT-001..003 |
 | UI-SCR-070 | VPN monitoring control | After V1.0 (not committed) (V0.8 spike verdict D) | FR-VPN |
-| UI-SCR-080 | Notification settings | V0.9 | FR-ALERT-004/005 |
+| UI-SCR-080 | Notification settings | After V1.0 (not committed) (OD-089, 2026-10-14) | FR-ALERT-004/005 |

@@ -82,7 +82,8 @@ class HistoryPerformanceTest {
         assumeTrue("Runs only with the instrumentation argument $RUN_ARGUMENT=true", requested)
         context.deleteDatabase(DB_NAME)
         database = NetMeterDatabase.build(context, Dispatchers.IO, DB_NAME)
-        repository = DefaultUsageHistoryRepository(database, database.historyDao(), Dispatchers.IO)
+        repository =
+            DefaultUsageHistoryRepository(database, database.historyDao(), database.baselineDao(), Dispatchers.IO)
         settings = MemorySettings()
     }
 

@@ -1,8 +1,8 @@
 # Detection Rules Catalogue
 
-> **Status:** All 15 rules registered and checked by `RuleCatalogueTest` (V0.7 step 8) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-12
+> **Status:** All 15 rules registered and checked by `RuleCatalogueTest` (V0.7 step 8); B-01 written but not registered yet (V0.9 step 5) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
-Every rule NetMeter evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). A JVM test in `:core:detection` (`RuleCatalogueTest`, TC-V07-003) reads this file and fails if a registered rule (`RuleRegistry`) has no section here, if a section here has no registered rule, if a version differs from the code, if the rationale or known-false-positives entry is empty, or if the registry repeats an id. A registered rule's section heading is `### <ID> <title>`; a rule not yet registered would be headed `### Planned: <ID> <title>`, which the test does not treat as registered (none since step 8). The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
+Every rule NetMeter evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). A JVM test in `:core:detection` (`RuleCatalogueTest`, TC-V07-003) reads this file and fails if a registered rule (`RuleRegistry`) has no section here, if a section here has no registered rule, if a version differs from the code, if the rationale or known-false-positives entry is empty, or if the registry repeats an id. A registered rule's section heading is `### <ID> <title>`; a rule not yet registered would be headed `### Planned: <ID> <title>`, which the test does not treat as registered (B-01 since V0.9 step 5, until the scan step registers it). The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
 
 **Rules of this catalogue.**
 - A rule's **version** changes only when its logic changes (trigger, threshold, classification, evidence); the change is recorded under "History". The version is part of each finding's evidence fingerprint, so a new version re-shows earlier marks for that rule.
@@ -30,6 +30,7 @@ Every rule NetMeter evaluates, with its version, rationale, and known false posi
 | NS-04 | Network | 1 | 1 Capability | Informational | Suspicious | V0.6 |
 | C-01 | Apps (correlation) | 1 | 3 Suspicious correlation | Escalates R-02 to Suspicious | High Risk (V0.7 cap: Suspicious) | V0.7 |
 | C-02 | Apps (correlation) | 1 | 3 Suspicious correlation | Informational | High Risk (V0.7 cap: Suspicious) | V0.7 |
+| B-01 (planned) | Apps (baseline) | 1 | 2 Observed behaviour | Informational | Suspicious (V0.9: Informational, never escalates) | V0.9 |
 
 "Version": since V0.7 step 7 every rule declares its own version (`DetectionRule.version`); all are 1, the value the rule-set constants had (OD-066: no finding id or fingerprint changed).
 
@@ -196,3 +197,31 @@ Registered since V0.7 step 8 (`CorrelationRuleSet` in `:core:detection`). Shared
 - **Wording constraint (RISK-058):** no text says or implies listening, recording, or spying; proven by golden tests (TC-V07-007, step 10) over the five C-02 keys above.
 - **Reference phone (P25, 2026-10-12):** 2 apps (the same 2 at T = 1 MB and 5 MB for N = 2, 3, 5; 0 at 20 MB).
 - **History:** V0.7 (version 1: T = 5 MB, N = 3, window 7 days).
+
+## Baseline rules (V0.9, [V0.9 Plan](../07-release/v0.9-plan.md) §2, §3, OD-090, OD-092)
+
+Written in V0.9 step 5 (`BaselineRuleSet` in `:core:detection`, pure JVM) and **not registered yet**: `RuleRegistry` and the scan do not run it before V0.9 step 7, so its section is headed "Planned". Shared definitions, all **fixed constants of B-01's version 1**, never adaptive (OD-090, final 2026-10-14 from probe P34):
+
+- **Data:** background bytes **sent** per app and local day, **summed over Wi-Fi and mobile**, from NetMeter's stored usage history (V0.4), read in **one** grouped SQL query for all apps over the read range (RISK-070), with each app's first stored day. Category rows (system component, removed app, tethering, not visible) never match an app. Time of day is not used (OD-091, deferred).
+- **Days:** the **evaluation day** is yesterday (the last complete day); today is never read or evaluated. The read range is the 28-day learning window plus the 3 days of the persistence rule: today − 31 … today − 1.
+- **Covered, zero, and missing days (V0.9 Plan §2, fix 1):** a day is **covered** when it lies inside the history copy's examined range (the history settings' copied range) and on or after the first stored day. On a covered day an app without a row sent **0** bytes. Any other day is **missing** and never counts, never as 0.
+- **Anchor:** the app's first stored day; a later reset or signer-change day (stored from V0.9 step 6) replaces it. Days before the anchor are missing.
+- **Learning window *S*:** the valid days (covered, on or after the anchor) among the 28 days before the evaluated day.
+- **Statistic:** *m* = median of *S*; MAD = median of |*x* − *m*| over *S*; σ = 1.4826 × MAD; floor *F* = max(0.25 × *m*, 1,000,000 bytes). A day is **unusual** when it is valid, its own learning window has ≥ 14 days, and *x* ≥ 5,000,000 bytes **and** *x* ≥ *m* + 6 × max(σ, *F*).
+- **Learning (FR-BASELINE-002):** fewer than 14 valid days in the evaluated day's learning window: no B-01, and the app is counted as learning.
+- **Persistence:** the condition holds when at least **2 of the last 3 valid days** on or before the evaluated day (looking back at most 28 days) are unusual.
+- **Scope (OD-092):** apps not pre-installed, with no shared user ID, matched to history by the exact package name. NetMeter itself is left out by the caller, as for the C rules.
+- **No double counting (OD-092):** an app with an active C-01 (an escalated R-02) or C-02 finding in the same scan gets no B-01; the suppression is counted.
+- **When B-01 cannot run** it emits nothing and returns a status: `NO_USAGE_ACCESS` or `HISTORY_UNREADABLE`; otherwise `CHECKED`, with the counts of apps evaluated, learning, and suppressed.
+- **Stable fingerprint:** the evidence details hold only the rule id, its version, the comparison (`ownBaseline`), and `condition` = `met`; never a byte value, a day count, or a date (the dates are in the item's observation window, which the fingerprint leaves out). A mark applies again when the condition returns.
+
+### Planned: B-01 Unusual background data for this app
+
+- **Version:** 1. **Evidence level:** 2 (Observed behaviour, from the stored history). **Classification:** Informational ("For your information"); never escalates (no `Finding.escalate`, invariant 8 untouched). **Ceiling:** Suspicious (model, level 2); V0.9 keeps it at Informational (FR-BASELINE-003).
+- **Trigger:** in scope, not learning, and 2 of the last 3 valid days unusual against the app's own 28-day baseline (shared definitions above).
+- **Evidence:** background data (`BACKGROUND_DATA`, level 2, source `NETWORK_STATS_HISTORY`, observed over the read range; detail `rule`, `ruleVersion`, `comparison` = `ownBaseline`, `condition` = `met`).
+- **Explanation keys:** `base_b01_summary`, `base_b01_why`, `base_b01_does_not_prove` (no arguments). No "what changed". Action: app info. The words come with the text step (V0.9 step 9, drafts in the V0.9 Plan §7).
+- **Rationale:** the app sent much more data in the background than it usually does, on more than one recent day; measured only against its own history, so heavy but steady apps stay quiet.
+- **Known false positives:** an app update that adds a sync or backup feature; a new or changed account; a first cloud backup or a large upload the user started; an app returning to its usual use after weeks of silence at 6 MB a day or more; a strong weekly rhythm (two weekend days at or above the larger of weekday + 6 MB and 2.5 × weekday, and at least 5 MB).
+- **Reference phone (P34, 2026-10-14):** 0 apps flagged over 60 days at the final values (74 apps not pre-installed, 71 eligible).
+- **History:** V0.9 (version 1: k = 6, minimum day 5 MB, floor max(0.25 m, 1 MB), 2 of the last 3 covered days, 14 covered days, 28-day window).

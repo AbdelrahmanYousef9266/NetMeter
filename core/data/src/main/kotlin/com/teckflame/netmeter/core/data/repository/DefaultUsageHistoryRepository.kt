@@ -1,10 +1,12 @@
 package com.teckflame.netmeter.core.data.repository
 
 import com.teckflame.netmeter.core.database.AppDailyUsageEntity
+import com.teckflame.netmeter.core.database.BaselineDao
 import com.teckflame.netmeter.core.database.DeviceDailyUsageEntity
 import com.teckflame.netmeter.core.database.HistoryDao
 import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.dispatcher.IoDispatcher
+import com.teckflame.netmeter.core.domain.model.baseline.AppDaySent
 import com.teckflame.netmeter.core.domain.model.history.AppCategory
 import com.teckflame.netmeter.core.domain.model.history.AppKey
 import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
@@ -29,6 +31,7 @@ import javax.inject.Inject
 internal class DefaultUsageHistoryRepository @Inject constructor(
     private val database: NetMeterDatabase,
     private val dao: HistoryDao,
+    private val baselineDao: BaselineDao,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : UsageHistoryRepository {
     override suspend fun replaceDay(record: DayRecord) = withContext(ioDispatcher) {
@@ -67,6 +70,20 @@ internal class DefaultUsageHistoryRepository @Inject constructor(
 
     override fun firstStoredDay(): Flow<LocalDate?> =
         dao.firstDay().map { day -> day?.let(LocalDate::ofEpochDay) }.flowOn(ioDispatcher)
+
+    /** V0.9: one grouped query (summed over networks, package rows only); a key that cannot be read back is skipped. */
+    override suspend fun backgroundSentPerDay(from: LocalDate, toExclusive: LocalDate): List<AppDaySent> =
+        withContext(ioDispatcher) {
+            baselineDao.backgroundSentPerDay(from.toEpochDay(), toExclusive.toEpochDay()).mapNotNull { row ->
+                HistoryMappers.packageName(row.appKey)?.let { AppDaySent(it, row.day, row.sent) }
+            }
+        }
+
+    override suspend fun firstStoredDayPerApp(toExclusive: LocalDate): Map<String, Long> = withContext(ioDispatcher) {
+        baselineDao.firstDayPerApp(toExclusive.toEpochDay())
+            .mapNotNull { row -> HistoryMappers.packageName(row.appKey)?.let { it to row.firstDay } }
+            .toMap()
+    }
 }
 
 /**
@@ -94,6 +111,9 @@ internal object HistoryMappers {
 
         else -> null
     }
+
+    /** The package name of a stored `pkg:` key, or null for a category or an unreadable key. */
+    fun packageName(stored: String): String? = (appKey(stored) as? AppKey.Package)?.packageName
 
     fun network(network: UsageNetwork): Int = when (network) {
         UsageNetwork.WIFI -> WIFI

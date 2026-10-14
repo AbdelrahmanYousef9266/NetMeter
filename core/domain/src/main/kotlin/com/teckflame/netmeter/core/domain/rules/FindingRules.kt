@@ -2,6 +2,9 @@ package com.teckflame.netmeter.core.domain.rules
 
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineHistory
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineWindow
+import com.teckflame.netmeter.core.domain.model.baseline.CoveredRange
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
 import com.teckflame.netmeter.core.domain.model.correlation.BackgroundHistory
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationOutcome
@@ -70,6 +73,25 @@ interface CorrelationRules {
  */
 fun interface BackgroundHistorySource {
     suspend fun read(window: CorrelationWindow): BackgroundHistory
+}
+
+/**
+ * V0.9 (FR-BASELINE-001, V0.9 Plan §2): background bytes sent per app and day over a [BaselineWindow] (28 + 3 days),
+ * summed over networks, package rows only, from NetMeter's own stored history in **one** grouped query, plus each
+ * app's first stored day. Implemented in `:core:data`; never throws (a failed read is [BaselineHistory.Unreadable],
+ * missing Usage Access [BaselineHistory.NoUsageAccess]).
+ */
+fun interface BaselineHistorySource {
+    suspend fun read(window: BaselineWindow): BaselineHistory
+}
+
+/**
+ * V0.9 fix 1 (V0.9 Plan §2): the days the history copy has examined ([CoveredRange]), from the history settings'
+ * copied range and the first stored day. Implemented in `:core:data`; never throws (unknown is
+ * [CoveredRange.NOTHING]).
+ */
+fun interface CoveredRangeSource {
+    suspend fun coveredRange(): CoveredRange
 }
 
 /**

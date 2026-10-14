@@ -29,6 +29,9 @@ import kotlin.coroutines.CoroutineContext
 abstract class NetMeterDatabase : RoomDatabase() {
     abstract fun historyDao(): HistoryDao
 
+    /** V0.9: the baseline's read-only queries over the history tables (no schema change). */
+    abstract fun baselineDao(): BaselineDao
+
     /** Finding marks (schema version 2, OD-046; two columns added in version 3, OD-071). */
     abstract fun findingMarkDao(): FindingMarkDao
 

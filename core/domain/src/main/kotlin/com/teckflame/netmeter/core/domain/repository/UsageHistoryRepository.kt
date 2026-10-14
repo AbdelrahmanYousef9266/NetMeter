@@ -1,5 +1,7 @@
 package com.teckflame.netmeter.core.domain.repository
 
+import com.teckflame.netmeter.core.domain.model.baseline.AppDaySent
+import com.teckflame.netmeter.core.domain.model.history.AppKey
 import com.teckflame.netmeter.core.domain.model.history.DailyAppUsage
 import com.teckflame.netmeter.core.domain.model.history.DailyDeviceUsage
 import com.teckflame.netmeter.core.domain.model.history.DayRecord
@@ -35,4 +37,25 @@ interface UsageHistoryRepository {
 
     /** The first stored day, or null when nothing is stored; emits again after every change to the history. */
     fun firstStoredDay(): Flow<LocalDate?>
+
+    /**
+     * V0.9 (FR-BASELINE-001): background bytes sent per app and day in `[from, toExclusive)`, summed over networks,
+     * package rows only (category rows left out). The Room implementation runs **one** grouped SQL query; this default
+     * computes the same from [appUsage] (fakes, tests).
+     */
+    suspend fun backgroundSentPerDay(from: LocalDate, toExclusive: LocalDate): List<AppDaySent> =
+        appUsage(from, toExclusive)
+            .mapNotNull { row -> (row.app as? AppKey.Package)?.let { it.packageName to row } }
+            .groupBy({ (name, row) -> name to row.day.toEpochDay() }, { (_, row) -> row.background.uploadBytes })
+            .map { (key, sent) -> AppDaySent(key.first, key.second, sent.sum()) }
+            .sortedWith(compareBy({ it.packageName }, { it.epochDay }))
+
+    /**
+     * V0.9 (V0.9 Plan §2): each app's first stored day before [toExclusive] (package rows only), as epoch days: the
+     * app's anchor when no reset or signer change moved it. The default computes it from [appUsage].
+     */
+    suspend fun firstStoredDayPerApp(toExclusive: LocalDate): Map<String, Long> = appUsage(LocalDate.MIN, toExclusive)
+        .mapNotNull { row -> (row.app as? AppKey.Package)?.let { it.packageName to row.day.toEpochDay() } }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, days) -> days.min() }
 }

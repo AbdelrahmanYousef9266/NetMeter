@@ -64,7 +64,8 @@ class DeleteAllErasesDataTest {
     fun open() {
         context.deleteDatabase(NetMeterDatabase.NAME)
         database = NetMeterDatabase.build(context, Dispatchers.IO)
-        repository = DefaultUsageHistoryRepository(database, database.historyDao(), Dispatchers.IO)
+        repository =
+            DefaultUsageHistoryRepository(database, database.historyDao(), database.baselineDao(), Dispatchers.IO)
     }
 
     @After

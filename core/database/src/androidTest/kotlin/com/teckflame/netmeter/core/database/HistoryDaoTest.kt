@@ -15,7 +15,8 @@ import org.junit.runner.RunWith
 
 /**
  * TC-V04-001: the history DAO on Android's framework SQLite (in-memory database; touches no radio or setting).
- * Days are epoch days; ranges are `[from, toExclusive)`.
+ * V0.9 step 5: also the baseline DAO's queries over the same rows. Days are epoch days; ranges are
+ * `[from, toExclusive)`.
  */
 @RunWith(AndroidJUnit4::class)
 class HistoryDaoTest {
@@ -23,6 +24,7 @@ class HistoryDaoTest {
         InstrumentationRegistry.getInstrumentation().targetContext,
     ).setDriver(AndroidSQLiteDriver()).build()
     private val dao = database.historyDao()
+    private val baseline = database.baselineDao()
 
     @After
     fun close() {
@@ -111,6 +113,50 @@ class HistoryDaoTest {
         dao.deleteAll()
 
         assertEquals(0L to 0L, counts())
+    }
+
+    private fun sent(day: Long, key: String, network: Int = WIFI, bgTx: Long) =
+        AppDailyUsageEntity(day, key, network, 100, 1, 50, bgTx)
+
+    /**
+     * V0.9 step 5 (FR-BASELINE-001, RISK-070): one grouped query sums background bytes sent per app and day over both
+     * networks, leaves out category rows and days outside `[from, toExclusive)`, and keeps an app's row with 0 sent.
+     */
+    @Test
+    fun backgroundSentPerDayIsSummedOverNetworksForPackagesOnly(): Unit = runTest {
+        dao.replaceDay(DAY - 1, listOf(sent(DAY - 1, "pkg:a", bgTx = 99)), emptyList())
+        dao.replaceDay(
+            DAY,
+            listOf(
+                sent(DAY, "pkg:a", WIFI, bgTx = 3),
+                sent(DAY, "pkg:a", MOBILE, bgTx = 4),
+                sent(DAY, "pkg:b", WIFI, bgTx = 0),
+                sent(DAY, "cat:SYSTEM_COMPONENT", WIFI, bgTx = 99),
+            ),
+            emptyList(),
+        )
+        dao.replaceDay(DAY + 1, listOf(sent(DAY + 1, "pkg:a", MOBILE, bgTx = 5)), emptyList())
+        dao.replaceDay(DAY + 2, listOf(sent(DAY + 2, "pkg:a", bgTx = 99)), emptyList())
+
+        assertEquals(
+            listOf(AppDaySentRow("pkg:a", DAY, 7), AppDaySentRow("pkg:a", DAY + 1, 5), AppDaySentRow("pkg:b", DAY, 0)),
+            baseline.backgroundSentPerDay(DAY, DAY + 2),
+        )
+        assertEquals(emptyList<AppDaySentRow>(), baseline.backgroundSentPerDay(DAY + 3, DAY + 10))
+    }
+
+    /** V0.9 step 5: each app's first stored day before the end, package rows only (B-01's default anchor). */
+    @Test
+    fun firstDayPerAppIsTheEarliestPackageRowBeforeTheEnd(): Unit = runTest {
+        dao.replaceDay(DAY - 5, listOf(sent(DAY - 5, "cat:NOT_VISIBLE", bgTx = 1)), emptyList())
+        dao.replaceDay(DAY - 3, listOf(sent(DAY - 3, "pkg:a", MOBILE, bgTx = 0)), emptyList())
+        dao.replaceDay(DAY, listOf(sent(DAY, "pkg:a", bgTx = 1), sent(DAY, "pkg:b", bgTx = 1)), emptyList())
+        dao.replaceDay(DAY + 4, listOf(sent(DAY + 4, "pkg:c", bgTx = 1)), emptyList())
+
+        assertEquals(
+            setOf(AppFirstDayRow("pkg:a", DAY - 3), AppFirstDayRow("pkg:b", DAY)),
+            baseline.firstDayPerApp(DAY + 4).toSet(),
+        )
     }
 
     /** Row counts of (app_daily_usage, device_daily_usage), read with SQL so no day range can hide a row. */

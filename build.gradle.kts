@@ -2,6 +2,7 @@
 // and the build-logic convention plugins resolve the same versions from the catalog.
 import com.teckflame.netmeter.buildlogic.verification.KOTLIN_TEXT_FILES
 import com.teckflame.netmeter.buildlogic.verification.VerifyModuleGraphTask
+import com.teckflame.netmeter.buildlogic.verification.VerifyNoBackgroundSchedulingTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoBannedWordsTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoDestructiveMigrationTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoMultiInstanceInvalidationTask
@@ -76,6 +77,31 @@ val verifyNoDestructiveMigration = tasks.register<VerifyNoDestructiveMigrationTa
     report.set(layout.buildDirectory.file("reports/verification/destructive-migration.txt"))
 }
 
+// OD-097 / NFR-BATTERY-001 (V0.9): no background work. Fails if production sources in any module reference a
+// scheduling or background API (WorkManager, JobScheduler, AlarmManager, foreground services, sync adapters; strings
+// checked, comments ignored) or extend Service / BroadcastReceiver / LifecycleService, or if a module manifest
+// declares NetMeter's own <service> or <receiver>. Permissions (forbidden-permissions.txt) and library components
+// (component allowlist) stay with verify<Variant>MergedManifest; the WorkManager dependency with the denylist.
+val verifyNoBackgroundScheduling = tasks.register<VerifyNoBackgroundSchedulingTask>("verifyNoBackgroundScheduling") {
+    group = "verification"
+    description = "Fails if production code schedules or runs background work, or declares its own service or receiver (OD-097)."
+    sources.from(
+        fileTree(layout.projectDirectory) {
+            include("**/src/main/**/*.kt", "**/src/main/**/*.java")
+            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**")
+        },
+    )
+    manifests.from(
+        fileTree(layout.projectDirectory) {
+            include("**/src/main/AndroidManifest.xml")
+            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**")
+        },
+    )
+    ownPackage.set("com.teckflame.netmeter")
+    rootDirectory.set(layout.projectDirectory)
+    report.set(layout.buildDirectory.file("reports/verification/background-scheduling.txt"))
+}
+
 // Gate 14 (OD-044, NFR-TRUST-001, FR-PRIVACY-008): no user-facing text may contain a banned word or one of its forms
 // (BANNED_WORD_FORMS in build-logic): every strings.xml of every module, source set, and locale, and the string
 // literals of the Kotlin files named in KOTLIN_TEXT_FILES (a missing named file fails). No exceptions.
@@ -99,6 +125,7 @@ tasks.named("check") {
     dependsOn(verifyNoDestructiveMigration)
     dependsOn(verifyNoUsageEventsApi)
     dependsOn(verifyNoMultiInstanceInvalidation)
+    dependsOn(verifyNoBackgroundScheduling)
     dependsOn(verifyNoBannedWords)
     // Fixture tests of the verification rules live in the build-logic included build.
     dependsOn(gradle.includedBuild("build-logic").task(":convention:check"))

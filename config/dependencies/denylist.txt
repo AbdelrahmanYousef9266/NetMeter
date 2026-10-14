@@ -8,6 +8,9 @@ com.google.firebase:*
 com.google.android.play:*
 com.google.android.datatransport:*
 
+# Background scheduling (V0.9, OD-097: no background work; WorkManager is not used or planned)
+androidx.work:*
+
 # HTTP clients (no network use; any exception needs an ADR from V0.6)
 com.squareup.okhttp3:*
 com.squareup.okhttp:*

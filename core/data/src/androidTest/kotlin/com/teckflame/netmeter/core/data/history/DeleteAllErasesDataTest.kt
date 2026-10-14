@@ -249,7 +249,11 @@ class DeleteAllErasesDataTest {
             anchors.save(BaselineAnchor("$ANCHOR_MARKER.$index", day, "$ANCHOR_MARKER.s", AnchorReason.FIRST))
         }
         val firstSeen = Instant.parse("2026-10-09T12:00:00Z")
-        seen.add((0 until MARKS).associate { "$SEEN_MARKER$it".padEnd(HEX, '0') to firstSeen })
+        // Unique before padding: "$SEEN_MARKER$it".padEnd(...) made 1/10, 2/20, 3/30, 4/40 the same id.
+        val ids = (0 until MARKS).map { (SEEN_MARKER + it.toString().padStart(ID_DIGITS, '0')).padEnd(HEX, '0') }
+        seen.add(ids.associateWith { firstSeen })
+        assertEquals("setup: every anchor stored", MARKS, anchors.anchors().size)
+        assertEquals("setup: every first-seen time stored", MARKS, seen.firstSeen().size)
         val settings = MemorySettings(HistorySettings(alertsLastVisit = Instant.parse("2026-10-09T11:00:00Z")))
         val clock = object : Clock {
             override fun elapsedRealtimeMillis(): Long = SystemClock.elapsedRealtime()
@@ -279,6 +283,9 @@ class DeleteAllErasesDataTest {
 
         /** Finding ids are hex: a hex marker, padded to 64 characters. */
         const val SEEN_MARKER = "5ee0f1d0c0ffee"
+
+        /** Digits of the index in a first-seen id: enough for [MARKS] (50). */
+        const val ID_DIGITS = 4
         const val MARK_MARKER = "zz.findingmark.marker"
         const val MARKS = 50
         const val MARKED_DAYS = 10L

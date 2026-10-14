@@ -225,7 +225,7 @@ Design references are initial. Tests are defined in each version's test plan. *2
 | FR-NETSEC-003 | US-015, UC-06 | SEC-CTRL-014; design kept in the V0.6 Plan, Appendix A | TBD | TBD (deferred from V0.6 by OD-056; 2026-10-14, OD-086: V0.95) | | Draft |
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (after V1.0, not committed: OD-089, 2026-10-14) | | Deferred |
 | FR-VPN-001..006 | US-018, UC-08 | CMP-VPN, UI-SCR-070, SEC-CTRL-013, PRIV-CTRL-007, -009 | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D, OD-003) | | Deferred |
-| FR-BASELINE-001..004 | US-017 | CMP-DETECTION, OD-090, OD-091, OD-093 | Planned: baseline computed on demand from the stored history; schema 4 anchors (V0.9 Plan §2, §6) | TC-V09-002, -003, -007, -008 (V0.9) | | Approved |
+| FR-BASELINE-001..004 | US-017 | CMP-DETECTION, OD-090, OD-091, OD-093 | Planned: baseline computed on demand from the stored history; schema 4 anchors (V0.9 Plan §2, §6). *FR-BASELINE-001 amended 2026-10-14 (OD-091): daily background volume only in V0.9; time of day deferred (P33 found it usable). OD-090 thresholds final (P34).* | TC-V09-002, -003, -007, -008 (V0.9) | | Approved |
 | NFR-PERF-001, -002 | — | — | TBD | TBD (V0.95) | | Draft |
 | NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D) | | Deferred |
 | NFR-BATTERY-002 | — | — (no background work; OD-088) | TBD | TBD (after V1.0, not committed: OD-088, 2026-10-14; moved from V0.4, OD-034) | | Deferred |

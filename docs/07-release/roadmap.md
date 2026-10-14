@@ -133,7 +133,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 ### V0.9 — Notifications and behavioral baseline
 
 - **Objective:** Detect deviations from each app's own normal behaviour, and notify only about what matters. *Decided 2026-10-14 (OD-088, OD-089, [ADR-0019](../08-decisions/0019-v0.9-baseline-without-notifications.md)): no notifications in V0.9; an in-app "New since your last visit" digest instead.*
-- **Features:** FR-BASELINE-001..004, FR-PRIVACY-006 (rule B-01), the in-app digest (OD-096). FR-ALERT-004, -005 moved to after V1.0, not committed (OD-089). No new permission, no background work.
+- **Features:** FR-BASELINE-001..004 (daily background volume only; time of day deferred past V0.9, OD-091), FR-PRIVACY-006 (rule B-01), the in-app digest (OD-096). FR-ALERT-004, -005 moved to after V1.0, not committed (OD-089). No new permission, no background work.
 - **Dependencies:** V0.4 history, V0.7 engine. (No destination data: V0.8 closed with verdict D.)
 - **Risks:** RISK-007 (false positives), RISK-006 (battery: no background work in V0.9), RISK-067..070.
 - **Testing:** Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002, as replaced by OD-094). Probes P33..P35. No background work (source gate). [V0.9 Test Plan](../06-testing/v0.9-test-plan.md).

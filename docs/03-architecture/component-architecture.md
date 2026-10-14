@@ -1,6 +1,6 @@
 # Component Architecture
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-10
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The application ID and root package are `com.teckflame.netmeter` ([ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md)). Each module's Gradle namespace equals its root package in the table below.
 
@@ -42,7 +42,7 @@ Each is added only in the version that needs it.
 | CMP-DETECTION | `:core:detection` | Pure Kotlin/JVM | V0.7 | Rule engine: the rules R-01..R-09, NS-01..NS-04, C-01, C-02, the registry, deduplication, escalation, and the V0.7 ceiling; explanation keys and arguments (no text); baseline (V0.9). Depends only on `:core:domain`; **the Finding model stays in `:core:domain`** (OD-066, ADR-0017). |
 | CMP-FINDING-UI | `:core:findingui` | Android library | V0.7 | Finding strings, the explanation-key-to-text mapping, and shared finding card and detail composables, used by App Security, Network Security, and the alert center. **No rule logic.** Depends only on `:core:domain` and `:core:designsystem` (OD-074). |
 | CMP-FEAT-ALERTS | `:feature:alerts` | Android library | V0.7 | Alert center. |
-| CMP-VPN | `:core:vpn` | Android library | V0.8 | VpnService, packet parsing, metadata extraction. Isolated so it can be excluded by flag. |
+| CMP-VPN | `:core:vpn` | Android library | After V1.0 (not committed); V0.8 spike verdict D | VpnService, packet parsing, metadata extraction. Isolated so it can be excluded by flag. Not created; the module-graph rule that keeps features off `:core:vpn` stays. |
 
 ## Dependency rules
 

@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-13
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -215,19 +215,19 @@ Planned in build steps 0–1 (2026-10-11, OD-066..076, [ADR-0017](../08-decision
 
 ## V0.8 – V1.0
 
-Design references are initial. Tests are defined in each version's test plan.
+Design references are initial. Tests are defined in each version's test plan. *2026-10-14: V0.8 was closed as a spike with verdict D ([V0.8 Plan](../07-release/v0.8-plan.md) §9.1, [ADR-0018](../08-decisions/0018-v0.8-vpn-spike-default-defer.md)); the rows marked "after V1.0, not committed" are listed here only to keep their trace.*
 
 | Requirement | Source | Design | Implementation | Test | Release | Status |
 |---|---|---|---|---|---|---|
-| FR-PRIVACY-003 | US-017 | Platform Constraints §3 | TBD | TBD (deferred 2026-10-11 by OD-070: re-evaluated in V0.8 or later; not committed) | | Deferred |
-| FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (V0.8) | | Draft |
+| FR-PRIVACY-003 | US-017 | Platform Constraints §3 | TBD | TBD (deferred 2026-10-11 by OD-070; 2026-10-14, OD-087: after V1.0, not committed) | | Deferred |
+| FR-PRIVACY-005 | US-018 | CMP-VPN, CMP-DETECTION | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D, OD-003) | | Deferred |
 | FR-PRIVACY-006 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
-| FR-NETSEC-003 | US-015, UC-06 | SEC-CTRL-014; design kept in the V0.6 Plan, Appendix A | TBD | TBD (deferred from V0.6 by OD-056: V0.8 if VPN monitoring stays in scope, otherwise re-decided at V0.95) | | Draft |
+| FR-NETSEC-003 | US-015, UC-06 | SEC-CTRL-014; design kept in the V0.6 Plan, Appendix A | TBD | TBD (deferred from V0.6 by OD-056; 2026-10-14, OD-086: V0.95) | | Draft |
 | FR-ALERT-004, -005 | US-019 | UI-SCR-080 | TBD | TBD (V0.9) | | Draft |
-| FR-VPN-001..006 | US-018, UC-08 | CMP-VPN, UI-SCR-070, SEC-CTRL-013, PRIV-CTRL-007, -009 | TBD | TBD (V0.8) | | Draft |
+| FR-VPN-001..006 | US-018, UC-08 | CMP-VPN, UI-SCR-070, SEC-CTRL-013, PRIV-CTRL-007, -009 | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D, OD-003) | | Deferred |
 | FR-BASELINE-001..004 | US-017 | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |
 | NFR-PERF-001, -002 | — | — | TBD | TBD (V0.95) | | Draft |
-| NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (V0.8) | | Draft |
+| NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D) | | Deferred |
 | NFR-BATTERY-002 | — | WorkManager | TBD | TBD (V0.9; moved from V0.4, OD-034) | | Draft |
 | NFR-BATTERY-003 | — | — | TBD | TBD (V0.9) | | Draft |
 | NFR-TRUST-002 | — | CMP-DETECTION | TBD | TBD (V0.9) | | Draft |

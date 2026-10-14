@@ -1,6 +1,6 @@
 # Initial UI/UX Specification
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 This specification defines the V0.1 screens in detail and lists later screens at inventory level. Principles and wording rules are in [Design Principles](design-principles.md). All copy below is English and lives in string resources (NFR-L10N-001).
 
@@ -531,5 +531,5 @@ Touch targets ≥ 48 dp (also at 200% font), dark theme, headings and expandable
 | UI-SCR-040 | Privacy Monitor capabilities | V0.5 | FR-PRIVACY-001/002 |
 | UI-SCR-050 | Network Security (§3e; LAN scan consent deferred with FR-NETSEC-003, OD-056) | V0.6 | FR-NETSEC |
 | UI-SCR-060 | Alert center | V0.7 | FR-ALERT-001..003 |
-| UI-SCR-070 | VPN monitoring control | V0.8 | FR-VPN |
+| UI-SCR-070 | VPN monitoring control | After V1.0 (not committed) (V0.8 spike verdict D) | FR-VPN |
 | UI-SCR-080 | Notification settings | V0.9 | FR-ALERT-004/005 |

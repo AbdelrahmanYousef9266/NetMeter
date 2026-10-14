@@ -1,6 +1,6 @@
 # Testing Strategy
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-09
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 This strategy applies to every version. Each version has its own test plan; the first is the [V0.1 Test Plan](v0.1-test-plan.md). Test IDs follow `TC-V<ver>-nnn` (see the [SRS](../02-requirements/system-requirements-specification.md#3-requirement-identifiers)).
 
@@ -74,7 +74,7 @@ Severity definitions (P0–P3) are in the [Release Strategy](../07-release/relea
 | V0.5 | Rule fixtures. Finding invariants. False-positive review on common apps. |
 | V0.6 | Lab network. Rate limiting. Consent and denied paths. |
 | V0.7 | Engine table tests. Golden explanations. Deduplication and escalation property tests. |
-| V0.8 | Packet parser fuzzing. Throughput and battery benchmarks. VPN conflict, always-on, and lockdown modes. Long-run stability. |
+| V0.8 | Spike only (2026-10-14): probe P26 on the phone; verdict D, so no VPN test suite before V1.0. Packet-parser fuzzing, throughput and battery benchmarks, VPN conflict, always-on and lockdown modes, and long-run stability apply if VPN monitoring returns after V1.0. |
 | V0.9 | Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002). Notification rate limits and quiet hours. |
 | V0.95 | Full regression. Accessibility audit. Performance budgets. Release-build smoke on the full device matrix. |
 

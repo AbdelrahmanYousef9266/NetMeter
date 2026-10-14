@@ -1,6 +1,6 @@
 # Android Platform Constraints
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 This document records what a normal third-party app (not system, not privileged, not root, installed from Google Play) can and cannot observe on API 29–36. Requirements are designed around it. Policy constraints from Google Play are in the [Risk Register](../07-release/risk-register.md) and [Permissions Strategy](../04-security-privacy/permissions-strategy.md).
 
@@ -64,7 +64,7 @@ This matrix drives FR-PRIVACY. The column **Attribution** states whether NetMete
 ### Consequences for the Privacy Monitor
 
 1. **NetMeter cannot determine which app is using the microphone or camera.** A finding may say "the microphone was in use at 02:14 while App X was transferring data in the background" only as a correlation (evidence level 3), never as attribution. Users are directed to Android's own Privacy Dashboard (Android 12+) for attributed history.
-2. Microphone and camera in-use signals exist only while NetMeter's process is alive and listening. NetMeter will not keep a background service alive just to listen (NFR-PRIVACY-006, NFR-BATTERY). These signals are therefore collected only while the app is visible, or while user-started VPN monitoring keeps a foreground service running. This makes FR-PRIVACY-003 a "Could".
+2. Microphone and camera in-use signals exist only while NetMeter's process is alive and listening. NetMeter will not keep a background service alive just to listen (NFR-PRIVACY-006, NFR-BATTERY). These signals are therefore collected only while the app is visible (VPN monitoring, which would have kept a foreground service running, is not in V1.0: V0.8 spike verdict D). This makes FR-PRIVACY-003 a "Could", deferred until after V1.0 (OD-087).
 3. Android itself limits background microphone and camera capture: since Android 9 idle background apps cannot capture, and since Android 11 background capture requires a foreground service of the matching type with a visible notification. Android 12+ also shows a system indicator. The Privacy Monitor explains this to users, because it is often more reassuring and accurate than any heuristic.
 4. Capabilities marked Verify must be confirmed in the V0.5 spike. Any that fail are shown as "not available on this device" (NFR-COMPAT-004), never guessed. *The V0.5 spike is probe P11–P17 ([V0.5 Plan §9](../07-release/v0.5-plan.md)); it also covers install source, `isMonitoringTool`, battery exemption, and install unknown apps (no public app-op constant for the last one). Results (2026-10-09, §9.1): all four V0.5 "Verify" rows confirmed on Android 16 / One UI 8; install source, `isMonitoringTool` (in `<application>` only), battery exemption, and install unknown apps (internal op name accepted) readable. The microphone and camera rows stay Verify until V0.7.*
 
@@ -79,7 +79,7 @@ This matrix drives FR-PRIVACY. The column **Attribution** states whether NetMete
 
 - NetMeter performs no background work through V0.3 (NFR-BATTERY-001).
 - Deferred work from V0.4 uses WorkManager.
-- VpnService monitoring (V0.8) runs as a foreground service with a persistent notification. The correct foreground-service type and Play declaration for a monitoring VPN on API 34+ must be confirmed in the V0.8 spike (Verify, RISK-004).
+- VpnService monitoring is **not in V1.0** (V0.8 spike verdict D, 2026-10-14, [ADR-0018](../08-decisions/0018-v0.8-vpn-spike-default-defer.md)). Facts from the spike, kept for any later attempt: it would run as a foreground service with a persistent notification. On the phone (API 36), pre-consent with `appops … ACTIVATE_VPN` made `VpnService.prepare` answer "granted" but `establish()` still failed with a `SecurityException` (likely: the system never recorded the package as the prepared VPN app; not proven). *2026-10-14:* Android's documentation lists VPN apps ("configured using Settings > Network & Internet > VPN") among those allowed the `systemExempted` foreground-service type (`FOREGROUND_SERVICE_SYSTEM_EXEMPTED`); `specialUse` is the fallback, with a Play review. Acceptance on API 36 is probe P28 (Verify); the Play VpnService declaration is RISK-003. Without `POST_NOTIFICATIONS` (API 33+), a foreground-service notice shows only in the Task Manager, not in the notification drawer.
 - Only one VPN can be active at a time. Enabling NetMeter's VPN disconnects the user's existing VPN, and an always-on VPN set by the user or an administrator prevents it.
 
 ## 6. Manifest effects of libraries

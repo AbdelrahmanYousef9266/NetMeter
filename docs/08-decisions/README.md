@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-08
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 An ADR records one decision that has actually been made. Undecided questions belong in the [Open Decisions log](../07-release/open-decisions.md), not here. New ADRs copy the [template](adr-template.md), take the next number, and are never deleted. A reversed decision is marked *Superseded* by the new ADR.
 
@@ -23,3 +23,4 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0015](0015-v0.5-app-scanning-and-package-visibility.md) | V0.5 app scanning: targeted package visibility, level-1 findings, acknowledgements only | Accepted | 2026-10-08 |
 | [ADR-0016](0016-v0.6-network-security-and-internet.md) | V0.6 network security without the INTERNET permission (passive checks; LAN discovery deferred) | Accepted | 2026-10-11 |
 | [ADR-0017](0017-v0.7-detection-engine-and-alert-center.md) | V0.7 detection engine boundary (Finding model stays in `:core:domain`), shared finding text, alerts not stored, microphone/camera deferred | Accepted | 2026-10-11 |
+| [ADR-0018](0018-v0.8-vpn-spike-default-defer.md) | V0.8 is a spike; VPN monitoring decided by evidence; the default is to defer it past V1.0 | Accepted | 2026-10-14 |

@@ -1,6 +1,6 @@
 # Initial Release Strategy
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 ## Versioning
 
@@ -15,12 +15,12 @@
 
 ### Merge protection on `main` (recorded 2026-10-04)
 
-- A branch ruleset for `main` exists in GitHub but is **not enforced**. The repository is private on GitHub Free, which does not enforce rulesets or branch protection for private repositories. No plan upgrade is planned.
+- *Updated 2026-10-14:* **required status checks are enforced on `main`**: "Checks (build, lint, detekt, unit tests, verification)" and "Instrumented tests (API 36)". A pull request can't be merged until both report green (the V0.7 merge was held by a stale required check name, step 15; lesson in the release procedure below). *(Recorded 2026-10-04: a ruleset existed but was not enforced on the private repository on GitHub Free.)*
 - Protection therefore relies on process:
   1. Every change goes on a branch and arrives by pull request. Nothing is pushed directly to `main`.
   2. A pull request is merged only when every CI job on it is green (`checks` and the API 36 instrumented job). A red or still-running pull request is not merged.
   3. A local Git `pre-push` hook on the development machine blocks direct pushes to `main`. Git hooks are not versioned, so the hook exists only on that machine and must be re-created on any new clone.
-- Residual risk: an accidental merge of a red pull request is still possible, because GitHub does not block it (RISK-019). If one happens, the fix is a revert pull request to `main`, CI green on the revert, and a note in the test plan's execution log. A release tag is created only on a commit whose CI run on `main` is green.
+- Residual risk: an accidental merge of a red pull request was possible while nothing was enforced (RISK-019); since the required checks (2026-10-14) GitHub blocks it for those two jobs, while the weekly and manual API 29/33 runs are not required. If one happens, the fix is a revert pull request to `main`, CI green on the revert, and a note in the test plan's execution log. A release tag is created only on a commit whose CI run on `main` is green.
 - A version is complete when it meets the [Definition of Done](definition-of-done.md) and its tag is created on `main`.
 - `CHANGELOG.md` is created with V0.1 and updated in each version.
 

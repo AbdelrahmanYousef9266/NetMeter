@@ -1,6 +1,6 @@
 # Functional Requirements
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 Conventions (ID format, priority, verification codes) are defined in the [SRS](system-requirements-specification.md#4-requirement-attributes). Priority: M/S/C/W. Verification: T/I/A/D.
 
@@ -71,9 +71,9 @@ Placement rationale is in the [Roadmap](../07-release/roadmap.md#privacy-monitor
 |---|---|---|---|---|---|
 | FR-PRIVACY-001 | The Privacy Monitor shall list, for each sensitive capability (microphone, camera, accessibility, overlay, notification access, device admin, VPN, Usage Access), the apps that hold it, using the FR-APPSEC-001/002 inventory. From V0.5 it also lists granted runtime-permission groups (location, contacts, SMS, call logs, phone, calendar, and others) and unrestricted battery use (OD-048). *(Refined 2026-10-08.)* | Capability view. | V0.5 | M | T |
 | FR-PRIVACY-002 | The capability view shall state that holding a capability does not mean the app is using it. | Prevents the "permission = spying" misconception. | V0.5 | M | I, T |
-| FR-PRIVACY-003 | While NetMeter is running, the app may record device-level indicators that the microphone or a camera is in use, unattributed to any app unless Android provides attribution to NetMeter. | Only unattributed signals are available to third-party apps. *Deferred 2026-10-11 (OD-070): re-evaluated in V0.8 or later; not committed.* | V0.8+ (deferred) | C | T |
+| FR-PRIVACY-003 | While NetMeter is running, the app may record device-level indicators that the microphone or a camera is in use, unattributed to any app unless Android provides attribution to NetMeter. | Only unattributed signals are available to third-party apps. *Deferred 2026-10-11 (OD-070): re-evaluated in V0.8 or later; not committed.* *2026-10-14 (OD-087): stays deferred until after V1.0.* | After V1.0 (not committed) | C | T |
 | FR-PRIVACY-004 | The Detection Engine shall correlate capability data with observed behaviour (for example background data use from usage statistics) and shall classify such correlations at evidence level 3 at most. | Correlation is not proof. | V0.7 | S | T |
-| FR-PRIVACY-005 | When VPN monitoring is enabled, privacy correlation rules may use per-app destination metadata (unusual destinations, unusual outbound volume). | Destinations are only observable through VpnService. | V0.8 | C | T |
+| FR-PRIVACY-005 | When VPN monitoring is enabled, privacy correlation rules may use per-app destination metadata (unusual destinations, unusual outbound volume). | Destinations are only observable through VpnService. | After V1.0 (not committed) | C | T |
 | FR-PRIVACY-006 | Privacy correlation rules shall use the behavioral baseline to detect unusual background activity relative to the app's own history. | Reduces false positives. | V0.9 | S | T |
 | FR-PRIVACY-007 | Every privacy finding shall show its evidence level, list its evidence items, and state what the evidence does not prove. | Evidence transparency. | V0.5 | M | T |
 | FR-PRIVACY-008 | Privacy and security text shall follow the [language rules](../05-design/design-principles.md#language-rules) and shall never state that someone is listening, watching, or spying unless the finding is a Confirmed Threat whose evidence shows it. | No fear-based messaging. | V0.5 | M | I |
@@ -84,7 +84,7 @@ Placement rationale is in the [Roadmap](../07-release/roadmap.md#privacy-monitor
 |---|---|---|---|---|---|
 | FR-NETSEC-001 | The app shall assess the connected Wi-Fi network's security type and report weak or open security as a finding. *Refined 2026-10-11 (OD-057, OD-058):* on Android 12 and later (`WifiInfo` security type, no location permission); on Android 10–11 the security type is shown as "Not available on this device". Open network (NS-01) and WEP (NS-02) are findings. *Refined 2026-10-11 (OD-064, probe P18):* WPA and WPA2 are one Android type and are shown as "WPA/WPA2-Personal", never "WPA2"; no finding for them. | Common real-world risk. | V0.6 | M | T |
 | FR-NETSEC-002 | The app shall report captive-portal state and Private DNS status. *Refined 2026-10-11 (OD-058):* a network that asks the user to sign in is a finding (NS-03); Private DNS is shown as status, not as a finding. *Refined 2026-10-11 (OD-065, probe P20):* from public API signals only ("in use, provider set", "in use, automatic", "not in use on this network"); the chosen setting is never claimed, because Off and Automatic on a network without DNS over TLS look the same. | Network trust context. | V0.6 | S | T |
-| FR-NETSEC-003 | The app shall offer LAN device discovery only when the user starts it, after the user confirms they control the network, with rate limiting. *Deferred 2026-10-11 (OD-056, ADR-0016):* discovery needs `INTERNET` (`NsdManager` and sockets), which V0.6 does not add, so the platform-enforced "no internet access" guarantee stays; planned with the first version that needs `INTERNET` (V0.8 if VPN monitoring stays in scope), otherwise re-decided at V0.95 with targetSdk 37. Design kept in the V0.6 Plan, Appendix A. | Avoids scanning networks without authorisation. | V0.8 or V0.95 (deferred from V0.6) | S | T, I |
+| FR-NETSEC-003 | The app shall offer LAN device discovery only when the user starts it, after the user confirms they control the network, with rate limiting. *Deferred 2026-10-11 (OD-056, ADR-0016):* discovery needs `INTERNET` (`NsdManager` and sockets), which V0.6 does not add, so the platform-enforced "no internet access" guarantee stays; planned with the first version that needs `INTERNET` (V0.8 if VPN monitoring stays in scope), otherwise re-decided at V0.95 with targetSdk 37. Design kept in the V0.6 Plan, Appendix A. | Avoids scanning networks without authorisation. | V0.95 (deferred from V0.6; OD-086) | S | T, I |
 | FR-NETSEC-004 | Network security results shall be expressed as findings. *Refined 2026-10-11 (OD-058, OD-059):* rules NS-01 open network, NS-02 WEP, NS-03 sign-in needed, NS-04 proxy set, all "For your information" (evidence level 1) through the V0.5 Finding model; computed while the screen is visible, not stored. | One finding model. | V0.6 | M | T |
 
 ## FR-DETECT — Detection engine and Finding model
@@ -114,16 +114,16 @@ The classification ceilings and model invariants are defined once in the [Findin
 
 ## FR-VPN — Optional VPN-based monitoring
 
-This feature is experimental and opt-in. It must not block V1.0 (OD-003).
+This feature is experimental and opt-in. It must not block V1.0 (OD-003). *2026-10-14: the V0.8 spike's verdict is D ([ADR-0018](../08-decisions/0018-v0.8-vpn-spike-default-defer.md)): VPN monitoring is not part of V1.0 (OD-003 closed); these requirements move to after V1.0, not committed. Texts unchanged.*
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| FR-VPN-001 | VPN monitoring shall be off by default and shall start and stop only on explicit user action, after an explanation of what is recorded. | No hidden monitoring. | V0.8 | M | T |
-| FR-VPN-002 | VPN monitoring shall record only connection metadata (time, app UID, destination IP, port, protocol, DNS query name, byte counts) and shall never store packet payloads. | Data minimisation. | V0.8 | M | T, I |
-| FR-VPN-003 | While VPN monitoring runs, a persistent notification shall show that monitoring is active and offer a stop action. | Visibility. | V0.8 | M | D |
-| FR-VPN-004 | The app shall detect when another VPN is active or takes over, explain the conflict, and stop monitoring cleanly. | Only one VPN can be active. | V0.8 | M | T |
-| FR-VPN-005 | VPN monitoring shall forward traffic without blocking, modifying, or redirecting it. | Observation only. | V0.8 | M | T |
-| FR-VPN-006 | VPN monitoring shall be controlled by a build-time feature flag so it can be excluded from a release that does not meet its exit criteria. | Must not block V1.0. | V0.8 | M | I |
+| FR-VPN-001 | VPN monitoring shall be off by default and shall start and stop only on explicit user action, after an explanation of what is recorded. | No hidden monitoring. | After V1.0 (not committed) | M | T |
+| FR-VPN-002 | VPN monitoring shall record only connection metadata (time, app UID, destination IP, port, protocol, DNS query name, byte counts) and shall never store packet payloads. | Data minimisation. | After V1.0 (not committed) | M | T, I |
+| FR-VPN-003 | While VPN monitoring runs, a persistent notification shall show that monitoring is active and offer a stop action. | Visibility. | After V1.0 (not committed) | M | D |
+| FR-VPN-004 | The app shall detect when another VPN is active or takes over, explain the conflict, and stop monitoring cleanly. | Only one VPN can be active. | After V1.0 (not committed) | M | T |
+| FR-VPN-005 | VPN monitoring shall forward traffic without blocking, modifying, or redirecting it. | Observation only. | After V1.0 (not committed) | M | T |
+| FR-VPN-006 | VPN monitoring shall be controlled by a build-time feature flag so it can be excluded from a release that does not meet its exit criteria. | Must not block V1.0. | After V1.0 (not committed) | M | I |
 
 ## FR-BASELINE — Behavioral baseline
 

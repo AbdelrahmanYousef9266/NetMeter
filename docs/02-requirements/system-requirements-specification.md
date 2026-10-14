@@ -1,6 +1,6 @@
 # System Requirements Specification (SRS)
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 ## 1. Purpose
 
@@ -21,7 +21,7 @@ flowchart LR
     App -- reads --> Platform["Android platform services<br/>ConnectivityManager, TrafficStats,<br/>NetworkStatsManager, PackageManager, ..."]
     App -- stores locally from V0.4 --> Store[(On-device storage)]
     App -. "user-initiated export only (V0.4+)" .-> Share[Android share sheet]
-    App -. "optional, opt-in (V0.8)" .-> VPN[Local VpnService TUN]
+    App -. "optional, opt-in (after V1.0, not committed)" .-> VPN[Local VpnService TUN]
 ```
 
 No arrow leads to an internet service. The constraints that shape what NetMeter can observe are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).

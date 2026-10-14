@@ -54,10 +54,21 @@ internal data class BaselineParameters(
     }
 }
 
-/** Scratch space of one evaluation (the window's values and their deviations), reused across days and apps. */
+/**
+ * Scratch space of one evaluation (the window's values and their deviations), reused across days and apps, and the
+ * current app's [windowCut].
+ */
 internal class BaselineScratch(windowDays: Int) {
     val window = DoubleArray(windowDays)
     val deviations = DoubleArray(windowDays)
+
+    /**
+     * Owner decision A (2026-10-14): the current app has valid days **before** the series (before the read range), so
+     * a day whose 28-day window would reach before index 0 sees only part of it. Such a day **never counts as
+     * unusual**: the cut can then only remove a finding the full history would give, never add one. False (the
+     * default) when nothing valid lies before the series, as in the probe, where days before index 0 were missing.
+     */
+    var windowCut: Boolean = false
 }
 
 internal object BaselineMath {
@@ -95,7 +106,8 @@ internal object BaselineMath {
     }
 
     /**
-     * Unusual: [day] is valid, its window has at least `learningDays` values, and
+     * Unusual: [day] is valid, its window is not cut by the read range (`scratch.windowCut` and the window reaching
+     * before index 0), its window has at least `learningDays` values, and
      * `x ≥ minDayBytes` and `x ≥ m + k × max(σ, floor)`, with m the window's median, σ = 1.4826 × MAD, and
      * floor = max(floorShare × m, floorBytes).
      */
@@ -106,7 +118,7 @@ internal object BaselineMath {
         params: BaselineParameters,
         scratch: BaselineScratch,
     ): Boolean {
-        if (!valid[day]) return false
+        if (!valid[day] || (scratch.windowCut && day < params.windowDays)) return false
         val count = window(sent, valid, day, params, scratch.window)
         return count >= params.learningDays && exceeds(sent[day], count, params, scratch)
     }

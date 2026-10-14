@@ -25,7 +25,9 @@ interface UsageHistoryRepository {
 
     /**
      * Deletes all stored history (FR-APP-005) and leaves none of it in the storage files (PRIV-CTRL-005): the Room
-     * implementation vacuums the database and truncates its write-ahead log to 0 bytes.
+     * implementation vacuums the database and truncates its write-ahead log to 0 bytes. V0.9 (schema 4): it also
+     * deletes every baseline anchor and first-seen time (they derive from the history and the scans), before the
+     * erase, so the same `VACUUM` removes them from the file.
      */
     suspend fun deleteAll()
 

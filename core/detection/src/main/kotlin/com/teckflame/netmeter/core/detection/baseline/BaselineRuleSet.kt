@@ -4,7 +4,6 @@ import com.teckflame.netmeter.core.detection.DetectionEngine
 import com.teckflame.netmeter.core.detection.DetectionRule
 import com.teckflame.netmeter.core.detection.EngineRejection
 import com.teckflame.netmeter.core.detection.toRuleRejection
-import com.teckflame.netmeter.core.domain.model.baseline.AppDailySent
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineHistory
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineOutcome
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineStatus
@@ -91,7 +90,11 @@ internal object B01 : DetectionRule {
  * - **Suppression (OD-092):** an app with an active C-01 (an escalated R-02, `whatChanged` set) or C-02 finding in the
  *   same evaluation gets no B-01; it is counted.
  * - **Anchor:** the app's first stored day, or a later reset or signer-change day from [evaluate]'s `anchors`
- *   (stored in V0.9 step 6); days before it are missing.
+ *   (stored in V0.9 step 6); days before it are missing. A valid day is covered and on or after the anchor.
+ * - **Read range (owner decision A):** only the 31 days before today are read. When valid days lie before them, a day
+ *   whose 28-day window reaches before the range never counts as unusual (`BaselineScratch.windowCut`), so the cut
+ *   can only remove a finding, never add one. It matters only when one of the last three valid days is not among the
+ *   last three calendar days (the copy hasn't covered them yet).
  * - **Without data:** no Usage Access or an unreadable history: nothing is emitted and the status says why.
  */
 object BaselineRuleSet {
@@ -130,7 +133,10 @@ object BaselineRuleSet {
         apps.filter { it.inScope() }.forEach { entry ->
             val series = history.apps[entry.app.packageName] ?: return@forEach
             evaluated++
-            val valid = valid(series, coveredDays, from, anchors[entry.app.packageName])
+            val start = maxOf(series.firstStoredDay, anchors[entry.app.packageName] ?: Long.MIN_VALUE)
+            val valid = BooleanArray(window.days) { coveredDays[it] && from + it >= start }
+            // Decision A: the day before the read range is valid, so earlier windows are cut (valid days form one run).
+            scratch.windowCut = covered.covers(from - 1) && from - 1 >= start
             when {
                 !BaselineMath.isEligible(valid, day, params) -> learning++
                 !BaselineMath.isFlagged(series.sent, valid, day, params, scratch) -> Unit
@@ -147,12 +153,6 @@ object BaselineRuleSet {
             findings = engine.findings,
             rejected = engine.rejected.map(EngineRejection::toRuleRejection),
         )
-    }
-
-    /** Covered days on or after the anchor: the app's first stored day, or a later reset or signer-change day. */
-    private fun valid(series: AppDailySent, covered: BooleanArray, from: Long, anchor: Long?): BooleanArray {
-        val start = maxOf(series.firstStoredDay, anchor ?: Long.MIN_VALUE)
-        return BooleanArray(covered.size) { covered[it] && from + it >= start }
     }
 
     private fun AppFindings.inScope(): Boolean = !app.preinstalled && !app.sharedUid

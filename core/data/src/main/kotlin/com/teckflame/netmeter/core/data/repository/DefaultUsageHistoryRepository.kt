@@ -2,6 +2,7 @@ package com.teckflame.netmeter.core.data.repository
 
 import com.teckflame.netmeter.core.database.AppDailyUsageEntity
 import com.teckflame.netmeter.core.database.BaselineDao
+import com.teckflame.netmeter.core.database.BaselineStateDao
 import com.teckflame.netmeter.core.database.DeviceDailyUsageEntity
 import com.teckflame.netmeter.core.database.HistoryDao
 import com.teckflame.netmeter.core.database.NetMeterDatabase
@@ -32,6 +33,7 @@ internal class DefaultUsageHistoryRepository @Inject constructor(
     private val database: NetMeterDatabase,
     private val dao: HistoryDao,
     private val baselineDao: BaselineDao,
+    private val baselineStateDao: BaselineStateDao,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : UsageHistoryRepository {
     override suspend fun replaceDay(record: DayRecord) = withContext(ioDispatcher) {
@@ -52,9 +54,14 @@ internal class DefaultUsageHistoryRepository @Inject constructor(
         if (deleted > 0 || erasePending.get()) erasePending.set(!database.truncateWal())
     }
 
-    /** Deletes every row, then erases the deleted data from the files (VACUUM, WAL truncated to 0 bytes). */
+    /**
+     * Deletes every row, then erases the deleted data from the files (VACUUM, WAL truncated to 0 bytes). V0.9: the
+     * baseline anchors and first-seen times (schema 4) are deleted with it, before the erase. Interrupted between the
+     * two deletes, the remaining rows go at the next Delete all (the cutoff is already written, OD-037).
+     */
     override suspend fun deleteAll() = withContext(ioDispatcher) {
         dao.deleteAll()
+        baselineStateDao.deleteAll()
         database.eraseDeletedData()
     }
 

@@ -1,16 +1,22 @@
 package com.teckflame.netmeter.core.data.di
 
+import com.teckflame.netmeter.core.data.repository.DefaultAlertsVisitRepository
 import com.teckflame.netmeter.core.data.repository.DefaultBackgroundHistorySource
+import com.teckflame.netmeter.core.data.repository.DefaultBaselineAnchorRepository
 import com.teckflame.netmeter.core.data.repository.DefaultBaselineHistorySource
 import com.teckflame.netmeter.core.data.repository.DefaultCoveredRangeSource
 import com.teckflame.netmeter.core.data.repository.DefaultFindingMarkRepository
 import com.teckflame.netmeter.core.data.repository.DefaultInstalledAppsRepository
+import com.teckflame.netmeter.core.data.repository.DefaultSeenFindingRepository
 import com.teckflame.netmeter.core.data.source.appsecurity.AndroidPackageInventorySource
 import com.teckflame.netmeter.core.data.source.appsecurity.AndroidSpecialAccessSource
 import com.teckflame.netmeter.core.data.source.appsecurity.PackageInventorySource
 import com.teckflame.netmeter.core.data.source.appsecurity.SpecialAccessSource
+import com.teckflame.netmeter.core.domain.repository.AlertsVisitRepository
+import com.teckflame.netmeter.core.domain.repository.BaselineAnchorRepository
 import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.InstalledAppsRepository
+import com.teckflame.netmeter.core.domain.repository.SeenFindingRepository
 import com.teckflame.netmeter.core.domain.rules.BackgroundHistorySource
 import com.teckflame.netmeter.core.domain.rules.BaselineHistorySource
 import com.teckflame.netmeter.core.domain.rules.CoveredRangeSource
@@ -44,6 +50,16 @@ internal abstract class AppSecurityDataModule {
 
     @Binds
     abstract fun bindCoveredRangeSource(source: DefaultCoveredRangeSource): CoveredRangeSource
+
+    /** V0.9 (step 6, schema 4): anchors, first-seen times, and the last visit (used from steps 7 and 8). */
+    @Binds
+    abstract fun bindBaselineAnchorRepository(repository: DefaultBaselineAnchorRepository): BaselineAnchorRepository
+
+    @Binds
+    abstract fun bindSeenFindingRepository(repository: DefaultSeenFindingRepository): SeenFindingRepository
+
+    @Binds
+    abstract fun bindAlertsVisitRepository(repository: DefaultAlertsVisitRepository): AlertsVisitRepository
 
     @Binds
     abstract fun bindPackageInventorySource(source: AndroidPackageInventorySource): PackageInventorySource

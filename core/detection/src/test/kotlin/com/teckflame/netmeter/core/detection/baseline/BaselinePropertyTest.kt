@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.core.detection.baseline
 
+import com.teckflame.netmeter.core.detection.EngineProperties
 import com.teckflame.netmeter.core.detection.EngineProperties.forAll
 import com.teckflame.netmeter.core.detection.baseline.BaselineFixtures.MB
 import com.teckflame.netmeter.core.domain.model.baseline.CoveredRange
@@ -32,6 +33,45 @@ class BaselinePropertyTest {
             val flagged = BaselineMath.isFlagged(s.sent, s.valid, day, params, scratch)
             assertEquals("flagged, $label", reference.isFlagged(day), flagged)
         }
+    }
+
+    /**
+     * Owner decision A (2026-10-14): the product reads only the 31 days before today; the probe read the whole
+     * history. On every generated series (32 to 90 days, evaluated on its last day) the product gives the probe's
+     * answer, or no finding where the probe has one: a cut window can remove a flag, never add one. When the copy
+     * covers the evaluated day (lag 0) nothing differs; behind it, the second or third last valid day has a cut window.
+     * The counts are printed (`[cut]`) by lag for the report.
+     */
+    @Test
+    fun theReadRangeCanOnlyRemoveAFlag() {
+        var differ = 0
+        var flaggedByProbe = 0
+        val flaggedByLag = sortedMapOf<Int, Int>()
+        val differByLag = sortedMapOf<Int, Int>()
+        forAll("read range") { random, case ->
+            val s = generated(random, sizes = 32..90)
+            val evaluation = s.sent.size - 1
+            val probe = Reference(s, params).isFlagged(evaluation)
+            val offset = s.sent.size - READ_DAYS
+            val scratch = BaselineScratch(params.windowDays).apply { windowCut = s.valid[offset - 1] }
+            val sent = s.sent.copyOfRange(offset, s.sent.size)
+            val valid = s.valid.copyOfRange(offset, s.valid.size)
+            val product = BaselineMath.isFlagged(sent, valid, READ_DAYS - 1, params, scratch)
+            // How far the last valid day is behind the evaluated day (0: the copy covers it).
+            val lag = evaluation - s.valid.indexOfLast { it }
+            if (probe) flaggedByProbe++
+            if (probe) flaggedByLag.merge(minOf(lag, 3), 1, Int::plus)
+            if (probe != product) {
+                differ++
+                differByLag.merge(minOf(lag, 3), 1, Int::plus)
+                assertTrue("case $case: the read range added a flag", probe && !product)
+            }
+        }
+        val series = EngineProperties.SEEDS.size * EngineProperties.CASES
+        println("[cut] series=$series flaggedByProbe=$flaggedByProbe differ=$differ (all removed)")
+        println("[cut] by lag (3 = 3 or more): probe flags $flaggedByLag, removed $differByLag")
+        // With the copy covering the evaluated day (lag 0) the last three valid days have whole windows: no difference.
+        assertEquals("with the copy covering the evaluated day, nothing is removed", null, differByLag[0])
     }
 
     @Test
@@ -79,8 +119,8 @@ class BaselinePropertyTest {
     }
 
     /** A series of 31 to 60 days: a usual level, now and then a spike, a gap, zero days, or a missing stretch. */
-    private fun generated(random: Random): BaselineFixtures.Series {
-        val size = random.nextInt(31, 61)
+    private fun generated(random: Random, sizes: IntRange = 31..60): BaselineFixtures.Series {
+        val size = random.nextInt(sizes.first, sizes.last + 1)
         val level = listOf(0L, 300_000L, 2 * MB, 8 * MB, 40 * MB).random(random)
         val rows = (0 until size).filter { random.nextInt(10) < 8 }.associateWith { day ->
             when (random.nextInt(12)) {
@@ -126,5 +166,10 @@ class BaselinePropertyTest {
                 return if (n % 2 == 1) sorted[n / 2] else (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
             }
         }
+    }
+
+    private companion object {
+        /** The product's read range: the 28-day window and the 3 days of the persistence rule. */
+        const val READ_DAYS = 31
     }
 }

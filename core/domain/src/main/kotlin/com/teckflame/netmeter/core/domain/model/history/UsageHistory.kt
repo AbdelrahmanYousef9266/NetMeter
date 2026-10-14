@@ -78,12 +78,15 @@ data class CopiedRange(val from: LocalDate, val through: LocalDate)
  *   local date is copied, but stored history is kept. Needed because a corrupt file also loses [historyStart], and
  *   a lost cutoff must never let deleted days come back.
  * @property copied the days already examined by the copy, or null before the first copy.
+ * @property alertsLastVisit V0.9 (OD-096): when the Security Alerts list was last shown after a completed scan, or
+ *   null when never (Delete all writes defaults, so it clears this value in the same write as the cutoff).
  */
 data class HistorySettings(
     val retention: RetentionPeriod = RetentionPeriod.DEFAULT,
     val historyStart: Instant? = null,
     val copied: CopiedRange? = null,
     val copyFloor: Instant? = null,
+    val alertsLastVisit: Instant? = null,
 )
 
 /** The periods the history screen shows (FR-TRAFFIC-006). */

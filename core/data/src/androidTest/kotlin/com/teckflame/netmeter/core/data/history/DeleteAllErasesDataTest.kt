@@ -5,11 +5,15 @@ import android.os.SystemClock
 import androidx.room3.useWriterConnection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.teckflame.netmeter.core.data.repository.DefaultBaselineAnchorRepository
 import com.teckflame.netmeter.core.data.repository.DefaultFindingMarkRepository
+import com.teckflame.netmeter.core.data.repository.DefaultSeenFindingRepository
 import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
 import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
+import com.teckflame.netmeter.core.domain.model.baseline.AnchorReason
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineAnchor
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.model.finding.EvidenceKind
 import com.teckflame.netmeter.core.domain.model.history.AppKey
@@ -50,6 +54,8 @@ import java.time.ZoneId
  *
  * TC-V05-023 (V0.5, OD-046, RISK-049): Delete all through `DeleteAllDataUseCase` also removes every finding mark;
  * no mark row remains, a marker stored in the marks is in neither file, and the WAL is 0 bytes.
+ *
+ * TC-V09-008 (V0.9, schema 4): the same for baseline anchors, first-seen times, and the last visit.
  */
 @RunWith(AndroidJUnit4::class)
 class DeleteAllErasesDataTest {
@@ -64,8 +70,13 @@ class DeleteAllErasesDataTest {
     fun open() {
         context.deleteDatabase(NetMeterDatabase.NAME)
         database = NetMeterDatabase.build(context, Dispatchers.IO)
-        repository =
-            DefaultUsageHistoryRepository(database, database.historyDao(), database.baselineDao(), Dispatchers.IO)
+        repository = DefaultUsageHistoryRepository(
+            database,
+            database.historyDao(),
+            database.baselineDao(),
+            database.baselineStateDao(),
+            Dispatchers.IO,
+        )
     }
 
     @After
@@ -223,7 +234,51 @@ class DeleteAllErasesDataTest {
         assertEquals("netmeter.db-wal length", 0L, if (walFile.exists()) walFile.length() else 0L)
     }
 
+    /**
+     * TC-V09-008 (V0.9, schema 4, OD-093, OD-096): Delete all also removes every baseline anchor and first-seen time
+     * and clears the last visit; no anchor or first-seen row remains, their markers are in neither file, the WAL is 0
+     * bytes. The retention purge leaves both tables.
+     */
+    @Test
+    fun deleteAllRemovesAnchorsSeenFindingsAndTheLastVisit(): Unit = runBlocking {
+        val anchors = DefaultBaselineAnchorRepository(database.baselineStateDao(), Dispatchers.IO)
+        val seen = DefaultSeenFindingRepository(database.baselineStateDao(), Dispatchers.IO)
+        storeDays((1L..MARKED_DAYS).map { LocalDate.of(2026, 9, 1).plusDays(it) }, MARKER_TEXT)
+        repeat(MARKS) { index ->
+            val day = LocalDate.of(2026, 9, 2)
+            anchors.save(BaselineAnchor("$ANCHOR_MARKER.$index", day, "$ANCHOR_MARKER.s", AnchorReason.FIRST))
+        }
+        val firstSeen = Instant.parse("2026-10-09T12:00:00Z")
+        seen.add((0 until MARKS).associate { "$SEEN_MARKER$it".padEnd(HEX, '0') to firstSeen })
+        val settings = MemorySettings(HistorySettings(alertsLastVisit = Instant.parse("2026-10-09T11:00:00Z")))
+        val clock = object : Clock {
+            override fun elapsedRealtimeMillis(): Long = SystemClock.elapsedRealtime()
+
+            override fun now(): Instant = Instant.parse("2026-10-09T12:00:00Z")
+
+            override fun zone(): ZoneId = ZoneId.of("UTC")
+        }
+        PurgeExpiredHistoryUseCase(repository, settings, clock)()
+        assertEquals("the purge leaves anchors", MARKS, anchors.anchors().size)
+        assertEquals("the purge leaves first-seen times", MARKS, seen.firstSeen().size)
+        assertTrue("the markers must be found before deleting", inFiles(ANCHOR_MARKER) && inFiles(SEEN_MARKER))
+
+        val marks = DefaultFindingMarkRepository(database.findingMarkDao(), { database.truncateWal() }, Dispatchers.IO)
+        DeleteAllDataUseCase(repository, settings, marks, clock)()
+
+        assertTrue(anchors.anchors().isEmpty())
+        assertTrue(seen.firstSeen().isEmpty())
+        assertEquals(null, settings.current().alertsLastVisit)
+        assertFalse("anchor marker found in the files", inFiles(ANCHOR_MARKER))
+        assertFalse("first-seen marker found in the files", inFiles(SEEN_MARKER))
+        assertEquals("netmeter.db-wal length", 0L, if (walFile.exists()) walFile.length() else 0L)
+    }
+
     private companion object {
+        const val ANCHOR_MARKER = "zz.anchor.marker"
+
+        /** Finding ids are hex: a hex marker, padded to 64 characters. */
+        const val SEEN_MARKER = "5ee0f1d0c0ffee"
         const val MARK_MARKER = "zz.findingmark.marker"
         const val MARKS = 50
         const val MARKED_DAYS = 10L

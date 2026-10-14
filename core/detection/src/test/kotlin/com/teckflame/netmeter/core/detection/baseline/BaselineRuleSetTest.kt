@@ -135,6 +135,39 @@ class BaselineRuleSetTest {
         assertEquals(1, evaluate(silent, covered = CoveredRange.NOTHING).learning)
     }
 
+    /**
+     * Owner decision A (2026-10-14), pinned: the copy covers only up to the day before yesterday (index 28), so the
+     * last three valid days are 28, 27, 26, and day 26's 28-day window would reach two days before the read range,
+     * where valid days exist. Read in full, those two days would make day 26 not unusual; cut, its window (12 days at
+     * 10 MB, 14 at 0) would make it unusual and add a finding. With A, a cut window never counts: day 26 is not
+     * unusual, so only day 28 is (1 of 3) and there is no finding.
+     */
+    @Test
+    fun aDayWhoseWindowIsCutByTheReadRangeIsNeverUnusual() {
+        val values = (0..11).associateWith { 10 * MB } + (12..25).associateWith { 0L } +
+            mapOf(26 to 20 * MB, 27 to 0L, 28 to 500 * MB)
+        val rows = BaselineFixtures.rows(app) { values[it] }
+        val covered = CoveredRange(from - 10, from + 28, from - 10)
+        val firstStored = mapOf(app to from - 10)
+
+        val outcome = evaluate(rows, covered = covered, firstStored = firstStored)
+        assertEquals(BaselineOutcome(BaselineStatus.CHECKED, 1, 0, 0, emptyList()), outcome)
+
+        val series = history(rows, firstStored).apps.getValue(app)
+        val valid = BooleanArray(window.days) { it <= 28 }
+        val params = BaselineParameters.FINAL
+        val cut = BaselineScratch(params.windowDays).apply { windowCut = true }
+        val uncut = BaselineScratch(params.windowDays)
+        assertEquals(false, BaselineMath.isUnusual(series.sent, valid, 26, params, cut))
+        val withoutA = BaselineMath.isUnusual(series.sent, valid, 26, params, uncut)
+        assertEquals("the cut window alone would add the finding", true, withoutA)
+        assertEquals(true, BaselineMath.isUnusual(series.sent, valid, 28, params, cut)) // its window is not cut
+        assertEquals(false, BaselineMath.isFlagged(series.sent, valid, 30, params, cut))
+        // Nothing valid before the range (the copy starts there): the window is exact, not cut.
+        val fromStart = CoveredRange(from, from + 28, from)
+        assertEquals(1, evaluate(rows, covered = fromStart, firstStored = mapOf(app to from)).findings.size)
+    }
+
     @Test
     fun anAppWithRowsOnlyBeforeTheWindowIsEvaluatedOnZeros() {
         val outcome = evaluate(emptyList(), firstStored = mapOf(app to from - 40))

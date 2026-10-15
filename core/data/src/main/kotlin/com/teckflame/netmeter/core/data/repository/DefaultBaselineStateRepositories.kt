@@ -39,14 +39,16 @@ internal class DefaultBaselineAnchorRepository @Inject constructor(
         }
     }
 
-    override suspend fun save(anchor: BaselineAnchor) = withContext(ioDispatcher) {
-        dao.saveAnchor(
-            BaselineAnchorEntity(
-                appKey = HistoryMappers.appKey(AppKey.Package(anchor.packageName)),
-                anchorDay = anchor.day.toEpochDay(),
-                signerDigest = anchor.signerDigest,
-                reason = anchor.reason.stored(),
-            ),
+    override suspend fun save(anchors: Collection<BaselineAnchor>) = withContext(ioDispatcher) {
+        dao.saveAnchors(
+            anchors.map { anchor ->
+                BaselineAnchorEntity(
+                    appKey = HistoryMappers.appKey(AppKey.Package(anchor.packageName)),
+                    anchorDay = anchor.day.toEpochDay(),
+                    signerDigest = anchor.signerDigest,
+                    reason = anchor.reason.stored(),
+                )
+            },
         )
     }
 

@@ -1,5 +1,10 @@
 package com.teckflame.netmeter
 
+import com.teckflame.netmeter.core.domain.model.baseline.AnchorReason
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineAnchor
+import com.teckflame.netmeter.core.domain.repository.AlertsVisitRepository
+import com.teckflame.netmeter.core.domain.repository.BaselineAnchorRepository
+import com.teckflame.netmeter.core.domain.repository.SeenFindingRepository
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.DeleteAllDataUseCase
@@ -12,6 +17,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 
 /**
@@ -30,6 +37,15 @@ class DeleteAllResetsScanTest {
     @Inject
     lateinit var deleteAllData: DeleteAllDataUseCase
 
+    @Inject
+    lateinit var anchors: BaselineAnchorRepository
+
+    @Inject
+    lateinit var seen: SeenFindingRepository
+
+    @Inject
+    lateinit var visits: AlertsVisitRepository
+
     @Before
     fun setUp() {
         hiltRule.inject()
@@ -43,5 +59,24 @@ class DeleteAllResetsScanTest {
         deleteAllData()
 
         assertNull(session.latest.value)
+    }
+
+    /**
+     * TC-V09-008 (V0.9 step 6), on the same real graph: Delete all also clears the schema 4 anchors and first-seen
+     * times and the last visit in the settings DataStore. Synthetic package name and finding id only.
+     */
+    @Test
+    fun deleteAllClearsAnchorsFirstSeenTimesAndTheLastVisit() = runBlocking {
+        val at = Instant.parse("2026-10-14T12:00:00Z")
+        val anchor = BaselineAnchor("test.deleteall.anchor", LocalDate.of(2026, 10, 1), null, AnchorReason.FIRST)
+        anchors.save(listOf(anchor))
+        seen.add(mapOf("d".repeat(64) to at))
+        visits.setLastVisit(at)
+
+        deleteAllData()
+
+        assertTrue(anchors.anchors().isEmpty())
+        assertTrue(seen.firstSeen().isEmpty())
+        assertNull(visits.lastVisit())
     }
 }

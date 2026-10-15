@@ -246,7 +246,7 @@ class DeleteAllErasesDataTest {
         storeDays((1L..MARKED_DAYS).map { LocalDate.of(2026, 9, 1).plusDays(it) }, MARKER_TEXT)
         repeat(MARKS) { index ->
             val day = LocalDate.of(2026, 9, 2)
-            anchors.save(BaselineAnchor("$ANCHOR_MARKER.$index", day, "$ANCHOR_MARKER.s", AnchorReason.FIRST))
+            anchors.save(listOf(BaselineAnchor("$ANCHOR_MARKER.$index", day, "$ANCHOR_MARKER.s", AnchorReason.FIRST)))
         }
         val firstSeen = Instant.parse("2026-10-09T12:00:00Z")
         // Unique before padding: "$SEEN_MARKER$it".padEnd(...) made 1/10, 2/20, 3/30, 4/40 the same id.

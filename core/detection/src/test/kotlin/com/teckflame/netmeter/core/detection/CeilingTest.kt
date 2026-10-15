@@ -50,6 +50,18 @@ class CeilingTest {
                 seen += finding.ruleId
                 if (finding.explanation.whatChanged != null) seen += "C-01"
             }
+            // V0.9 step 7: B-01 is registered; a quiet app and, every third case, two unusual days.
+            val high = 60 * BaselineFixtures.MB
+            val unusual = if (case % 3 == 0) mapOf(29 to high, 30 to high) else emptyMap()
+            val rows = BaselineFixtures.steady(app.packageName, 2 * BaselineFixtures.MB, unusual)
+            val baselineHistory = BaselineFixtures.history(rows)
+            val assessment = DetectionRules.baseline.assess(baselineHistory, BaselineFixtures.allCovered, emptyMap())
+            val baseline = DetectionRules.baseline.evaluate(correlated.apps, assessment, EngineProperties.start)
+            assertTrue(baseline.rejected.isEmpty())
+            baseline.findings.forEach { finding ->
+                check(finding)
+                seen += finding.ruleId
+            }
         }
         NetworkSecurityTestData.allSnapshots.forEach { snapshot ->
             DetectionRules.network.evaluate(snapshot, EngineProperties.start).forEach { finding ->

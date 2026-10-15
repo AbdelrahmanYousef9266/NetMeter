@@ -29,9 +29,9 @@ class BaselineStateDaoTest {
 
     @Test
     fun anAnchorIsReplacedAndRemovedByAppKey(): Unit = runTest {
-        dao.saveAnchor(BaselineAnchorEntity("pkg:a", 10, null, "first"))
-        dao.saveAnchor(BaselineAnchorEntity("pkg:b", 11, "s", "first"))
-        dao.saveAnchor(BaselineAnchorEntity("pkg:a", 20, "s2", "signer"))
+        dao.saveAnchors(listOf(BaselineAnchorEntity("pkg:a", 10, null, "first")))
+        dao.saveAnchors(listOf(BaselineAnchorEntity("pkg:b", 11, "s", "first")))
+        dao.saveAnchors(listOf(BaselineAnchorEntity("pkg:a", 20, "s2", "signer")))
 
         assertEquals(
             listOf(BaselineAnchorEntity("pkg:a", 20, "s2", "signer"), BaselineAnchorEntity("pkg:b", 11, "s", "first")),
@@ -56,7 +56,7 @@ class BaselineStateDaoTest {
 
     @Test
     fun deleteAllEmptiesBothTables(): Unit = runTest {
-        dao.saveAnchor(BaselineAnchorEntity("pkg:a", 10, null, "reset"))
+        dao.saveAnchors(listOf(BaselineAnchorEntity("pkg:a", 10, null, "reset")))
         dao.addSeen(listOf(SeenFindingEntity(ID_A, 100)))
 
         dao.deleteAll()

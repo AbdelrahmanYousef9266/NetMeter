@@ -3,6 +3,7 @@ package com.teckflame.netmeter.di
 import com.teckflame.netmeter.BuildConfig
 import com.teckflame.netmeter.core.detection.DetectionRules
 import com.teckflame.netmeter.core.domain.rules.AppFindingRules
+import com.teckflame.netmeter.core.domain.rules.BaselineRules
 import com.teckflame.netmeter.core.domain.rules.CorrelationRules
 import com.teckflame.netmeter.core.domain.rules.NetworkFindingRules
 import com.teckflame.netmeter.core.domain.rules.RejectionPolicy
@@ -23,6 +24,10 @@ object DetectionModule {
 
     @Provides
     fun correlationRules(): CorrelationRules = DetectionRules.correlation
+
+    /** V0.9 step 7: B-01 (the baseline rule) in the app scan. */
+    @Provides
+    fun baselineRules(): BaselineRules = DetectionRules.baseline
 
     /**
      * V0.7 step 8: a finding the engine kept back is a programming error. Debug builds fail fast; release builds drop

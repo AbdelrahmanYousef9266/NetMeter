@@ -2,7 +2,9 @@ package com.teckflame.netmeter.core.domain.usecase
 
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.appsecurity.AccessState
+import com.teckflame.netmeter.core.domain.model.appsecurity.AppInventory
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
+import com.teckflame.netmeter.core.domain.model.appsecurity.BaselineReport
 import com.teckflame.netmeter.core.domain.model.appsecurity.CapabilityView
 import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
@@ -34,7 +36,11 @@ import com.teckflame.netmeter.core.domain.rules.RejectionPolicy
 import com.teckflame.netmeter.core.domain.rules.RuleRejection
 import com.teckflame.netmeter.core.domain.time.Clock
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 
 /**
@@ -57,6 +63,13 @@ import javax.inject.Inject
  *   fails the scan before any mark is read). Apps NetMeter couldn't read fully are counted
  *   ([AppScan.incompleteApps]).
  * - A package list that cannot be read gives [DomainError.DataUnavailable].
+ * - **V0.9 step 7 (B-01, RISK-070):** the baseline's history read and statistic ([ScanBaseline.read]) start first and
+ *   run **concurrently** with the inventory, the R rules, and the correlation (the scan runs on the I/O dispatcher,
+ *   [AppScanSession]; the statistic is pure and cheap). After the correlation the scan waits for it if needed, then
+ *   [ScanBaseline.finish] applies the anchors and B-01's scope and suppression (an active C-01 or C-02 finding of
+ *   this scan); B-01's findings join the app's other findings, so marks apply to them as to every finding. After the
+ *   report, the first-seen rows are updated ([ScanBaseline.updateSeen]: a complete scan removes absent rows, a partial
+ *   one removes nothing). The last visit is not written here (step 8).
  */
 class ScanAppsUseCase @Inject constructor(
     private val installedApps: InstalledAppsRepository,
@@ -66,17 +79,35 @@ class ScanAppsUseCase @Inject constructor(
     private val correlationRules: CorrelationRules,
     private val history: BackgroundHistorySource,
     private val rejections: RejectionPolicy = RejectionPolicy.FailFast,
+    private val baseline: ScanBaseline = ScanBaseline.None,
 ) {
-    @Suppress("TooGenericExceptionCaught", "SwallowedException") // any read failure is shown; nothing is logged
-    suspend operator fun invoke(): DomainResult<AppScan> {
+    suspend operator fun invoke(): DomainResult<AppScan> = coroutineScope {
         val laps = Laps(clock)
-        val inventory = try {
-            installedApps.inventory()
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (error: Exception) {
-            return DomainResult.Failure(DomainError.DataUnavailable)
+        val today = clock.now().atZone(clock.zone()).toLocalDate()
+        val baselineRead = async { baseline.read(today, clock.zone()) }
+        val inventory = inventory()
+        if (inventory == null) {
+            baselineRead.cancel()
+            return@coroutineScope DomainResult.Failure(DomainError.DataUnavailable)
         }
+        DomainResult.Success(scan(inventory, laps, today, baselineRead))
+    }
+
+    @Suppress("TooGenericExceptionCaught", "SwallowedException") // any read failure is shown; nothing is logged
+    private suspend fun inventory(): AppInventory? = try {
+        installedApps.inventory()
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (error: Exception) {
+        null
+    }
+
+    private suspend fun scan(
+        inventory: AppInventory,
+        laps: Laps,
+        today: LocalDate,
+        baselineRead: Deferred<BaselineRead?>,
+    ): AppScan {
         laps.lap() // inventory
         val scannedAt = clock.now()
         // Defensive: a repository's inventory never lists core components, but they must never be evaluated.
@@ -91,11 +122,21 @@ class ScanAppsUseCase @Inject constructor(
         val outcome = correlationRules.evaluate(candidates, read, scannedAt)
         laps.lap() // correlation
         val (correlated, report) = correlate(classified, outcome)
+        val baselineDone = baselineRead.await()
+        val baselineStep = baselineDone?.let { finishBaseline(it, correlated.apps, inventory, today, scannedAt) }
+        val withBaseline = withBaselineFindings(correlated.apps, baselineStep?.outcome?.findings.orEmpty())
+        laps.lap() // baseline
         rejected += correlated.rejected
+        baselineStep?.let { rejected += it.outcome.rejected }
         rejections.onRejected(rejected)
-        val shown = shownFindings(classified, correlated.apps, CorrelationDisplay.IN_SCREENS)
+        val shown = shownFindings(classified, withBaseline, CorrelationDisplay.IN_SCREENS)
         val signed = shown.flatMap { entry -> entry.findings.map { SignedFinding(it, entry.app.signerDigest) } }
         laps.lap() // report
+        val complete = inventory.incompletePackages.isEmpty()
+        val seenRows = baselineDone?.let { done ->
+            baseline.updateSeen(done, signed.map(SignedFinding::finding), complete, scannedAt)
+        }
+        laps.lap() // seen
         val stored = marks.marks()
         laps.lap() // marks read
         val installedIds = installedAbsentIds(inventory.listedPackages, stored, signed)
@@ -118,9 +159,46 @@ class ScanAppsUseCase @Inject constructor(
             correlation = report,
             sinceMarked = marked.sinceMarked,
             incompleteApps = inventory.incompletePackages.size,
+            baseline = baselineStep?.report(seenRows),
         )
         laps.lap() // assemble
-        return DomainResult.Success(scan.copy(timings = laps.timings()))
+        val timings = laps.timings().copy(
+            baselineReadMs = baselineDone?.readMs ?: 0,
+            baselineStatMs = baselineDone?.statMs ?: 0,
+        )
+        return scan.copy(timings = timings)
+    }
+
+    /** B-01 after the correlation: anchors, scope, suppression (every app but NetMeter itself). */
+    private suspend fun finishBaseline(
+        read: BaselineRead,
+        correlated: List<AppFindings>,
+        inventory: AppInventory,
+        today: LocalDate,
+        at: Instant,
+    ): BaselineScanResult {
+        val apps = correlated.filter { it.app.packageName != installedApps.ownPackageName }
+        return baseline.finish(read, apps, inventory.listedPackages, today, at)
+    }
+
+    private fun BaselineScanResult.report(seenRows: Int?) = BaselineReport(
+        status = outcome.status,
+        evaluated = outcome.evaluated,
+        learningPackages = outcome.learningPackages,
+        suppressedByCorrelation = outcome.suppressedByCorrelation,
+        created = outcome.findings,
+        anchorsWritten = anchorsWritten,
+        anchorsRemoved = anchorsRemoved,
+        seenRows = seenRows,
+    )
+
+    /** [apps] with each B-01 finding added to its app's findings (B-01's subject is the app). */
+    private fun withBaselineFindings(apps: List<AppFindings>, findings: List<Finding>): List<AppFindings> {
+        if (findings.isEmpty()) return apps
+        val byPackage = findings.groupBy { (it.subject as Subject.App).packageName }
+        return apps.map { entry ->
+            byPackage[entry.app.packageName]?.let { entry.copy(findings = entry.findings + it) } ?: entry
+        }
     }
 
     /** Install-source classification and the R rules for every app except NetMeter itself. */
@@ -181,7 +259,7 @@ class ScanAppsUseCase @Inject constructor(
 
     /** The ids of [absent] that some package of [listed] could have, stopping when all are found. */
     private fun listedAmong(absent: Set<String>, listed: Set<String>): Set<String> {
-        val ruleIds = rules.ruleIds + correlationRules.ruleIds
+        val ruleIds = rules.ruleIds + correlationRules.ruleIds + baseline.ruleIds
         val found = HashSet<String>()
         for (packageName in listed) {
             ruleIds.forEach { ruleId ->
@@ -289,17 +367,19 @@ private class Laps(private val clock: Clock) {
             rulesMs = laps[1],
             historyReadMs = laps[2],
             correlationMs = laps[3],
-            reportMs = laps[4],
-            marksReadMs = laps[5],
-            installedIdsMs = laps[6],
-            applyMarksMs = laps[7],
-            removeMarksMs = laps[8],
-            assembleMs = laps[9],
+            baselineMs = laps[4],
+            reportMs = laps[5],
+            seenMs = laps[6],
+            marksReadMs = laps[7],
+            installedIdsMs = laps[8],
+            applyMarksMs = laps[9],
+            removeMarksMs = laps[10],
+            assembleMs = laps[11],
             finishedAt = last,
         )
     }
 
     private companion object {
-        const val PARTS = 10
+        const val PARTS = 12
     }
 }

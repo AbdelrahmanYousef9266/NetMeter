@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.core.detection.baseline
 
+import com.teckflame.netmeter.core.detection.DetectionRules
 import com.teckflame.netmeter.core.detection.RuleRegistry
 import com.teckflame.netmeter.core.detection.baseline.BaselineFixtures.MB
 import com.teckflame.netmeter.core.detection.baseline.BaselineFixtures.allCovered
@@ -16,6 +17,7 @@ import com.teckflame.netmeter.core.domain.model.baseline.AppDaySent
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineHistory
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineOutcome
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineStatus
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineVerdict
 import com.teckflame.netmeter.core.domain.model.baseline.CoveredRange
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
 import com.teckflame.netmeter.core.domain.model.finding.Classification
@@ -29,7 +31,6 @@ import com.teckflame.netmeter.core.domain.model.finding.TextKey
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -46,6 +47,10 @@ class BaselineRuleSetTest {
         anchors: Map<String, Long> = emptyMap(),
         firstStored: Map<String, Long> = emptyMap(),
     ): BaselineOutcome = BaselineRuleSet.evaluate(apps, history(rows, firstStored), covered, at, anchors)
+
+    /** One app evaluated and learning (V0.9 step 7: named in `learningPackages`). */
+    private val learning =
+        BaselineOutcome(BaselineStatus.CHECKED, 1, 1, 0, emptyList(), learningPackages = setOf("test.base.a"))
 
     /** 2 MB a day, with [x] on the evaluation day and the day before. */
     private fun twoDays(x: Long) = steady(app, 2 * MB, mapOf(29 to x, 30 to x))
@@ -115,7 +120,7 @@ class BaselineRuleSetTest {
     fun learningNeedsFourteenCoveredDays() {
         // First stored day at index 17: days 17..29 = 13 covered days before the evaluation day.
         val late = steady(app, 2 * MB, (0..16).associateWith { null } + mapOf(29 to 60 * MB, 30 to 60 * MB))
-        assertEquals(BaselineOutcome(BaselineStatus.CHECKED, 1, 1, 0, emptyList()), evaluate(late))
+        assertEquals(learning, evaluate(late))
         // Index 15: day 29 has 14 covered days before it and day 30 has 15 → both can be unusual → flagged.
         val enough = steady(app, 2 * MB, (0..14).associateWith { null } + mapOf(29 to 60 * MB, 30 to 60 * MB))
         assertEquals(1, evaluate(enough).findings.size)
@@ -128,7 +133,7 @@ class BaselineRuleSetTest {
         assertEquals(1, evaluate(silent).findings.size)
         // The same rows with the copy covering only the last 10 days: missing, not zero → learning.
         val lastTen = CoveredRange(from + 21, from + 30, from)
-        assertEquals(BaselineOutcome(BaselineStatus.CHECKED, 1, 1, 0, emptyList()), evaluate(silent, covered = lastTen))
+        assertEquals(learning, evaluate(silent, covered = lastTen))
         // Before the first stored day nothing is covered.
         val firstLate = CoveredRange(from, from + 30, from + 21)
         assertEquals(1, evaluate(silent, covered = firstLate).learning)
@@ -226,8 +231,35 @@ class BaselineRuleSetTest {
     }
 
     @Test
-    fun b01IsNotRegisteredBeforeTheScanStep() {
-        assertTrue(RuleRegistry.all.none { it.id == "B-01" })
+    fun b01IsRegisteredSinceTheScanStep() {
+        assertEquals(1, RuleRegistry.all.count { it.id == "B-01" })
         assertEquals(listOf("B-01"), BaselineRuleSet.all.map { it.id })
+        assertEquals(setOf("B-01"), DetectionRules.baseline.ruleIds)
+    }
+
+    /** V0.9 step 7: the two phases give exactly the one-call result (the record's route), per app and in order. */
+    @Test
+    fun theTwoPhasesGiveTheOneCallResult() {
+        val rows = twoDays(60 * MB) + steady("test.base.quiet", 2 * MB) +
+            steady("test.base.new", 2 * MB, (0..20).associateWith { null })
+        val apps = listOf(entry(app), entry("test.base.quiet"), entry("test.base.new"))
+        val history = history(rows)
+        val oneCall = BaselineRuleSet.evaluate(apps, history, allCovered, at)
+        val assessment = DetectionRules.baseline.assess(history, allCovered, emptyMap())
+        assertEquals(
+            mapOf(
+                app to BaselineVerdict.UNUSUAL,
+                "test.base.quiet" to BaselineVerdict.USUAL,
+                "test.base.new" to BaselineVerdict.LEARNING,
+            ),
+            assessment.verdicts,
+        )
+        assertEquals(oneCall, DetectionRules.baseline.evaluate(apps, assessment, at))
+        assertEquals(setOf("test.base.new"), oneCall.learningPackages)
+        val noAccess = BaselineRuleSet.assess(BaselineHistory.NoUsageAccess, allCovered, emptyMap())
+        assertEquals(
+            BaselineOutcome(BaselineStatus.NO_USAGE_ACCESS, 0, 0, 0, emptyList()),
+            DetectionRules.baseline.evaluate(apps, noAccess, at),
+        )
     }
 }

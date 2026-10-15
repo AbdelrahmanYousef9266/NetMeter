@@ -40,9 +40,9 @@ class DefaultBaselineStateRepositoriesTest {
         val repository = anchors()
         val first = BaselineAnchor("test.app.a", LocalDate.of(2026, 8, 1), null, AnchorReason.FIRST)
         val signer = BaselineAnchor("test.app.b", LocalDate.of(2026, 10, 14), "s2", AnchorReason.SIGNER)
-        repository.save(first)
-        repository.save(signer)
-        repository.save(first.copy(day = LocalDate.of(2026, 10, 14), reason = AnchorReason.RESET))
+        repository.save(listOf(first))
+        repository.save(listOf(signer))
+        repository.save(listOf(first.copy(day = LocalDate.of(2026, 10, 14), reason = AnchorReason.RESET)))
 
         assertEquals(
             listOf(
@@ -51,8 +51,9 @@ class DefaultBaselineStateRepositoriesTest {
             ),
             dao.anchors(),
         )
-        dao.saveAnchor(BaselineAnchorEntity("cat:SYSTEM_COMPONENT", 1, null, "first")) // never written: ignored
-        dao.saveAnchor(BaselineAnchorEntity("pkg:test.app.c", 1, null, "later")) // unknown reason: ignored
+        // A category key is never written; ignored when read.
+        dao.saveAnchors(listOf(BaselineAnchorEntity("cat:SYSTEM_COMPONENT", 1, null, "first")))
+        dao.saveAnchors(listOf(BaselineAnchorEntity("pkg:test.app.c", 1, null, "later"))) // unknown reason: ignored
         assertEquals(listOf("test.app.a", "test.app.b"), repository.anchors().map { it.packageName })
 
         repository.remove(listOf("test.app.a", "test.app.none"))
@@ -94,8 +95,8 @@ class DefaultBaselineStateRepositoriesTest {
 
         override suspend fun anchors(): List<BaselineAnchorEntity> = anchorRows.values.toList()
 
-        override suspend fun saveAnchor(anchor: BaselineAnchorEntity) {
-            anchorRows[anchor.appKey] = anchor
+        override suspend fun saveAnchors(anchors: List<BaselineAnchorEntity>) {
+            anchors.forEach { anchorRows[it.appKey] = it }
         }
 
         override suspend fun removeAnchors(appKeys: List<String>): Int = appKeys.count { anchorRows.remove(it) != null }

@@ -4,9 +4,11 @@ import com.teckflame.netmeter.core.detection.DetectionEngine
 import com.teckflame.netmeter.core.detection.DetectionRule
 import com.teckflame.netmeter.core.detection.EngineRejection
 import com.teckflame.netmeter.core.detection.toRuleRejection
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineAssessment
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineHistory
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineOutcome
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineStatus
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineVerdict
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineWindow
 import com.teckflame.netmeter.core.domain.model.baseline.CoveredRange
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
@@ -26,8 +28,7 @@ import java.time.Instant
 
 /**
  * B-01, "unusual background data for this app" (FR-PRIVACY-006, FR-BASELINE-001..003; V0.9 Plan §3, OD-090 final,
- * OD-092). **Not registered yet:** the scan integrates it in V0.9 step 7, so it is not in `RuleRegistry` or
- * `DetectionRules`, and the rule catalogue lists it under "Planned".
+ * OD-092). Registered since V0.9 step 7 (`RuleRegistry`, `DetectionRules.baseline`, the app scan).
  *
  * - **Classification** For your information (Informational), evidence level 2 (Observed Behavior, from the stored
  *   history); never escalates (no `Finding.escalate`, invariant 8 untouched); under the V0.7 ceiling.
@@ -100,17 +101,14 @@ internal object B01 : DetectionRule {
 object BaselineRuleSet {
     internal val all: List<DetectionRule> = listOf(B01)
 
+    /** Both phases in one call: [assess], then [finish] (the single-call form the tests and the record use). */
     fun evaluate(
         apps: List<AppFindings>,
         history: BaselineHistory,
         covered: CoveredRange,
         at: Instant,
         anchors: Map<String, Long> = emptyMap(),
-    ): BaselineOutcome = when (history) {
-        BaselineHistory.NoUsageAccess -> empty(BaselineStatus.NO_USAGE_ACCESS)
-        BaselineHistory.Unreadable -> empty(BaselineStatus.HISTORY_UNREADABLE)
-        is BaselineHistory.Days -> evaluate(apps, history, covered, at, anchors, BaselineParameters.FINAL)
-    }
+    ): BaselineOutcome = finish(apps, assess(history, covered, anchors), at)
 
     /** [evaluate] with explicit [params] (the final values in production; varied only by tests). */
     internal fun evaluate(
@@ -120,26 +118,71 @@ object BaselineRuleSet {
         at: Instant,
         anchors: Map<String, Long>,
         params: BaselineParameters,
-    ): BaselineOutcome {
+    ): BaselineOutcome = finish(apps, assess(history, covered, anchors, params), at)
+
+    /**
+     * Phase 1 (V0.9 step 7): the verdict for every app with stored history, from the history, the covered range, and
+     * the anchors alone. Pure and cheap (primitive arrays); the scan runs it concurrently with its other work.
+     */
+    fun assess(history: BaselineHistory, covered: CoveredRange, anchors: Map<String, Long>): BaselineAssessment =
+        assess(history, covered, anchors, BaselineParameters.FINAL)
+
+    /** [assess] with explicit [params] (the final values in production; varied only by tests). */
+    internal fun assess(
+        history: BaselineHistory,
+        covered: CoveredRange,
+        anchors: Map<String, Long>,
+        params: BaselineParameters,
+    ): BaselineAssessment = when (history) {
+        BaselineHistory.NoUsageAccess -> BaselineAssessment(BaselineStatus.NO_USAGE_ACCESS, null)
+        BaselineHistory.Unreadable -> BaselineAssessment(BaselineStatus.HISTORY_UNREADABLE, null)
+        is BaselineHistory.Days -> assessDays(history, covered, anchors, params)
+    }
+
+    private fun assessDays(
+        history: BaselineHistory.Days,
+        covered: CoveredRange,
+        anchors: Map<String, Long>,
+        params: BaselineParameters,
+    ): BaselineAssessment {
         val window = history.window
         val from = window.from.toEpochDay()
         val day = (window.evaluationDay.toEpochDay() - from).toInt()
         val coveredDays = BooleanArray(window.days) { covered.covers(from + it) }
         val scratch = BaselineScratch(params.windowDays)
-        var evaluated = 0
-        var learning = 0
-        var suppressed = 0
-        val created = mutableListOf<Finding>()
-        apps.filter { it.inScope() }.forEach { entry ->
-            val series = history.apps[entry.app.packageName] ?: return@forEach
-            evaluated++
-            val start = maxOf(series.firstStoredDay, anchors[entry.app.packageName] ?: Long.MIN_VALUE)
+        val verdicts = HashMap<String, BaselineVerdict>(history.apps.size * 2)
+        history.apps.forEach { (packageName, series) ->
+            val start = maxOf(series.firstStoredDay, anchors[packageName] ?: Long.MIN_VALUE)
             val valid = BooleanArray(window.days) { coveredDays[it] && from + it >= start }
             // Decision A: the day before the read range is valid, so earlier windows are cut (valid days form one run).
             scratch.windowCut = covered.covers(from - 1) && from - 1 >= start
+            verdicts[packageName] = when {
+                !BaselineMath.isEligible(valid, day, params) -> BaselineVerdict.LEARNING
+                BaselineMath.isFlagged(series.sent, valid, day, params, scratch) -> BaselineVerdict.UNUSUAL
+                else -> BaselineVerdict.USUAL
+            }
+        }
+        return BaselineAssessment(BaselineStatus.CHECKED, window, verdicts)
+    }
+
+    /**
+     * Phase 2: the scope (not pre-installed, own user ID; apps without history are not evaluated), the suppression by
+     * an active C-01 or C-02 finding (counted), and one finding per unusual app, through the engine (deduplication,
+     * ceiling).
+     */
+    fun finish(apps: List<AppFindings>, assessment: BaselineAssessment, at: Instant): BaselineOutcome {
+        val window = assessment.window
+        if (assessment.status != BaselineStatus.CHECKED || window == null) return empty(assessment.status)
+        var evaluated = 0
+        var suppressed = 0
+        val learning = LinkedHashSet<String>()
+        val created = mutableListOf<Finding>()
+        apps.filter { it.inScope() }.forEach { entry ->
+            val verdict = assessment.verdicts[entry.app.packageName] ?: return@forEach
+            evaluated++
             when {
-                !BaselineMath.isEligible(valid, day, params) -> learning++
-                !BaselineMath.isFlagged(series.sent, valid, day, params, scratch) -> Unit
+                verdict == BaselineVerdict.LEARNING -> learning += entry.app.packageName
+                verdict == BaselineVerdict.USUAL -> Unit
                 entry.correlated() -> suppressed++
                 else -> created += B01.finding(entry.app.packageName, window, at)
             }
@@ -148,10 +191,11 @@ object BaselineRuleSet {
         return BaselineOutcome(
             status = BaselineStatus.CHECKED,
             evaluated = evaluated,
-            learning = learning,
+            learning = learning.size,
             suppressedByCorrelation = suppressed,
             findings = engine.findings,
             rejected = engine.rejected.map(EngineRejection::toRuleRejection),
+            learningPackages = learning,
         )
     }
 

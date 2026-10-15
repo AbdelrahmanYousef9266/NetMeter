@@ -52,8 +52,9 @@ class RuleCatalogueTest {
     }
 
     @Test
-    fun registryHasFifteenUniqueRulesAndRefusesRepeatedIds() {
-        assertEquals(15, RuleRegistry.all.size)
+    fun registryHasSixteenUniqueRulesAndRefusesRepeatedIds() {
+        // V0.9 step 7: B-01 joins R-01..R-09, NS-01..NS-04, C-01, C-02.
+        assertEquals(16, RuleRegistry.all.size)
         assertEquals(RuleRegistry.all.size, RuleRegistry.all.map { it.id }.toSet().size)
         assertTrue(RuleRegistry.all.all { it.version >= 1 })
         val twice = RuleRegistry.all + RuleRegistry.all.take(2)

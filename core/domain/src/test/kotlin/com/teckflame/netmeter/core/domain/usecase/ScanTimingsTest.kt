@@ -47,6 +47,6 @@ class ScanTimingsTest {
     }
 
     private companion object {
-        const val PARTS = 10L
+        const val PARTS = 12L
     }
 }

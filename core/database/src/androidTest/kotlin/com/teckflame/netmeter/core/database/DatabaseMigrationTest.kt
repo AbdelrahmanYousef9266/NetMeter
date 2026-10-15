@@ -219,7 +219,7 @@ class DatabaseMigrationTest {
             assertEquals(2, database.historyDao().appUsage(Long.MIN_VALUE, Long.MAX_VALUE).size)
             val state = database.baselineStateDao()
             val anchor = BaselineAnchorEntity("pkg:test.app.marked", 20_380L, "a".repeat(64), "first")
-            state.saveAnchor(anchor)
+            state.saveAnchors(listOf(anchor))
             state.addSeen(listOf(SeenFindingEntity(id("R-02"), 1_760_000_000_000L)))
             assertEquals(listOf(anchor), state.anchors())
             assertEquals(listOf(SeenFindingEntity(id("R-02"), 1_760_000_000_000L)), state.seen())

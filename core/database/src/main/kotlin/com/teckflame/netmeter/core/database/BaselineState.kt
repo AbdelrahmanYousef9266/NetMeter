@@ -62,9 +62,9 @@ abstract class BaselineStateDao {
     @Query("SELECT * FROM baseline_anchor ORDER BY app_key")
     abstract suspend fun anchors(): List<BaselineAnchorEntity>
 
-    /** Stores [anchor], replacing the app's anchor (a reset or a qualifying signer change). */
+    /** Stores [anchors] in one transaction, each replacing its app's anchor (first sight, reset, signer change). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract suspend fun saveAnchor(anchor: BaselineAnchorEntity)
+    abstract suspend fun saveAnchors(anchors: List<BaselineAnchorEntity>)
 
     @Query("DELETE FROM baseline_anchor WHERE app_key IN (:appKeys)")
     abstract suspend fun removeAnchors(appKeys: List<String>): Int

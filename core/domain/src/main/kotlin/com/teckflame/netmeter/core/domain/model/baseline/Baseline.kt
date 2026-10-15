@@ -114,10 +114,35 @@ sealed interface BaselineHistory {
 /** Whether B-01 ran: no Usage Access or an unreadable history emits nothing and says why. */
 enum class BaselineStatus { NO_USAGE_ACCESS, HISTORY_UNREADABLE, CHECKED }
 
+/** The statistic's answer for one app on the evaluation day (V0.9 step 7), before scope and suppression. */
+enum class BaselineVerdict {
+    /** Fewer than 14 covered days since the anchor (FR-BASELINE-002). */
+    LEARNING,
+
+    /** Eligible, and B-01's condition does not hold. */
+    USUAL,
+
+    /** Eligible, and B-01's condition holds (2 of the last 3 covered days unusual). */
+    UNUSUAL,
+}
+
+/**
+ * The first phase of B-01 (V0.9 step 7, RISK-070): the statistic for every app with stored history, which needs only
+ * the history, the covered range, and the anchors, so it runs concurrently with the rest of the scan. Scope,
+ * suppression, and the findings come after (`BaselineRules.evaluate`). [verdicts] are by package name; empty unless
+ * [status] is [BaselineStatus.CHECKED].
+ */
+data class BaselineAssessment(
+    val status: BaselineStatus,
+    val window: BaselineWindow?,
+    val verdicts: Map<String, BaselineVerdict> = emptyMap(),
+)
+
 /**
  * The outcome of B-01 over one scan's apps: [findings] are the new B-01 findings (one per app at most), [evaluated] the
  * apps in scope with history, [learning] those of them without 14 covered days yet, [suppressedByCorrelation] the apps
- * whose B-01 was not emitted because a C-01 or C-02 finding is active for them (OD-092).
+ * whose B-01 was not emitted because a C-01 or C-02 finding is active for them (OD-092). [learningPackages] (V0.9 step
+ * 7) names the learning apps, for the screens' status line (step 8).
  */
 data class BaselineOutcome(
     val status: BaselineStatus,
@@ -126,4 +151,5 @@ data class BaselineOutcome(
     val suppressedByCorrelation: Int,
     val findings: List<Finding>,
     val rejected: List<RuleRejection> = emptyList(),
+    val learningPackages: Set<String> = emptySet(),
 )

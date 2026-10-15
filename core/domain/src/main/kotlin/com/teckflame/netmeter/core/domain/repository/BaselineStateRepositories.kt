@@ -5,22 +5,22 @@ import java.time.Instant
 
 /**
  * The baseline anchors (schema 4, OD-093; Room in `:core:data`). The lifetime rules are in `AnchorRules`; Delete all
- * removes every anchor together with the history ([UsageHistoryRepository.deleteAll]). Nothing calls this before V0.9
- * step 7.
+ * removes every anchor together with the history ([UsageHistoryRepository.deleteAll]). The app scan reads and writes
+ * it since V0.9 step 7 (`BaselineScan`).
  */
 interface BaselineAnchorRepository {
     suspend fun anchors(): List<BaselineAnchor>
 
-    /** Stores [anchor], replacing the app's anchor. */
-    suspend fun save(anchor: BaselineAnchor)
+    /** Stores [anchors] in one write, each replacing its app's anchor (V0.9 step 7: a first scan writes many). */
+    suspend fun save(anchors: Collection<BaselineAnchor>)
 
     suspend fun remove(packageNames: Collection<String>)
 }
 
 /**
  * The digest's first-seen times per app finding id (schema 4, OD-096; Room in `:core:data`). The lifetime rules are in
- * `SeenRules`; Delete all removes every row together with the history ([UsageHistoryRepository.deleteAll]). Nothing
- * calls this before V0.9 step 7.
+ * `SeenRules`; Delete all removes every row together with the history ([UsageHistoryRepository.deleteAll]). The app
+ * scan reads and writes it since V0.9 step 7 (`BaselineScan`).
  */
 interface SeenFindingRepository {
     suspend fun firstSeen(): Map<String, Instant>

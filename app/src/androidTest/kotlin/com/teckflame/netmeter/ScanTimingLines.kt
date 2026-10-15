@@ -13,8 +13,10 @@ internal fun ScanTimings?.lines(start: Long? = null): List<String> {
     return listOf(
         "scan totalMs=$totalMs partsMs=$partsMs$from",
         "scan inventoryMs=$inventoryMs rulesMs=$rulesMs historyReadMs=$historyReadMs correlationMs=$correlationMs " +
-            "reportMs=$reportMs",
+            "baselineMs=$baselineMs reportMs=$reportMs seenMs=$seenMs",
         "scan marksReadMs=$marksReadMs installedIdsMs=$installedIdsMs applyMarksMs=$applyMarksMs " +
             "removeMarksMs=$removeMarksMs assembleMs=$assembleMs",
+        // V0.9 step 7: concurrent with the parts above, so not in partsMs.
+        "scan baselineReadMs=$baselineReadMs baselineStatMs=$baselineStatMs",
     )
 }

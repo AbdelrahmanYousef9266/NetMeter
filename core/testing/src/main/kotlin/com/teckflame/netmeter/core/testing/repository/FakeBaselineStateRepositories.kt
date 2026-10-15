@@ -15,8 +15,13 @@ class FakeBaselineAnchorRepository(initial: List<BaselineAnchor> = emptyList()) 
 
     override suspend fun anchors(): List<BaselineAnchor> = current
 
-    override suspend fun save(anchor: BaselineAnchor) {
-        stored[anchor.packageName] = anchor
+    /** How many [save] calls were made (a scan writes its anchors in one). */
+    var saves = 0
+        private set
+
+    override suspend fun save(anchors: Collection<BaselineAnchor>) {
+        saves++
+        anchors.forEach { stored[it.packageName] = it }
     }
 
     override suspend fun remove(packageNames: Collection<String>) {

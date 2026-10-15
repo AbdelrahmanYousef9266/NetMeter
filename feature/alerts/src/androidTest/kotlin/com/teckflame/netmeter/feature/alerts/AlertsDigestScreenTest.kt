@@ -130,14 +130,24 @@ class AlertsDigestScreenTest {
         list.performScrollToNode(hasTestTag(AlertsTestTags.row(debugId)))
         composeRule.onNode(hasTestTag(AlertsTestTags.row(debugId)) and hasText("New")).assertDoesNotExist()
         composeRule.onNodeWithTag(AlertsTestTags.row(debugId)).assertIsDisplayed()
-        assertEquals(1, composeRule.onAllNodes(hasTestTag(AlertsTestTags.NEW_LABEL)).fetchSemanticsNodes().size)
+        assertEquals(1, newLabels())
     }
 
     @Test
     fun noNewAlertMeansNoLabel() {
         setContent { AlertsScreen(list(emptySet()), AlertsActions(), label = names) }
-        assertEquals(0, composeRule.onAllNodes(hasTestTag(AlertsTestTags.NEW_LABEL)).fetchSemanticsNodes().size)
+        composeRule.onNodeWithTag(AlertsTestTags.LIST).performScrollToNode(hasTestTag(AlertsTestTags.row(b01.id)))
+        composeRule.onNodeWithTag(AlertsTestTags.row(b01.id)).assertIsDisplayed()
+        assertEquals(0, newLabels())
     }
+
+    /**
+     * The "New" labels in the **unmerged** tree: a row is one clickable button that merges its children's semantics
+     * (TalkBack reads it as one), so in the merged tree the label's own node and its test tag don't exist; only its
+     * text is part of the row (V0.9 step 8 CI, API 36).
+     */
+    private fun newLabels(): Int =
+        composeRule.onAllNodes(hasTestTag(AlertsTestTags.NEW_LABEL), useUnmergedTree = true).fetchSemanticsNodes().size
 
     @Test
     fun theNewLabelAt200PercentInTheDarkTheme() {

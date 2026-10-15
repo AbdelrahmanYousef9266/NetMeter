@@ -12,10 +12,11 @@ import com.teckflame.netmeter.core.findingui.R
 
 /*
  * V0.9 step 8 (FR-BASELINE-002, -004; RISK-068): the baseline's learning status and "Reset what NetMeter learned",
- * shared by App Security and Security Alerts. Words from the V0.9 Plan section 7 drafts (language review in step 9).
+ * shared by App Security and Security Alerts. Words from the V0.9 Plan section 7 drafts, reworded in step 9 (the
+ * V0.9 language review, docs/05-design/v0.9-language-review.md).
  */
 
-/** "NetMeter is still learning what's usual for {app} (needs 14 days of history)." for one app (App Security). */
+/** The learning line for one app (App Security): "NetMeter is still learning how much data {app} usually sends …". */
 fun learningText(): UiText = res(R.string.core_findingui_status_learning, TextArg.AppName)
 
 /**

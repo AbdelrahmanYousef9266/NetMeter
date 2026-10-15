@@ -205,8 +205,10 @@ class AlertsDigestScreenTest {
         const val LOW = 2_000_000L
         const val HIGH = 60_000_000L
         const val RESET = "Reset what NetMeter learned"
-        const val LEARNING_LINE = "NetMeter is still learning what's usual for 1 app (needs 14 days of history)."
-        const val CONFIRM_TEXT = "NetMeter will start learning what's usual for Name of $SYNC again. Unusual " +
-            "activity won't be shown for this app for at least 14 days."
+        const val LEARNING_LINE = "NetMeter is still learning how much data 1 app usually sends in the background " +
+            "(needs 14 days of history)."
+        const val CONFIRM_TEXT = "NetMeter will start learning again, from today, how much data Name of $SYNC " +
+            "usually sends in the background. For at least 14 days, it won't show when this app sends more than " +
+            "usual. Your usage history isn't deleted."
     }
 }

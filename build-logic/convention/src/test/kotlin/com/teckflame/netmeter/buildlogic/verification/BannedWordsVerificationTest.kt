@@ -180,5 +180,8 @@ class BannedWordsVerificationTest {
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/Rules.kt") })
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/RuleSupport.kt") })
         assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/correlation/CorrelationRules.kt") })
+        // V0.9 step 9: B-01's rule and the baseline's text mapping.
+        assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/baseline/BaselineRuleSet.kt") })
+        assertTrue(KOTLIN_TEXT_FILES.any { it.endsWith("/app/BaselineText.kt") })
     }
 }

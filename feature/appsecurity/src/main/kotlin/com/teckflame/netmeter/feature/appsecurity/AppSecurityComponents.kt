@@ -40,6 +40,9 @@ object AppSecurityTestTags {
 
     /** V0.9 step 8: the app detail's learning line. */
     const val LEARNING: String = "appSecurityLearning"
+
+    /** V0.9 step 9: "No findings from NetMeter's other checks." under the learning line. */
+    const val LEARNING_NO_OTHER_FINDINGS: String = "appSecurityLearningNoOtherFindings"
 }
 
 /** Display-only lookups, by package name (OD-042 rows 2 and 20); tests pass lambdas that return fixed values. */

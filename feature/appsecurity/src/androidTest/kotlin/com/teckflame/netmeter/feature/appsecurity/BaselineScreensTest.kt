@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -97,10 +98,11 @@ class BaselineScreensTest {
         packageName: String,
         confirming: Boolean = false,
         reset: BaselineResetActions = BaselineResetActions(),
+        source: AppScan = scan,
     ) {
         AppDetailScreen(
             uiState = AppDetailUiState(
-                ScanContent.Result(scan.detailOf(packageName), ScanProgress()),
+                ScanContent.Result(source.detailOf(packageName), ScanProgress()),
                 confirmingBaselineReset = confirming,
             ),
             packageName = packageName,
@@ -139,14 +141,36 @@ class BaselineScreensTest {
         setContent { Detail(LEARNING) }
         composeRule.onNodeWithTag(AppSecurityTestTags.LEARNING).assertIsDisplayed()
         composeRule.onNodeWithText(LEARNING_LINE).assertIsDisplayed()
+        // Step 9 (owner): learning and no other finding: the second line, under the learning line.
+        composeRule.onNodeWithTag(AppSecurityTestTags.LEARNING_NO_OTHER_FINDINGS)
+            .assertIsDisplayed()
+            .assertTextEquals(NO_OTHER_FINDINGS)
         assertEquals(0, count(NO_FINDINGS))
         composeRule.onNodeWithText(RESET).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aLearningAppWithAnotherFindingShowsTheFindingAndNoSecondLine() {
+        val debug = scanned(app(packageName = LEARNING_DEBUG, debuggable = true))
+        val withFinding = scan.copy(
+            apps = scan.apps + debug,
+            baseline = scan.baseline!!.copy(
+                learningPackages = setOf(LEARNING, LEARNING_DEBUG),
+                evaluatedPackages = setOf(SYNC, LEARNING, LEARNING_DEBUG),
+            ),
+        )
+        setContent { Detail(LEARNING_DEBUG, source = withFinding) }
+        composeRule.onNodeWithTag(AppSecurityTestTags.LEARNING).assertIsDisplayed()
+        composeRule.onNodeWithText(R08_SUMMARY).performScrollTo().assertIsDisplayed()
+        assertEquals(0, count(NO_OTHER_FINDINGS))
+        assertEquals(0, count(NO_FINDINGS))
     }
 
     @Test
     fun noResetForAnAppWithoutABaseline() {
         setContent { Detail(plain.app.packageName) }
         composeRule.onNodeWithText(NO_FINDINGS).assertIsDisplayed()
+        assertEquals("not learning: No findings, not the second line", 0, count(NO_OTHER_FINDINGS))
         assertEquals(0, count(RESET))
     }
 
@@ -184,8 +208,8 @@ class BaselineScreensTest {
             "NetMeter compares how much data Name of $SYNC sends in the background with its own usual amount over " +
                 "the last 4 weeks.",
             "Data sent in the background, compared with this app's usual amount",
-            "This doesn't show what Name of $SYNC sent or why. Apps change after updates, new accounts, or backups. " +
-                "NetMeter can't see the content of any data.",
+            "This doesn't show what Name of $SYNC sent or why. Apps can send more than usual after an update, a " +
+                "new account, or a backup. NetMeter can't see the content of any data.",
             "Open app info",
         ).forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         composeRule.onNodeWithText(RESET).performScrollTo().performClick()
@@ -208,7 +232,9 @@ class BaselineScreensTest {
         composeRule.onNodeWithText(RESET).performScrollTo().assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
     }
 
-    private fun count(text: String): Int = composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().size
+    /** Nodes with [text] in the **unmerged** tree, so a text inside a merged row is counted too. */
+    private fun count(text: String): Int =
+        composeRule.onAllNodes(hasText(text), useUnmergedTree = true).fetchSemanticsNodes().size
 
     private companion object {
         val UTC: ZoneId = ZoneId.of("UTC")
@@ -216,13 +242,18 @@ class BaselineScreensTest {
         const val LEARNING = "com.example.new"
         const val LOW = 2_000_000L
         const val HIGH = 60_000_000L
-        const val SUMMARY = "Name of $SYNC sent much more data in the background than it usually does, on 2 of the " +
-            "last 3 days."
-        const val LEARNING_LINE = "NetMeter is still learning what's usual for Name of $LEARNING (needs 14 days of " +
-            "history)."
+        const val SUMMARY = "Name of $SYNC sent much more data in the background than it usually does, on at " +
+            "least 2 of the last 3 days."
+        const val LEARNING_LINE = "NetMeter is still learning how much data Name of $LEARNING usually sends in the " +
+            "background (needs 14 days of history)."
+        const val LEARNING_DEBUG = "com.example.learningdebug"
+        const val R08_SUMMARY = "Name of $LEARNING_DEBUG is a test (debuggable) version. Apps from app stores " +
+            "normally aren't."
         const val NO_FINDINGS = "No findings from the checks NetMeter can perform."
+        const val NO_OTHER_FINDINGS = "No findings from NetMeter's other checks."
         const val RESET = "Reset what NetMeter learned"
-        const val CONFIRM_TEXT = "NetMeter will start learning what's usual for Name of $SYNC again. Unusual " +
-            "activity won't be shown for this app for at least 14 days."
+        const val CONFIRM_TEXT = "NetMeter will start learning again, from today, how much data Name of $SYNC " +
+            "usually sends in the background. For at least 14 days, it won't show when this app sends more than " +
+            "usual. Your usage history isn't deleted."
     }
 }

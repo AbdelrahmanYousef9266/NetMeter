@@ -197,12 +197,19 @@ private fun SignerLine(digest: String, expanded: Boolean, onToggle: () -> Unit) 
 @Composable
 private fun Findings(detail: AppDetail, name: String, onOpenFinding: (findingId: String) -> Unit) {
     SectionHeading(stringResource(R.string.feature_appsecurity_findings_heading))
-    // V0.9 step 8 (RISK-068): an app still learning shows the learning line, never "No findings".
+    // V0.9 step 8 (RISK-068): an app still learning shows the learning line, never "No findings". Step 9 (owner): with
+    // no other finding, a second line says the other checks found nothing.
     if (detail.learning) {
         Text(
             text = learningText().resolve(name),
             modifier = Modifier.testTag(AppSecurityTestTags.LEARNING),
         )
+        if (detail.findings.isEmpty()) {
+            Text(
+                text = stringResource(FindingR.string.core_findingui_status_learning_no_other_findings),
+                modifier = Modifier.testTag(AppSecurityTestTags.LEARNING_NO_OTHER_FINDINGS),
+            )
+        }
     } else if (detail.findings.isEmpty()) {
         Text(text = stringResource(R.string.feature_appsecurity_no_findings_at_all))
     }

@@ -179,7 +179,10 @@ class PrivacyScreensTest {
         val overview = view.toOverview(36).copy(learningStatus = learningStatus(3))
         overview(PrivacyUiState(result(overview)))
         composeRule.onNodeWithTag(PrivacyTestTags.LEARNING_STATUS)
-            .assertTextEquals("NetMeter is still learning what's usual for 3 apps (needs 14 days of history).")
+            .assertTextEquals(
+                "NetMeter is still learning how much data 3 apps usually send in the background (needs 14 days " +
+                    "of history).",
+            )
     }
 
     @Test

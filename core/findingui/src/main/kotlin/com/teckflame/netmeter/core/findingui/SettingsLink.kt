@@ -33,6 +33,9 @@ fun UserAction.links(): List<SettingsLink> = when (this) {
         listOf(SettingsLink(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, true), APP_INFO)
 
     UserAction.WIFI_SETTINGS -> listOf(SettingsLink(Settings.ACTION_WIFI_SETTINGS, false), APP_INFO)
+
+    // V0.9 step 8: an action inside NetMeter (a confirmation, then the baseline anchor moves); no settings page.
+    UserAction.RESET_BASELINE -> emptyList()
 }
 
 /** "Open app info" on the app detail screen. */

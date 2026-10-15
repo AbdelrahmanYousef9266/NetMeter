@@ -201,7 +201,7 @@ class BaselineRuleSetTest {
                 summary = TextKey("base_b01_summary"),
                 whyClassified = TextKey("base_b01_why"),
                 whatThisDoesNotProve = TextKey("base_b01_does_not_prove"),
-                recommendedActions = listOf(UserAction.APP_INFO),
+                recommendedActions = listOf(UserAction.APP_INFO, UserAction.RESET_BASELINE),
             ),
             finding.explanation,
         )

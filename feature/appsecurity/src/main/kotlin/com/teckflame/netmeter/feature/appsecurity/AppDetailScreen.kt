@@ -29,7 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
+import com.teckflame.netmeter.core.findingui.app.ResetBaselineDialog
 import com.teckflame.netmeter.core.findingui.app.installSourceText
+import com.teckflame.netmeter.core.findingui.app.learningText
 import com.teckflame.netmeter.core.findingui.app.nameRes
 import com.teckflame.netmeter.core.findingui.app.onText
 import com.teckflame.netmeter.core.findingui.app.resolve
@@ -59,6 +61,7 @@ internal fun AppDetailScreen(
     onOpenAppInfo: () -> Unit,
     modifier: Modifier = Modifier,
     display: DisplayLookups = DisplayLookups.None,
+    baselineReset: BaselineResetActions = BaselineResetActions(),
 ) {
     val name = appName(packageName, display)
     Scaffold(
@@ -104,13 +107,27 @@ internal fun AppDetailScreen(
                             Detail(detail, name, uiState.signerExpanded, onToggleSigner, display)
                             Findings(detail, name) { onOpenFinding(packageName, it) }
                             AccessLines(detail.access)
-                            OutlinedButton(onClick = onOpenAppInfo, modifier = Modifier.padding(top = 8.dp)) {
-                                Text(text = stringResource(FindingR.string.feature_appsecurity_action_app_info))
-                            }
+                            DetailButtons(detail.hasBaseline, onOpenAppInfo, baselineReset.onRequested)
                         }
                     }
                 }
             }
+        }
+    }
+    if (uiState.confirmingBaselineReset) {
+        ResetBaselineDialog(name, baselineReset.onCancelled, baselineReset.onConfirmed)
+    }
+}
+
+/** "Open app info", and "Reset what NetMeter learned" for an app with a baseline (V0.9 step 8, FR-BASELINE-004). */
+@Composable
+private fun DetailButtons(hasBaseline: Boolean, onOpenAppInfo: () -> Unit, onResetBaseline: () -> Unit) {
+    OutlinedButton(onClick = onOpenAppInfo, modifier = Modifier.padding(top = 8.dp)) {
+        Text(text = stringResource(FindingR.string.feature_appsecurity_action_app_info))
+    }
+    if (hasBaseline) {
+        OutlinedButton(onClick = onResetBaseline) {
+            Text(text = stringResource(FindingR.string.feature_appsecurity_reset_baseline))
         }
     }
 }
@@ -180,7 +197,13 @@ private fun SignerLine(digest: String, expanded: Boolean, onToggle: () -> Unit) 
 @Composable
 private fun Findings(detail: AppDetail, name: String, onOpenFinding: (findingId: String) -> Unit) {
     SectionHeading(stringResource(R.string.feature_appsecurity_findings_heading))
-    if (detail.findings.isEmpty()) {
+    // V0.9 step 8 (RISK-068): an app still learning shows the learning line, never "No findings".
+    if (detail.learning) {
+        Text(
+            text = learningText().resolve(name),
+            modifier = Modifier.testTag(AppSecurityTestTags.LEARNING),
+        )
+    } else if (detail.findings.isEmpty()) {
         Text(text = stringResource(R.string.feature_appsecurity_no_findings_at_all))
     }
     detail.findings.forEach { finding ->

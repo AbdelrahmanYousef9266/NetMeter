@@ -31,6 +31,7 @@ internal fun UserAction.links(): List<SettingsLink> = when (this) {
     UserAction.ACCESSIBILITY_SETTINGS,
     UserAction.NOTIFICATION_ACCESS_SETTINGS,
     UserAction.INSTALL_UNKNOWN_APPS_SETTINGS,
+    UserAction.RESET_BASELINE,
     -> listOf(MAIN_SETTINGS)
 }
 

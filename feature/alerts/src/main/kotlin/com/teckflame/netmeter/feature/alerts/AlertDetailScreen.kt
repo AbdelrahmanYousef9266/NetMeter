@@ -22,6 +22,7 @@ import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.domain.model.alerts.Alert
 import com.teckflame.netmeter.core.findingui.app.AppFindingDetail
 import com.teckflame.netmeter.core.findingui.app.AppFindingDetailActions
+import com.teckflame.netmeter.core.findingui.app.ResetBaselineDialog
 import com.teckflame.netmeter.core.findingui.network.InformationalLabel
 import com.teckflame.netmeter.core.findingui.network.NetworkFindingDetail
 import com.teckflame.netmeter.core.findingui.network.toItem
@@ -39,6 +40,7 @@ internal fun AlertDetailScreen(
     actions: AlertDetailActions,
     label: suspend (String) -> String?,
     modifier: Modifier = Modifier,
+    confirmingBaselineReset: Boolean = false,
 ) {
     val alert = (content as? AlertDetailContent.Result)?.alert
     val title = when (alert) {
@@ -87,6 +89,10 @@ internal fun AlertDetailScreen(
                 }
             }
         }
+    }
+    // V0.9 step 8: B-01's action "Reset what NetMeter learned" asks first (FR-BASELINE-004).
+    if (confirmingBaselineReset && alert is Alert.AppAlert) {
+        ResetBaselineDialog(title, actions.onBaselineResetCancelled, actions.onBaselineResetConfirmed)
     }
 }
 

@@ -25,6 +25,7 @@ import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
 import com.teckflame.netmeter.core.testing.network.NetworkTestData
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
+import com.teckflame.netmeter.core.testing.repository.FakeAlertsVisitRepository
 import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeDashboardRepository
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
@@ -60,8 +61,11 @@ class DashboardViewModelTest {
             session,
             networkSecuritySession,
             AlertSession(session, networkSecuritySession),
+            visits,
         )
     }
+
+    private val visits = FakeAlertsVisitRepository()
 
     private val networkSecuritySource = FakeNetworkSecuritySource()
     private val networkSecuritySession =

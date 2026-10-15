@@ -3,12 +3,14 @@ package com.teckflame.netmeter.feature.appsecurity
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
+import com.teckflame.netmeter.core.domain.usecase.ResetBaselineUseCase
 import com.teckflame.netmeter.feature.appsecurity.navigation.AppDetailDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -21,14 +23,16 @@ internal class AppDetailViewModel @Inject constructor(
     private val savedState: SavedStateHandle,
     session: AppScanSession,
     display: AppDisplaySource,
+    private val resetBaseline: ResetBaselineUseCase,
 ) : AppScanViewModel(session, display) {
     val packageName: String = checkNotNull(savedState[AppDetailDestination.PACKAGE_NAME])
 
     private val signerExpanded = savedState.getStateFlow(KEY_SIGNER_EXPANDED, false)
+    private val confirmingReset = savedState.getStateFlow(KEY_CONFIRMING_BASELINE_RESET, false)
 
     val uiState: StateFlow<AppDetailUiState> =
-        combine(session.latest, progress, signerExpanded) { scan, progress, signer ->
-            AppDetailUiState(content(scan, progress) { it.detailOf(packageName) }, signer)
+        combine(session.latest, progress, signerExpanded, confirmingReset) { scan, progress, signer, reset ->
+            AppDetailUiState(content(scan, progress) { it.detailOf(packageName) }, signer, reset)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -39,7 +43,26 @@ internal class AppDetailViewModel @Inject constructor(
         savedState[KEY_SIGNER_EXPANDED] = !signerExpanded.value
     }
 
+    fun onBaselineResetRequested() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = true
+    }
+
+    fun onBaselineResetCancelled() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = false
+    }
+
+    /** V0.9 step 8 (FR-BASELINE-004): the anchor moves to today, then a new scan (the app shows as learning). */
+    fun onBaselineResetConfirmed() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = false
+        val app = session.latest.value?.apps?.firstOrNull { it.app.packageName == packageName }?.app ?: return
+        viewModelScope.launch {
+            resetBaseline(app)
+            onCheckAgain()
+        }
+    }
+
     private companion object {
         const val KEY_SIGNER_EXPANDED = "signerExpanded"
+        const val KEY_CONFIRMING_BASELINE_RESET = "confirmingBaselineReset"
     }
 }

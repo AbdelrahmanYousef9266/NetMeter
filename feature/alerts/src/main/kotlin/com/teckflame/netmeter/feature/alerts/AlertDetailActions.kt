@@ -10,4 +10,6 @@ internal data class AlertDetailActions(
     val onAction: (UserAction) -> Unit = {},
     val onMark: (MarkStatus) -> Unit = {},
     val onUndo: () -> Unit = {},
+    val onBaselineResetCancelled: () -> Unit = {},
+    val onBaselineResetConfirmed: () -> Unit = {},
 )

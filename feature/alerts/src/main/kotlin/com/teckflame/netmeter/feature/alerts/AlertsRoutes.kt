@@ -58,6 +58,7 @@ internal fun AlertDetailRoute(
     viewModel: AlertDetailViewModel = hiltViewModel(),
 ) {
     val content by viewModel.uiState.collectAsStateWithLifecycle()
+    val confirmingReset by viewModel.confirmingBaselineReset.collectAsStateWithLifecycle()
     val context = LocalContext.current
     CheckWhileVisible(viewModel)
     AlertDetailScreen(
@@ -68,12 +69,20 @@ internal fun AlertDetailRoute(
             onAction = { action: UserAction ->
                 val packageName = ((content as? AlertDetailContent.Result)?.alert as? Alert.AppAlert)
                     ?.app?.app?.packageName ?: context.packageName
-                context.openFirst(action.links(), packageName)
+                // V0.9 step 8: B-01's "Reset what NetMeter learned" is NetMeter's own action, after a confirmation.
+                if (action == UserAction.RESET_BASELINE) {
+                    viewModel.onBaselineResetRequested()
+                } else {
+                    context.openFirst(action.links(), packageName)
+                }
             },
             onMark = viewModel::onMark,
             onUndo = viewModel::onUndo,
+            onBaselineResetCancelled = viewModel::onBaselineResetCancelled,
+            onBaselineResetConfirmed = viewModel::onBaselineResetConfirmed,
         ),
         label = viewModel::label,
         modifier = modifier,
+        confirmingBaselineReset = confirmingReset,
     )
 }

@@ -71,7 +71,8 @@ internal object B01 : DetectionRule {
                 summary = TextKey("base_b01_summary"),
                 whyClassified = TextKey("base_b01_why"),
                 whatThisDoesNotProve = TextKey("base_b01_does_not_prove"),
-                recommendedActions = listOf(UserAction.APP_INFO),
+                // V0.9 step 8 (owner decision): App info, and "Reset what NetMeter learned" (FR-BASELINE-004).
+                recommendedActions = listOf(UserAction.APP_INFO, UserAction.RESET_BASELINE),
             ),
             seenAt = at,
         )

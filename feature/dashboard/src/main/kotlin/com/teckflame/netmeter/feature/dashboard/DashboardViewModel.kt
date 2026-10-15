@@ -6,6 +6,7 @@ import com.teckflame.netmeter.core.domain.model.ProductArea
 import com.teckflame.netmeter.core.domain.model.alerts.SecurityAlerts
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
+import com.teckflame.netmeter.core.domain.repository.AlertsVisitRepository
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.AlertSession
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import java.time.Instant
 import javax.inject.Inject
 
 /**
@@ -54,6 +56,7 @@ class DashboardViewModel @Inject constructor(
     private val appScanSession: AppScanSession,
     private val networkSecuritySession: NetworkSecuritySession,
     private val alertSession: AlertSession,
+    private val visits: AlertsVisitRepository,
 ) : ViewModel() {
     /** Incremented on every retry; each value restarts loading. */
     private val loadRequests = MutableStateFlow(0)
@@ -65,14 +68,20 @@ class DashboardViewModel @Inject constructor(
                 getDashboardModules(),
                 networkSummaries(),
                 trafficSummaries(),
-                combine(appScanSession.latest, networkSecuritySession.latest, alertSession.latest, ::Last),
+                combine(
+                    appScanSession.latest,
+                    networkSecuritySession.latest,
+                    alertSession.latest,
+                    visits.lastVisits(),
+                    ::Last,
+                ),
             ) { result, network, traffic, last ->
                 result.toUiState(
                     networkSummary = network,
                     trafficSummary = traffic,
                     appSecuritySummary = AppSecurityCardSummary.of(last.scan),
                     networkSecuritySummary = NetworkSecurityCardSummary.of(last.networkSecurity),
-                    securityAlertsSummary = SecurityAlertsCardSummary.of(last.alerts),
+                    securityAlertsSummary = SecurityAlertsCardSummary.of(last.alerts, last.lastVisit),
                 )
             }
                 .onStart { emit(DashboardUiState.Loading) }
@@ -106,7 +115,12 @@ class DashboardViewModel @Inject constructor(
 }
 
 /** The last results of this process the cards read. */
-private data class Last(val scan: AppScan?, val networkSecurity: NetworkSecurityCheck?, val alerts: SecurityAlerts?)
+private data class Last(
+    val scan: AppScan?,
+    val networkSecurity: NetworkSecurityCheck?,
+    val alerts: SecurityAlerts?,
+    val lastVisit: Instant?,
+)
 
 private fun DomainResult<List<ProductArea>>.toUiState(
     networkSummary: NetworkCardSummary?,

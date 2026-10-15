@@ -393,6 +393,14 @@ class DashboardScreenTest {
         val numbers = texts.joinToString(" ").filter { it.isDigit() }
         assertEquals("only the three counts", "123", numbers)
 
+        // V0.9 step 8 (OD-096): "New since your last visit (n)" first, only when n > 0 (owner decision).
+        summary = SecurityAlertsCardSummary.Counts(1, 2, 0, newSinceLastVisit = 2)
+        card.assertContentDescriptionEquals(
+            "$description New since your last visit (2). Review recommended (1). For your information (2).",
+        )
+        summary = SecurityAlertsCardSummary.Counts(1, 2, 0, newSinceLastVisit = 0)
+        card.assertContentDescriptionEquals("$description Review recommended (1). For your information (2).")
+
         summary = SecurityAlertsCardSummary.Counts(reviewRecommended = 0, forYourInformation = 0, marked = 0)
         card.assertContentDescriptionEquals("$description No findings from NetMeter's checks.")
 

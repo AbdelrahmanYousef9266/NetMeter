@@ -131,6 +131,15 @@ private fun LazyListScope.sections(
     appSection("review", sections.reviewRecommended, R.string.feature_appsecurity_section_review, actions, display)
     appSection("info", sections.forYourInformation, R.string.feature_appsecurity_section_info, actions, display)
 
+    // V0.9 step 8 (RISK-068): apps still learning their baseline, never under "No findings".
+    if (sections.learning.isNotEmpty()) {
+        val title = R.string.feature_appsecurity_section_learning
+        collapsible(CollapsibleSection.LEARNING, expanded, actions, { stringResource(title, sections.learning.size) }) {
+            items(sections.learning, key = { "learning:${it.packageName}" }) { row ->
+                AppRow(row, display) { actions.onOpenApp(row.packageName) }
+            }
+        }
+    }
     val noFindings = UiPlural(R.plurals.feature_appsecurity_section_no_findings, sections.noFindings.size)
     collapsible(CollapsibleSection.NO_FINDINGS, expanded, actions, { noFindings.resolve() }) {
         items(sections.noFindings, key = { "none:${it.packageName}" }) { row ->

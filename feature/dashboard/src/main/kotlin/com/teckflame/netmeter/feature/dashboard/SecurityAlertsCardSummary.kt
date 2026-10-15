@@ -2,6 +2,7 @@ package com.teckflame.netmeter.feature.dashboard
 
 import androidx.annotation.StringRes
 import com.teckflame.netmeter.core.domain.model.alerts.SecurityAlerts
+import java.time.Instant
 
 /**
  * The Security Alerts card's summary (UI-SCR-001 V0.7, V0.7 Plan §7.3, OD-072): from the **last checks of this
@@ -14,9 +15,16 @@ sealed interface SecurityAlertsCardSummary {
      */
     data object NotChecked : SecurityAlertsCardSummary
 
-    /** The alert center's counts: active findings by classification, and marked findings. */
-    data class Counts(val reviewRecommended: Int, val forYourInformation: Int, val marked: Int) :
-        SecurityAlertsCardSummary
+    /**
+     * The alert center's counts: active findings by classification, and marked findings. V0.9 step 8 (OD-096):
+     * [newSinceLastVisit], the active app findings first seen after the last visit (0 with no last visit recorded).
+     */
+    data class Counts(
+        val reviewRecommended: Int,
+        val forYourInformation: Int,
+        val marked: Int,
+        val newSinceLastVisit: Int = 0,
+    ) : SecurityAlertsCardSummary
 
     /** One summary text with its count (null for a text without one). */
     data class Part(@param:StringRes val text: Int, val count: Int? = null)
@@ -26,9 +34,14 @@ sealed interface SecurityAlertsCardSummary {
          * V0.7 step 11c: a scan that couldn't read every app and counted nothing is [NotChecked], never "No findings
          * from NetMeter's checks".
          */
-        fun of(alerts: SecurityAlerts?): SecurityAlertsCardSummary {
+        fun of(alerts: SecurityAlerts?, lastVisit: Instant? = null): SecurityAlertsCardSummary {
             if (alerts == null || !alerts.appsChecked) return NotChecked
-            val counts = Counts(alerts.reviewRecommended, alerts.forYourInformation, alerts.reviewed + alerts.dismissed)
+            val counts = Counts(
+                reviewRecommended = alerts.reviewRecommended,
+                forYourInformation = alerts.forYourInformation,
+                marked = alerts.reviewed + alerts.dismissed,
+                newSinceLastVisit = alerts.newSince(lastVisit).size,
+            )
             val nothingCounted = counts.reviewRecommended + counts.forYourInformation + counts.marked == 0
             return if (nothingCounted && alerts.incompleteApps > 0) NotChecked else counts
         }
@@ -48,6 +61,9 @@ internal fun SecurityAlertsCardSummary.parts(): List<SecurityAlertsCardSummary.P
         listOf(SecurityAlertsCardSummary.Part(R.string.feature_dashboard_security_alerts_no_findings))
     } else {
         listOfNotNull(
+            // V0.9 step 8 (OD-096): first, and only when something is new (owner decision).
+            SecurityAlertsCardSummary.Part(R.string.feature_dashboard_security_alerts_new, newSinceLastVisit)
+                .takeIf { newSinceLastVisit > 0 },
             SecurityAlertsCardSummary.Part(R.string.feature_dashboard_security_alerts_review, reviewRecommended)
                 .takeIf { reviewRecommended > 0 },
             SecurityAlertsCardSummary.Part(R.string.feature_dashboard_security_alerts_info, forYourInformation)

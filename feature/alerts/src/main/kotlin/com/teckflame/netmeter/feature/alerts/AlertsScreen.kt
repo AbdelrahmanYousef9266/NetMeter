@@ -120,6 +120,16 @@ private fun LazyListScope.result(
             )
         }
     }
+    // V0.9 step 8 (RISK-068): apps still learning their baseline, next to the correlation status.
+    content.learningStatus?.let { status ->
+        item(key = "learning") {
+            Text(
+                text = status.resolve(),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag(AlertsTestTags.LEARNING_STATUS),
+            )
+        }
+    }
     if (!content.networkChecked && area != AreaFilter.APPS) {
         item(key = "networkNotChecked") {
             Text(
@@ -151,7 +161,9 @@ private fun LazyListScope.result(
         }
         if (section.expanded) {
             items(section.alerts, key = { "alert:${it.finding.id}" }) { alert ->
-                AlertRow(alert, label) { actions.onOpenAlert(alert.finding.id) }
+                AlertRow(alert, label, isNew = alert.finding.id in content.newIds) {
+                    actions.onOpenAlert(alert.finding.id)
+                }
             }
         }
     }

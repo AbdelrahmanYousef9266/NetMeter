@@ -5,6 +5,9 @@ import com.teckflame.netmeter.core.domain.repository.AlertsVisitRepository
 import com.teckflame.netmeter.core.domain.repository.BaselineAnchorRepository
 import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
 import com.teckflame.netmeter.core.domain.repository.SeenFindingRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import java.time.Instant
 
 /** In-memory [BaselineAnchorRepository] (V0.9, schema 4): one anchor per package, a save replaces it. */
@@ -54,6 +57,8 @@ class FakeSeenFindingRepository(initial: Map<String, Instant> = emptyMap()) : Se
 class FakeAlertsVisitRepository(private val settings: HistorySettingsRepository = FakeHistorySettingsRepository()) :
     AlertsVisitRepository {
     override suspend fun lastVisit(): Instant? = settings.current().alertsLastVisit
+
+    override fun lastVisits(): Flow<Instant?> = settings.settings().map { it.alertsLastVisit }.distinctUntilChanged()
 
     override suspend fun setLastVisit(at: Instant) = settings.update { it.copy(alertsLastVisit = at) }
 }

@@ -12,6 +12,9 @@ import com.teckflame.netmeter.core.domain.repository.BaselineAnchorRepository
 import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
 import com.teckflame.netmeter.core.domain.repository.SeenFindingRepository
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
@@ -87,6 +90,8 @@ internal class DefaultSeenFindingRepository @Inject constructor(
 internal class DefaultAlertsVisitRepository @Inject constructor(private val settings: HistorySettingsRepository) :
     AlertsVisitRepository {
     override suspend fun lastVisit(): Instant? = settings.current().alertsLastVisit
+
+    override fun lastVisits(): Flow<Instant?> = settings.settings().map { it.alertsLastVisit }.distinctUntilChanged()
 
     override suspend fun setLastVisit(at: Instant) = settings.update { it.copy(alertsLastVisit = at) }
 }

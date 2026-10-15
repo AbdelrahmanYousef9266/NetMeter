@@ -60,7 +60,9 @@ data class AppScan(
  * since the anchor: the screens' status line in step 8); the B-01 findings not emitted because a C-01 or C-02
  * finding is active ([suppressedByCorrelation]); the B-01 findings made ([created], also in the apps' findings); the
  * anchors written and removed; and the first-seen rows stored after the scan (null when they could not be read or
- * written). In memory with the scan only; never logged.
+ * written). Step 8: [evaluatedPackages] (the apps with a baseline: in scope, with stored history; "Reset what NetMeter
+ * learned" is offered for them only) and [firstSeen] (each app finding's first-seen time, for "New since your last
+ * visit"). In memory with the scan only; never logged.
  */
 data class BaselineReport(
     val status: BaselineStatus,
@@ -71,6 +73,8 @@ data class BaselineReport(
     val anchorsWritten: Int,
     val anchorsRemoved: Int,
     val seenRows: Int?,
+    val evaluatedPackages: Set<String> = emptySet(),
+    val firstSeen: Map<String, Instant> = emptyMap(),
 )
 
 /**

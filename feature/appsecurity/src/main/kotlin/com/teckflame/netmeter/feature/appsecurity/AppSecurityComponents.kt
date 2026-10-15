@@ -37,6 +37,9 @@ object AppSecurityTestTags {
     const val APP_DETAIL: String = "appSecurityAppDetail"
     const val FINDING_DETAIL: String = "appSecurityFindingDetail"
     const val LIMITS: String = "appSecurityLimits"
+
+    /** V0.9 step 8: the app detail's learning line. */
+    const val LEARNING: String = "appSecurityLearning"
 }
 
 /** Display-only lookups, by package name (OD-042 rows 2 and 20); tests pass lambdas that return fixed values. */

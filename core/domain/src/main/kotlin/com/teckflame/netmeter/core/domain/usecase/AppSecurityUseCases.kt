@@ -133,7 +133,7 @@ class ScanAppsUseCase @Inject constructor(
         val signed = shown.flatMap { entry -> entry.findings.map { SignedFinding(it, entry.app.signerDigest) } }
         laps.lap() // report
         val complete = inventory.incompletePackages.isEmpty()
-        val seenRows = baselineDone?.let { done ->
+        val firstSeen = baselineDone?.let { done ->
             baseline.updateSeen(done, signed.map(SignedFinding::finding), complete, scannedAt)
         }
         laps.lap() // seen
@@ -159,7 +159,7 @@ class ScanAppsUseCase @Inject constructor(
             correlation = report,
             sinceMarked = marked.sinceMarked,
             incompleteApps = inventory.incompletePackages.size,
-            baseline = baselineStep?.report(seenRows),
+            baseline = baselineStep?.report(firstSeen),
         )
         laps.lap() // assemble
         val timings = laps.timings().copy(
@@ -181,7 +181,7 @@ class ScanAppsUseCase @Inject constructor(
         return baseline.finish(read, apps, inventory.listedPackages, today, at)
     }
 
-    private fun BaselineScanResult.report(seenRows: Int?) = BaselineReport(
+    private fun BaselineScanResult.report(firstSeen: Map<String, Instant>?) = BaselineReport(
         status = outcome.status,
         evaluated = outcome.evaluated,
         learningPackages = outcome.learningPackages,
@@ -189,7 +189,9 @@ class ScanAppsUseCase @Inject constructor(
         created = outcome.findings,
         anchorsWritten = anchorsWritten,
         anchorsRemoved = anchorsRemoved,
-        seenRows = seenRows,
+        seenRows = firstSeen?.size,
+        evaluatedPackages = evaluatedPackages,
+        firstSeen = firstSeen.orEmpty(),
     )
 
     /** [apps] with each B-01 finding added to its app's findings (B-01's subject is the app). */

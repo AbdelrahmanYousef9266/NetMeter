@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.MarkChange
+import com.teckflame.netmeter.core.domain.usecase.ResetBaselineUseCase
 import com.teckflame.netmeter.feature.appsecurity.navigation.FindingDetailDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,16 +22,18 @@ import javax.inject.Inject
  */
 @HiltViewModel
 internal class FindingDetailViewModel @Inject constructor(
-    savedState: SavedStateHandle,
+    private val savedState: SavedStateHandle,
     session: AppScanSession,
     display: AppDisplaySource,
+    private val resetBaseline: ResetBaselineUseCase,
 ) : AppScanViewModel(session, display) {
     val packageName: String = checkNotNull(savedState[FindingDetailDestination.PACKAGE_NAME])
     private val findingId: String = checkNotNull(savedState[FindingDetailDestination.FINDING_ID])
+    private val confirmingReset = savedState.getStateFlow(KEY_CONFIRMING_BASELINE_RESET, false)
 
     val uiState: StateFlow<FindingDetailUiState> =
-        combine(session.latest, progress) { scan, progress ->
-            FindingDetailUiState(content(scan, progress) { it.findingOf(packageName, findingId) })
+        combine(session.latest, progress, confirmingReset) { scan, progress, reset ->
+            FindingDetailUiState(content(scan, progress) { it.findingOf(packageName, findingId) }, reset)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -44,5 +47,28 @@ internal class FindingDetailViewModel @Inject constructor(
 
     fun onUndo() {
         viewModelScope.launch { session.update(MarkChange.Unmark(findingId)) }
+    }
+
+    /** V0.9 step 8: B-01's action "Reset what NetMeter learned" asks first. */
+    fun onBaselineResetRequested() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = true
+    }
+
+    fun onBaselineResetCancelled() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = false
+    }
+
+    /** The anchor moves to today, then a new scan: B-01 goes away if the scan is complete (FR-BASELINE-004). */
+    fun onBaselineResetConfirmed() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = false
+        val app = session.latest.value?.findingOf(packageName, findingId)?.app?.app ?: return
+        viewModelScope.launch {
+            resetBaseline(app)
+            onCheckAgain()
+        }
+    }
+
+    private companion object {
+        const val KEY_CONFIRMING_BASELINE_RESET = "confirmingBaselineReset"
     }
 }

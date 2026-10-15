@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -29,6 +30,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.appsecurity.PermissionGroup
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
+import com.teckflame.netmeter.core.findingui.app.learningStatus
 import com.teckflame.netmeter.feature.privacy.PrivacyFixtures.names
 import com.teckflame.netmeter.feature.privacy.PrivacyFixtures.view
 import org.junit.Assert.assertEquals
@@ -169,6 +171,21 @@ class PrivacyScreensTest {
         composeRule.onNodeWithTag(camera).performClick()
         assertEquals("permission:CAMERA", opened)
         assertNoBannedWords()
+    }
+
+    /** V0.9 step 8 (RISK-068, TC-V09-010): the learning line next to the correlation status, read by TalkBack. */
+    @Test
+    fun theLearningLineSaysHowManyAppsAreStillLearning() {
+        val overview = view.toOverview(36).copy(learningStatus = learningStatus(3))
+        overview(PrivacyUiState(result(overview)))
+        composeRule.onNodeWithTag(PrivacyTestTags.LEARNING_STATUS)
+            .assertTextEquals("NetMeter is still learning what's usual for 3 apps (needs 14 days of history).")
+    }
+
+    @Test
+    fun noLearningLineWhenNoAppIsLearning() {
+        overview()
+        composeRule.onNodeWithTag(PrivacyTestTags.LEARNING_STATUS).assertDoesNotExist()
     }
 
     @Test

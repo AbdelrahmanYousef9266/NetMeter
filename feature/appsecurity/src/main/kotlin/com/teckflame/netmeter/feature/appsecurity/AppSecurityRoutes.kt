@@ -74,6 +74,11 @@ internal fun AppDetailRoute(
         onOpenAppInfo = { context.openFirst(appInfoLinks, viewModel.packageName) },
         display = DisplayLookups(viewModel::label, viewModel::icon, viewModel::version),
         modifier = modifier,
+        baselineReset = BaselineResetActions(
+            onRequested = viewModel::onBaselineResetRequested,
+            onCancelled = viewModel::onBaselineResetCancelled,
+            onConfirmed = viewModel::onBaselineResetConfirmed,
+        ),
     )
 }
 
@@ -92,11 +97,23 @@ internal fun FindingDetailRoute(
         actions = FindingDetailActions(
             onNavigateUp = onNavigateUp,
             onCheckAgain = viewModel::onCheckAgain,
-            onAction = { action: UserAction -> context.openFirst(action.links(), viewModel.packageName) },
+            onAction = { action: UserAction ->
+                // V0.9 step 8: B-01's "Reset what NetMeter learned" is NetMeter's own action, after a confirmation.
+                if (action == UserAction.RESET_BASELINE) {
+                    viewModel.onBaselineResetRequested()
+                } else {
+                    context.openFirst(action.links(), viewModel.packageName)
+                }
+            },
             onMark = viewModel::onMark,
             onUndo = viewModel::onUndo,
         ),
         display = DisplayLookups(viewModel::label, viewModel::icon, viewModel::version),
         modifier = modifier,
+        baselineReset = BaselineResetActions(
+            onRequested = viewModel::onBaselineResetRequested,
+            onCancelled = viewModel::onBaselineResetCancelled,
+            onConfirmed = viewModel::onBaselineResetConfirmed,
+        ),
     )
 }

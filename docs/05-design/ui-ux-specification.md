@@ -503,6 +503,31 @@ Touch targets ≥ 48 dp (also at 200% font), dark theme, headings and expandable
 - Lines from the **last checks of this process** (`AlertSession`; the dashboard never starts a check, OD-072), the same counts as the alert center's sections: "Review recommended ({n})", "For your information ({n})", "Reviewed or dismissed ({n})" (each only when n > 0), or "No findings from NetMeter's checks"; before any app scan in this process (a network check alone is not enough): "Check your apps and network" (DRAFT, all five). Counts only, no warning words. Plan §7.3 lists the first two and the "before" line; the marked count and the "no findings" line follow the App Security card (V0.5 step 11).
 - **Changed in build step 11 (all cards):** a card with three summary parts now shows all three on screen, joined by " · " (before, only the first two were shown, while TalkBack read all of them; it affected the App Security card when it had a "Reviewed or dismissed" count).
 
+## 3g. V0.9 screens
+
+Approved scope: [V0.9 Plan](../07-release/v0.9-plan.md) §7, OD-092, OD-096, [ADR-0019](../08-decisions/0019-v0.9-baseline-without-notifications.md); owner decisions for step 8 (2026-10-14). No new screen, no notification, no new permission. New copy is the plan's §7 **DRAFT** wording (three strings beyond it are marked below), in `:core:findingui` and the features' `strings.xml`, checked by gate 14, **for the step 9 language review**.
+
+### UI-SCR-030 / UI-SCR-031 App Security (V0.9 change)
+
+- **B-01 findings** ("unusual for this app", FR-PRIVACY-006): rows and detail like C-02. Label "For your information"; summary "{App} sent much more data in the background than it usually does, on 2 of the last 3 days."; why "NetMeter compares how much data {App} sends in the background with its own usual amount over the last 4 weeks."; evidence "Data sent in the background, compared with this app's usual amount" (no number: the finding holds none, owner decision); what this doesn't show "This doesn't show what {App} sent or why. Apps change after updates, new accounts, or backups. NetMeter can't see the content of any data."; actions "Open app info" and **"Reset what NetMeter learned"** (a recommended action, owner decision).
+- **"Still learning ({n})"** (not in the plan's drafts): a collapsed section before "No findings", listing the apps without findings that are still learning their baseline (fewer than 14 covered days since the anchor). Such an app is **never under "No findings"** (RISK-068).
+- **App detail:** for a learning app, the line "NetMeter is still learning what's usual for {App} (needs 14 days of history)." under Findings, instead of "No findings from the checks NetMeter can perform."; **"Reset what NetMeter learned"** below "Open app info", only for an app with a baseline (not pre-installed, own user ID, with stored history).
+- **Reset** (FR-BASELINE-004), from the app detail and from B-01's actions: a dialog "NetMeter will start learning what's usual for {App} again. Unusual activity won't be shown for this app for at least 14 days." with "Cancel" (not in the plan's drafts) and "Reset what NetMeter learned" (equal text buttons). On confirm the app's anchor moves to today (reason `reset`), then a new scan starts at once (owner decision): B-01 goes away if the scan is complete, and the app shows as learning. No Undo. The dialog survives recreation and process death.
+
+### UI-SCR-060 Security Alerts (V0.9 change)
+
+- **B-01** findings in "For your information", with the same detail and the Reset action as App Security.
+- **Learning line** next to the correlation status (not with the Network filter): "NetMeter is still learning what's usual for {n} apps (needs 14 days of history)." (plural form not in the plan's drafts).
+- **"New"** (OD-096): a label (a word, never a dot or a colour alone; read by TalkBack with the row) on the app findings first seen after the previous visit, during the visit. **The visit (owner decision):** when the list first shows a completed scan's result, the previous last visit is kept for this visit and "now" is written at once; it is written again when this screen's own scan has finished. With no last visit recorded (the first visit after the upgrade, or after Delete all) nothing is new.
+
+### UI-SCR-040 Privacy Monitor (V0.9 change)
+
+- The same **learning line** next to the correlation status.
+
+### UI-SCR-001 Dashboard (V0.9 change)
+
+- Security Alerts card: **"New since your last visit ({n})"** first, **only when n > 0** (owner decision): the active app findings (not reviewed, not dismissed) first seen after the last visit. No badge, dot, or colour.
+
 ## 4. Shared patterns (introduced later)
 
 | Pattern | Version | Specification |

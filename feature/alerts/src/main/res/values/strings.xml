@@ -29,6 +29,8 @@
     <string name="feature_alerts_section_dismissed">Dismissed (%1$d)</string>
 
     <!-- Rows and detail. -->
+    <!-- V0.9 step 8 (OD-096): a finding first shown since the last visit. DRAFT (V0.9 Plan section 7). -->
+    <string name="feature_alerts_new_label">New</string>
     <string name="feature_alerts_network_subject">The Wi-Fi network you\'re connected to</string>
     <string name="feature_alerts_network_unmarkable">Network findings can\'t be marked as reviewed or dismissed: NetMeter keeps nothing that identifies a Wi-Fi network.</string>
     <string name="feature_alerts_finding_not_found">This finding no longer applies.</string>

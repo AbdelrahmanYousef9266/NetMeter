@@ -180,4 +180,21 @@
          Counts only, never app names; such a scan is never shown as complete or as "no findings". -->
     <string name="core_findingui_partial_scan">Some apps couldn\'t be fully checked this time. Tap Check again.</string>
     <string name="core_findingui_status_unreadable">NetMeter couldn\'t read its usage history, so it didn\'t compare what apps can do with how much data they sent in the background.</string>
+    <!-- V0.9 step 8: B-01 ("unusual for this app") and the baseline. DRAFT wording of the V0.9 Plan section 7, for the
+         step 9 language review. Never "suspicious behaviour", "anomaly", or "attack"; no intent implied. -->
+    <string name="core_findingui_b01_summary">%1$s sent much more data in the background than it usually does, on 2 of the last 3 days.</string>
+    <string name="core_findingui_b01_why">NetMeter compares how much data %1$s sends in the background with its own usual amount over the last 4 weeks.</string>
+    <string name="core_findingui_b01_does_not_prove">This doesn\'t show what %1$s sent or why. Apps change after updates, new accounts, or backups. NetMeter can\'t see the content of any data.</string>
+    <string name="core_findingui_evidence_baseline">Data sent in the background, compared with this app\'s usual amount</string>
+    <string name="core_findingui_status_learning">NetMeter is still learning what\'s usual for %1$s (needs 14 days of history).</string>
+    <!-- Not in the plan's drafts: the status line's count form for Privacy Monitor and Security Alerts (owner decision
+         for step 8); for the step 9 language review. -->
+    <plurals name="core_findingui_status_learning_count">
+        <item quantity="one">NetMeter is still learning what\'s usual for %1$d app (needs 14 days of history).</item>
+        <item quantity="other">NetMeter is still learning what\'s usual for %1$d apps (needs 14 days of history).</item>
+    </plurals>
+    <string name="feature_appsecurity_reset_baseline">Reset what NetMeter learned</string>
+    <string name="feature_appsecurity_reset_baseline_confirm">NetMeter will start learning what\'s usual for %1$s again. Unusual activity won\'t be shown for this app for at least 14 days.</string>
+    <!-- Not in the plan's drafts: the reset dialog's other button (the same word as App Security's other dialogs). -->
+    <string name="core_findingui_cancel">Cancel</string>
 </resources>

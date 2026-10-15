@@ -8,6 +8,7 @@ import com.teckflame.netmeter.core.domain.usecase.AlertSession
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.MarkChange
 import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
+import com.teckflame.netmeter.core.domain.usecase.ResetBaselineUseCase
 import com.teckflame.netmeter.feature.alerts.navigation.AlertDetailDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,13 +34,17 @@ internal sealed interface AlertDetailContent {
  */
 @HiltViewModel
 internal class AlertDetailViewModel @Inject constructor(
-    savedState: SavedStateHandle,
+    private val savedState: SavedStateHandle,
     private val alertSession: AlertSession,
     appScanSession: AppScanSession,
     networkSecuritySession: NetworkSecuritySession,
     display: AlertsDisplaySource,
+    private val resetBaseline: ResetBaselineUseCase,
 ) : AlertsCheckViewModel(appScanSession, networkSecuritySession, display) {
     val findingId: String = checkNotNull(savedState[AlertDetailDestination.FINDING_ID])
+
+    /** V0.9 step 8: the Reset dialog of B-01's action; survives recreation and process death. */
+    val confirmingBaselineReset: StateFlow<Boolean> = savedState.getStateFlow(KEY_CONFIRMING_BASELINE_RESET, false)
 
     val uiState: StateFlow<AlertDetailContent> =
         combine(alertSession.latest, progress) { alerts, progress ->
@@ -69,5 +74,29 @@ internal class AlertDetailViewModel @Inject constructor(
 
     fun onUndo() {
         viewModelScope.launch { appScanSession.update(MarkChange.Unmark(findingId)) }
+    }
+
+    fun onBaselineResetRequested() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = true
+    }
+
+    fun onBaselineResetCancelled() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = false
+    }
+
+    /** The anchor moves to today, then a new scan: B-01 goes away if the scan is complete (FR-BASELINE-004). */
+    fun onBaselineResetConfirmed() {
+        savedState[KEY_CONFIRMING_BASELINE_RESET] = false
+        viewModelScope.launch {
+            val alert = alertSession.latest.first()?.alerts?.firstOrNull { it.finding.id == findingId }
+            if (alert is Alert.AppAlert) {
+                resetBaseline(alert.app.app)
+                onCheckAgain()
+            }
+        }
+    }
+
+    private companion object {
+        const val KEY_CONFIRMING_BASELINE_RESET = "confirmingBaselineReset"
     }
 }

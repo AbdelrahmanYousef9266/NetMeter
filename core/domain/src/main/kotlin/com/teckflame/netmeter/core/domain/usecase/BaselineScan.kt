@@ -12,6 +12,7 @@ import com.teckflame.netmeter.core.domain.model.baseline.BaselineWindow
 import com.teckflame.netmeter.core.domain.model.baseline.SeenRules
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
 import com.teckflame.netmeter.core.domain.model.finding.Finding
+import com.teckflame.netmeter.core.domain.model.finding.Subject
 import com.teckflame.netmeter.core.domain.repository.BaselineAnchorRepository
 import com.teckflame.netmeter.core.domain.repository.SeenFindingRepository
 import com.teckflame.netmeter.core.domain.rules.BaselineHistorySource
@@ -26,21 +27,27 @@ import javax.inject.Inject
 
 /**
  * What the concurrent part of the baseline read and computed (V0.9 step 7): the [assessment] (the statistic), each
- * app's first stored day (epoch day), the stored anchors, and the stored first-seen ids (null when they could not be
- * read: the seen rows are then left alone). [readMs] is the history, covered-range, anchor, and first-seen reads;
+ * app's first stored day (epoch day), the stored anchors, and the stored first-seen times by finding id (null when
+ * they could not be read: the seen rows are then left alone). [readMs] is the history, covered-range, anchor, and
+ * first-seen reads;
  * [statMs] the statistic.
  */
 data class BaselineRead(
     val assessment: BaselineAssessment,
     val firstStoredDays: Map<String, Long>,
     val anchors: List<BaselineAnchor>,
-    val seen: Set<String>?,
+    val seen: Map<String, Instant>?,
     val readMs: Long,
     val statMs: Long,
 )
 
 /** The baseline's part of an app scan (V0.9 step 7), reported in the scan's `AppScan.baseline`. */
-data class BaselineScanResult(val outcome: BaselineOutcome, val anchorsWritten: Int, val anchorsRemoved: Int)
+data class BaselineScanResult(
+    val outcome: BaselineOutcome,
+    val anchorsWritten: Int,
+    val anchorsRemoved: Int,
+    val evaluatedPackages: Set<String> = emptySet(),
+)
 
 /**
  * B-01 inside the app scan (V0.9 step 7). [ScanAppsUseCase] calls [read] concurrently with its own work at the start
@@ -62,8 +69,16 @@ interface ScanBaseline {
         at: Instant,
     ): BaselineScanResult
 
-    /** Applies the first-seen rules to [shown] (every app finding of the scan); returns the rows stored afterwards. */
-    suspend fun updateSeen(read: BaselineRead, shown: Collection<Finding>, complete: Boolean, at: Instant): Int?
+    /**
+     * Applies the first-seen rules to [shown] (every app finding of the scan); returns the first-seen time of each
+     * app finding shown (step 8: "New since your last visit"), or null when the rows could not be read or written.
+     */
+    suspend fun updateSeen(
+        read: BaselineRead,
+        shown: Collection<Finding>,
+        complete: Boolean,
+        at: Instant,
+    ): Map<String, Instant>?
 
     object None : ScanBaseline {
         override val ruleIds: Set<String> = emptySet()
@@ -83,7 +98,7 @@ interface ScanBaseline {
             shown: Collection<Finding>,
             complete: Boolean,
             at: Instant,
-        ): Int? = null
+        ): Map<String, Instant>? = null
     }
 }
 
@@ -115,7 +130,7 @@ class BaselineScan @Inject constructor(
         val started = clock.elapsedRealtimeMillis()
         val window = BaselineWindow.before(today, zone)
         val stored = attempt { anchors.anchors() }
-        val seenIds = attempt { seen.firstSeen().keys }
+        val seenTimes = attempt { seen.firstSeen() }
         val range = covered.coveredRange()
         val read = if (stored == null) BaselineHistory.Unreadable else history.read(window)
         val readDone = clock.elapsedRealtimeMillis()
@@ -125,7 +140,7 @@ class BaselineScan @Inject constructor(
             assessment = assessment,
             firstStoredDays = firstStored,
             anchors = stored.orEmpty(),
-            seen = seenIds,
+            seen = seenTimes,
             readMs = readDone - started,
             statMs = clock.elapsedRealtimeMillis() - readDone,
         )
@@ -142,8 +157,9 @@ class BaselineScan @Inject constructor(
         if (assessment.status != BaselineStatus.CHECKED) {
             return BaselineScanResult(rules.evaluate(apps, assessment, at), anchorsWritten = 0, anchorsRemoved = 0)
         }
+        val inScope = apps.filter { !it.app.preinstalled && !it.app.sharedUid }
         val stored = read.anchors.associateBy { it.packageName }
-        val updates = apps.filter { !it.app.preinstalled && !it.app.sharedUid }.mapNotNull { entry ->
+        val updates = inScope.mapNotNull { entry ->
             val name = entry.app.packageName
             val firstStored = read.firstStoredDays[name]?.let(LocalDate::ofEpochDay)
             AnchorRules.onScan(stored[name], name, entry.app.signerDigest, firstStored, today)
@@ -162,6 +178,7 @@ class BaselineScan @Inject constructor(
             outcome = outcome,
             anchorsWritten = if (written) updates.size else 0,
             anchorsRemoved = if (written) stale.size else 0,
+            evaluatedPackages = inScope.map { it.app.packageName }.filter { it in assessment.verdicts }.toSet(),
         )
     }
 
@@ -170,14 +187,15 @@ class BaselineScan @Inject constructor(
         shown: Collection<Finding>,
         complete: Boolean,
         at: Instant,
-    ): Int? {
+    ): Map<String, Instant>? {
         val stored = read.seen ?: return null
-        val update = SeenRules.onScan(stored, shown, complete, at)
-        val done = attempt {
+        val update = SeenRules.onScan(stored.keys, shown, complete, at)
+        val times = stored + update.added
+        return attempt {
             if (update.added.isNotEmpty()) seen.add(update.added)
             if (update.removed.isNotEmpty()) seen.remove(update.removed)
+            shown.filter { it.subject is Subject.App }.associate { it.id to times.getValue(it.id) }
         }
-        return if (done == null) null else stored.size + update.added.size - update.removed.size
     }
 
     /** [block]'s result, or null when it failed (a status, never a failed scan; nothing is logged). */

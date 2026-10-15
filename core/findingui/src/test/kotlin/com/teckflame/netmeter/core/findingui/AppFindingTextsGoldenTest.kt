@@ -36,7 +36,8 @@ import java.io.File
  * (step 10a) and moved here with `git mv` in step 10b: the same record comes out byte for byte from this module's
  * strings and mapping (the moved text is identical). Step 10b only **added** lines: the C-01 and C-02 findings of
  * `CorrelationFixtures` (and their "what changed" and evidence-level lines); the record also covers every C key of
- * `correlation-outputs.txt`.
+ * `correlation-outputs.txt`. V0.9 step 8 only **added** lines: the B-01 finding of `BaselineFixtures` (its keys,
+ * evidence, and the new action), covering every key of `baseline-outputs.txt`.
  *
  * Inputs: the app fixtures of `RuleOutputSnapshotTest` (sets A–E, the same install sources), through the real rules
  * (`TestFindingRules`), rendered by this module's own mapping (`summaryText`, `whyText`, `doesNotProveText`,
@@ -64,7 +65,7 @@ class AppFindingTextsGoldenTest {
     @Test
     fun theRecordCoversEveryKeyOfTheRuleSnapshot() {
         val keys = lines().keys.map { it.substringBefore("#") }.toSet()
-        val expected = ruleSnapshotKeys() + correlationSnapshotKeys()
+        val expected = ruleSnapshotKeys() + correlationSnapshotKeys() + baselineSnapshotKeys()
         assertTrue("rule-outputs.txt has R-rule keys", expected.size > 20)
         assertTrue("correlation-outputs.txt has C keys", expected.any { "corr_c02_summary_both" in it })
         assertEquals("keys of rule-outputs.txt without text", emptySet<String>(), expected - keys)
@@ -76,7 +77,7 @@ class AppFindingTextsGoldenTest {
         fun add(field: String, key: String, text: String) {
             rendered.getOrPut("appsecurity | $field | $key") { mutableSetOf() } += text
         }
-        (fixtures() + CorrelationFixtures.scanned()).forEach { scanned ->
+        (fixtures() + CorrelationFixtures.scanned() + BaselineFixtures.scanned()).forEach { scanned ->
             scanned.findings.forEach { finding -> render(scanned, finding, ::add) }
         }
         val ambiguous = rendered.filterValues { it.size > 1 }
@@ -135,6 +136,17 @@ class AppFindingTextsGoldenTest {
                 .associate { it.substringBefore("=") to it.substringAfter("=") }
             listOf("summary", "why", "doesNotProve", "whatChanged").filter { fields.getValue(it) != "-" }
                 .map { "appsecurity | $it | ${withoutApp(fields.getValue(it))}" } +
+                fields.getValue("actions").split(",").map { "appsecurity | action | $it" }
+        }.toSet()
+    }
+
+    /** V0.9 step 8: the summary, why, and does-not-prove keys and actions of the B-01 record. */
+    private fun baselineSnapshotKeys(): Set<String> {
+        val snapshot = File(repositoryRoot(), "core/detection/src/test/resources/snapshot/baseline-outputs.txt")
+        return snapshot.readLines().filter { it.contains(" | rule=") }.flatMap { line ->
+            val fields = line.split(" | ").filter { "=" in it }
+                .associate { it.substringBefore("=") to it.substringAfter("=") }
+            listOf("summary", "why", "doesNotProve").map { "appsecurity | $it | ${withoutApp(fields.getValue(it))}" } +
                 fields.getValue("actions").split(",").map { "appsecurity | action | $it" }
         }.toSet()
     }

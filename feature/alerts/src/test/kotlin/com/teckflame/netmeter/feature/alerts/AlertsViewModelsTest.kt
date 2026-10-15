@@ -11,6 +11,7 @@ import com.teckflame.netmeter.core.domain.usecase.AlertSession
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkSecurityUseCase
+import com.teckflame.netmeter.core.domain.usecase.ResetBaselineUseCase
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
 import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
 import com.teckflame.netmeter.core.findingui.app.UiText
@@ -20,7 +21,9 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.fromFile
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanTime
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
+import com.teckflame.netmeter.core.testing.repository.FakeAlertsVisitRepository
 import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
+import com.teckflame.netmeter.core.testing.repository.FakeBaselineAnchorRepository
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
@@ -86,7 +89,12 @@ class AlertsViewModelsTest {
         override suspend fun label(packageName: String) = "Name of $packageName"
     }
     private var savedState = SavedStateHandle()
-    private val list by lazy { AlertsViewModel(savedState, alertSession, appScanSession, networkSession, display) }
+    private val visits = FakeAlertsVisitRepository()
+    private val list by lazy {
+        AlertsViewModel(savedState, alertSession, appScanSession, networkSession, display, visits, clock)
+    }
+
+    private val anchors = FakeBaselineAnchorRepository()
 
     private fun detail(findingId: String) = AlertDetailViewModel(
         SavedStateHandle(mapOf("findingId" to findingId)),
@@ -94,6 +102,7 @@ class AlertsViewModelsTest {
         appScanSession,
         networkSession,
         display,
+        ResetBaselineUseCase(anchors, clock),
     )
 
     private fun TestScope.collect(vararg flows: Flow<*>) {
@@ -159,6 +168,8 @@ class AlertsViewModelsTest {
             appScanSession,
             networkSession,
             display,
+            visits,
+            clock,
         )
         collect(restored.uiState)
         val state = restored.uiState.value

@@ -3,8 +3,10 @@ package com.teckflame.netmeter.feature.dashboard
 import com.teckflame.netmeter.core.domain.appsecurity.InstallSourceClassifier
 import com.teckflame.netmeter.core.domain.model.alerts.SecurityAlerts
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
+import com.teckflame.netmeter.core.domain.model.appsecurity.BaselineReport
 import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineStatus
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.access
@@ -14,6 +16,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.scanT
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -84,6 +87,32 @@ class SecurityAlertsCardSummaryTest {
             listOf(SecurityAlertsCardSummary.Part(R.string.feature_dashboard_security_alerts_marked, 2)),
             summary.parts(),
         )
+    }
+
+    /**
+     * V0.9 step 8 (OD-096; owner decisions): "New since your last visit (n)" first, only when n > 0; n counts the
+     * active app findings first seen after the last visit; with no last visit recorded it is 0 (no line).
+     */
+    @Test
+    fun theNewLineCountsActiveAppFindingsFirstSeenAfterTheLastVisit() {
+        val visit = scanTime.minusSeconds(60)
+        val firstSeen = (monitor.findings + debug.findings).associate { it.id to scanTime }
+        val baseline =
+            BaselineReport(BaselineStatus.CHECKED, 0, emptySet(), 0, emptyList(), 0, 0, 2, firstSeen = firstSeen)
+        val reviewed = debug.copy(findings = debug.findings.map { it.withStatus(FindingStatus.REVIEWED) })
+        val scan = AppScan(scanTime, listOf(monitor, reviewed), 0, baseline = baseline)
+        val alerts = SecurityAlerts.of(scan, check(false))
+
+        val summary = SecurityAlertsCardSummary.of(alerts, visit)
+        assertEquals(SecurityAlertsCardSummary.Counts(1, 0, 1, newSinceLastVisit = 1), summary)
+        val first = summary.parts().first()
+        assertEquals(SecurityAlertsCardSummary.Part(R.string.feature_dashboard_security_alerts_new, 1), first)
+
+        val noVisit = SecurityAlertsCardSummary.of(alerts, null)
+        assertEquals(0, (noVisit as SecurityAlertsCardSummary.Counts).newSinceLastVisit)
+        assertTrue(noVisit.parts().none { it.text == R.string.feature_dashboard_security_alerts_new })
+        val afterVisit = SecurityAlertsCardSummary.of(alerts, scanTime)
+        assertTrue(afterVisit.parts().none { it.text == R.string.feature_dashboard_security_alerts_new })
     }
 
     /** V0.7 step 11c: a partial scan that counted nothing asks to check again, never "No findings". */

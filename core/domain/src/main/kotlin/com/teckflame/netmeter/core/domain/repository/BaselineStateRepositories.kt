@@ -1,6 +1,7 @@
 package com.teckflame.netmeter.core.domain.repository
 
 import com.teckflame.netmeter.core.domain.model.baseline.BaselineAnchor
+import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 /**
@@ -39,6 +40,9 @@ interface SeenFindingRepository {
 interface AlertsVisitRepository {
     /** The last visit, or null when never visited (or since Delete all). */
     suspend fun lastVisit(): Instant?
+
+    /** [lastVisit] and every change (the dashboard's "New since your last visit", V0.9 step 8). */
+    fun lastVisits(): Flow<Instant?>
 
     suspend fun setLastVisit(at: Instant)
 }

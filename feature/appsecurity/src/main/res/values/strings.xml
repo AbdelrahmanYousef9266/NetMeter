@@ -21,6 +21,9 @@
         <item quantity="one">No findings (%1$d app)</item>
         <item quantity="other">No findings (%1$d apps)</item>
     </plurals>
+    <!-- V0.9 step 8 (RISK-068): apps still learning their baseline, never under "No findings". Not in the plan's
+         drafts (owner decision for step 8); for the step 9 language review. -->
+    <string name="feature_appsecurity_section_learning">Still learning (%1$d)</string>
     <string name="feature_appsecurity_section_reviewed">Reviewed (%1$d)</string>
     <string name="feature_appsecurity_section_dismissed">Dismissed (%1$d)</string>
     <string name="feature_appsecurity_reset">Reset reviewed findings</string>

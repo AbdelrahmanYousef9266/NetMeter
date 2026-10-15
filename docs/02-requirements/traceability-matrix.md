@@ -212,7 +212,7 @@ Planned in build steps 0–1 (2026-10-11, OD-066..076, [ADR-0017](../08-decision
 | NFR-PRIVACY-009 (V0.7) | US-002 | PRIV-CTRL-008 | About statements P1–P3 and the marks line; data inventory; Data safety draft (steps 11c, 12, 12b) | TC-V07-018 (✓ `AboutPrivacyScreenTest`, review approved; release build ✓ 2026-10-13) | v0.7.0 | Verified |
 | NFR-PERM-002 (V0.7) | — | SEC-CTRL-001 | Merged release manifest = 0.6.0 except the version; dependencies 147 → 147 (step 13) | TC-V07-017 (✓; #34–#40 red as intended) | v0.7.0 | Verified |
 | NFR-PERF-007 (V0.7) | — | OD-010 (proposed) | Scan with the correlation pass; 11c regression fixed in 11g (`sha256Hex`, absence search only for absent marks); `ScanTimings` breakdown | TC-V07-020 (phone, debug build ✓: median 680 ms; with an absent mark 634–750 ms, search 9 ms; release-build scan time carried to V0.95) | v0.7.0 | Verified |
-| NFR-PERF-007 (V0.9) | — | RISK-070 | The app scan with B-01: read and statistic concurrent with the V0.7 scan; `ScanTimings.baselineMs`, `seenMs`, `baselineReadMs`, `baselineStatMs` | TC-V09-009 (JVM ✓ concurrency and laps; phone: V0.9 Plan section 9.2, not run) | | Implemented |
+| NFR-PERF-007 (V0.9) | — | RISK-070 | The app scan with B-01: read and statistic concurrent with the V0.7 scan; `ScanTimings.baselineMs`, `seenMs`, `baselineReadMs`, `baselineStatMs` | TC-V09-009 (JVM ✓ concurrency and laps; phone ✓ 2026-10-15, debug build: cold median 630 ms, B-01 adds 5 ms; V0.9 Plan section 9.2) | | Verified |
 
 ## V0.8 – V1.0
 

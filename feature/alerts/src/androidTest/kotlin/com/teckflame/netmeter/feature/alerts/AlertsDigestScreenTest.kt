@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -84,6 +85,7 @@ class AlertsDigestScreenTest {
         ScannedApp(app, source, outcome.findings)
     }
     private val b01 = sync.findings.single()
+    private val debugId = debug.findings.single().id
     private val alerts: SecurityAlerts = requireNotNull(
         SecurityAlerts.of(
             AppScan(
@@ -118,10 +120,17 @@ class AlertsDigestScreenTest {
     @Test
     fun onlyTheNewAlertCarriesNewAndTheLearningLineShows() {
         setContent { AlertsScreen(list(setOf(b01.id)), AlertsActions(), label = names) }
+        val list = composeRule.onNodeWithTag(AlertsTestTags.LIST)
 
-        assertEquals(1, composeRule.onAllNodes(hasTestTag(AlertsTestTags.NEW_LABEL)).fetchSemanticsNodes().size)
-        composeRule.onNode(hasTestTag(AlertsTestTags.row(b01.id)) and hasText("New")).assertExists()
+        // A lazy list composes only what is on screen: scroll to each part first (smaller emulator screens).
+        list.performScrollToNode(hasText(LEARNING_LINE))
         composeRule.onNodeWithText(LEARNING_LINE).assertIsDisplayed()
+        list.performScrollToNode(hasTestTag(AlertsTestTags.row(b01.id)))
+        composeRule.onNode(hasTestTag(AlertsTestTags.row(b01.id)) and hasText("New")).assertIsDisplayed()
+        list.performScrollToNode(hasTestTag(AlertsTestTags.row(debugId)))
+        composeRule.onNode(hasTestTag(AlertsTestTags.row(debugId)) and hasText("New")).assertDoesNotExist()
+        composeRule.onNodeWithTag(AlertsTestTags.row(debugId)).assertIsDisplayed()
+        assertEquals(1, composeRule.onAllNodes(hasTestTag(AlertsTestTags.NEW_LABEL)).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -135,6 +144,7 @@ class AlertsDigestScreenTest {
         setContent(fontScale = 2f, darkTheme = true) {
             AlertsScreen(list(setOf(b01.id)), AlertsActions(), label = names)
         }
+        composeRule.onNodeWithTag(AlertsTestTags.LIST).performScrollToNode(hasTestTag(AlertsTestTags.row(b01.id)))
         composeRule.onNodeWithTag(AlertsTestTags.NEW_LABEL, useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag(AlertsTestTags.row(b01.id)).assertHeightIsAtLeast(48.dp)
     }

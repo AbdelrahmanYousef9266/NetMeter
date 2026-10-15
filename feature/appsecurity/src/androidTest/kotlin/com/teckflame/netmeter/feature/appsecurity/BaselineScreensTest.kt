@@ -197,6 +197,9 @@ class BaselineScreensTest {
         setContent(fontScale = 2f, darkTheme = true) { Detail(SYNC, confirming = true) }
         composeRule.onNodeWithText(CONFIRM_TEXT).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
+        composeRule.onNode(hasText(RESET) and hasAnyAncestor(isDialog()))
+            .assertHeightIsAtLeast(48.dp)
+            .assertWidthIsAtLeast(48.dp)
     }
 
     @Test

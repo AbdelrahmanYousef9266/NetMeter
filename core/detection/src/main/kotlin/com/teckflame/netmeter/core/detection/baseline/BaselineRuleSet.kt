@@ -59,6 +59,8 @@ internal object B01 : DetectionRule {
                 "ruleVersion" to "$version",
                 "comparison" to OWN_BASELINE,
                 "condition" to CONDITION_MET,
+                // NEGATIVE TEST (V0.9 step 10, TC-V09-014 case 06, must fail; never merge): a byte value.
+                "thresholdBytes" to "${BaselineParameters.MIN_DAY_BYTES}",
             ),
         )
         val result = Finding.create(

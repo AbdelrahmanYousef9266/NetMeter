@@ -65,7 +65,8 @@ internal object B01 : DetectionRule {
             ruleId = id,
             ruleVersion = version,
             subject = Subject.App(packageName),
-            classification = Classification.INFORMATIONAL,
+            // NEGATIVE TEST (V0.9 step 10, TC-V09-014 case 03, must fail; never merge).
+            classification = Classification.SUSPICIOUS,
             evidence = listOf(item),
             explanation = Explanation(
                 summary = TextKey("base_b01_summary"),

@@ -30,7 +30,8 @@ internal data class BaselineParameters(
         const val WINDOW_DAYS = 28
 
         /** An unusual day is at least `m + 6 × max(σ, floor)`. */
-        const val K = 6.0
+        // NEGATIVE TEST (V0.9 step 10, TC-V09-014 case 04, must fail; never merge).
+        const val K = 5.0
 
         /** An unusual day sent at least 5 MB (1 MB = 1,000,000 bytes), the same minimum as OD-077. */
         const val MIN_DAY_BYTES = 5_000_000L

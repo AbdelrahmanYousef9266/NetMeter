@@ -41,6 +41,8 @@ android {
 }
 
 dependencies {
+    // NEGATIVE TEST (V0.9 step 10, TC-V09-014 case 08, must fail; never merge): WorkManager (denylisted).
+    implementation("androidx.work:work-runtime:2.10.1")
     implementation(project(":core:designsystem"))
     // :app is the DI root, so it wires the data layer. Features never depend on :core:data.
     implementation(project(":core:data"))

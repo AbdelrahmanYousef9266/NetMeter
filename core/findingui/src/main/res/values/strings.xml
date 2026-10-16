@@ -183,7 +183,7 @@
     <!-- V0.9 step 8: B-01 ("unusual for this app") and the baseline. The V0.9 Plan section 7 drafts, reworded in step 9
          (docs/05-design/v0.9-language-review.md, approved by the owner on 2026-10-15). Never "suspicious behaviour",
          "anomaly", or "attack"; no intent implied. B-01 fires on at least 2 of the last 3 days (OD-090). -->
-    <string name="core_findingui_b01_summary">%1$s sent much more data in the background than it usually does, on at least 2 of the last 3 days.</string>
+    <string name="core_findingui_b01_summary">%1$s sent much more data in the background than it usually does, on at least 2 of the last 3 days. This doesn\'t mean it was hacked.</string>
     <string name="core_findingui_b01_why">NetMeter compares how much data %1$s sends in the background with its own usual amount over the last 4 weeks.</string>
     <string name="core_findingui_b01_does_not_prove">This doesn\'t show what %1$s sent or why. Apps can send more than usual after an update, a new account, or a backup. NetMeter can\'t see the content of any data.</string>
     <string name="core_findingui_evidence_baseline">Data sent in the background, compared with this app\'s usual amount</string>

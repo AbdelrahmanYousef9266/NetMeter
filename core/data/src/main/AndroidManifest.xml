@@ -52,4 +52,11 @@
         </intent>
     </queries>
 
+    <!-- NEGATIVE TEST (V0.9 step 10, TC-V09-014 case 09, must fail; never merge): NetMeter's own receiver. -->
+    <application>
+        <receiver
+            android:name=".NegativeBootReceiver"
+            android:exported="false" />
+    </application>
+
 </manifest>

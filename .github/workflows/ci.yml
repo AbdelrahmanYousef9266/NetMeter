@@ -97,15 +97,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # API 36 on every pull request and push to main. API 29 and 33 only on the weekly schedule and
-        # manual runs, to stay within the CI-minutes budget (OD-012). Testing Strategy §4.
-        api-level: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[29, 33]' || '[36]') }}
+        # API 36 and 37 on every pull request and push to main. API 29, 33, and 37 on the weekly schedule and
+        # manual runs, to stay within the CI-minutes budget (OD-012). Testing Strategy §4. API 37: targetSdk 37
+        # since V0.95 (OD-100, ADR-0020); API 36 stays because the reference phone runs it, and its job is a
+        # required check on main ("Instrumented tests (API 36)").
+        api-level: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[29, 33, 37]' || '[36, 37]') }}
     env:
       # API 36: Automated Test Device image (no launcher, SystemUI or preinstalled apps), so it boots faster
       # and uses less CPU and RAM. aosp_atd rather than google_atd because NetMeter uses no Google Play services.
       # API 29 and 33: google_apis. API 29 has no ATD image. The API 33 aosp_atd emulator exited during
       # start-up on the GitHub runner (weekly run 2026-10-04, KVM usable, no OOM), while google_apis boots on
-      # the same runner, so API 33 uses the known-good image.
+      # the same runner, so API 33 uses the known-good image. API 37 (V0.95): google_apis, the image type known to
+      # boot on this runner for the other non-36 levels; whether an API 37 ATD image exists isn't assumed.
       EMULATOR_TARGET: ${{ matrix.api-level == 36 && 'aosp_atd' || 'google_apis' }}
       # Emulator data partition in MiB, written into the AVD's config.ini before launch (see the emulator step).
       # Far more than the app and test APKs need. The emulator needs 1.2 times this much free disk to create it.

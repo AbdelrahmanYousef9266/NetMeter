@@ -5,7 +5,7 @@
 [versions]
 # SDK levels (ADR-0004)
 minSdk = "29"
-targetSdk = "36"
+targetSdk = "37"
 compileSdk = "37"
 jvmTarget = "17"
 

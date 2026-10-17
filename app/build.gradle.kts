@@ -7,8 +7,8 @@ android {
 
     defaultConfig {
         applicationId = "com.teckflame.netmeter"
-        versionCode = 900
-        versionName = "0.9.0"
+        versionCode = 9500
+        versionName = "0.95.0"
 
         testInstrumentationRunner = "com.teckflame.netmeter.HiltTestRunner"
     }
@@ -32,8 +32,9 @@ android {
     }
 
     lint {
-        // targetSdk 36 is deliberately below the newest SDK (compileSdk 37).
-        // Decided in ADR-0004; the move to targetSdk 37 is tracked as OD-007.
+        // ADR-0004 disabled this check while targetSdk 36 was below the newest SDK (compileSdk 37). Since V0.95
+        // (OD-007, OD-100, ADR-0020) targetSdk is 37, the newest SDK, so the check reports nothing today; it stays
+        // disabled, unchanged, and Play's deadlines are still enforced by ExpiringTargetSdkVersion.
         // Only this check is disabled, only in :app, besides the shared publication-dependent checks
         // (QualityConfiguration.kt, RISK-042). No baseline, no other suppressions.
         disable += "OldTargetApi"

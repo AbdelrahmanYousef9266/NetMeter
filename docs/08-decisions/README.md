@@ -25,3 +25,4 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0017](0017-v0.7-detection-engine-and-alert-center.md) | V0.7 detection engine boundary (Finding model stays in `:core:domain`), shared finding text, alerts not stored, microphone/camera deferred | Accepted | 2026-10-11 |
 | [ADR-0018](0018-v0.8-vpn-spike-default-defer.md) | V0.8 is a spike; VPN monitoring decided by evidence; the default is to defer it past V1.0 | Accepted | 2026-10-14 |
 | [ADR-0019](0019-v0.9-baseline-without-notifications.md) | V0.9 behavioral baseline computed on demand, deviation findings Informational, no notifications before V1.0 | Accepted | 2026-10-14 |
+| [ADR-0020](0020-v0.95-target-37-play-signing-no-internet.md) | V0.95: target SDK 37, Play distribution with Play App Signing, no `INTERNET` in V1.0 | Accepted | 2026-10-16 |

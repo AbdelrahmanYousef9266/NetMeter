@@ -17,6 +17,7 @@ This document records what a normal third-party app (not system, not privileged,
 | 34 | 14 | Foreground service types required, and Play requires FGS-type declarations. Further limits on implicit intents and dynamic receivers. |
 | 35 | 15 | Edge-to-edge enforced when targeting API 35. Additional foreground-service limits. |
 | 36 | 16 | Edge-to-edge opt-out removed. Predictive back enabled by default. Local network protection available as an opt-in test (`am compat enable RESTRICT_LOCAL_NETWORK`). **Confirmed (V0.6 Plan [L1], 2026-10-11):** enforced for apps targeting API 37 (`ACCESS_LOCAL_NETWORK`, runtime, Nearby devices group); apps targeting 36 or lower get it implicitly with `INTERNET`. |
+| 37 | 17 | Local network protection enforced for apps targeting 37 (`ACCESS_LOCAL_NETWORK`, runtime; not needed without `INTERNET`). NetMeter targets 37 from V0.95 (OD-100). **Verify** in V0.95 step 3 against Android 17's behaviour-changes page: `NetworkStatsManager`, package visibility and the install-source and signing APIs, `Settings.Secure` reads, app-ops, edge-to-edge and back handling, text scaling. Seen only on an emulator (no API 37 device, RISK-074). |
 
 ## 2. Network and traffic visibility
 

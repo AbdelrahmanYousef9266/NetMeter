@@ -66,7 +66,7 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| NFR-COMPAT-001 | The app shall support Android 10 (API 29) through Android 16 (API 36), with minSdk 29, targetSdk 36, and compileSdk 37. *Amended 2026-10-04: compileSdk raised from 36 to 37. compileSdk affects only compile-time API visibility. Runtime behaviour and Google Play requirements follow targetSdk.* | [ADR-0004](../08-decisions/0004-minsdk-29-targetsdk-36.md). | V0.1 | M | T |
+| NFR-COMPAT-001 | The app shall support Android 10 (API 29) through Android 16 (API 36), with minSdk 29, targetSdk 36, and compileSdk 37. *Amended 2026-10-04: compileSdk raised from 36 to 37. compileSdk affects only compile-time API visibility. Runtime behaviour and Google Play requirements follow targetSdk.* *Amended 2026-10-16 (OD-100, [ADR-0020](../08-decisions/0020-v0.95-target-37-play-signing-no-internet.md)): from V0.95 (step 3) targetSdk 37, and the supported range through Android 17 (API 37).* | [ADR-0004](../08-decisions/0004-minsdk-29-targetsdk-36.md). | V0.1 | M | T |
 | NFR-COMPAT-002 | The app shall display edge-to-edge with correct inset handling and support predictive back. | Enforced by targetSdk 36. | V0.1 | M | D |
 | NFR-COMPAT-003 | Each version shall be verified on at least API 29, 33, and 36. | Covers the minimum, a mid-range, and the target level. | V0.1 | M | T |
 | NFR-COMPAT-004 | When an API is unavailable or restricted on a device (API level, OEM change), the feature shall show an "unavailable on this device" state instead of failing. | OEM variance. | V0.2 | M | T |

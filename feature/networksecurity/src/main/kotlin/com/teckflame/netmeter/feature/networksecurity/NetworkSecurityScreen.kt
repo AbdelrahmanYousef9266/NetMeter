@@ -3,15 +3,12 @@ package com.teckflame.netmeter.feature.networksecurity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +24,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.CheckPhase
+import com.teckflame.netmeter.core.designsystem.component.CheckStatus
+import com.teckflame.netmeter.core.designsystem.component.CheckTexts
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
@@ -89,10 +89,22 @@ internal fun NetworkSecurityScreen(
                     .testTag(NetworkSecurityTestTags.LIST),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                // Kept in every state, so TalkBack announces the check's changes (V0.95 step 5).
+                CheckStatus(
+                    phase = when (uiState.content) {
+                        NetworkSecurityContent.Loading -> CheckPhase.CHECKING
+                        NetworkSecurityContent.Error -> CheckPhase.FAILED
+                        else -> CheckPhase.FINISHED
+                    },
+                    texts = CheckTexts(
+                        checking = stringResource(R.string.feature_networksecurity_loading),
+                        failed = stringResource(R.string.feature_networksecurity_error),
+                        tryAgain = stringResource(R.string.feature_networksecurity_try_again),
+                    ),
+                    onTryAgain = actions.onRetry,
+                )
                 when (val content = uiState.content) {
-                    NetworkSecurityContent.Loading -> Loading()
-
-                    NetworkSecurityContent.Error -> Failed(actions.onRetry)
+                    NetworkSecurityContent.Loading, NetworkSecurityContent.Error -> Unit
 
                     is NetworkSecurityContent.NotOnWifi -> {
                         Limits(uiState, actions)
@@ -117,33 +129,6 @@ private fun Limits(uiState: NetworkSecurityUiState, actions: NetworkSecurityActi
         onToggle = actions.onToggleLimits,
         lines = NetworkSecurityLimits,
     )
-}
-
-@Composable
-private fun Loading() {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = stringResource(R.string.feature_networksecurity_loading),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-    }
-}
-
-@Composable
-private fun Failed(onRetry: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.feature_networksecurity_error),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        Button(onClick = onRetry) { Text(text = stringResource(R.string.feature_networksecurity_try_again)) }
-    }
 }
 
 /** No Wi-Fi network: neutral wording, no warning icon or colour (as UI-SCR-010). */

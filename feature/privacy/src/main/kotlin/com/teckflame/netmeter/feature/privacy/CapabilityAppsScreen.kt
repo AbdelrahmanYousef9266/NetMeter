@@ -75,17 +75,10 @@ internal fun CapabilityAppsScreen(
                         }
                     }
                 }
-                when (val content = uiState.content) {
-                    ScanContent.Loading -> item(key = "loading") { Loading() }
-
-                    ScanContent.Error -> item(key = "error") { CheckFailed(actions.onCheckAgain) }
-
-                    is ScanContent.Result -> {
-                        if (content.progress.checking) item(key = "checking") { CheckingBanner() }
-                        if (content.progress.failed) item(key = "failed") { CheckFailed(actions.onCheckAgain) }
-                        apps(content.value, uiState.preinstalledExpanded, actions, lookups)
-                    }
-                }
+                // One status item in every state, so TalkBack announces the check's changes (V0.95 step 5).
+                val content = uiState.content
+                item(key = "status") { ScanStatus(content, actions.onCheckAgain) }
+                if (content is ScanContent.Result) apps(content.value, uiState.preinstalledExpanded, actions, lookups)
             }
         }
     }

@@ -1,7 +1,11 @@
 package com.teckflame.netmeter.feature.networksecurity
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -12,12 +16,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.teckflame.netmeter.core.designsystem.component.CHECK_STATUS_TAG
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.feature.networksecurity.NetworkSecurityFixtures.state
 import org.junit.Assert.assertEquals
@@ -157,6 +163,38 @@ class NetworkSecurityAccessibilityTest {
         assertEquals("Expanded", expanded.config.getOrNull(SemanticsProperties.StateDescription))
         composeRule.onNodeWithContentDescription("Navigate up").assertIsDisplayed()
     }
+
+    /**
+     * V0.95 step 5 (TC-V095-004; WCAG 1.3.1, 4.1.3): the title is a heading; the check's status is one polite live
+     * region, the same node from "Checking the Wi-Fi network…" to the result, so TalkBack announces the change once.
+     */
+    @Test
+    fun theTitleIsAHeadingAndTheStatusIsOnePoliteLiveRegion() {
+        var uiState by mutableStateOf(NetworkSecurityUiState(content = NetworkSecurityContent.Loading))
+        composeRule.setContent {
+            NetMeterTheme(dynamicColor = false) { NetworkSecurityScreen(uiState, NetworkSecurityActions()) }
+        }
+
+        composeRule.onNode(hasText("Network Security") and isHeading()).assertIsDisplayed()
+        val first = status()
+        assertEquals(LiveRegionMode.Polite, first.config.getOrNull(SemanticsProperties.LiveRegion))
+        assertEquals("Checking the Wi-Fi network…", first.text())
+
+        uiState = state(NetworkSecurityFixtures.home)
+        composeRule.waitForIdle()
+        assertEquals(first.id, status().id)
+        assertEquals("Check finished.", status().text())
+
+        uiState = NetworkSecurityUiState(content = NetworkSecurityContent.Error)
+        composeRule.waitForIdle()
+        assertEquals(first.id, status().id)
+        assertEquals("Couldn't read this connection.", status().text())
+    }
+
+    private fun status(): SemanticsNode = composeRule.onNodeWithTag(CHECK_STATUS_TAG, useUnmergedTree = true)
+        .fetchSemanticsNode()
+
+    private fun SemanticsNode.text(): String = config[SemanticsProperties.Text].joinToString { it.text }
 
     /** The scroll offset when [text] was brought into view; positions are compared in content coordinates. */
     private fun scrolledBy(text: String): Float {

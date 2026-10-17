@@ -3,24 +3,23 @@ package com.teckflame.netmeter.feature.alerts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.CheckPhase
+import com.teckflame.netmeter.core.designsystem.component.CheckStatus
+import com.teckflame.netmeter.core.designsystem.component.CheckTexts
 import com.teckflame.netmeter.core.domain.model.alerts.Alert
 import com.teckflame.netmeter.core.findingui.app.AppFindingSummary
 import com.teckflame.netmeter.core.findingui.network.InformationalLabel
@@ -114,28 +113,29 @@ internal fun NewLabel(modifier: Modifier = Modifier) {
     }
 }
 
-/** "Checking your apps and network…" with a progress bar, above the last result while new checks run. */
-@Composable
-internal fun CheckingBanner(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = stringResource(R.string.feature_alerts_checking), style = MaterialTheme.typography.bodyMedium)
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-    }
+/** The checks' phase from whether a result exists and the [progress] of the checks. */
+internal fun checkPhase(hasResult: Boolean, failedWithoutResult: Boolean, progress: CheckProgress?): CheckPhase = when {
+    failedWithoutResult -> CheckPhase.FAILED
+    !hasResult || progress?.checking == true -> CheckPhase.CHECKING
+    progress?.failed == true -> CheckPhase.FAILED
+    else -> CheckPhase.FINISHED
 }
 
-/** "Couldn't check your apps." with "Try again". */
+/**
+ * "Checking your apps and network…" with a progress bar (before the first result, and above the last result while
+ * new checks run), "Couldn't check your apps." with "Try again", or "Check finished.": one polite live region for
+ * TalkBack (V0.95 step 5).
+ */
 @Composable
-internal fun CheckFailed(onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.feature_alerts_error),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        Button(onClick = onTryAgain) { Text(text = stringResource(R.string.feature_alerts_try_again)) }
-    }
+internal fun ChecksStatus(phase: CheckPhase, onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
+    CheckStatus(
+        phase = phase,
+        texts = CheckTexts(
+            checking = stringResource(R.string.feature_alerts_checking),
+            failed = stringResource(R.string.feature_alerts_error),
+            tryAgain = stringResource(R.string.feature_alerts_try_again),
+        ),
+        onTryAgain = onTryAgain,
+        modifier = modifier,
+    )
 }

@@ -92,11 +92,19 @@ internal fun AlertsScreen(
                     )
                 }
                 item(key = "filters") { Filters(uiState, actions) }
-                when (val content = uiState.content) {
-                    AlertsContent.Loading -> item(key = "loading") { CheckingBanner() }
-                    AlertsContent.Error -> item(key = "error") { CheckFailed(actions.onCheckAgain) }
-                    is AlertsContent.Result -> result(content, uiState.area, label, actions)
+                // One status item in every state, so TalkBack announces the checks' changes (V0.95 step 5).
+                val content = uiState.content
+                item(key = "status") {
+                    ChecksStatus(
+                        phase = checkPhase(
+                            hasResult = content is AlertsContent.Result,
+                            failedWithoutResult = content == AlertsContent.Error,
+                            progress = (content as? AlertsContent.Result)?.progress,
+                        ),
+                        onTryAgain = actions.onCheckAgain,
+                    )
                 }
+                if (content is AlertsContent.Result) result(content, uiState.area, label, actions)
             }
         }
     }
@@ -108,8 +116,6 @@ private fun LazyListScope.result(
     label: suspend (String) -> String?,
     actions: AlertsActions,
 ) {
-    if (content.progress.checking) item(key = "checking") { CheckingBanner() }
-    if (content.progress.failed) item(key = "failed") { CheckFailed(actions.onCheckAgain) }
     if (content.incompleteApps > 0) item(key = "partialScan") { PartialScanNote() }
     content.correlationStatus?.let { status ->
         item(key = "correlation") {

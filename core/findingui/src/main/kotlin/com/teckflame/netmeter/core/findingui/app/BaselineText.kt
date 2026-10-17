@@ -1,6 +1,8 @@
 package com.teckflame.netmeter.core.findingui.app
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,7 +40,13 @@ private val MinTouchTarget = 48.dp
 fun ResetBaselineDialog(appName: String, onCancel: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
-        text = { Text(text = stringResource(R.string.feature_appsecurity_reset_baseline_confirm, appName)) },
+        // V0.95 step 5 (NFR-A11Y-002): the message scrolls when it doesn't fit (200 % font, largest display size).
+        text = {
+            Text(
+                text = stringResource(R.string.feature_appsecurity_reset_baseline_confirm, appName),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
         dismissButton = {
             TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = MinTouchTarget)) {
                 Text(text = stringResource(R.string.core_findingui_cancel))

@@ -197,8 +197,10 @@ private fun BodyText(text: String) {
 private fun ConfirmDialog(title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(body) },
+        // V0.95 step 5: the title is a heading for TalkBack.
+        title = { Text(title, modifier = Modifier.semantics { heading() }) },
+        // V0.95 step 5 (NFR-A11Y-002): the message scrolls when it doesn't fit (200 % font, largest display size).
+        text = { Text(body, modifier = Modifier.verticalScroll(rememberScrollState())) },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = MinTouchTarget)) {
                 Text(stringResource(R.string.feature_settings_cancel))

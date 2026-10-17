@@ -2,17 +2,18 @@ package com.teckflame.netmeter.feature.appsecurity
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
@@ -100,17 +103,9 @@ private fun LazyListScope.listContent(
     actions: AppSecurityListActions,
     display: DisplayLookups,
 ) {
-    when (val content = uiState.content) {
-        ScanContent.Loading -> item(key = "loading") { Loading() }
-
-        ScanContent.Error -> item(key = "error") { CheckFailed(actions.onCheckAgain) }
-
-        is ScanContent.Result -> {
-            if (content.progress.checking) item(key = "checking") { CheckingBanner() }
-            if (content.progress.failed) item(key = "failed") { CheckFailed(actions.onCheckAgain) }
-            sections(content.value, uiState.expanded, actions, display)
-        }
-    }
+    // One status item in every state, so TalkBack announces the check's changes (V0.95 step 5).
+    item(key = "status") { ScanStatus(uiState.content, actions.onCheckAgain) }
+    (uiState.content as? ScanContent.Result)?.let { sections(it.value, uiState.expanded, actions, display) }
 }
 
 private fun LazyListScope.sections(
@@ -205,33 +200,37 @@ private fun LazyListScope.collapsible(
     if (open) content()
 }
 
-/** "Checking your apps…" with a progress indicator, before the first result of this process. */
-@Composable
-internal fun Loading() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        CircularProgressIndicator()
-        Text(text = stringResource(R.string.feature_appsecurity_checking), style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
-/** "Reset reviewed findings?" with "Cancel" and "Reset", equal size (UI/UX spec §3d). */
+/**
+ * "Reset reviewed findings?" with "Cancel" and "Reset", equal size, at least 48 dp high (UI/UX spec §3d); the title is
+ * a heading for TalkBack.
+ */
 @Composable
 private fun ResetDialog(onCancel: () -> Unit, onReset: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text(text = stringResource(R.string.feature_appsecurity_reset_title)) },
-        text = { Text(text = stringResource(R.string.feature_appsecurity_reset_body)) },
+        title = {
+            Text(
+                text = stringResource(R.string.feature_appsecurity_reset_title),
+                modifier = Modifier.semantics { heading() },
+            )
+        },
+        // V0.95 step 5 (NFR-A11Y-002): the message scrolls when it doesn't fit (200 % font, largest display size).
+        text = {
+            Text(
+                text = stringResource(R.string.feature_appsecurity_reset_body),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
+        // V0.95 step 5: a dialog's Material 3 text buttons are 40 dp high by themselves (as V0.9's Reset dialog fix).
         dismissButton = {
-            TextButton(onClick = onCancel) { Text(text = stringResource(R.string.feature_appsecurity_cancel)) }
+            TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = MinTouchTarget)) {
+                Text(text = stringResource(R.string.feature_appsecurity_cancel))
+            }
         },
         confirmButton = {
-            TextButton(onClick = onReset) { Text(text = stringResource(R.string.feature_appsecurity_reset_confirm)) }
+            TextButton(onClick = onReset, modifier = Modifier.heightIn(min = MinTouchTarget)) {
+                Text(text = stringResource(R.string.feature_appsecurity_reset_confirm))
+            }
         },
     )
 }

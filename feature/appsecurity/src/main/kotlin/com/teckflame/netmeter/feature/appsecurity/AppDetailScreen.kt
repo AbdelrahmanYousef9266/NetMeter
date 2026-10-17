@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
@@ -39,6 +41,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.teckflame.netmeter.core.designsystem.R as DesignR
 import com.teckflame.netmeter.core.findingui.R as FindingR
 
 /** Hex characters of the signing-certificate digest shown before "…" (UI/UX spec §3d). */
@@ -89,14 +92,11 @@ internal fun AppDetailScreen(
                     .testTag(AppSecurityTestTags.APP_DETAIL),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                ScanStatus(uiState.content, onCheckAgain)
                 when (val content = uiState.content) {
-                    ScanContent.Loading -> Loading()
-
-                    ScanContent.Error -> CheckFailed(onCheckAgain)
+                    ScanContent.Loading, ScanContent.Error -> Unit
 
                     is ScanContent.Result -> {
-                        if (content.progress.checking) CheckingBanner()
-                        if (content.progress.failed) CheckFailed(onCheckAgain)
                         val detail = content.value
                         if (detail == null) {
                             Text(
@@ -174,6 +174,10 @@ private fun SignerLine(digest: String, expanded: Boolean, onToggle: () -> Unit) 
     val action = stringResource(
         if (expanded) R.string.feature_appsecurity_signer_show_short else R.string.feature_appsecurity_signer_show_full,
     )
+    // V0.95 step 5 (WCAG 4.1.2): the line expands and collapses, so TalkBack reads its state too.
+    val state = stringResource(
+        if (expanded) DesignR.string.core_designsystem_expanded else DesignR.string.core_designsystem_collapsed,
+    )
     val text = if (expanded) {
         stringResource(R.string.feature_appsecurity_signer_full, digest)
     } else {
@@ -183,7 +187,8 @@ private fun SignerLine(digest: String, expanded: Boolean, onToggle: () -> Unit) 
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = MinTouchTarget)
-            .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle),
+            .clickable(onClickLabel = action, role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = state },
         contentAlignment = Alignment.CenterStart,
     ) {
         if (expanded) {

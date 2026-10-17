@@ -64,14 +64,11 @@ internal fun FindingDetailScreen(
                     .testTag(AppSecurityTestTags.FINDING_DETAIL),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                ScanStatus(uiState.content, actions.onCheckAgain)
                 when (val content = uiState.content) {
-                    ScanContent.Loading -> Loading()
-
-                    ScanContent.Error -> CheckFailed(actions.onCheckAgain)
+                    ScanContent.Loading, ScanContent.Error -> Unit
 
                     is ScanContent.Result -> {
-                        if (content.progress.checking) CheckingBanner()
-                        if (content.progress.failed) CheckFailed(actions.onCheckAgain)
                         val detail = content.value
                         if (detail == null) {
                             Text(

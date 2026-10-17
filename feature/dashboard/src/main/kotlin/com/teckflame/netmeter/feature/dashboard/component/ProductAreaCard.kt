@@ -20,7 +20,9 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,7 +69,11 @@ internal fun ProductAreaCard(
     val cardModifier = modifier
         .fillMaxWidth()
         .testTag(DashboardTestTags.productAreaCard(productArea.id))
-        .semantics(mergeDescendants = true) { contentDescription = accessibilityDescription }
+        .semantics(mergeDescendants = true) {
+            contentDescription = accessibilityDescription
+            // V0.95 step 5: an available card is announced as a button (UI/UX spec: "role button").
+            if (onClick != null && productArea.availability == Availability.Available) role = Role.Button
+        }
     val content: @Composable () -> Unit = { CardContent(productArea, name, description, summaryParts) }
 
     if (onClick != null && productArea.availability == Availability.Available) {
@@ -87,7 +93,8 @@ private fun CardContent(productArea: ProductArea, name: String, description: Str
         Icon(painter = painterResource(productArea.id.presentation().icon), contentDescription = null)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = name, style = MaterialTheme.typography.titleMedium)
-            Text(text = description, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+            // V0.95 step 5 (NFR-A11Y-002): no line limit, so the description is never cut at a large font size.
+            Text(text = description, style = MaterialTheme.typography.bodyMedium)
             val availability = productArea.availability
             if (availability is Availability.Planned) {
                 PlannedChip(version = availability.targetVersion)

@@ -8,6 +8,13 @@ All notable changes to NetMeter are recorded here. The format follows [Keep a Ch
 
 - A `benchmark` build of the app for measuring on a phone: built like the release (shrunk and optimised, not debuggable), installed beside NetMeter under its own name so it never replaces it, and readable by Android's tracing tool. The app scan marks its steps for that tool; nothing changes in what the scan does, and the marks have fixed names only (no app or user data).
 
+### Fixed
+
+- Accessibility (V0.95 audit): screen and dialog titles are read as headings by TalkBack.
+- App Security, Privacy Monitor, Security Alerts, and Network Security announce once when a check starts, finishes ("Check finished."), or fails, and say nothing while it runs.
+- The signing certificate line and the license buttons tell whether they are expanded; the dashboard's cards and Traffic's entries are announced as buttons; a capability NetMeter can't read is read as one item.
+- At large font sizes, a dashboard card shows its whole description and dialog messages scroll; the Reset reviewed findings dialog's buttons are at least 48 dp tall.
+
 ### Security & Privacy
 
 - Release signing is read only from outside the repository (environment variables or the user's own Gradle settings); without them the release build stays unsigned, as before. The build refuses a signing key stored inside the repository.

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-16
 
 Each version lists its objective, features (by requirement group), dependencies, risks (from the [Risk Register](risk-register.md)), testing requirements, and exit criteria. Every version must also meet the [Definition of Done](definition-of-done.md). Platform limits behind these plans are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
 
@@ -139,7 +139,7 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Testing:** Replay tests on synthetic datasets. False-positive budget (NFR-TRUST-002, as replaced by OD-094). Probes P33..P35. No background work (source gate). [V0.9 Test Plan](../06-testing/v0.9-test-plan.md).
 - **Exit criteria:** NFR-TRUST-002 (as replaced) met. Battery budget NFR-BATTERY-003 met (no background work). Scan cold median ≤ 1 s with the baseline. Merged release manifest = 0.7.0 except the version.
 - **Plan:** [V0.9 Plan](v0.9-plan.md), approved 2026-10-14 (OD-088..098).
-- **Status:** *In progress.*
+- **Status:** *Released 0.9.0 (2026-10-16):* pull request #43 squash-merged as `51d32ef` "plan: start V0.9 (behavioral baseline) (#43)" (GitHub pre-filled the title, as for #33); tag `v0.9.0` (pre-release) pending, made only by the tagging guard on the docs-final merge. All exit criteria met ([V0.9 Release Readiness](v0.9-release-readiness.md)), with two deviations accepted by the owner: the Secure Folder release upgrade wasn't possible (covered by the real upgrade of user 0, CI, and the release build on migrated data) and the 24-hour `batterystats` run was accepted without the run, on design evidence. Waiver W-V09-001 (approved by the owner, 2026-10-16): manual visual checks on API 29 and 33 deferred to V0.95. Final CI green on the last code commit (step 9), API 29, 33, and 36.
 
 ### V0.95 — Release candidate and production hardening
 
@@ -147,6 +147,16 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Features:** Accessibility audit. Performance budgets (NFR-PERF-001, -002). Data Safety declaration. Privacy policy. Restricted-permission declarations (no VPN declaration: VPN monitoring is not in V1.0). Closed testing track.
 - **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided. FR-NETSEC-003 re-decided here with targetSdk 37 (OD-056, OD-086; V0.8 did not bring `INTERNET`).
 - **Risks:** RISK-008, RISK-009, RISK-010.
+- **Carried from V0.5–V0.9** ([V0.9 Release Readiness](v0.9-release-readiness.md), section 7):
+  - the manual visual checks on API 29 and 33 (W-V03-001 … W-V07-001, and W-V09-001, approved by the owner on 2026-10-16);
+  - the release-build scan time (NFR-PERF-007);
+  - the OD-078 naming review ("Security Alerts", app-row titles, B-01 included);
+  - RISK-054 ("no network findings" read as safe);
+  - FR-NETSEC-003 (OD-086);
+  - a schema migration executed by an R8 release build on a device;
+  - the measured 24-hour `batterystats` run (optional, OD-095 note);
+  - the release log check split by NetMeter's own tags and framework tags;
+  - release signing (OD-016).
 - **Testing:** Full regression on the device matrix. Release-build smoke tests. Accessibility audit. Macrobenchmarks.
 - **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met. The manual visual checks deferred from V0.1 under waiver W-002 have passed on API 29 and API 33: release smoke test (TC-V01-019), edge-to-edge (TC-V01-020), predictive back (TC-V01-021), and theme with the fallback palette on API 29 and dynamic color on API 33 (TC-V01-023), with their V0.95 equivalents. The manual visual checks of the Network screen deferred from V0.2 under waiver W-V02-001 have passed on API 29 and API 33 (TC-V02-014 and the visual part of TC-V02-006, with their V0.95 equivalents).
 

@@ -51,6 +51,7 @@ internal class DefaultHistorySettingsRepository @Inject constructor(private val 
                 preferences[COPIED_FROM] = it.from.toEpochDay()
                 preferences[COPIED_THROUGH] = it.through.toEpochDay()
             }
+            next.alertsLastVisit?.let { preferences[ALERTS_LAST_VISIT] = it.toEpochMilli() }
         }
     }
 
@@ -65,6 +66,9 @@ internal class DefaultHistorySettingsRepository @Inject constructor(private val 
         private val COPIED_FROM = longPreferencesKey("copied_from_epoch_day")
         private val COPIED_THROUGH = longPreferencesKey("copied_through_epoch_day")
         private val COPY_FLOOR = longPreferencesKey("copy_floor_epoch_millis")
+
+        /** V0.9 (OD-096): the last visit of the Security Alerts list after a completed scan. */
+        private val ALERTS_LAST_VISIT = longPreferencesKey("alerts_last_visit_epoch_millis")
 
         /**
          * What replaces a corrupt file (OD-037, fail-safe): default settings plus a copy-only floor of [now]. The lost
@@ -87,6 +91,7 @@ internal class DefaultHistorySettingsRepository @Inject constructor(private val 
                 } else {
                     null
                 },
+                alertsLastVisit = preferences[ALERTS_LAST_VISIT]?.let(Instant::ofEpochMilli),
             )
         }
     }

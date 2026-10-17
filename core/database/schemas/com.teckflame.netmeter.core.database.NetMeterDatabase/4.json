@@ -1,0 +1,217 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "0427ab101e097afd39f78bf72aafb97d",
+    "entities": [
+      {
+        "tableName": "app_daily_usage",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`day` INTEGER NOT NULL, `app_key` TEXT NOT NULL, `network` INTEGER NOT NULL, `fg_rx_bytes` INTEGER NOT NULL, `fg_tx_bytes` INTEGER NOT NULL, `bg_rx_bytes` INTEGER NOT NULL, `bg_tx_bytes` INTEGER NOT NULL, PRIMARY KEY(`day`, `app_key`, `network`))",
+        "fields": [
+          {
+            "fieldPath": "day",
+            "columnName": "day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "appKey",
+            "columnName": "app_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "network",
+            "columnName": "network",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "foregroundReceived",
+            "columnName": "fg_rx_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "foregroundSent",
+            "columnName": "fg_tx_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "backgroundReceived",
+            "columnName": "bg_rx_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "backgroundSent",
+            "columnName": "bg_tx_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "day",
+            "app_key",
+            "network"
+          ]
+        }
+      },
+      {
+        "tableName": "device_daily_usage",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`day` INTEGER NOT NULL, `network` INTEGER NOT NULL, `rx_bytes` INTEGER NOT NULL, `tx_bytes` INTEGER NOT NULL, PRIMARY KEY(`day`, `network`))",
+        "fields": [
+          {
+            "fieldPath": "day",
+            "columnName": "day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "network",
+            "columnName": "network",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "received",
+            "columnName": "rx_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sent",
+            "columnName": "tx_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "day",
+            "network"
+          ]
+        }
+      },
+      {
+        "tableName": "finding_acknowledgement",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`finding_id` TEXT NOT NULL, `status` INTEGER NOT NULL, `signer_digest` TEXT NOT NULL, `evidence_fingerprint` TEXT NOT NULL, `marked_on` INTEGER NOT NULL, `classification` TEXT, `evidence_kinds` TEXT, PRIMARY KEY(`finding_id`))",
+        "fields": [
+          {
+            "fieldPath": "findingId",
+            "columnName": "finding_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "signerDigest",
+            "columnName": "signer_digest",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "evidenceFingerprint",
+            "columnName": "evidence_fingerprint",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "markedOn",
+            "columnName": "marked_on",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "classification",
+            "columnName": "classification",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "evidenceKinds",
+            "columnName": "evidence_kinds",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "finding_id"
+          ]
+        }
+      },
+      {
+        "tableName": "baseline_anchor",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`app_key` TEXT NOT NULL, `anchor_day` INTEGER NOT NULL, `signer_digest` TEXT, `reason` TEXT NOT NULL, PRIMARY KEY(`app_key`))",
+        "fields": [
+          {
+            "fieldPath": "appKey",
+            "columnName": "app_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anchorDay",
+            "columnName": "anchor_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "signerDigest",
+            "columnName": "signer_digest",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reason",
+            "columnName": "reason",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "app_key"
+          ]
+        }
+      },
+      {
+        "tableName": "seen_finding",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`finding_id` TEXT NOT NULL, `first_seen_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`finding_id`))",
+        "fields": [
+          {
+            "fieldPath": "findingId",
+            "columnName": "finding_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "firstSeen",
+            "columnName": "first_seen_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "finding_id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0427ab101e097afd39f78bf72aafb97d')"
+    ]
+  }
+}

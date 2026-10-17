@@ -3,10 +3,15 @@ package com.teckflame.netmeter.core.testing.rules
 import com.teckflame.netmeter.core.detection.DetectionRules
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineAssessment
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineHistory
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineOutcome
+import com.teckflame.netmeter.core.domain.model.baseline.CoveredRange
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
 import com.teckflame.netmeter.core.domain.model.correlation.BackgroundHistory
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationOutcome
 import com.teckflame.netmeter.core.domain.rules.AppFindingRules
+import com.teckflame.netmeter.core.domain.rules.BaselineRules
 import com.teckflame.netmeter.core.domain.rules.CorrelationRules
 import com.teckflame.netmeter.core.domain.rules.NetworkFindingRules
 import com.teckflame.netmeter.core.domain.rules.RejectionPolicy
@@ -30,6 +35,22 @@ object TestFindingRules {
 
     val network: NetworkFindingRules = NetworkFindingRules { snapshot, at ->
         DetectionRules.network.check(snapshot, at).also { RejectionPolicy.FailFast.onRejected(it.rejected) }
+    }
+
+    /** V0.9 step 7: B-01 in its two phases; a rejection fails the test. */
+    val baseline: BaselineRules = object : BaselineRules {
+        override val ruleIds: Set<String> = DetectionRules.baseline.ruleIds
+
+        override fun assess(
+            history: BaselineHistory,
+            covered: CoveredRange,
+            anchors: Map<String, Long>,
+        ): BaselineAssessment = DetectionRules.baseline.assess(history, covered, anchors)
+
+        override fun evaluate(apps: List<AppFindings>, assessment: BaselineAssessment, at: Instant): BaselineOutcome =
+            DetectionRules.baseline.evaluate(apps, assessment, at).also {
+                RejectionPolicy.FailFast.onRejected(it.rejected)
+            }
     }
 
     val correlation: CorrelationRules = object : CorrelationRules {

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +15,7 @@ import com.teckflame.netmeter.core.domain.model.ProductAreaId
 import com.teckflame.netmeter.feature.alerts.AlertsTestTags
 import com.teckflame.netmeter.feature.dashboard.DashboardTestTags
 import com.teckflame.netmeter.feature.network.NetworkTestTags
+import com.teckflame.netmeter.feature.networksecurity.NetworkSecurityTestTags
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assume.assumeTrue
@@ -52,7 +54,7 @@ class NavigationTest {
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
 
         composeRule.onNodeWithText("About & Privacy").performClick()
-        composeRule.onNodeWithText("Version 0.7.0 (700)").assertIsDisplayed()
+        composeRule.onNodeWithText("Version 0.9.0 (900)").assertIsDisplayed()
 
         pressSystemBack()
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
@@ -161,6 +163,11 @@ class NavigationTest {
         assumeTrue("Needs a Wi-Fi connection", link.isSuccess)
 
         composeRule.onNodeWithText("Open Network Security").performClick()
+        // V0.9 step 8 CI (API 33): wait for the screen's content, then bring the card into view before asserting.
+        composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText("What NetMeter checks").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag(NetworkSecurityTestTags.LIST).performScrollToNode(hasText("What NetMeter checks"))
         composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Navigate up").performClick()

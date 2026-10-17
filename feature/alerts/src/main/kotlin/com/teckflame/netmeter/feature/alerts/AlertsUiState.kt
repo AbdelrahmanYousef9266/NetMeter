@@ -5,7 +5,9 @@ import com.teckflame.netmeter.core.domain.model.alerts.AlertArea
 import com.teckflame.netmeter.core.domain.model.alerts.SecurityAlerts
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
+import com.teckflame.netmeter.core.findingui.app.UiPlural
 import com.teckflame.netmeter.core.findingui.app.UiText
+import com.teckflame.netmeter.core.findingui.app.learningStatus
 import com.teckflame.netmeter.core.findingui.app.statusText
 
 /*
@@ -44,6 +46,8 @@ internal sealed interface AlertsContent {
      * NetMeter didn't compare access with data use (plan §3.4); shown unless the area filter is Network.
      * [networkChecked] is whether the network check saw a Wi-Fi network. [incompleteApps] (V0.7 step 11c) is how
      * many apps the last scan couldn't read fully: above 0 the screen says so and never shows "No findings".
+     * V0.9 step 8: [learningStatus] (apps still learning their baseline; shown unless the area filter is Network) and
+     * [newIds] (the alerts first seen since the previous visit, OD-096: they carry "New" during this visit).
      */
     data class Result(
         val sections: List<SectionUi>,
@@ -52,6 +56,8 @@ internal sealed interface AlertsContent {
         val networkChecked: Boolean,
         val progress: CheckProgress,
         val incompleteApps: Int = 0,
+        val learningStatus: UiPlural? = null,
+        val newIds: Set<String> = emptySet(),
     ) : AlertsContent
 }
 
@@ -103,8 +109,9 @@ internal fun alertsContent(
     area: AreaFilter,
     classification: ClassificationFilter,
     expanded: Set<AlertSection>,
+    newIds: Set<String> = emptySet(),
 ): AlertsContent = when {
-    alerts != null && alerts.appsChecked -> alerts.toResult(area, classification, expanded, progress)
+    alerts != null && alerts.appsChecked -> alerts.toResult(area, classification, expanded, progress, newIds)
     progress.failed -> AlertsContent.Error
     else -> AlertsContent.Loading
 }
@@ -115,6 +122,7 @@ internal fun SecurityAlerts.toResult(
     classification: ClassificationFilter,
     expanded: Set<AlertSection>,
     progress: CheckProgress,
+    newIds: Set<String> = emptySet(),
 ): AlertsContent.Result {
     val shown = alerts.filter { it.matches(area, classification) }.groupBy { it.section() }
     val sections = AlertSection.entries.mapNotNull { section ->
@@ -129,5 +137,7 @@ internal fun SecurityAlerts.toResult(
         networkChecked = networkChecked && onWifi,
         progress = progress,
         incompleteApps = incompleteApps,
+        learningStatus = learningStatus(learningApps).takeIf { area != AreaFilter.NETWORK },
+        newIds = newIds,
     )
 }

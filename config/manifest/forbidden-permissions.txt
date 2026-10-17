@@ -16,6 +16,9 @@ android.permission.BIND_VPN_SERVICE
 android.permission.FOREGROUND_SERVICE
 android.permission.POST_NOTIFICATIONS
 android.permission.RECEIVE_BOOT_COMPLETED
+# V0.9 (OD-097, step 4): exact alarms are background scheduling; forbidden with verifyNoBackgroundScheduling.
+android.permission.SCHEDULE_EXACT_ALARM
+android.permission.USE_EXACT_ALARM
 android.permission.READ_PHONE_STATE
 android.permission.READ_PHONE_NUMBERS
 android.permission.READ_CONTACTS

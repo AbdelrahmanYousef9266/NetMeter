@@ -21,8 +21,10 @@ import java.security.MessageDigest
  * `schemas/.../1.json`, and Room opens it with the current code, migrating it, and validates it. 1 → 2 (V0.5, OD-046)
  * keeps every history row unchanged and adds an empty finding-marks table; the result is validated against the
  * committed `2.json`. 2 → 3 (V0.7, OD-071, TC-V07-009) adds two nullable mark columns; tested 2 → 3, 1 → 2 → 3 with
- * rows written at each old version, 1 → 3 in one step, and through the app's own Room setup. Every later version adds
- * its N−1 → N and 1 → N tests here.
+ * rows written at each old version, 1 → 3 in one step, and through the app's own Room setup. 3 → 4 (V0.9, OD-093,
+ * OD-096, TC-V09-008) adds the empty tables `baseline_anchor` and `seen_finding`; tested 3 → 4 with V0.7 marks
+ * (classification and evidence kinds), 2 → 4, 1 → 4, and a schema 3 file through the app's own Room setup. Every
+ * later version adds its N−1 → N and 1 → N tests here.
  * Uses only the test APK's own storage. Locally, build twice after a schema change (the first build's test APK
  * lacks the new JSON).
  */
@@ -151,6 +153,81 @@ class DatabaseMigrationTest {
         }
     }
 
+    /**
+     * TC-V09-008: 3 → 4 with real V0.7 rows (history, and marks with `classification` and `evidence_kinds`): every
+     * column of every row is unchanged, and the two new tables exist and are empty. Validated against `4.json`.
+     */
+    @Test
+    fun migration3To4KeepsEveryRowAndAddsTwoEmptyTables(): Unit = runTest {
+        helper.createDatabase(3).use { connection ->
+            connection.writeHistory()
+            connection.writeV07Marks()
+        }
+
+        helper.runMigrationsAndValidate(4, listOf(NetMeterDatabase.MIGRATION_3_4)).use { connection ->
+            connection.assertHistory()
+            connection.assertV07Marks()
+            connection.assertEmptyBaselineTables()
+            assertEquals(4L, connection.single("PRAGMA user_version"))
+        }
+    }
+
+    /** TC-V09-008: 2 → 3 → 4, history and V0.5/V0.6 marks written at 2 (their new columns stay null). */
+    @Test
+    fun migration2To4KeepsEveryRow(): Unit = runTest {
+        helper.createDatabase(2).use { connection ->
+            connection.writeHistory()
+            connection.writeMarks()
+        }
+
+        helper.runMigrationsAndValidate(
+            4,
+            listOf(NetMeterDatabase.MIGRATION_2_3, NetMeterDatabase.MIGRATION_3_4),
+        ).use { connection ->
+            connection.assertHistory()
+            connection.assertMarksWithNullNewColumns()
+            connection.assertEmptyBaselineTables()
+        }
+    }
+
+    /** TC-V09-008: 1 → 4 in one go with every migration (an app that skipped V0.5 to V0.7). */
+    @Test
+    fun migration1To4InOneStep(): Unit = runTest {
+        helper.createDatabase(1).use { it.writeHistory() }
+
+        helper.runMigrationsAndValidate(4, NetMeterDatabase.MIGRATIONS).use { connection ->
+            connection.assertHistory()
+            assertEquals(0L, connection.single("SELECT COUNT(*) FROM finding_acknowledgement"))
+            connection.assertEmptyBaselineTables()
+        }
+    }
+
+    /**
+     * TC-V09-008: a schema 3 file opened with the app's own Room setup is migrated, keeps its history and V0.7 marks,
+     * and stores an anchor and a first-seen time.
+     */
+    @Test
+    fun theAppsRoomSetupOpensASchema3FileWithoutLosingData(): Unit = runTest {
+        helper.createDatabase(3).use { connection ->
+            connection.writeHistory()
+            connection.writeV07Marks()
+        }
+
+        val database = NetMeterDatabase.build(instrumentation.targetContext, Dispatchers.IO, TEST_DB)
+        try {
+            assertEquals(listOf(R02_MARK_V07, R04_MARK_V07), database.findingMarkDao().all())
+            assertEquals(2, database.historyDao().appUsage(Long.MIN_VALUE, Long.MAX_VALUE).size)
+            val state = database.baselineStateDao()
+            val anchor = BaselineAnchorEntity("pkg:test.app.marked", 20_380L, "a".repeat(64), "first")
+            state.saveAnchors(listOf(anchor))
+            state.addSeen(listOf(SeenFindingEntity(id("R-02"), 1_760_000_000_000L)))
+            assertEquals(listOf(anchor), state.anchors())
+            assertEquals(listOf(SeenFindingEntity(id("R-02"), 1_760_000_000_000L)), state.seen())
+        } finally {
+            database.close()
+        }
+    }
+
     private fun SQLiteConnection.writeHistory() {
         execSQL(
             "INSERT INTO app_daily_usage (day, app_key, network, fg_rx_bytes, fg_tx_bytes, bg_rx_bytes, " +
@@ -168,6 +245,37 @@ class DatabaseMigrationTest {
                     "'${mark.evidenceFingerprint}', ${mark.markedOn})",
             )
         }
+    }
+
+    /** Marks as V0.7 writes them (schema 3): both new columns set. */
+    private fun SQLiteConnection.writeV07Marks() {
+        listOf(R02_MARK_V07, R04_MARK_V07).forEach { mark ->
+            execSQL(
+                "INSERT INTO finding_acknowledgement (finding_id, status, signer_digest, evidence_fingerprint, " +
+                    "marked_on, classification, evidence_kinds) VALUES ('${mark.findingId}', ${mark.status}, " +
+                    "'${mark.signerDigest}', '${mark.evidenceFingerprint}', ${mark.markedOn}, " +
+                    "'${mark.classification}', '${mark.evidenceKinds}')",
+            )
+        }
+    }
+
+    private fun SQLiteConnection.assertV07Marks() {
+        assertEquals(
+            listOf(R02_MARK_V07, R04_MARK_V07).map {
+                "${it.findingId}|${it.status}|${it.signerDigest}|${it.evidenceFingerprint}|${it.markedOn}|" +
+                    "${it.classification}|${it.evidenceKinds}"
+            },
+            rows(
+                "SELECT finding_id, status, signer_digest, evidence_fingerprint, marked_on, classification, " +
+                    "evidence_kinds FROM finding_acknowledgement ORDER BY status",
+                7,
+            ),
+        )
+    }
+
+    private fun SQLiteConnection.assertEmptyBaselineTables() {
+        assertEquals(0L, single("SELECT COUNT(*) FROM baseline_anchor"))
+        assertEquals(0L, single("SELECT COUNT(*) FROM seen_finding"))
     }
 
     private fun SQLiteConnection.assertHistory() {
@@ -229,5 +337,12 @@ class DatabaseMigrationTest {
 
         val R02_MARK = FindingMarkEntity(id("R-02"), 0, "a".repeat(64), "b".repeat(64), 20_370L)
         val R04_MARK = FindingMarkEntity(id("R-04"), 1, "c".repeat(64), "d".repeat(64), 20_371L)
+
+        /** V0.7 marks (schema 3): the classification marked and the evidence kinds. */
+        val R02_MARK_V07 = R02_MARK.copy(
+            classification = "SUSPICIOUS",
+            evidenceKinds = "BACKGROUND_DATA,SPECIAL_ACCESS_ENABLED",
+        )
+        val R04_MARK_V07 = R04_MARK.copy(classification = "INFORMATIONAL", evidenceKinds = "SPECIAL_ACCESS_ENABLED")
     }
 }

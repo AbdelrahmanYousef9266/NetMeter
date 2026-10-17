@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +39,8 @@ object AlertsTestTags {
     const val LIMITS: String = "alertsLimits"
     const val CORRELATION_STATUS: String = "alertsCorrelationStatus"
     const val EMPTY: String = "alertsEmpty"
+    const val LEARNING_STATUS: String = "alertsLearningStatus"
+    const val NEW_LABEL: String = "alertsNewLabel"
 
     /** One alert row, by finding id. */
     fun row(findingId: String): String = "alertsRow:$findingId"
@@ -59,7 +62,7 @@ internal fun appName(packageName: String, label: suspend (String) -> String?): S
  * summary. Never a bare label (FR-ALERT-001). One button for TalkBack, read in that order.
  */
 @Composable
-internal fun AlertRow(alert: Alert, label: suspend (String) -> String?, onOpen: () -> Unit) {
+internal fun AlertRow(alert: Alert, label: suspend (String) -> String?, isNew: Boolean = false, onOpen: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -73,6 +76,7 @@ internal fun AlertRow(alert: Alert, label: suspend (String) -> String?, onOpen: 
             is Alert.AppAlert -> {
                 val name = appName(alert.app.app.packageName, label)
                 Text(text = name, style = MaterialTheme.typography.titleMedium)
+                if (isNew) NewLabel()
                 AppFindingSummary(alert.finding, alert.app, name)
             }
 
@@ -87,6 +91,26 @@ internal fun AlertRow(alert: Alert, label: suspend (String) -> String?, onOpen: 
                 Text(text = stringResource(item.summary), style = MaterialTheme.typography.bodyMedium)
             }
         }
+    }
+}
+
+/**
+ * "New" (V0.9 step 8, OD-096): a word, never a dot or a colour alone, so TalkBack reads it with the row; the same
+ * shape as the classification label.
+ */
+@Composable
+internal fun NewLabel(modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = MaterialTheme.shapes.small,
+        modifier = modifier.testTag(AlertsTestTags.NEW_LABEL),
+    ) {
+        Text(
+            text = stringResource(R.string.feature_alerts_new_label),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+        )
     }
 }
 

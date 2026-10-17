@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.findingui.app.AppFindingDetail
 import com.teckflame.netmeter.core.findingui.app.AppFindingDetailActions
+import com.teckflame.netmeter.core.findingui.app.ResetBaselineDialog
 
 /**
  * Stateless finding detail (UI-SCR-031, UI/UX spec §3d), in this order: label and summary; why you're seeing this
@@ -35,6 +36,7 @@ internal fun FindingDetailScreen(
     actions: FindingDetailActions,
     modifier: Modifier = Modifier,
     display: DisplayLookups = DisplayLookups.None,
+    baselineReset: BaselineResetActions = BaselineResetActions(),
 ) {
     val name = appName(packageName, display)
     Scaffold(
@@ -83,6 +85,10 @@ internal fun FindingDetailScreen(
                 }
             }
         }
+    }
+    // V0.9 step 8: B-01's action "Reset what NetMeter learned" asks first (FR-BASELINE-004).
+    if (uiState.confirmingBaselineReset) {
+        ResetBaselineDialog(name, baselineReset.onCancelled, baselineReset.onConfirmed)
     }
 }
 

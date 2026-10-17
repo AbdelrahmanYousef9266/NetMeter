@@ -42,8 +42,12 @@ internal abstract class AlertsCheckViewModel(
             } finally {
                 progressState.value = CheckProgress(checking = false, failed = failed)
             }
+            if (!failed) onScanSucceeded()
         }
     }
+
+    /** V0.9 step 8: called after this screen's app scan succeeded (the list records the visit). */
+    protected open suspend fun onScanSucceeded() = Unit
 
     fun onHidden() {
         scanJob?.cancel()

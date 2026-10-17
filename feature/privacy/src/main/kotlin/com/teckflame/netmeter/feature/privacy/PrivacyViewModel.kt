@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
 import com.teckflame.netmeter.core.domain.usecase.GetCapabilityViewUseCase
+import com.teckflame.netmeter.core.findingui.app.learningStatus
 import com.teckflame.netmeter.core.findingui.app.statusText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +34,7 @@ internal class PrivacyViewModel @Inject constructor(
                 content(scan, progress) { result ->
                     getCapabilityView(result).toOverview(sdkLevel.get()).copy(
                         correlationStatus = result.correlation?.let { it.status.statusText(it.storedDays) },
+                        learningStatus = learningStatus(result.baseline?.learningPackages?.size ?: 0),
                     )
                 },
                 limits,

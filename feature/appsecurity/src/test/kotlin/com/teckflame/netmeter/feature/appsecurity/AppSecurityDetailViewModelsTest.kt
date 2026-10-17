@@ -3,8 +3,11 @@ package com.teckflame.netmeter.feature.appsecurity
 import androidx.lifecycle.SavedStateHandle
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
+import com.teckflame.netmeter.core.domain.usecase.ResetBaselineUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
+import com.teckflame.netmeter.core.testing.repository.FakeBaselineAnchorRepository
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
+import com.teckflame.netmeter.core.testing.time.FakeClock
 import com.teckflame.netmeter.feature.appsecurity.navigation.AppDetailDestination
 import com.teckflame.netmeter.feature.appsecurity.navigation.FindingDetailDestination
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,7 +39,9 @@ class AppSecurityDetailViewModelsTest {
     private val marks = FakeFindingMarkRepository()
     private val session by lazy { testSession(installed, marks, mainDispatcherRule.testDispatcher) }
     private var appState = SavedStateHandle(mapOf(AppDetailDestination.PACKAGE_NAME to reviewApp.packageName))
-    private val appDetail by lazy { AppDetailViewModel(appState, session, FakeAppDisplaySource()) }
+    private val anchors = FakeBaselineAnchorRepository()
+    private val resetBaseline = ResetBaselineUseCase(anchors, FakeClock())
+    private val appDetail by lazy { AppDetailViewModel(appState, session, FakeAppDisplaySource(), resetBaseline) }
     private val findingId by lazy { session.latest.value!!.apps.first().findings.single().id }
 
     private fun findingViewModel(packageName: String = reviewApp.packageName, id: String = findingId) =
@@ -46,6 +51,7 @@ class AppSecurityDetailViewModelsTest {
             ),
             session,
             FakeAppDisplaySource(),
+            resetBaseline,
         )
 
     private fun TestScope.scan(viewModel: AppScanViewModel) {
@@ -92,6 +98,7 @@ class AppSecurityDetailViewModelsTest {
             SavedStateHandle(mapOf(AppDetailDestination.PACKAGE_NAME to "x", "signerExpanded" to true)),
             session,
             FakeAppDisplaySource(),
+            resetBaseline,
         )
         backgroundScope.launch { restored.uiState.collect {} }
         runCurrent()

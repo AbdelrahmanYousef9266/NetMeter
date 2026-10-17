@@ -92,6 +92,8 @@ val KOTLIN_TEXT_FILES: List<String> = listOf(
     "core/detection/src/main/kotlin/com/teckflame/netmeter/core/detection/networksecurity/NetworkSecurityRules.kt",
     // Correlation rules C-01, C-02: rule ids, explanation keys, argument names, evidence details (V0.7 step 8).
     "core/detection/src/main/kotlin/com/teckflame/netmeter/core/detection/correlation/CorrelationRules.kt",
+    // Baseline rule B-01: rule id, explanation keys, evidence detail values (V0.9 step 5; added in step 9).
+    "core/detection/src/main/kotlin/com/teckflame/netmeter/core/detection/baseline/BaselineRuleSet.kt",
     // The export file name suggested in Android's file picker (`netmeter-usage-history-<date>.csv`, OD-035).
     "feature/traffic/src/main/kotlin/com/teckflame/netmeter/feature/traffic/HistoryExport.kt",
     // App findings: explanation keys and argument values mapped to string resources (V0.5 step 10, UI-SCR-030/031;
@@ -100,6 +102,8 @@ val KOTLIN_TEXT_FILES: List<String> = listOf(
     "core/findingui/src/main/kotlin/com/teckflame/netmeter/core/findingui/app/AccessText.kt",
     // Correlation findings C-01, C-02: their explanation keys mapped to string resources (V0.7 step 10).
     "core/findingui/src/main/kotlin/com/teckflame/netmeter/core/findingui/app/CorrelationText.kt",
+    // The baseline's learning lines and the Reset dialog mapped to string resources (V0.9 step 8; added in step 9).
+    "core/findingui/src/main/kotlin/com/teckflame/netmeter/core/findingui/app/BaselineText.kt",
     // Network findings: explanation keys and values mapped to string resources (V0.6 step 7; moved from
     // :feature:networksecurity in V0.7 step 10).
     "core/findingui/src/main/kotlin/com/teckflame/netmeter/core/findingui/network/NetworkFindingText.kt",

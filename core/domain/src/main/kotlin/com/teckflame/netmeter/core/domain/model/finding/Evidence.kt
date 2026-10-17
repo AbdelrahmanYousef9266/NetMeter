@@ -139,6 +139,12 @@ enum class UserAction {
 
     /** V0.6: Android's Wi-Fi settings, where the user can open the network's details, sign in, or forget it. */
     WIFI_SETTINGS,
+
+    /**
+     * V0.9 (FR-BASELINE-004, owner decision for step 8): "Reset what NetMeter learned" for the app, B-01's action. Not
+     * a settings page: the screens ask for a confirmation and move the app's baseline anchor to today.
+     */
+    RESET_BASELINE,
 }
 
 /**

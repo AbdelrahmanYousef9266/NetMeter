@@ -62,6 +62,18 @@ class DeleteAllRemovesMarksTest {
         assertEquals(clock.now, settings.value.historyStart)
     }
 
+    /** TC-V09-008 (OD-096): the last visit goes in the cutoff write itself; the other settings are reset as before. */
+    @Test
+    fun deleteAllClearsTheLastVisitInTheCutoffWrite() = runTest {
+        settings.update { it.copy(alertsLastVisit = clock.now.minusSeconds(60)) }
+        steps.clear()
+
+        DeleteAllDataUseCase(recordingHistory, recordingSettings, recordingMarks, clock)()
+
+        assertEquals(null, settings.value.alertsLastVisit)
+        assertEquals(listOf("cutoff", "marks", "history"), steps)
+    }
+
     @Test
     fun failingMarkDeleteLeavesTheHistoryForARetry() = runTest {
         val failing = object : FindingMarkRepository by marks {

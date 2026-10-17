@@ -26,8 +26,8 @@ internal sealed interface ScanContent<out T> {
     data class Result<T>(val value: T, val progress: ScanProgress) : ScanContent<T>
 }
 
-/** The list's sections that start collapsed (UI/UX spec §3d item 3). */
-internal enum class CollapsibleSection { NO_FINDINGS, REVIEWED, DISMISSED }
+/** The list's sections that start collapsed (UI/UX spec §3d item 3); V0.9 step 8 adds "Still learning". */
+internal enum class CollapsibleSection { LEARNING, NO_FINDINGS, REVIEWED, DISMISSED }
 
 /** UI-SCR-030 list state. The card, sections, and dialog survive recreation and process death (TC-V05-021). */
 internal data class AppSecurityListUiState(
@@ -58,7 +58,10 @@ internal data class AppRowUi(val app: ScannedApp, val top: Finding?) {
 /** One marked finding in "Reviewed" or "Dismissed". */
 internal data class FindingRowUi(val app: ScannedApp, val finding: Finding)
 
-/** The list's sections (UI/UX spec §3d). Only Informational and Suspicious findings exist in V0.5. */
+/**
+ * The list's sections (UI/UX spec §3d). Only Informational and Suspicious findings exist in V0.5. V0.9 step 8
+ * (RISK-068): an app without findings that is still learning its baseline is in [learning], never in [noFindings].
+ */
 internal data class AppSecuritySections(
     val reviewRecommended: List<AppRowUi>,
     val forYourInformation: List<AppRowUi>,
@@ -66,6 +69,7 @@ internal data class AppSecuritySections(
     val reviewed: List<FindingRowUi>,
     val dismissed: List<FindingRowUi>,
     val incompleteApps: Int = 0,
+    val learning: List<AppRowUi> = emptyList(),
 ) {
     /**
      * "No findings from the checks NetMeter can perform.": never for a scan that couldn't read every app (V0.7 step
@@ -90,13 +94,16 @@ internal fun AppScan.toSections(): AppSecuritySections {
     fun marked(status: FindingStatus) = apps.flatMap { app ->
         app.findings.filter { it.status == status }.map { FindingRowUi(app, it) }
     }
+    val learningApps = baseline?.learningPackages.orEmpty()
+    val (learning, none) = apps.filter { it.findings.isEmpty() }.partition { it.app.packageName in learningApps }
     return AppSecuritySections(
         reviewRecommended = active(Classification.SUSPICIOUS),
         forYourInformation = active(Classification.INFORMATIONAL),
-        noFindings = apps.filter { it.findings.isEmpty() }.map { AppRowUi(it, null) },
+        noFindings = none.map { AppRowUi(it, null) },
         reviewed = marked(FindingStatus.REVIEWED),
         dismissed = marked(FindingStatus.DISMISSED),
         incompleteApps = incompleteApps,
+        learning = learning.map { AppRowUi(it, null) },
     )
 }
 
@@ -104,10 +111,18 @@ internal fun AppScan.toSections(): AppSecuritySections {
 internal fun ScannedApp.activeFindings(): List<Finding> = findings.filter { it.status == FindingStatus.ACTIVE }
     .sortedWith(compareByDescending<Finding> { it.classification }.thenBy { it.ruleId })
 
-/** UI-SCR-030 app detail state. */
+/** UI-SCR-030 app detail state; [confirmingBaselineReset] (V0.9) survives recreation and process death. */
 internal data class AppDetailUiState(
     val content: ScanContent<AppDetail?> = ScanContent.Loading,
     val signerExpanded: Boolean = false,
+    val confirmingBaselineReset: Boolean = false,
+)
+
+/** "Reset what NetMeter learned" (V0.9 step 8, FR-BASELINE-004): ask, cancel, or confirm. */
+internal data class BaselineResetActions(
+    val onRequested: () -> Unit = {},
+    val onCancelled: () -> Unit = {},
+    val onConfirmed: () -> Unit = {},
 )
 
 /** One line of "Access this app has". */
@@ -125,8 +140,18 @@ internal sealed interface AccessLine {
     data class Permission(val group: PermissionGroup) : AccessLine
 }
 
-/** The app of the detail screen, or null in [ScanContent.Result] when the scan no longer shows it. */
-internal data class AppDetail(val app: ScannedApp, val findings: List<Finding>, val access: List<AccessLine>)
+/**
+ * The app of the detail screen, or null in [ScanContent.Result] when the scan no longer shows it. V0.9 step 8:
+ * [learning] (still learning its baseline: the learning line, never "No findings") and [hasBaseline] (in B-01's scope
+ * with stored history: "Reset what NetMeter learned" is offered).
+ */
+internal data class AppDetail(
+    val app: ScannedApp,
+    val findings: List<Finding>,
+    val access: List<AccessLine>,
+    val learning: Boolean = false,
+    val hasBaseline: Boolean = false,
+)
 
 /** Builds the detail of [packageName] from a scan: findings (active first) and the access lines. */
 internal fun AppScan.detailOf(packageName: String): AppDetail? {
@@ -142,11 +167,20 @@ internal fun AppScan.detailOf(packageName: String): AppDetail? {
     val permissions = PermissionGroup.entries
         .filter { group -> scanned.app.grantedPermissions.any { it in group.permissions } }
         .map { AccessLine.Permission(it) }
-    return AppDetail(scanned, findings, special + permissions)
+    return AppDetail(
+        app = scanned,
+        findings = findings,
+        access = special + permissions,
+        learning = baseline?.learningPackages.orEmpty().contains(packageName),
+        hasBaseline = baseline?.evaluatedPackages.orEmpty().contains(packageName),
+    )
 }
 
-/** UI-SCR-031 finding detail state. */
-internal data class FindingDetailUiState(val content: ScanContent<FindingDetail?> = ScanContent.Loading)
+/** UI-SCR-031 finding detail state; [confirmingBaselineReset] (V0.9, B-01's action) survives recreation. */
+internal data class FindingDetailUiState(
+    val content: ScanContent<FindingDetail?> = ScanContent.Loading,
+    val confirmingBaselineReset: Boolean = false,
+)
 
 /**
  * One finding with its app; [markedOn] is the day of the user's mark that applies, null if none; [scannedAt] is

@@ -1,6 +1,7 @@
 package com.teckflame.netmeter.core.detection
 
 import com.teckflame.netmeter.core.detection.appsecurity.AppSecurityRules
+import com.teckflame.netmeter.core.detection.baseline.BaselineRuleSet
 import com.teckflame.netmeter.core.detection.correlation.CorrelationRuleSet
 import com.teckflame.netmeter.core.detection.networksecurity.NetworkSecurityRules
 
@@ -11,7 +12,8 @@ import com.teckflame.netmeter.core.detection.networksecurity.NetworkSecurityRule
  * (`RuleCatalogueTest`, both directions).
  */
 object RuleRegistry {
-    val all: List<DetectionRule> = of(AppSecurityRules.all + NetworkSecurityRules.all + CorrelationRuleSet.all)
+    val all: List<DetectionRule> =
+        of(AppSecurityRules.all + NetworkSecurityRules.all + CorrelationRuleSet.all + BaselineRuleSet.all)
 
     /** [rules] unchanged, or an [IllegalArgumentException] naming every repeated id. */
     fun of(rules: List<DetectionRule>): List<DetectionRule> {

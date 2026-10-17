@@ -232,6 +232,48 @@ abstract class VerifyNoMultiInstanceInvalidationTask : DefaultTask() {
 }
 
 /**
+ * OD-097, NFR-BATTERY-001 (V0.9): no background work. Production sources must not reference a scheduling or
+ * background API ([FORBIDDEN_BACKGROUND_SCHEDULING_APIS], comments ignored, strings checked) or extend a service or
+ * receiver class ([FORBIDDEN_BACKGROUND_SUPERCLASSES]), and no module manifest may declare NetMeter's own `<service>`
+ * or `<receiver>`. Permissions and library components stay with `verify<Variant>MergedManifest`. Fails if no source
+ * files are found, so it cannot pass vacuously.
+ */
+@CacheableTask
+abstract class VerifyNoBackgroundSchedulingTask : DefaultTask() {
+    /** Kotlin and Java files under every module's `src/main`. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    /** Every module's `src/main/AndroidManifest.xml`. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val manifests: ConfigurableFileCollection
+
+    /** NetMeter's package (`com.teckflame.netmeter`): components under it are NetMeter's own. */
+    @get:Input
+    abstract val ownPackage: Property<String>
+
+    /** Only used to print paths relative to the repository root. */
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val root = rootDirectory.get().asFile
+        val files = sources.asFileTree.files.sortedBy { it.path }
+        if (files.isEmpty()) throw GradleException("Background scheduling check found no production sources to check.")
+        val manifestFiles = manifests.asFileTree.files.sortedBy { it.path }
+        val violations = files.flatMap { findBackgroundScheduling(it.relativeTo(root).invariantSeparatorsPath, it.readText()) } +
+            manifestFiles.flatMap { file ->
+                file.inputStream().use { findOwnBackgroundComponents(file.relativeTo(root).invariantSeparatorsPath, it, ownPackage.get()) }
+            }
+        failOrReport(report, "Background scheduling check (${files.size} files, ${manifestFiles.size} manifests)", violations)
+    }
+}
+
+/**
  * PRIV-CTRL-013 (ADR-0014): production sources must not use Room's destructive migration fallbacks
  * ([findDestructiveMigrations]). Fails if no source files are found, so it cannot pass vacuously.
  */

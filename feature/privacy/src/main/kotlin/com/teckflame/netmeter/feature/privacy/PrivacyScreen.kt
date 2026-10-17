@@ -87,15 +87,7 @@ internal fun PrivacyScreen(
                     is ScanContent.Result -> {
                         if (content.progress.checking) item(key = "checking") { CheckingBanner() }
                         if (content.progress.failed) item(key = "failed") { CheckFailed(onCheckAgain) }
-                        content.value.correlationStatus?.let { status ->
-                            item(key = "correlation") {
-                                Text(
-                                    text = status.resolve(appName = ""),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.testTag(PrivacyTestTags.CORRELATION_STATUS),
-                                )
-                            }
-                        }
+                        statusLines(content.value)
                         groups(content.value, onOpenCapability)
                     }
                 }
@@ -174,5 +166,30 @@ private fun CapabilityRowItem(row: CapabilityRow, onOpen: () -> Unit) {
             }
         }
         if (row.readable) Icon(painter = painterResource(NetMeterIcons.ChevronRight), contentDescription = null)
+    }
+}
+
+/**
+ * Why NetMeter didn't compare capabilities with data use (V0.7 step 10), and how many apps are still learning their
+ * baseline (V0.9 step 8, RISK-068), above the groups; each only when there is something to say.
+ */
+private fun LazyListScope.statusLines(overview: PrivacyOverview) {
+    overview.correlationStatus?.let { status ->
+        item(key = "correlation") {
+            Text(
+                text = status.resolve(appName = ""),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag(PrivacyTestTags.CORRELATION_STATUS),
+            )
+        }
+    }
+    overview.learningStatus?.let { status ->
+        item(key = "learning") {
+            Text(
+                text = status.resolve(),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag(PrivacyTestTags.LEARNING_STATUS),
+            )
+        }
     }
 }

@@ -24,6 +24,7 @@ fun UserAction.labelRes(): Int = when (this) {
     UserAction.NOTIFICATION_ACCESS_SETTINGS -> R.string.feature_appsecurity_action_notification_access
     UserAction.INSTALL_UNKNOWN_APPS_SETTINGS -> R.string.feature_appsecurity_action_install_unknown_apps
     UserAction.WIFI_SETTINGS -> R.string.feature_appsecurity_action_wifi
+    UserAction.RESET_BASELINE -> R.string.feature_appsecurity_reset_baseline
 }
 
 /**
@@ -163,7 +164,12 @@ fun EvidenceItem.text(app: ScannedApp): UiText = when (kind) {
     -> res(R.string.feature_appsecurity_evidence_network)
 
     // V0.7 correlation evidence (C-01, C-02; step 10): the behaviour, and the capability and behaviour together.
-    EvidenceKind.BACKGROUND_DATA -> res(R.string.core_findingui_evidence_background_data)
+    // V0.9 step 8: B-01's item compares the app with its own usual amount (`comparison=ownBaseline`); no number.
+    EvidenceKind.BACKGROUND_DATA -> if (detail["comparison"] == "ownBaseline") {
+        res(R.string.core_findingui_evidence_baseline)
+    } else {
+        res(R.string.core_findingui_evidence_background_data)
+    }
 
     EvidenceKind.CAPABILITY_BEHAVIOUR_CORRELATION ->
         res(R.string.core_findingui_evidence_correlation, TextArg.Text(res(capabilityName(detail["capability"]))))

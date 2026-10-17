@@ -54,9 +54,7 @@ flowchart TB
 - Hilt application component is the DI root (`@HiltAndroidApp`). Repositories and data sources are `@Singleton`. ViewModels are `@HiltViewModel`.
 - V0.1 has no services, receivers, providers, or background work.
 - Components added later, all reviewed under [SEC-CTRL-002](../04-security-privacy/security-architecture.md):
-  - V0.4: WorkManager workers (not exported) and a non-exported `FileProvider` for CSV export.
   - VpnService, protected by `BIND_VPN_SERVICE`, run as a foreground service: not before V1.0 (V0.8 spike verdict D, 2026-10-14).
-  - V0.9: Notification channels.
 
 ## 4. V0.1 end-to-end data path
 
@@ -109,4 +107,4 @@ The data source returns the product areas defined in FR-DASH-001 with status `Pl
 | V0.6 | **No `INTERNET` permission** (OD-056 option B, [ADR-0016](../08-decisions/0016-v0.6-network-security-and-internet.md)): passive Network Security reads the connected Wi-Fi network's security type, sign-in state, Private DNS status, and whether a proxy is set from `ConnectivityManager` callbacks while visible; nothing stored. `:feature:networksecurity`. LAN discovery and the network-egress controls ([Privacy Architecture](../04-security-privacy/privacy-architecture.md#network-egress-controls-from-v06)) are deferred until a version adds `INTERNET`. *Corrected 2026-10-11 (V0.7 step 1b).* |
 | V0.7 | `:core:detection` (pure JVM rule engine: rules, deduplication, escalation, correlation; depends only on `:core:domain`). **The Finding model stays in `:core:domain`** (OD-066, ADR-0017). `:core:findingui` (shared finding text and composables, OD-074). `:feature:alerts`. Alerts are built from the current checks, not stored (OD-071). |
 | V0.8 | Closed as a spike (2026-10-14, verdict D): no `:core:vpn`, no app change; VPN monitoring not in V1.0 ([ADR-0018](../08-decisions/0018-v0.8-vpn-spike-default-defer.md)). |
-| V0.9 | Baseline computation in `:core:detection`. Notifications. |
+| V0.9 | Baseline computation in `:core:detection`, computed on demand in visible scans; schema 4 (`baseline_anchor`, `seen_finding`); no notifications, no background work (OD-088, [ADR-0019](../08-decisions/0019-v0.9-baseline-without-notifications.md)). |

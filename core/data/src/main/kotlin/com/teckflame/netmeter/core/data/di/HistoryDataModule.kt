@@ -9,6 +9,8 @@ import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
 import com.teckflame.netmeter.core.data.repository.SettingsDataStoreHolder
 import com.teckflame.netmeter.core.data.repository.WalTruncation
 import com.teckflame.netmeter.core.data.repository.createHistorySettingsDataStore
+import com.teckflame.netmeter.core.database.BaselineDao
+import com.teckflame.netmeter.core.database.BaselineStateDao
 import com.teckflame.netmeter.core.database.FindingMarkDao
 import com.teckflame.netmeter.core.database.HistoryDao
 import com.teckflame.netmeter.core.database.NetMeterDatabase
@@ -52,6 +54,14 @@ internal abstract class HistoryDataModule {
 
         @Provides
         fun provideHistoryDao(database: NetMeterDatabase): HistoryDao = database.historyDao()
+
+        /** V0.9: the baseline's daily sums and first days, read from the same history tables. */
+        @Provides
+        fun provideBaselineDao(database: NetMeterDatabase): BaselineDao = database.baselineDao()
+
+        /** V0.9 (schema 4): baseline anchors and first-seen times, in the same file, so Delete all erases them. */
+        @Provides
+        fun provideBaselineStateDao(database: NetMeterDatabase): BaselineStateDao = database.baselineStateDao()
 
         /** Finding marks (V0.5, OD-046): the same database file as the history, so Delete all erases both. */
         @Provides

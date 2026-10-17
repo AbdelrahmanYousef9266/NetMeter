@@ -1,6 +1,6 @@
 # Glossary
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
 
 Terms are defined once here. Other documents link to this page instead of redefining them.
 
@@ -14,7 +14,7 @@ Terms are defined once here. Other documents link to this page instead of redefi
 | Evidence item | One fact supporting a finding, recorded with its source (which Android API or data source), time window, and evidence level. |
 | Finding | The output of a detection rule about a subject (an app, a network, or the device). It holds a classification, an evidence level, evidence items, and an explanation. |
 | Detection rule | A versioned, deterministic function that turns evidence into zero or more findings. |
-| Behavioral baseline | A per-app statistical profile of normal network behaviour (volume, timing, and, when VPN monitoring is on, destinations) learned on the device. |
+| Behavioral baseline | A per-app statistical profile of normal network behaviour learned on the device from NetMeter's stored daily history: background data sent per day (median and spread over 28 days) (V0.9, OD-090). Time of day is deferred past V0.9 (OD-091). Computed when a screen is open, not stored. |
 | Product area | One of the six dashboard areas: Network, Traffic, App Security, Network Security, Privacy Monitor, Security Alerts. |
 | Walking skeleton | The V0.1 build: a minimal end-to-end implementation that proves build, architecture, DI, navigation, tests, CI, and privacy controls, with no product functionality. |
 | Local-first | Data is collected, processed, and stored on the device. Nothing leaves the device by default. See [ADR-0009](../08-decisions/0009-local-first-privacy-architecture.md). |

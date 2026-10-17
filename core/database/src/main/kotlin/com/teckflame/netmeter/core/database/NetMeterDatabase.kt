@@ -22,15 +22,27 @@ import kotlin.coroutines.CoroutineContext
  * multi-instance invalidation (SEC-CTRL-018).
  */
 @Database(
-    entities = [AppDailyUsageEntity::class, DeviceDailyUsageEntity::class, FindingMarkEntity::class],
+    entities = [
+        AppDailyUsageEntity::class,
+        DeviceDailyUsageEntity::class,
+        FindingMarkEntity::class,
+        BaselineAnchorEntity::class,
+        SeenFindingEntity::class,
+    ],
     version = NetMeterDatabase.VERSION,
     exportSchema = true,
 )
 abstract class NetMeterDatabase : RoomDatabase() {
     abstract fun historyDao(): HistoryDao
 
+    /** V0.9: the baseline's read-only queries over the history tables (no schema change). */
+    abstract fun baselineDao(): BaselineDao
+
     /** Finding marks (schema version 2, OD-046; two columns added in version 3, OD-071). */
     abstract fun findingMarkDao(): FindingMarkDao
+
+    /** Baseline anchors and first-seen times (schema version 4, V0.9, OD-093, OD-096). */
+    abstract fun baselineStateDao(): BaselineStateDao
 
     /**
      * After delete all (FR-APP-005, PRIV-CTRL-005, OD-037): leaves no deleted data in the files. `VACUUM` rebuilds
@@ -68,9 +80,10 @@ abstract class NetMeterDatabase : RoomDatabase() {
 
         /**
          * The current schema version; `schemas/.../<VERSION>.json` must exist and be committed. Version 2 (V0.5)
-         * adds the finding-marks table ([MIGRATION_1_2]); version 3 (V0.7) adds two columns to it ([MIGRATION_2_3]).
+         * adds the finding-marks table ([MIGRATION_1_2]); version 3 (V0.7) adds two columns to it ([MIGRATION_2_3]);
+         * version 4 (V0.9) adds `baseline_anchor` and `seen_finding` ([MIGRATION_3_4]).
          */
-        const val VERSION = 3
+        const val VERSION = 4
 
         private const val CHECKPOINT_ATTEMPTS = 5
         private const val CHECKPOINT_RETRY_MILLIS = 50L
@@ -116,8 +129,26 @@ abstract class NetMeterDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * 3 → 4 (V0.9, OD-093, OD-096): adds the empty tables `baseline_anchor` and `seen_finding`. Additive only: no
+         * existing table, column, or row changes. SQL as in `schemas/.../4.json`.
+         */
+        val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `baseline_anchor` (`app_key` TEXT NOT NULL, " +
+                        "`anchor_day` INTEGER NOT NULL, `signer_digest` TEXT, `reason` TEXT NOT NULL, " +
+                        "PRIMARY KEY(`app_key`))",
+                )
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `seen_finding` (`finding_id` TEXT NOT NULL, " +
+                        "`first_seen_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`finding_id`))",
+                )
+            }
+        }
+
         /** Every migration, oldest first. */
-        val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3)
+        val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 
         /**
          * Builds the database. [queryContext] is where Room runs every query and transaction (the I/O dispatcher),

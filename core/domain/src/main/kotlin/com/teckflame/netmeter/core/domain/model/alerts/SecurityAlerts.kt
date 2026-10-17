@@ -8,6 +8,7 @@ import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityTransport
+import java.time.Instant
 import java.time.LocalDate
 
 /*
@@ -40,7 +41,8 @@ sealed interface Alert {
  * `lastSeen`, then the rule and the subject, so the order never depends on the scan order); whether each check has run
  * in this process ([appsChecked], [networkChecked]) and whether the network check saw Wi-Fi ([onWifi]); the
  * correlation's status ([correlation]) for the screen to state; how many apps the last scan couldn't read fully
- * ([incompleteApps], V0.7 step 11c: the screen says so and never shows such a result as complete).
+ * ([incompleteApps], V0.7 step 11c: the screen says so and never shows such a result as complete). V0.9 step 8: each
+ * app finding's first-seen time ([firstSeen]) and the apps still learning their baseline ([learningApps]).
  */
 data class SecurityAlerts(
     val alerts: List<Alert>,
@@ -49,7 +51,23 @@ data class SecurityAlerts(
     val onWifi: Boolean,
     val correlation: CorrelationReport?,
     val incompleteApps: Int = 0,
+    val firstSeen: Map<String, Instant> = emptyMap(),
+    val learningApps: Int = 0,
 ) {
+    /**
+     * The ids of the alerts "new since" [lastVisit] (OD-096, V0.9 Plan §6): active app findings first seen after it.
+     * No last visit recorded (after the upgrade, or after Delete all): none (owner decision, 2026-10-14). Network
+     * findings are never new (no first-seen time, OD-059).
+     */
+    fun newSince(lastVisit: Instant?): Set<String> {
+        if (lastVisit == null) return emptySet()
+        return alerts.filter { alert ->
+            val seen = firstSeen[alert.finding.id]
+            alert is Alert.AppAlert && alert.finding.status == FindingStatus.ACTIVE && seen != null &&
+                seen.isAfter(lastVisit)
+        }.map { it.finding.id }.toSet()
+    }
+
     private val active: List<Alert> get() = alerts.filter { it.finding.status == FindingStatus.ACTIVE }
 
     /** Active findings classified Suspicious ("Review recommended"). */
@@ -77,6 +95,8 @@ data class SecurityAlerts(
                 onWifi = check?.snapshot?.transport == NetworkSecurityTransport.WIFI,
                 correlation = scan?.correlation,
                 incompleteApps = scan?.incompleteApps ?: 0,
+                firstSeen = scan?.baseline?.firstSeen.orEmpty(),
+                learningApps = scan?.baseline?.learningPackages?.size ?: 0,
             )
         }
 

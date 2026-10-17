@@ -1,15 +1,21 @@
 package com.teckflame.netmeter.core.detection
 
 import com.teckflame.netmeter.core.detection.appsecurity.AppSecurityRules
+import com.teckflame.netmeter.core.detection.baseline.BaselineRuleSet
 import com.teckflame.netmeter.core.detection.correlation.CorrelationRuleSet
 import com.teckflame.netmeter.core.detection.networksecurity.NetworkSecurityRules
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineAssessment
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineHistory
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineOutcome
+import com.teckflame.netmeter.core.domain.model.baseline.CoveredRange
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
 import com.teckflame.netmeter.core.domain.model.correlation.BackgroundHistory
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationOutcome
 import com.teckflame.netmeter.core.domain.model.finding.Finding
 import com.teckflame.netmeter.core.domain.rules.AppFindingRules
+import com.teckflame.netmeter.core.domain.rules.BaselineRules
 import com.teckflame.netmeter.core.domain.rules.CorrelationRules
 import com.teckflame.netmeter.core.domain.rules.NetworkFindingRules
 import com.teckflame.netmeter.core.domain.rules.RuleOutcome
@@ -39,6 +45,20 @@ object DetectionRules {
 
         override fun evaluate(apps: List<AppFindings>, history: BackgroundHistory, at: Instant): CorrelationOutcome =
             CorrelationRuleSet.evaluate(apps, history, at)
+    }
+
+    /** V0.9 step 7: B-01 in two phases (the statistic concurrently with the scan, then scope and suppression). */
+    val baseline: BaselineRules = object : BaselineRules {
+        override val ruleIds: Set<String> = BaselineRuleSet.all.map { it.id }.toSet()
+
+        override fun assess(
+            history: BaselineHistory,
+            covered: CoveredRange,
+            anchors: Map<String, Long>,
+        ): BaselineAssessment = BaselineRuleSet.assess(history, covered, anchors)
+
+        override fun evaluate(apps: List<AppFindings>, assessment: BaselineAssessment, at: Instant): BaselineOutcome =
+            BaselineRuleSet.finish(apps, assessment, at)
     }
 
     private fun outcome(findings: List<Finding>): RuleOutcome {

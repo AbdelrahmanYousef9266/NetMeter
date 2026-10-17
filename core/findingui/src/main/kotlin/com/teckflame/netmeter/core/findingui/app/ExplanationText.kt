@@ -76,9 +76,17 @@ fun Finding.summaryText(app: ScannedApp): UiText? {
             TextArg.Text(res(monitoringKind(summary.arg("value")))),
         )
 
-        else -> CORRELATION_SUMMARIES[summary.key]?.let { correlationText(it, summary) }
+        else -> OTHER_SUMMARIES[summary.key]?.invoke(summary)
     }
 }
+
+/**
+ * The summaries of the V0.7 correlation rules and, since V0.9 step 8, B-01's (unusual for this app; no number: the
+ * finding holds none), by key.
+ */
+private val OTHER_SUMMARIES: Map<String, (TextKey) -> UiText?> =
+    CORRELATION_SUMMARIES.mapValues { (_, id) -> { key: TextKey -> correlationText(id, key) } } +
+        ("base_b01_summary" to { _: TextKey -> res(R.string.core_findingui_b01_summary, TextArg.AppName) })
 
 /** R-01's summary by what comes with accessibility (the rule's "with" value). */
 private val R01_SUMMARIES = mapOf(
@@ -119,6 +127,7 @@ fun Finding.whyText(): UiText? = when (explanation.whyClassified.key) {
     "appsec_why_capability_combination" -> res(R.string.feature_appsecurity_why_combination, TextArg.AppName)
     "corr_c01_why" -> res(R.string.core_findingui_c01_why, TextArg.AppName)
     "corr_c02_why" -> C02_WHYS[explanation.summary.key]?.let { res(it, TextArg.AppName) }
+    "base_b01_why" -> res(R.string.core_findingui_b01_why, TextArg.AppName)
     else -> null
 }
 
@@ -127,6 +136,7 @@ fun Finding.doesNotProveText(): UiText? = when (explanation.whatThisDoesNotProve
     "appsec_does_not_prove" -> res(R.string.feature_appsecurity_does_not_prove, TextArg.AppName)
     "corr_c01_does_not_prove" -> res(R.string.core_findingui_c01_does_not_prove, TextArg.AppName)
     "corr_c02_does_not_prove" -> res(R.string.core_findingui_c02_does_not_prove, TextArg.AppName)
+    "base_b01_does_not_prove" -> res(R.string.core_findingui_b01_does_not_prove, TextArg.AppName)
     else -> null
 }
 

@@ -2,6 +2,11 @@ package com.teckflame.netmeter.core.domain.rules
 
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstallSource
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineAssessment
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineHistory
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineOutcome
+import com.teckflame.netmeter.core.domain.model.baseline.BaselineWindow
+import com.teckflame.netmeter.core.domain.model.baseline.CoveredRange
 import com.teckflame.netmeter.core.domain.model.correlation.AppFindings
 import com.teckflame.netmeter.core.domain.model.correlation.BackgroundHistory
 import com.teckflame.netmeter.core.domain.model.correlation.CorrelationOutcome
@@ -70,6 +75,42 @@ interface CorrelationRules {
  */
 fun interface BackgroundHistorySource {
     suspend fun read(window: CorrelationWindow): BackgroundHistory
+}
+
+/**
+ * The behavioural baseline rule B-01 (V0.9 Plan §2, §3; OD-090, OD-092) in two phases (V0.9 step 7, RISK-070):
+ * [assess] is the statistic over the stored history alone, so the scan runs it concurrently with the inventory and the
+ * other rules; [evaluate] then applies the scope (not pre-installed, own user ID), the suppression by an active C-01 or
+ * C-02 finding, and makes the findings.
+ */
+interface BaselineRules {
+    /** The id of every rule these rules can report (B-01), for the same purpose as [AppFindingRules.ruleIds]. */
+    val ruleIds: Set<String>
+
+    /** Phase 1: a verdict per app with history; [anchors] are each app's anchor (epoch day), if any. */
+    fun assess(history: BaselineHistory, covered: CoveredRange, anchors: Map<String, Long>): BaselineAssessment
+
+    /** Phase 2: the findings for [apps] (their findings after correlation) from [assessment], made at [at]. */
+    fun evaluate(apps: List<AppFindings>, assessment: BaselineAssessment, at: Instant): BaselineOutcome
+}
+
+/**
+ * V0.9 (FR-BASELINE-001, V0.9 Plan §2): background bytes sent per app and day over a [BaselineWindow] (28 + 3 days),
+ * summed over networks, package rows only, from NetMeter's own stored history in **one** grouped query, plus each
+ * app's first stored day. Implemented in `:core:data`; never throws (a failed read is [BaselineHistory.Unreadable],
+ * missing Usage Access [BaselineHistory.NoUsageAccess]).
+ */
+fun interface BaselineHistorySource {
+    suspend fun read(window: BaselineWindow): BaselineHistory
+}
+
+/**
+ * V0.9 fix 1 (V0.9 Plan §2): the days the history copy has examined ([CoveredRange]), from the history settings'
+ * copied range and the first stored day. Implemented in `:core:data`; never throws (unknown is
+ * [CoveredRange.NOTHING]).
+ */
+fun interface CoveredRangeSource {
+    suspend fun coveredRange(): CoveredRange
 }
 
 /**

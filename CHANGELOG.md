@@ -2,6 +2,42 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
+## [0.9.0] - 2026-10-16
+
+V0.9 teaches NetMeter what is usual for each of your apps. With Usage Access, it learns how much data each app usually sends in the background, from the usage history it already keeps on this phone, and points out a clear jump as "For your information". Security Alerts and the dashboard also say what's new since your last visit. Everything runs on this phone while you view the screens: NetMeter still has no internet access, does no work in the background, sends no notifications, and asks for no new permission.
+
+Verified on CI emulators for API 29, 33, and 36 and on a Samsung Galaxy S22 Ultra (Android 16): a full check of the apps, with the new comparison, takes under 1 second on the phone, and nothing of NetMeter runs after you leave it. Evidence: [V0.9 Test Plan](docs/06-testing/v0.9-test-plan.md#8-results-summary), [Traceability Matrix](docs/02-requirements/traceability-matrix.md), and [V0.9 Release Readiness](docs/07-release/v0.9-release-readiness.md).
+
+### Added
+
+- Version 0.9.0 (version code 900).
+- **Unusual background data for an app** (with Usage Access), in App Security and Security Alerts: when an app sent much more data in the background than it usually does, on at least 2 of the last 3 days, NetMeter shows it as "For your information". Its detail says that NetMeter compares the app with its own usual amount over the last 4 weeks, and what this doesn't show: "This doesn't show what … sent or why. Apps can send more than usual after an update, a new account, or a backup. NetMeter can't see the content of any data." Apps installed with the phone and apps that share a user ID aren't compared, and an app already shown for the microphone, the camera, or accessibility together with its background data isn't shown twice.
+- **Still learning:** NetMeter needs 14 days of history for an app before it compares. Until then, App Security lists the app under "Still learning (n)", never under "No findings", and its detail says "NetMeter is still learning how much data … usually sends in the background (needs 14 days of history)." (with "No findings from NetMeter's other checks." when nothing else was found). Security Alerts and Privacy Monitor show how many apps are still learning.
+- **Reset what NetMeter learned:** in an app's detail and in the finding's detail. After you confirm, NetMeter starts learning that app again from today (for at least 14 days it won't show when the app sends more than usual) and checks again at once. Your usage history isn't deleted.
+- **New since your last visit:** the dashboard's Security Alerts card shows "New since your last visit (n)" when there is something new, and Security Alerts labels those findings "New" during your visit. Nothing is new on the first visit after the update or after Delete all.
+- **About & Privacy:** a new statement on what the comparison does and stores; "Stored on this phone", the Security Alerts statement, and the Delete all statement list the new stored data.
+- Tests: the comparison checked on 15 kinds of generated histories (each must or must not be shown), its results recorded and compared on every build, the database upgrade, the new screens on API 29, 33, and 36, and a build check that nothing in the app can run in the background.
+
+### Changed
+
+- **Delete all** (Settings › Data management) now also deletes what NetMeter learned about your apps and when findings were first shown.
+
+### Security & Privacy
+
+- Still no `INTERNET` permission and no new permission: the merged release manifest differs from 0.7.0 only by the version. No new library.
+- **No background work:** NetMeter has no job, alarm, service, or receiver of its own; a build check fails if one is added, and pull requests that add WorkManager, a job, an exact-alarm or notification permission, a receiver, or a background service by name fail CI.
+- The comparison is worked out on this phone while you view the screens, from the usage history NetMeter already keeps; its result isn't stored, and nothing leaves the phone.
+- **Stored on this phone (database version 4):** for each app it compares, the day NetMeter started learning and why, saved with the app's package name and a fingerprint of its signing certificate; for each app finding, when it was first shown. The settings also keep when you last viewed Security Alerts. Delete all removes all three; an app's learning day is also removed after the app is uninstalled. Your history and marks from 0.7.0 are kept when you update.
+
+### Known limitations
+
+- The comparison looks only at how much data an app sent in the background per day: not the time of day, not where the data went, and not what was sent.
+- An app that regularly sends much more on certain days (for example a large weekly backup) may be shown on those days; Reset starts learning again.
+- It needs Usage Access and 14 days of history per app; a reset or a new signing certificate starts the learning again.
+- No notifications: open NetMeter to see what's new.
+- No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.
+- Manual visual checks of the new screens on API 29 and 33 are deferred to V0.95 (waiver W-V09-001, approved by the owner on 2026-10-16); the automated screen tests, including the largest font, the dark theme, and 48 dp touch targets, passed there.
+
 ## [0.7.0] - 2026-10-13
 
 V0.7 adds Security Alerts: the findings of App Security and Network Security in one list. With Usage Access, NetMeter now also compares what each app is allowed to do, such as accessibility, the microphone, or the camera, with how much data it sent in the background on each of the last 7 days. Everything runs on this phone while you view the screens; NetMeter keeps no list of alerts, sends no notifications, and still has no internet access and no new permission.

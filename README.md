@@ -12,7 +12,11 @@ NetMeter is an Android app for understanding your device's network activity, dat
 
 **V0.7 (0.7.0, released 2026-10-13): Detection engine and Security Alerts.** One rule engine for all of NetMeter's findings, and a Security Alerts screen that lists them in one place, with what changed when a finding rises. With Usage Access, NetMeter also compares what an app is allowed to do with how much data it sent in the background (on this phone only; it can't see what an app sent). Still no internet access and no new permission. See the [V0.7 Plan](docs/07-release/v0.7-plan.md).
 
-**V0.8: closed as a spike, verdict D (2026-10-14).** VPN monitoring is not part of V1.0. **Next: V0.9, notifications and behavioral baseline.** See the [Development Roadmap](docs/07-release/roadmap.md).
+**V0.8: closed as a spike, verdict D (2026-10-14).** VPN monitoring is not part of V1.0.
+
+**V0.9 (0.9.0, released 2026-10-16): Behavioral baseline.** With Usage Access, NetMeter learns how much data each app usually sends in the background, from the history it already keeps on this phone, and points out a clear jump as "For your information"; apps still learning are listed apart, and Security Alerts says what's new since your last visit. Still no internet access, no background work, no notifications, and no new permission. See the [V0.9 Plan](docs/07-release/v0.9-plan.md).
+
+**Next: V0.95, release candidate and production hardening.** See the [Development Roadmap](docs/07-release/roadmap.md).
 
 **V0.3 (0.3.0): live traffic and per-app data usage.** The dashboard's Traffic card shows the live device-wide rate and opens a Traffic screen with download and upload rates and totals since it opened. With Usage Access, which you grant in Android's settings after NetMeter explains what it reads, App usage shows how much data each app used today or in the last 24 hours (Wi-Fi and mobile data, foreground and background), as Android records it. Without Usage Access, everything else keeps working. NetMeter reads only network data usage, not which apps you open or when (enforced in CI). The Network screen from V0.2 no longer stays on Loading when opened while a network is disconnecting. NetMeter 0.3.0 has **no internet access**, stores nothing, and does no background work. See [CHANGELOG.md](CHANGELOG.md), the [Development Roadmap](docs/07-release/roadmap.md), and [V0.3 Release Readiness](docs/07-release/v0.3-release-readiness.md). Requirements, architecture, security and privacy design, and test strategy are in [docs/](docs/README.md).
 
@@ -123,7 +127,7 @@ The weekly CI run (Mondays) and manual runs (GitHub › Actions › CI › **Run
 
 ## Roadmap
 
-V0.1 foundation → V0.2 network information → V0.3 live traffic → V0.4 history → V0.5 app security and Privacy Monitor → V0.6 network security → V0.7 detection engine and alerts → V0.8 optional VPN monitoring → V0.9 baseline and notifications → V0.95 release candidate → V1.0 Google Play release. Details are in the [Development Roadmap](docs/07-release/roadmap.md).
+V0.1 foundation → V0.2 network information → V0.3 live traffic → V0.4 history → V0.5 app security and Privacy Monitor → V0.6 network security → V0.7 detection engine and alerts → V0.8 optional VPN monitoring → V0.9 behavioral baseline → V0.95 release candidate → V1.0 Google Play release. Details are in the [Development Roadmap](docs/07-release/roadmap.md).
 
 ## License
 

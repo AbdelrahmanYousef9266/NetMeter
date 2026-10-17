@@ -232,6 +232,31 @@ jobs:
           fi
           echo "$avail_gb GB free on / (need $MIN_FREE_DISK_GB GB)"
 
+      # API 37 only (owner decision 2026-10-17): Command-line Tools 22.0 (build 15859902) replace the runner's older
+      # ones before any sdkmanager or avdmanager call. The first API 37 runs used the runner's tools, whose avdmanager
+      # wrote target=android-0 into the AVD for the "android-37.0" image; that coincides with the surfaceflinger
+      # RegionSampling crash loop (hasReadColorBufferDma). The zip is pinned by its SHA-256 (the value Google lists on
+      # developer.android.com/studio for this file, checked against a download on 2026-10-17) and refused on mismatch.
+      - name: Command-line Tools 22.0 for the API 37 AVD
+        if: ${{ matrix.api-level == 37 }}
+        env:
+          CLT_URL: https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
+          CLT_SHA256: 4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
+        run: |
+          curl -fsSL --retry 3 -o /tmp/clt.zip "$CLT_URL"
+          actual=$(sha256sum /tmp/clt.zip | cut -d' ' -f1)
+          if [ "$actual" != "$CLT_SHA256" ]; then
+            echo "::error title=Command-line Tools checksum mismatch::$CLT_URL has SHA-256 $actual, expected $CLT_SHA256. Not installed."
+            exit 1
+          fi
+          echo "SHA-256 verified: $actual"
+          rm -rf /tmp/clt && unzip -q /tmp/clt.zip -d /tmp/clt
+          rm -rf "$ANDROID_HOME/cmdline-tools/latest" && mkdir -p "$ANDROID_HOME/cmdline-tools"
+          mv /tmp/clt/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          rm -rf /tmp/clt /tmp/clt.zip
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
+
       # The emulator runner downloads the system image itself, once, and continues after a failed download: on the
       # manual runs of 2026-10-09 the API 33 google_apis image failed twice with "Error on ZipFile unknown
       # archive", and the emulator then never started ("could not connect to TCP port 5554"). The package on
@@ -269,7 +294,13 @@ jobs:
           echo "::error title=System image could not be installed::$SYSTEM_IMAGE failed 3 times (see the --verbose output above). If the package itself is broken on Google's repository, switch this API level to another target (V0.5 test plan §4, RISK-051)."
           exit 1
 
+      # API 37 can't block anything (owner decision 2026-10-17): its emulator image crashes in the graphics stack
+      # (surfaceflinger RegionSampling, "Assertion failed: !rcEnc->featureInfo()->hasReadColorBufferDma", 7 times in
+      # about 5 minutes on 2026-10-17, each followed by a framework restart), not in NetMeter. For API 37 only, a
+      # failing test step or count check turns into a warning (the last step below); API 29, 33, and 36 are unchanged.
       - name: Run instrumented tests on the emulator
+        id: instrumented-tests
+        continue-on-error: ${{ matrix.api-level == 37 }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           # Scheduled and manual runs also run the emulator-only tests, which change emulator settings: the network
@@ -279,6 +310,7 @@ jobs:
           EMULATOR_ONLY_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '-Pandroid.testInstrumentationRunnerArguments.runTransitionTests=true -Pandroid.testInstrumentationRunnerArguments.runEmulatorOnlyTests=true' || '' }}
           # API 37 only (see the script below); empty for every other level.
           READINESS_ARGS: ${{ matrix.api-level == 37 && '--user-storage' || '' }}
+          AVD_TARGET: ${{ matrix.api-level == 37 && 'android-37.0' || '' }}
           DEVICE_LOG: ${{ matrix.api-level == 37 && 'build/outputs/androidTest-results/device-logcat-api-37.txt' || '' }}
         with:
           # The action installs "platforms;android-<api-level>" and "system-images;android-<api-level>;<target>;<arch>"
@@ -298,7 +330,10 @@ jobs:
           # depends on a shell variable from another line. It replaces every disk.dataPartition.size line with
           # one value (bytes, the format avdmanager writes), prints it, and checks free disk again now that the
           # system image is installed: 1.2 times the partition (the emulator's own requirement) plus 1 GB.
+          # First line, API 37 only (AVD_TARGET is empty for every other level): the AVD must name its image's
+          # platform (target=android-37.0); target=android-0 is the older Command-line Tools' broken metadata.
           pre-emulator-launch-script: |
+            if [ -n "$AVD_TARGET" ]; then t=$(grep '^target=' "$ANDROID_AVD_HOME/test.avd/config.ini"); echo "AVD $t (expected target=$AVD_TARGET)"; if [ "$t" != "target=$AVD_TARGET" ]; then echo "::error title=Bad AVD target::$t in $ANDROID_AVD_HOME/test.avd/config.ini, expected target=$AVD_TARGET"; exit 1; fi; fi
             sed -i '/^disk\.dataPartition\.size[[:space:]]*=/d' "$ANDROID_AVD_HOME/test.avd/config.ini"
             echo "disk.dataPartition.size=$((EMULATOR_DATA_PARTITION_MB * 1024 * 1024))" >> "$ANDROID_AVD_HOME/test.avd/config.ini"
             echo "AVD data partition setting:" && grep -E '^disk\.dataPartition\.size' "$ANDROID_AVD_HOME/test.avd/config.ini"
@@ -345,8 +380,16 @@ jobs:
       # executed tests. A skipped or interrupted module run doesn't make Gradle fail (first API 37 run: eight modules
       # with 0 tests while the job's commands exited 0). Skipped and assumption-violated tests count as executed.
       - name: Check that every module reported instrumented tests
+        id: test-counts
         if: ${{ !cancelled() }}
+        continue-on-error: ${{ matrix.api-level == 37 }}
         run: python3 .github/scripts/check-instrumented-test-counts.py
+
+      # API 37 only: what the two steps above would have failed, as a warning on the run (see the comment above).
+      - name: API 37 result (does not block)
+        if: ${{ !cancelled() && matrix.api-level == 37 && (steps.instrumented-tests.outcome == 'failure' || steps.test-counts.outcome == 'failure') }}
+        run: |
+          echo "::warning title=API 37 instrumented tests did not pass (non-blocking)::tests: ${{ steps.instrumented-tests.outcome }}, test counts: ${{ steps.test-counts.outcome }}. The API 37 emulator image crashes in surfaceflinger (RegionSampling, hasReadColorBufferDma); read device-logcat-api-37.txt in the uploaded results. API 37 behaviour is checked on the local emulator (V0.95 step 7) until a fixed image exists."
 
       # Runs only when an earlier step failed. Every command may fail without stopping the others.
       - name: Emulator diagnostics

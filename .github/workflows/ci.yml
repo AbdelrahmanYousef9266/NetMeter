@@ -110,6 +110,12 @@ jobs:
       # the same runner, so API 33 uses the known-good image. API 37 (V0.95): google_apis, the image type known to
       # boot on this runner for the other non-36 levels; whether an API 37 ATD image exists isn't assumed.
       EMULATOR_TARGET: ${{ matrix.api-level == 36 && 'aosp_atd' || 'google_apis' }}
+      # The API level as Google's SDK repository names its packages. API 37's platform and system images are
+      # published as "android-37.0" ("platforms;android-37.0", "system-images;android-37.0;google_apis;x86_64";
+      # there is no "android-37" package: the first run failed with "Failed to find package"). Every other level
+      # keeps its plain number. The job name and the emulator's expected SDK (wait-for-emulator.sh) stay
+      # matrix.api-level.
+      SDK_PACKAGE_API_LEVEL: ${{ matrix.api-level == 37 && '37.0' || matrix.api-level }}
       # Emulator data partition in MiB, written into the AVD's config.ini before launch (see the emulator step).
       # Far more than the app and test APKs need. The emulator needs 1.2 times this much free disk to create it.
       EMULATOR_DATA_PARTITION_MB: 4096
@@ -237,7 +243,7 @@ jobs:
       # then finds the image installed and does not download it again (RISK-051).
       - name: Install the emulator system image
         env:
-          API_LEVEL: ${{ matrix.api-level }}
+          API_LEVEL: ${{ env.SDK_PACKAGE_API_LEVEL }}
         run: |
           SYSTEM_IMAGE="system-images;android-$API_LEVEL;$EMULATOR_TARGET;x86_64"
           IMAGE_DIR="$ANDROID_HOME/system-images/android-$API_LEVEL/$EMULATOR_TARGET/x86_64"
@@ -272,7 +278,9 @@ jobs:
           # arguments and on physical devices. Passed to both Gradle commands in the script below.
           EMULATOR_ONLY_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '-Pandroid.testInstrumentationRunnerArguments.runTransitionTests=true -Pandroid.testInstrumentationRunnerArguments.runEmulatorOnlyTests=true' || '' }}
         with:
-          api-level: ${{ matrix.api-level }}
+          # The action installs "platforms;android-<api-level>" and "system-images;android-<api-level>;<target>;<arch>"
+          # (no system-image-api-level set), so it gets the repository's package name (SDK_PACKAGE_API_LEVEL).
+          api-level: ${{ env.SDK_PACKAGE_API_LEVEL }}
           target: ${{ env.EMULATOR_TARGET }}
           arch: x86_64
           profile: pixel_6
@@ -351,7 +359,7 @@ jobs:
           section "Settings the emulator actually used (hardware-qemu.ini; only written if the emulator started; expected disk.dataPartition.size = $((EMULATOR_DATA_PARTITION_MB * 1024 * 1024)))"
           grep -E '^(disk\.dataPartition\.size|hw\.ramSize|hw\.cpu\.ncore)' "$ANDROID_AVD_HOME/test.avd/hardware-qemu.ini" 2>/dev/null || echo "(no hardware-qemu.ini)"
           section "Installed system images for API ${{ matrix.api-level }}"
-          ls "$ANDROID_HOME/system-images/android-${{ matrix.api-level }}/" 2>/dev/null || echo "(none)"
+          ls "$ANDROID_HOME/system-images/android-${{ env.SDK_PACKAGE_API_LEVEL }}/" 2>/dev/null || echo "(none)"
           section "Emulator crash reports and log files from the last 90 minutes (last 100 lines each)"
           find /tmp "$HOME/.android" -maxdepth 4 -type f \( -name '*.dmp' -o -name '*.log' \) -mmin -90 2>/dev/null \
             | grep -iE 'emu|qemu|crash|avd' | while read -r f; do echo "--- $f"; tail -n 100 "$f"; done || true

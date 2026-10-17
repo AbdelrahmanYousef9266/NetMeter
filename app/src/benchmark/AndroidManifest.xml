@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  V0.95 step 4 (OD-105, TC-V095-008): the benchmark build type only. Profileable by the shell, so perfetto can trace
+  the app scan's sections on the phone; not debuggable (the build type). Adds no permission and no component; the
+  main manifest is unchanged.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <profileable android:shell="true" />
+    </application>
+
+</manifest>

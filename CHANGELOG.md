@@ -2,6 +2,17 @@
 
 All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
+## [Unreleased]
+
+### Added
+
+- A `benchmark` build of the app for measuring on a phone: built like the release (shrunk and optimised, not debuggable), installed beside NetMeter under its own name so it never replaces it, and readable by Android's tracing tool. The app scan marks its steps for that tool; nothing changes in what the scan does, and the marks have fixed names only (no app or user data).
+
+### Security & Privacy
+
+- Release signing is read only from outside the repository (environment variables or the user's own Gradle settings); without them the release build stays unsigned, as before. The build refuses a signing key stored inside the repository.
+- A new build check fails if a keystore, a key file, or a signing value is ever added to the repository.
+
 ## [0.9.0] - 2026-10-16
 
 V0.9 teaches NetMeter what is usual for each of your apps. With Usage Access, it learns how much data each app usually sends in the background, from the usage history it already keeps on this phone, and points out a clear jump as "For your information". Security Alerts and the dashboard also say what's new since your last visit. Everything runs on this phone while you view the screens: NetMeter still has no internet access, does no work in the background, sends no notifications, and asks for no new permission.

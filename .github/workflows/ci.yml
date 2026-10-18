@@ -93,7 +93,9 @@ jobs:
     name: Instrumented tests (API ${{ matrix.api-level }})
     needs: checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # V0.95 step 7: the weekly and manual runs also take the screenshots (TC-V095-009) and run the modules one at a
+    # time (--no-parallel, below), so they get 120 minutes; pull requests and pushes keep 60.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 120 || 60 }}
     strategy:
       fail-fast: false
       matrix:
@@ -307,7 +309,13 @@ jobs:
           # transition tests (TC-V02-013, runTransitionTests) and the Usage Access tests (TC-V03-013,
           # runEmulatorOnlyTests, which grant and revoke Usage Access with appops). They are skipped without these
           # arguments and on physical devices. Passed to both Gradle commands in the script below.
-          EMULATOR_ONLY_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '-Pandroid.testInstrumentationRunnerArguments.runTransitionTests=true -Pandroid.testInstrumentationRunnerArguments.runEmulatorOnlyTests=true' || '' }}
+          # V0.95 step 7 (TC-V095-009): and the feature modules' screenshot classes (runScreenshots; skipped by an
+          # assumption without it, so pull requests and pushes still count them as executed for the test-count check).
+          EMULATOR_ONLY_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '-Pandroid.testInstrumentationRunnerArguments.runTransitionTests=true -Pandroid.testInstrumentationRunnerArguments.runEmulatorOnlyTests=true -Pandroid.testInstrumentationRunnerArguments.runScreenshots=true' || '' }}
+          # V0.95 step 7: the screenshot classes set dark theme and font size system-wide (and put them back), so no
+          # other module's tests may run at the same time on this emulator: the weekly and manual runs run the first
+          # command's modules one at a time. Pull requests and pushes keep org.gradle.parallel (RISK-033 unchanged).
+          SERIAL_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--no-parallel' || '' }}
           # API 37 only (see the script below); empty for every other level.
           READINESS_ARGS: ${{ matrix.api-level == 37 && '--user-storage' || '' }}
           AVD_TARGET: ${{ matrix.api-level == 37 && 'android-37.0' || '' }}
@@ -374,7 +382,7 @@ jobs:
           script: |
             bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }} $READINESS_ARGS
             if [ -n "$DEVICE_LOG" ]; then "$ANDROID_HOME/platform-tools/adb" logcat -G 16M || true; fi
-            ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --continue --stacktrace $EMULATOR_ONLY_ARGS; others=$?; if [ -n "$READINESS_ARGS" ]; then bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }} $READINESS_ARGS; fi; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; if [ -n "$DEVICE_LOG" ]; then mkdir -p "$(dirname "$DEVICE_LOG")"; { "$ANDROID_HOME/platform-tools/adb" shell getprop | grep -E 'boot|sys\.user|system_server'; "$ANDROID_HOME/platform-tools/adb" logcat -d -b all -v threadtime; } > "$DEVICE_LOG" 2>&1 || true; fi; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
+            ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --continue --stacktrace $SERIAL_ARGS $EMULATOR_ONLY_ARGS; others=$?; if [ -n "$READINESS_ARGS" ]; then bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }} $READINESS_ARGS; fi; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; if [ -n "$DEVICE_LOG" ]; then mkdir -p "$(dirname "$DEVICE_LOG")"; { "$ANDROID_HOME/platform-tools/adb" shell getprop | grep -E 'boot|sys\.user|system_server'; "$ANDROID_HOME/platform-tools/adb" logcat -d -b all -v threadtime; } > "$DEVICE_LOG" 2>&1 || true; fi; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
 
       # V0.95 (owner decision 2026-10-17), every API level: fail the job when a module with androidTest tests reported 0
       # executed tests. A skipped or interrupted module run doesn't make Gradle fail (first API 37 run: eight modules
@@ -425,6 +433,19 @@ jobs:
             | grep -iE 'emu|qemu|crash|avd' | while read -r f; do echo "--- $f"; tail -n 100 "$f"; done || true
           section "Device logcat, last 300 lines (only if a device is connected)"
           timeout 30 "$adb" -s emulator-5554 logcat -d -t 300 2>&1 || echo "(no device to read logcat from)"
+
+      # V0.95 step 7 (TC-V095-009): the screenshots of the weekly and manual runs, for the owner's review (V0.95 Test
+      # Plan §7.2). Written by the screenshot classes to AGP's additional test output, which connectedAndroidTest
+      # copies from the emulator (Verify on the first run: a missing folder only warns). Fixed test data only.
+      - name: Upload screenshots
+        if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: screenshots-api-${{ matrix.api-level }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            **/build/outputs/connected_android_test_additional_output/**/*.png
 
       - name: Upload instrumented test results
         if: always()

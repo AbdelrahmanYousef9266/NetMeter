@@ -25,6 +25,10 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 buildFeatures {
                     compose = true
                 }
+                // V0.95 step 7 (TC-V095-009): the shared screenshot rule, test sources only (no module, no
+                // dependency); each feature module's screenshot class uses it with its own fixtures.
+                sourceSets.getByName("androidTest").kotlin.directories +=
+                    rootDir.resolve("core/testing/src/androidTestScreenshot/kotlin").path
             }
             configureViewModelCoverage()
 

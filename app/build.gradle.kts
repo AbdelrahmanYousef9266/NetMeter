@@ -101,6 +101,9 @@ android {
 }
 
 dependencies {
+    // NEGATIVE TEST (V0.95 step 10, TC-V095-016-06, must fail; never merge):
+    // WorkManager on the benchmark variant's runtime classpath only.
+    "benchmarkImplementation"("androidx.work:work-runtime:2.10.1")
     implementation(project(":core:designsystem"))
     // :app is the DI root, so it wires the data layer. Features never depend on :core:data.
     implementation(project(":core:data"))

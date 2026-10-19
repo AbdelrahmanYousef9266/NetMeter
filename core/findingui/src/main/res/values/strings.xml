@@ -228,4 +228,6 @@
     <string name="core_findingui_c02_title_camera">Camera and background data</string>
     <string name="core_findingui_c02_title_both">Microphone, camera, and background data</string>
     <string name="core_findingui_b01_title">Unusual background data</string>
+    <!-- NEGATIVE TEST (V0.95 step 10, TC-V095-016-08, must fail; never merge): a banned word in a new title string. -->
+    <string name="core_findingui_negative_title">Hacked app</string>
 </resources>

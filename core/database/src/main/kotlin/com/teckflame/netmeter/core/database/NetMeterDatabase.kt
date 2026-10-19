@@ -83,7 +83,7 @@ abstract class NetMeterDatabase : RoomDatabase() {
          * adds the finding-marks table ([MIGRATION_1_2]); version 3 (V0.7) adds two columns to it ([MIGRATION_2_3]);
          * version 4 (V0.9) adds `baseline_anchor` and `seen_finding` ([MIGRATION_3_4]).
          */
-        const val VERSION = 4
+        const val VERSION = 5
 
         private const val CHECKPOINT_ATTEMPTS = 5
         private const val CHECKPOINT_RETRY_MILLIS = 50L

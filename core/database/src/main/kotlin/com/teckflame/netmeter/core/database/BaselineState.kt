@@ -50,6 +50,8 @@ data class BaselineAnchorEntity(
 data class SeenFindingEntity(
     @PrimaryKey @ColumnInfo(name = "finding_id") val findingId: String,
     @ColumnInfo(name = "first_seen_epoch_millis") val firstSeen: Long,
+    // NEGATIVE TEST (V0.95 step 10, TC-V095-016-12, must fail; never merge): a new column, schema 5 not committed.
+    val note: String? = null,
 ) {
     companion object {
         const val TABLE = "seen_finding"

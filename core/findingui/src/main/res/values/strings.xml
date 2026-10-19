@@ -215,7 +215,8 @@
     <string name="core_findingui_r01_title">Accessibility with more access</string>
     <string name="core_findingui_r02_title">Accessibility, installed from a file or another app</string>
     <string name="core_findingui_r03_title">Accessibility turned on</string>
-    <string name="core_findingui_r04_title">Notification access</string>
+    <!-- NEGATIVE TEST (V0.95 step 10, TC-V095-016-09, must fail; never merge): a title changed, the golden texts not re-recorded. -->
+    <string name="core_findingui_r04_title">Reads notifications</string>
     <string name="core_findingui_r05_title">Device admin</string>
     <string name="core_findingui_r06_title">Built for an older Android version</string>
     <string name="core_findingui_r07_title">Can install other apps</string>

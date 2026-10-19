@@ -13,6 +13,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- NEGATIVE TEST (V0.95 step 10, TC-V095-016-04, must fail; never merge): an exact-alarm permission. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
     <application
         android:name=".NetMeterApplication"
         android:allowBackup="false"

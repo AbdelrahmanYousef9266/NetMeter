@@ -6,7 +6,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application>
+    <!-- NEGATIVE TEST (V0.95 step 10, TC-V095-016-07, must fail; never merge): a debuggable benchmark build. -->
+    <application android:debuggable="true">
         <profileable android:shell="true" />
     </application>
 

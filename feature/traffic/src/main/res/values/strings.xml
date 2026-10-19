@@ -96,7 +96,7 @@
     <string name="feature_traffic_rationale_stored_heading">What is stored</string>
     <string name="feature_traffic_rationale_stored">A daily total per app, on this phone only, for as long as you choose (90 days by default). You can delete it at any time in Settings.</string>
     <string name="feature_traffic_rationale_goes_heading">Where it goes</string>
-    <string name="feature_traffic_rationale_goes">Nowhere. NetMeter has no internet access.</string>
+    <string name="feature_traffic_rationale_goes">Nowhere. NetMeter has no internet access. Only you can take it off the phone, by exporting it as a file you save.</string>
     <string name="feature_traffic_rationale_turn_off_heading">How to turn it off</string>
     <string name="feature_traffic_rationale_turn_off">Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without it, with live rates for the whole device.</string>
     <!-- Shown only after a failed attempt (Continue, back from Settings, still not granted). Never by default. -->

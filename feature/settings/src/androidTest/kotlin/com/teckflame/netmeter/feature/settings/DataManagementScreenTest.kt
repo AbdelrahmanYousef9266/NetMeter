@@ -63,8 +63,10 @@ class DataManagementScreenTest {
         ).assertIsDisplayed()
         scrollTo("Older days are removed when NetMeter is next opened.")
         composeRule.onNodeWithText("Older days are removed when NetMeter is next opened.").assertIsDisplayed()
-        val deleteAllText = "Deletes your stored usage history, your reviewed or dismissed findings, and what " +
-            "NetMeter learned about your apps, and resets your settings."
+        val deleteAllText =
+            "Deletes your stored usage history, your reviewed or dismissed findings, what NetMeter learned about " +
+                "your apps, and when findings were first shown, and resets your settings. Only the date of the " +
+                "deletion is kept, so deleted days aren't copied back."
         scrollTo(deleteAllText)
         composeRule.onNodeWithText(deleteAllText).assertIsDisplayed()
     }

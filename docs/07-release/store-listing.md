@@ -1,8 +1,8 @@
 # Store Listing
 
-> **Status:** Approved (owner, 2026-10-19; V0.95 build step 8, [V0.95 Language Review](../05-design/v0.95-language-review.md) §5) · **Owner:** Abdelrahman (sole developer)
+> **Status:** Approved (owner, 2026-10-19; V0.95 build step 8; the "Your data" sentence updated in step 9, 2026-10-19, [V0.95 Language Review](../05-design/v0.95-language-review.md) §5) · **Owner:** Abdelrahman (sole developer)
 
-The Google Play store listing text, pasted into Play Console at the Play track's step P4 ([V0.95 Plan](v0.95-plan.md) §13.3). Every claim is backed by the code or a privacy document (table below); a change to the app that makes a claim untrue changes this file in the same pull request (NFR-TRUST-001, RISK-011). **Character counts** (counted 2026-10-19): app name 8, short description 80 (at the limit), full description 2,352.
+The Google Play store listing text, pasted into Play Console at the Play track's step P4 ([V0.95 Plan](v0.95-plan.md) §13.3). Every claim is backed by the code or a privacy document (table below); a change to the app that makes a claim untrue changes this file in the same pull request (NFR-TRUST-001, RISK-011). **Character counts** (counted 2026-10-19): app name 8, short description 80 (at the limit), full description 2,420.
 
 **Play's limits (Verify on Play Console's current help before filing, P4):** app name 30 characters, short description 80, full description 4,000.
 
@@ -12,7 +12,7 @@ The Google Play store listing text, pasted into Play Console at the Play track's
 
 > See your network, data usage, and app access. On your phone, no internet access.
 
-**Full description** (about 2,350 characters):
+**Full description** (2,420 characters):
 
 > NetMeter shows you what Android reports about your network, your data usage, and the access your apps have. Everything it reads stays on this phone: NetMeter has no internet access, no account, no ads, and no analytics.
 >
@@ -31,7 +31,7 @@ The Google Play store listing text, pasted into Play Console at the Play track's
 >
 > Its limits: NetMeter can only check what Android lets it see. Apps in Secure Folder or a work profile aren't checked. No findings doesn't mean nothing is wrong.
 >
-> Your data: the usage history, your settings, and the findings you mark are stored on this phone only, are not included in Android backup, and are removed with Delete all data in Settings.
+> Your data: the usage history, your settings, and the findings you mark are stored on this phone only, are not included in Android backup or device-to-device transfer, and are removed with Delete all data in Settings, which keeps only the date you used it.
 
 **Every claim and what backs it:**
 
@@ -53,7 +53,7 @@ The Google Play store listing text, pasted into Play Console at the Play track's
 | Doesn't look at traffic content or for other devices | `feature_networksecurity_evidence_level_capability`; `feature_networksecurity_limits_no_devices`; no `INTERNET`, no NSD (V0.95 step 3) |
 | Changes no setting; opens Android's settings pages | `SettingsLink.kt` ("NetMeter changes nothing itself"), SEC-CTRL-008 |
 | Only what Android lets it see; Secure Folder and work profile not checked; no findings ≠ nothing wrong | `core_designsystem_limits_profiles`, `core_designsystem_limits_no_findings` |
-| Stored on this phone; not in backup; Delete all | `feature_settings_privacy_stored`, `_backup` (PRIV-CTRL-003), `_delete_all` |
+| Stored on this phone; not in backup or device-to-device transfer; Delete all keeps only the date it was used | `feature_settings_privacy_stored`, `_backup`, `_delete_all` (as updated in step 9); PRIV-CTRL-003 (`data_extraction_rules.xml`); `DeleteAllDataUseCase` (`historyStart = now`) |
 
 **RISK-011 check of the listing:** no "monitor your phone", "spy", "protect", "secure", "safe", "threat", "risk", "malicious", or "dangerous"; the screen names "App Security", "Network Security", and "Security Alerts" appear as names only (OD-078: kept), with no promise attached. It never says NetMeter finds or stops anything; it says what it shows and what it doesn't.
 

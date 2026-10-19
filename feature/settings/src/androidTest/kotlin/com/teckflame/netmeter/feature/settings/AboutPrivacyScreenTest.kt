@@ -88,10 +88,12 @@ class AboutPrivacyScreenTest {
                 "changes. A first-shown time is saved with the same code. Together they identify the app.",
             "A mark stays on this phone until you undo it, reset reviewed findings, or delete all data, or until " +
                 "the marked app is uninstalled or signed with a different certificate.",
-            "Delete all data, in Settings › Data management, removes from NetMeter's files the usage history, the " +
-                "marks, when findings were first shown, and the days NetMeter started learning each app, and resets " +
-                "your settings.",
-            "Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.",
+            "Delete all data, in Settings › Data management, removes your usage history, your marks, when findings " +
+                "were first shown, what NetMeter learned about your apps, and when you last opened Security Alerts, " +
+                "and resets your settings. It keeps only the date you used it, so the deleted days aren't copied " +
+                "back from Android.",
+            "Android backup and device-to-device transfer are turned off for NetMeter, so its data is not copied to " +
+                "your cloud backup or to a new phone.",
         ).forEach { statement ->
             scrollToText(statement)
             composeRule.onNodeWithText(statement).assertIsDisplayed()

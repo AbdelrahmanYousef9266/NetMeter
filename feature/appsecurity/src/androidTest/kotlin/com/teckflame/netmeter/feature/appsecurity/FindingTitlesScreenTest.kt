@@ -46,15 +46,19 @@ import java.time.ZoneId
  * V0.95 step 8 (TC-V095-010; OD-078, OD-103; V0.95 language review §2): every app finding's title, as approved, on its
  * row (the app detail's finding rows) and as its detail's first line, a TalkBack heading: R-01 (two variants) to R-08,
  * R-09 for each of its three kinds, C-01's escalation of R-02, C-02 for the microphone, the camera, and both, and B-01.
- * App Security's list row is one TalkBack item read as app name, title, label, summary.
+ * Each case finds its finding by its summary key, as `TitleText` chooses the title. App Security's list row is one
+ * TalkBack item read as app name, title, label, summary.
+ *
+ * The correlated apps are installed from a file: C-01 and C-02 only look at apps that are neither pre-installed nor
+ * from an app store (`CorrelationRuleSet`'s scope), so an app-store app gets no C finding (CI, 2026-10-19).
  */
 @RunWith(AndroidJUnit4::class)
 class FindingTitlesScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    /** One finding of one app, by rule, and the title it must show. */
-    private class Case(val app: ScannedApp, val ruleId: String, val title: String)
+    /** One finding of one app, by its summary key, and the title it must show; [name] names the case in a failure. */
+    private class Case(val name: String, val app: ScannedApp, val summaryKey: String, val title: String)
 
     private fun correlated(
         packageName: String,
@@ -64,7 +68,7 @@ class FindingTitlesScreenTest {
         val plain = scanned(
             app(
                 packageName = packageName,
-                installer = if (accessibility) fromFile else AppSecurityFixtures.fromPlay,
+                installer = fromFile,
                 specialAccess = if (accessibility) access(SpecialAccess.ACCESSIBILITY) else access(),
                 granted = permissions.toSet(),
             ),
@@ -106,23 +110,28 @@ class FindingTitlesScreenTest {
     private val escalated = correlated("c01", accessibility = true)
 
     private val cases = listOf(
-        Case(reader, "R-01", "Accessibility with more access"),
-        Case(rules.getValue("r01b"), "R-01", "Accessibility with more access"),
-        Case(rules.getValue("r02"), "R-02", "Accessibility, installed from a file or another app"),
-        Case(rules.getValue("r03"), "R-03", "Accessibility turned on"),
-        Case(rules.getValue("r04"), "R-04", "Notification access"),
-        Case(rules.getValue("r05"), "R-05", "Device admin"),
-        Case(rules.getValue("r06"), "R-06", "Built for an older Android version"),
-        Case(rules.getValue("r07"), "R-07", "Can install other apps"),
-        Case(rules.getValue("com.example.debug"), "R-08", "Test (debuggable) version"),
-        Case(rules.getValue("r09"), "R-09", "Declares itself a parental control app"),
-        Case(employee, "R-09", "Declares itself an employee management app"),
-        Case(otherKind, "R-09", "Declares itself a monitoring app"),
-        Case(escalated, "R-02", "Accessibility and background data"),
-        Case(microphone, "C-02", "Microphone and background data"),
-        Case(camera, "C-02", "Camera and background data"),
-        Case(both, "C-02", "Microphone, camera, and background data"),
-        Case(sync, "B-01", "Unusual background data"),
+        Case("R-01 notification access", reader, "appsec_r01_summary", "Accessibility with more access"),
+        Case("R-01 device admin", rules.getValue("r01b"), "appsec_r01_summary", "Accessibility with more access"),
+        Case(
+            "R-02",
+            rules.getValue("r02"),
+            "appsec_r02_summary",
+            "Accessibility, installed from a file or another app",
+        ),
+        Case("R-03", rules.getValue("r03"), "appsec_r03_summary", "Accessibility turned on"),
+        Case("R-04", rules.getValue("r04"), "appsec_r04_summary", "Notification access"),
+        Case("R-05", rules.getValue("r05"), "appsec_r05_summary", "Device admin"),
+        Case("R-06", rules.getValue("r06"), "appsec_r06_summary", "Built for an older Android version"),
+        Case("R-07", rules.getValue("r07"), "appsec_r07_summary", "Can install other apps"),
+        Case("R-08", rules.getValue("com.example.debug"), "appsec_r08_summary", "Test (debuggable) version"),
+        Case("R-09 parental control", rules.getValue("r09"), R09, "Declares itself a parental control app"),
+        Case("R-09 employee management", employee, R09, "Declares itself an employee management app"),
+        Case("R-09 other kind", otherKind, R09, "Declares itself a monitoring app"),
+        Case("C-01 (R-02 escalated)", escalated, "corr_c01_summary", "Accessibility and background data"),
+        Case("C-02 microphone", microphone, "corr_c02_summary_microphone", "Microphone and background data"),
+        Case("C-02 camera", camera, "corr_c02_summary_camera", "Camera and background data"),
+        Case("C-02 both", both, "corr_c02_summary_both", "Microphone, camera, and background data"),
+        Case("B-01", sync, "base_b01_summary", "Unusual background data"),
     )
 
     private val scan = AppScan(
@@ -147,9 +156,19 @@ class FindingTitlesScreenTest {
     @Test
     fun everyRuleHasItsTitleOnItsRowAndAsItsDetailHeading() {
         setContent()
-        cases.forEach { case ->
-            val packageName = case.app.app.packageName
-            val finding = case.app.findings.first { it.ruleId == case.ruleId }
+        assertEquals(17, cases.size)
+        cases.forEach(::checkTitle)
+    }
+
+    /** [case]'s title on its app-detail row and as its finding detail's heading; a failure names the case. */
+    private fun checkTitle(case: Case) {
+        val packageName = case.app.app.packageName
+        val finding = case.app.findings.firstOrNull { it.explanation.summary.key == case.summaryKey }
+            ?: throw AssertionError(
+                "${case.name}: no finding with summary key ${case.summaryKey}; the fixture has " +
+                    case.app.findings.map { "${it.ruleId}/${it.explanation.summary.key}" },
+            )
+        try {
             show {
                 AppDetailScreen(
                     uiState = AppDetailUiState(ScanContent.Result(scan.detailOf(packageName), ScanProgress())),
@@ -175,6 +194,8 @@ class FindingTitlesScreenTest {
             composeRule.onNodeWithTag(FINDING_TITLE_TAG, useUnmergedTree = true)
                 .assert(hasText(case.title))
                 .assert(isHeading())
+        } catch (failure: AssertionError) {
+            throw AssertionError("${case.name}: expected the title \"${case.title}\"", failure)
         }
     }
 
@@ -206,6 +227,7 @@ class FindingTitlesScreenTest {
         const val HIGH = 60_000_000L
         const val MICROPHONE = "android.permission.RECORD_AUDIO"
         const val CAMERA = "android.permission.CAMERA"
+        const val R09 = "appsec_r09_summary"
         const val R01_SUMMARY = "Name of com.example.reader can see what's on your screen and act for you " +
             "(accessibility), and can also read your notifications."
     }

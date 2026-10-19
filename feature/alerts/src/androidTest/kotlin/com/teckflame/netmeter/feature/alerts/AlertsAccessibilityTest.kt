@@ -147,9 +147,10 @@ class AlertsAccessibilityTest {
         list.performScrollToNode(hasTestTag(row))
         val node = composeRule.onNodeWithTag(row).fetchSemanticsNode()
         assertEquals(Role.Button, node.config.getOrNull(SemanticsProperties.Role))
+        // V0.95 step 8: app name, title, label (then the summary): one button, read in this order.
         assertEquals(
-            listOf("Name of com.example.reader", "Review recommended"),
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().take(2).map { it.text },
+            listOf("Name of com.example.reader", "Accessibility with more access", "Review recommended"),
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().take(3).map { it.text },
         )
     }
 

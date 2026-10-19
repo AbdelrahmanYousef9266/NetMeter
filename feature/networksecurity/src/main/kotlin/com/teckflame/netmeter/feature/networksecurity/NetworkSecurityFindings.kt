@@ -31,6 +31,12 @@ internal fun Findings(findings: List<FindingItem>, expanded: Set<String>, action
             text = stringResource(R.string.feature_networksecurity_no_findings),
             style = MaterialTheme.typography.bodyLarge,
         )
+        // V0.95 step 8 (RISK-054 option B): what "no findings" doesn't mean, directly under it.
+        Text(
+            text = stringResource(R.string.feature_networksecurity_no_findings_limits),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
     findings.forEach { finding ->
         FindingCard(finding, finding.ruleId in expanded, actions)

@@ -139,7 +139,11 @@ class AlertsScreenTest {
         composeRule.onNodeWithText("Review recommended (1)").assertIsDisplayed()
         val r01 = all.app("com.example.reader").finding.id
         scrollTo(AlertsTestTags.row(r01))
-        assertEquals(listOf("Name of com.example.reader", "Review recommended", R01_SUMMARY), rowTexts(r01))
+        // V0.95 step 8: app name, title, label, summary (one TalkBack item, read in this order).
+        assertEquals(
+            listOf("Name of com.example.reader", "Accessibility with more access", "Review recommended", R01_SUMMARY),
+            rowTexts(r01),
+        )
 
         scrollTo(AlertsTestTags.section(AlertSection.FOR_YOUR_INFORMATION.name))
         composeRule.onNodeWithText("For your information (2)").assertIsDisplayed()
@@ -164,7 +168,10 @@ class AlertsScreenTest {
 
         val r08 = all.app("com.example.debug").finding.id
         scrollTo(AlertsTestTags.row(r08))
-        assertEquals(listOf("Name of com.example.debug", "For your information", R08_SUMMARY), rowTexts(r08))
+        assertEquals(
+            listOf("Name of com.example.debug", "Test (debuggable) version", "For your information", R08_SUMMARY),
+            rowTexts(r08),
+        )
 
         val ns01 = all.network().finding.id
         scrollTo(AlertsTestTags.row(ns01))

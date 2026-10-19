@@ -24,7 +24,7 @@ appsecurity | evidence | INSTALL_SOURCE{category=UNKNOWN,installer=} | Install s
 appsecurity | evidence | INSTALL_SOURCE{category=WEB_APP,installer=test.installer.browser} | Web app installed by a browser
 appsecurity | evidence | INSTALL_SOURCE{category=WEB_APP,installer=} | Web app installed by a browser
 appsecurity | evidence | MONITORING_TOOL_DECLARED{value=child_monitoring} | Declares itself a parental control app
-appsecurity | evidence | MONITORING_TOOL_DECLARED{value=enterprise_management} | Declares itself a employee management app
+appsecurity | evidence | MONITORING_TOOL_DECLARED{value=enterprise_management} | Declares itself an employee management app
 appsecurity | evidence | MONITORING_TOOL_DECLARED{value=other_value} | Declares itself a monitoring app
 appsecurity | evidence | PERMISSION_GRANTED{group=CAMERA} | Camera: allowed
 appsecurity | evidence | PERMISSION_GRANTED{group=MICROPHONE} | Microphone: allowed
@@ -70,7 +70,7 @@ appsecurity | summary | appsec_r06_summary{targetSdk=22} | {App} was built for a
 appsecurity | summary | appsec_r07_summary{} | {App} is allowed to install other apps.
 appsecurity | summary | appsec_r08_summary{} | {App} is a test (debuggable) version. Apps from app stores normally aren't.
 appsecurity | summary | appsec_r09_summary{value=child_monitoring} | {App} declares itself a parental control app. Apps like this are required to say so. If you didn't install it or don't expect it on this phone, review it.
-appsecurity | summary | appsec_r09_summary{value=enterprise_management} | {App} declares itself a employee management app. Apps like this are required to say so. If you didn't install it or don't expect it on this phone, review it.
+appsecurity | summary | appsec_r09_summary{value=enterprise_management} | {App} declares itself an employee management app. Apps like this are required to say so. If you didn't install it or don't expect it on this phone, review it.
 appsecurity | summary | appsec_r09_summary{value=other_value} | {App} declares itself a monitoring app. Apps like this are required to say so. If you didn't install it or don't expect it on this phone, review it.
 appsecurity | summary | base_b01_summary{} | {App} sent much more data in the background than it usually does, on at least 2 of the last 3 days.
 appsecurity | summary | corr_c01_summary{days=3,minDays=3,thresholdBytes=5000000} | {App} can see what's on your screen and act for you, and sent 5 MB or more in the background on 3 of the last 7 days. It was installed from a file or by another app.
@@ -85,6 +85,22 @@ appsecurity | summary | corr_c02_summary_camera{days=7,minDays=3,thresholdBytes=
 appsecurity | summary | corr_c02_summary_microphone{days=3,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and sent 5 MB or more in the background on 3 of the last 7 days. This doesn't mean it used the microphone.
 appsecurity | summary | corr_c02_summary_microphone{days=4,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and sent 5 MB or more in the background on 4 of the last 7 days. This doesn't mean it used the microphone.
 appsecurity | summary | corr_c02_summary_microphone{days=7,minDays=3,thresholdBytes=5000000} | {App} is allowed to use the microphone and sent 5 MB or more in the background on 7 of the last 7 days. This doesn't mean it used the microphone.
+appsecurity | title | appsec_r01_summary | Accessibility with more access
+appsecurity | title | appsec_r02_summary | Accessibility, installed from a file or another app
+appsecurity | title | appsec_r03_summary | Accessibility turned on
+appsecurity | title | appsec_r04_summary | Notification access
+appsecurity | title | appsec_r05_summary | Device admin
+appsecurity | title | appsec_r06_summary | Built for an older Android version
+appsecurity | title | appsec_r07_summary | Can install other apps
+appsecurity | title | appsec_r08_summary | Test (debuggable) version
+appsecurity | title | appsec_r09_summary{value=child_monitoring} | Declares itself a parental control app
+appsecurity | title | appsec_r09_summary{value=enterprise_management} | Declares itself an employee management app
+appsecurity | title | appsec_r09_summary{value=other_value} | Declares itself a monitoring app
+appsecurity | title | base_b01_summary | Unusual background data
+appsecurity | title | corr_c01_summary | Accessibility and background data
+appsecurity | title | corr_c02_summary_both | Microphone, camera, and background data
+appsecurity | title | corr_c02_summary_camera | Camera and background data
+appsecurity | title | corr_c02_summary_microphone | Microphone and background data
 appsecurity | whatChanged | corr_c01_what_changed{days=3,minDays=3,thresholdBytes=5000000} | Now also: {App} sent 5 MB or more in the background on 3 of the last 7 days.
 appsecurity | whatChanged | corr_c01_what_changed{days=4,minDays=3,thresholdBytes=5000000} | Now also: {App} sent 5 MB or more in the background on 4 of the last 7 days.
 appsecurity | whatChanged | corr_c01_what_changed{days=7,minDays=3,thresholdBytes=5000000} | Now also: {App} sent 5 MB or more in the background on 7 of the last 7 days.

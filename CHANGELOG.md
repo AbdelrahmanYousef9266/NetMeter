@@ -7,6 +7,7 @@ All notable changes to NetMeter are recorded here. The format follows [Keep a Ch
 ### Added
 
 - A `benchmark` build of the app for measuring on a phone: built like the release (shrunk and optimised, not debuggable), installed beside NetMeter under its own name so it never replaces it, and readable by Android's tracing tool. The app scan marks its steps for that tool; nothing changes in what the scan does, and the marks have fixed names only (no app or user data).
+- Each app finding now has a short title on its row and at the top of its detail, for example "Notification access" or "Unusual background data", so findings are quicker to scan, also with TalkBack. The "Reset what NetMeter learned" confirmation has a title too.
 
 ### Fixed
 
@@ -14,6 +15,8 @@ All notable changes to NetMeter are recorded here. The format follows [Keep a Ch
 - App Security, Privacy Monitor, Security Alerts, and Network Security announce once when a check starts, finishes ("Check finished."), or fails, and say nothing while it runs.
 - The signing certificate line and the license buttons tell whether they are expanded; the dashboard's cards and Traffic's entries are announced as buttons; a capability NetMeter can't read is read as one item.
 - At large font sizes, a dashboard card shows its whole description and dialog messages scroll; the Reset reviewed findings dialog's buttons are at least 48 dp tall.
+- "Declares itself an employee management app" (it said "a employee management app").
+- Network Security says more plainly what "no findings" means: the dashboard card says "No findings from NetMeter's network checks", and the screen adds "No findings doesn't mean nothing is wrong. NetMeter checks how this network is set up, not who is on it."
 
 ### Security & Privacy
 

@@ -68,10 +68,12 @@
     <string name="feature_appsecurity_r06_summary_api">%1$s was built for an older Android version (API level %2$s). Android applies some older, less strict rules to it.</string>
     <string name="feature_appsecurity_r07_summary">%1$s is allowed to install other apps.</string>
     <string name="feature_appsecurity_r08_summary">%1$s is a test (debuggable) version. Apps from app stores normally aren\'t.</string>
-    <string name="feature_appsecurity_r09_summary">%1$s declares itself a %2$s app. Apps like this are required to say so. If you didn\'t install it or don\'t expect it on this phone, review it.</string>
-    <string name="feature_appsecurity_r09_parental">parental control</string>
-    <string name="feature_appsecurity_r09_employee">employee management</string>
-    <string name="feature_appsecurity_r09_monitoring">monitoring</string>
+    <string name="feature_appsecurity_r09_summary">%1$s declares itself %2$s app. Apps like this are required to say so. If you didn\'t install it or don\'t expect it on this phone, review it.</string>
+    <!-- V0.95 step 8 (owner, 2026-10-19, option a): each kind carries its article ("an employee management"); used
+         only in the R-09 summary above and the evidence line below. -->
+    <string name="feature_appsecurity_r09_parental">a parental control</string>
+    <string name="feature_appsecurity_r09_employee">an employee management</string>
+    <string name="feature_appsecurity_r09_monitoring">a monitoring</string>
     <string name="feature_appsecurity_why_capability">NetMeter shows this for your information: it describes what %1$s can do or how it was built. Many apps have this for good reasons.</string>
     <string name="feature_appsecurity_why_combination">%1$s was installed from a file or by another app, not from an app store, and has this combination of access. Some legitimate tools use this access, but it\'s also the access that monitoring apps rely on. This doesn\'t mean %1$s is misusing it. If you don\'t recognise %1$s or don\'t remember allowing this, review its access.</string>
     <string name="feature_appsecurity_evidence_level_capability">Based on what this app is allowed to do. NetMeter didn\'t observe what the app does.</string>
@@ -79,7 +81,7 @@
     <string name="feature_appsecurity_safety_note">If you think someone else installed this app to monitor you, think about your safety before removing it: removing it or turning off its access may alert the person who installed it. You can get advice from a support service first.</string>
     <string name="feature_appsecurity_evidence_target_sdk">Built for API level %1$s</string>
     <string name="feature_appsecurity_evidence_debuggable">Test (debuggable) version</string>
-    <string name="feature_appsecurity_evidence_monitoring">Declares itself a %1$s app</string>
+    <string name="feature_appsecurity_evidence_monitoring">Declares itself %1$s app</string>
     <string name="feature_appsecurity_evidence_permission">A permission is allowed</string>
     <string name="feature_appsecurity_evidence_network">A setting of the Wi-Fi network you\'re connected to</string>
     <string name="feature_appsecurity_evidence_from">From %1$s, checked %2$s</string>
@@ -199,7 +201,31 @@
     </plurals>
     <string name="feature_appsecurity_reset_baseline">Reset what NetMeter learned</string>
     <string name="feature_appsecurity_reset_baseline_confirm">NetMeter will start learning again, from today, how much data %1$s usually sends in the background. For at least 14 days, it won\'t show when this app sends more than usual. Your usage history isn\'t deleted.</string>
+    <!-- V0.95 step 8 (L-01; owner, 2026-10-19): the reset dialog's title, a heading. -->
+    <string name="core_findingui_reset_baseline_title">Reset what NetMeter learned?</string>
     <!-- Not in the plan's drafts: the reset dialog's other button. The features' "Cancel" strings can't be reused here:
          :core:findingui depends only on :core:domain and :core:designsystem (module gate). -->
     <string name="core_findingui_cancel">Cancel</string>
+    <!--
+        V0.95 step 8 (OD-078, OD-103; docs/05-design/v0.95-language-review.md, approved by the owner on 2026-10-19): the
+        title of each app finding, on its row and as its detail's first line. One title per summary key; R-09 per kind
+        (with its article) and C-02 per capability; an R-02 escalated by C-01 shows C-01's title, as it shows C-01's
+        summary.
+    -->
+    <string name="core_findingui_r01_title">Accessibility with more access</string>
+    <string name="core_findingui_r02_title">Accessibility, installed from a file or another app</string>
+    <string name="core_findingui_r03_title">Accessibility turned on</string>
+    <string name="core_findingui_r04_title">Notification access</string>
+    <string name="core_findingui_r05_title">Device admin</string>
+    <string name="core_findingui_r06_title">Built for an older Android version</string>
+    <string name="core_findingui_r07_title">Can install other apps</string>
+    <string name="core_findingui_r08_title">Test (debuggable) version</string>
+    <string name="core_findingui_r09_title_parental">Declares itself a parental control app</string>
+    <string name="core_findingui_r09_title_employee">Declares itself an employee management app</string>
+    <string name="core_findingui_r09_title_monitoring">Declares itself a monitoring app</string>
+    <string name="core_findingui_c01_title">Accessibility and background data</string>
+    <string name="core_findingui_c02_title_microphone">Microphone and background data</string>
+    <string name="core_findingui_c02_title_camera">Camera and background data</string>
+    <string name="core_findingui_c02_title_both">Microphone, camera, and background data</string>
+    <string name="core_findingui_b01_title">Unusual background data</string>
 </resources>

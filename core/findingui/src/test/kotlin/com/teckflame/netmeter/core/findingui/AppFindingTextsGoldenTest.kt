@@ -17,6 +17,8 @@ import com.teckflame.netmeter.core.findingui.app.nameRes
 import com.teckflame.netmeter.core.findingui.app.showsSafetyNote
 import com.teckflame.netmeter.core.findingui.app.summaryText
 import com.teckflame.netmeter.core.findingui.app.text
+import com.teckflame.netmeter.core.findingui.app.titleKey
+import com.teckflame.netmeter.core.findingui.app.titleText
 import com.teckflame.netmeter.core.findingui.app.whatChangedText
 import com.teckflame.netmeter.core.findingui.app.whyText
 import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData
@@ -88,6 +90,8 @@ class AppFindingTextsGoldenTest {
     /** Every line of [finding] about [scanned], as the list row and the detail screen show it. */
     private fun render(scanned: ScannedApp, finding: Finding, add: (String, String, String) -> Unit) {
         val explanation = finding.explanation
+        // V0.95 step 8: the title, by summary key (and R-09's kind), as the row and the detail show it.
+        add("title", finding.titleKey(), finding.titleText()?.render() ?: NO_TEXT)
         add("summary", explanation.summary.label(), finding.summaryText(scanned)?.render() ?: NO_TEXT)
         add("why", finding.whyLabel(), finding.whyText()?.render() ?: NO_TEXT)
         add(

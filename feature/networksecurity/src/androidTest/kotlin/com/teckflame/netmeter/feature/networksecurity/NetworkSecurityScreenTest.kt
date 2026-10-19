@@ -82,6 +82,10 @@ class NetworkSecurityScreenTest {
         assertFact("Private DNS, Not in use on this network")
         assertFact("Proxy, Not set")
         assertText("No findings from the checks NetMeter can perform.")
+        // V0.95 step 8 (RISK-054 option B): directly under it.
+        assertText(
+            "No findings doesn't mean nothing is wrong. NetMeter checks how this network is set up, not who is on it.",
+        )
         composeRule.onNodeWithText("See it on the Network screen").assertDoesNotExist()
         composeRule.onNodeWithText("For your information").assertDoesNotExist()
     }

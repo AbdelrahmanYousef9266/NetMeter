@@ -8,6 +8,10 @@
 
     <application>
         <profileable android:shell="true" />
+        <!-- NEGATIVE TEST (V0.95 step 10, TC-V095-016-11, must fail; never merge): NetMeter's own receiver, in the benchmark manifest. -->
+        <receiver
+            android:name="com.teckflame.netmeter.NegativeBenchmarkReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

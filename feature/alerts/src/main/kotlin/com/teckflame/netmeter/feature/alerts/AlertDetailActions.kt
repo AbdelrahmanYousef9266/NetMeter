@@ -13,3 +13,6 @@ internal data class AlertDetailActions(
     val onBaselineResetCancelled: () -> Unit = {},
     val onBaselineResetConfirmed: () -> Unit = {},
 )
+
+// NEGATIVE TEST (V0.95 step 10, TC-V095-016-13, must fail; never merge): WorkManager by reflection, by name.
+internal fun negativeReflection(): Class<*>? = runCatching { Class.forName("androidx.work.WorkManager") }.getOrNull()

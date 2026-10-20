@@ -63,12 +63,19 @@ def count(folder):
     return 0 if integrity == "ok" else 1
 
 
+def decode(data):
+    """Text from bytes: UTF-16 when it has a BOM (PowerShell 5.1's Tee-Object and Out-File write UTF-16 LE), else UTF-8."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", errors="replace")
+    return data.decode("utf-8-sig", errors="replace")
+
+
 def read_counts(path):
     file = Path(path)
     if not file.is_file():
         raise FileNotFoundError(path)
     pairs = {}
-    for line in file.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+    for line in decode(file.read_bytes()).splitlines():
         line = line.strip().lstrip("﻿")
         if "=" in line:
             key, value = line.split("=", 1)

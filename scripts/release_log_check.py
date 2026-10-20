@@ -10,7 +10,9 @@ library only. Prints counts and log tags only: never a package name, an address,
     <packages file>  `adb shell pm list packages --user 0`: one "package:<name>" per line (the names to look for)
 
 Each log line is either **NetMeter's own** (its tag is `NetMeterHistory`, the only tag NetMeter's code uses, in debug
-builds only, or any tag containing "netmeter" or "teckflame", so a tag added later is caught too) or a **framework**
+builds only, or any tag containing "netmeter" or "teckflame", so a tag added later is caught too; Android's runtime
+also logs under the process name cut to its last 15 characters, `kflame.netmeter`, which is not NetMeter's code but
+counts as own: the safe side, V0.95 step 11) or a **framework**
 line (Android, the phone maker's framework, or a library, written inside NetMeter's process). Counted in both:
 installed package names (NetMeter's own application IDs excluded; names without a dot, such as the system package
 "android", are words, not identifiers, and are not counted), IPv4-looking strings, MAC- or IPv6-looking strings.
@@ -47,7 +49,10 @@ def read_lines(path):
     file = Path(path)
     if not file.is_file():
         raise InputError(f"{path}: not found")
-    lines = [line.rstrip("\r\n") for line in file.read_text(encoding="utf-8", errors="replace").splitlines()]
+    data = file.read_bytes()
+    # UTF-16 when it has a BOM (a file written by PowerShell 5.1's Tee-Object or Out-File), else UTF-8.
+    text = data.decode("utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig", errors="replace")
+    lines = [line.rstrip("\r\n") for line in text.splitlines()]
     if not any(line.strip() for line in lines):
         raise InputError(f"{path}: empty")
     return lines

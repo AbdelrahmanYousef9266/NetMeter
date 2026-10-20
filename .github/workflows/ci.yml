@@ -101,8 +101,8 @@ jobs:
       matrix:
         # API 36 and 37 on every pull request and push to main. API 29, 33, and 37 on the weekly schedule and
         # manual runs, to stay within the CI-minutes budget (OD-012). Testing Strategy §4. API 37: targetSdk 37
-        # since V0.95 (OD-100, ADR-0020); API 36 stays because the reference phone runs it, and its job is a
-        # required check on main ("Instrumented tests (API 36)").
+        # since V0.95 (OD-100, ADR-0020); API 36 stays because the reference phone runs it. Required checks on main:
+        # "Instrumented tests (API 36)" and, from 0.95.0, "Instrumented tests (API 37)" (owner decision 2026-10-20).
         api-level: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[29, 33, 37]' || '[36, 37]') }}
     env:
       # API 36: Automated Test Device image (no launcher, SystemUI or preinstalled apps), so it boots faster
@@ -296,13 +296,15 @@ jobs:
           echo "::error title=System image could not be installed::$SYSTEM_IMAGE failed 3 times (see the --verbose output above). If the package itself is broken on Google's repository, switch this API level to another target (V0.5 test plan §4, RISK-051)."
           exit 1
 
-      # API 37 can't block anything (owner decision 2026-10-17): its emulator image crashes in the graphics stack
-      # (surfaceflinger RegionSampling, "Assertion failed: !rcEnc->featureInfo()->hasReadColorBufferDma", 7 times in
-      # about 5 minutes on 2026-10-17, each followed by a framework restart), not in NetMeter. For API 37 only, a
-      # failing test step or count check turns into a warning (the last step below); API 29, 33, and 36 are unchanged.
+      # API 37 blocks like every other level from 0.95.0 (owner decision 2026-10-20). From 2026-10-17 it was
+      # non-blocking (continue-on-error on this step and the count check, and a warning step) because the image
+      # crashed in surfaceflinger (RegionSampling, "hasReadColorBufferDma") with the runner's older Command-line Tools
+      # (AVD target=android-0); with Command-line Tools 22.0 and target=android-37.0 its runs were green (V0.95 steps
+      # 3 and 7). Rollback if that crash returns: put back continue-on-error (the expression matrix.api-level == 37)
+      # on this step and on "Check that every module reported instrumented tests", and the warning step after it
+      # (V0.95 Plan step 12; RISK-074), and remove "Instrumented tests (API 37)" from main's required checks.
       - name: Run instrumented tests on the emulator
         id: instrumented-tests
-        continue-on-error: ${{ matrix.api-level == 37 }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           # Scheduled and manual runs also run the emulator-only tests, which change emulator settings: the network
@@ -390,14 +392,7 @@ jobs:
       - name: Check that every module reported instrumented tests
         id: test-counts
         if: ${{ !cancelled() }}
-        continue-on-error: ${{ matrix.api-level == 37 }}
         run: python3 .github/scripts/check-instrumented-test-counts.py
-
-      # API 37 only: what the two steps above would have failed, as a warning on the run (see the comment above).
-      - name: API 37 result (does not block)
-        if: ${{ !cancelled() && matrix.api-level == 37 && (steps.instrumented-tests.outcome == 'failure' || steps.test-counts.outcome == 'failure') }}
-        run: |
-          echo "::warning title=API 37 instrumented tests did not pass (non-blocking)::tests: ${{ steps.instrumented-tests.outcome }}, test counts: ${{ steps.test-counts.outcome }}. The API 37 emulator image crashes in surfaceflinger (RegionSampling, hasReadColorBufferDma); read device-logcat-api-37.txt in the uploaded results. API 37 behaviour is checked on the local emulator (V0.95 step 7) until a fixed image exists."
 
       # Runs only when an earlier step failed. Every command may fail without stopping the others.
       - name: Emulator diagnostics

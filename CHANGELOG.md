@@ -4,10 +4,25 @@ All notable changes to NetMeter are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.95.0] - 2026-10-20
+
+V0.95 is the release candidate before Google Play. NetMeter now targets Android 17 (API 37); every screen was checked for accessibility and fixed where needed; app findings have short titles; its speed was measured on a build made like the release; and the in-app privacy texts were checked against what the app does. No new feature, permission, or library: NetMeter still has no internet access and does no work in the background.
+
+Verified on CI emulators for API 29, 33, 36, and 37, on local emulators for API 29, 33, and 37, and on a Samsung Galaxy S22 Ultra (Android 16): the release-like build starts in about a quarter of a second, scrolls with under 2 % slow frames, and checks all apps in about half a second; nothing of NetMeter runs after you leave it; updating the release builds from 0.7.0 and 0.9.0 keeps your history, your marks, and what NetMeter learned. Evidence: [V0.95 Test Plan](docs/06-testing/v0.95-test-plan.md#8-results-summary), [Traceability Matrix](docs/02-requirements/traceability-matrix.md), and [V0.95 Release Readiness](docs/07-release/v0.95-release-readiness.md).
+
 ### Added
 
+- Version 0.95.0 (version code 9500).
 - A `benchmark` build of the app for measuring on a phone: built like the release (shrunk and optimised, not debuggable), installed beside NetMeter under its own name so it never replaces it, and readable by Android's tracing tool. The app scan marks its steps for that tool; nothing changes in what the scan does, and the marks have fixed names only (no app or user data).
 - Each app finding now has a short title on its row and at the top of its detail, for example "Notification access" or "Unusual background data", so findings are quicker to scan, also with TalkBack. The "Reset what NetMeter learned" confirmation has a title too.
+- Tests: every text and color pair of the light and dark palettes checked for contrast; accessibility checks on every screen (headings, labels, states, 48 dp touch targets, twice the font size); screenshots of every screen and dialog on API 29, 33, and 37 for review; each finding's title on its row and detail.
+
+### Changed
+
+- NetMeter targets Android 17 (API 37). Nothing in what it does had to change.
+- About & Privacy and Data management say exactly what Delete all removes: your usage history, your marks, when findings were first shown, what NetMeter learned about your apps, and when you last opened Security Alerts; it keeps only the date you used it, so the deleted days aren't copied back from Android.
+- About & Privacy also says that device-to-device transfer, like Android backup, is turned off for NetMeter, so its data isn't copied to a new phone either.
+- The Usage Access explanation now adds, where it says where the data goes: "Only you can take it off the phone, by exporting it as a file you save."
 
 ### Fixed
 
@@ -22,6 +37,15 @@ All notable changes to NetMeter are recorded here. The format follows [Keep a Ch
 
 - Release signing is read only from outside the repository (environment variables or the user's own Gradle settings); without them the release build stays unsigned, as before. The build refuses a signing key stored inside the repository.
 - A new build check fails if a keystore, a key file, or a signing value is ever added to the repository.
+- Still no `INTERNET` permission and no new permission or library: the merged release manifest differs from 0.9.0 only by the version and the target SDK.
+
+### Known limitations
+
+- Not on Google Play yet: the Play account, a signed release build, the published privacy policy, and the Data safety form are still to come. This release has no APK (the release build is unsigned).
+- Measured on one phone, a Samsung Galaxy S22 Ultra, not on a mid-range phone.
+- Switch Access wasn't checked by hand; TalkBack, the largest font, Screen zoom, and dynamic color were.
+- The 24-hour battery measurement wasn't run; NetMeter has nothing that can run in the background, checked by the build and on the phone.
+- No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.
 
 ## [0.9.0] - 2026-10-16
 

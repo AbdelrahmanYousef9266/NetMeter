@@ -119,7 +119,7 @@ NetMeter has one developer. `main` is always releasable. GitHub Free does not en
    ```powershell
    git push -u origin step-15-docs
    ```
-5. Wait until **every** CI job on the pull request is green: Checks, and Instrumented tests (API 36). Self-review the full diff against the [Definition of Done](docs/07-release/definition-of-done.md).
+5. Wait until **every** CI job on the pull request is green: Checks, Instrumented tests (API 36), and Instrumented tests (API 37) (required from 0.95.0). Self-review the full diff against the [Definition of Done](docs/07-release/definition-of-done.md).
 6. Squash-merge only when CI is green. Never merge a red or still-running pull request. Then delete the branch.
 7. Releases are tagged on a `main` commit whose CI run is green (`v0.1.0`, `v0.2.0`, …).
 

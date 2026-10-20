@@ -5,6 +5,7 @@ import com.teckflame.netmeter.buildlogic.verification.VerifyModuleGraphTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoBackgroundSchedulingTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoBannedWordsTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoDestructiveMigrationTask
+import com.teckflame.netmeter.buildlogic.verification.VerifyNoKeystoresInRepoTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoMultiInstanceInvalidationTask
 import com.teckflame.netmeter.buildlogic.verification.VerifyNoUsageEventsApiTask
 import com.teckflame.netmeter.buildlogic.verification.toModuleInfo
@@ -82,19 +83,22 @@ val verifyNoDestructiveMigration = tasks.register<VerifyNoDestructiveMigrationTa
 // checked, comments ignored) or extend Service / BroadcastReceiver / LifecycleService, or if a module manifest
 // declares NetMeter's own <service> or <receiver>. Permissions (forbidden-permissions.txt) and library components
 // (component allowlist) stay with verify<Variant>MergedManifest; the WorkManager dependency with the denylist.
+// V0.95 step 4: every non-test source set, not only src/main (src/debug, src/release, src/benchmark, and any later
+// one), so a build-type or flavor source set can't add background work; test source sets stay excluded.
 val verifyNoBackgroundScheduling = tasks.register<VerifyNoBackgroundSchedulingTask>("verifyNoBackgroundScheduling") {
     group = "verification"
     description = "Fails if production code schedules or runs background work, or declares its own service or receiver (OD-097)."
+    val testSourceSets = arrayOf("**/src/test/**", "**/src/test*/**", "**/src/androidTest/**", "**/src/androidTest*/**")
     sources.from(
         fileTree(layout.projectDirectory) {
-            include("**/src/main/**/*.kt", "**/src/main/**/*.java")
-            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**")
+            include("**/src/*/**/*.kt", "**/src/*/**/*.java")
+            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**", *testSourceSets)
         },
     )
     manifests.from(
         fileTree(layout.projectDirectory) {
-            include("**/src/main/AndroidManifest.xml")
-            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**")
+            include("**/src/*/AndroidManifest.xml")
+            exclude("build-logic/**", "**/build/**", ".gradle/**", ".claude/**", "Claude outputs/**", *testSourceSets)
         },
     )
     ownPackage.set("com.teckflame.netmeter")
@@ -120,6 +124,15 @@ val verifyNoBannedWords = tasks.register<VerifyNoBannedWordsTask>("verifyNoBanne
     report.set(layout.buildDirectory.file("reports/verification/banned-words.txt"))
 }
 
+// V0.95 step 4 (OD-016, ADR-0020, SEC-CTRL-009, TC-V095-011): no keystore, key file, signing property file, or
+// NETMETER_UPLOAD_* value in the repository; the upload key lives offline, outside it (release-signing.md).
+val verifyNoKeystoresInRepo = tasks.register<VerifyNoKeystoresInRepoTask>("verifyNoKeystoresInRepo") {
+    group = "verification"
+    description = "Fails if a keystore, key file, signing property file, or NETMETER_UPLOAD_* value is in the repository."
+    rootDirectory.set(layout.projectDirectory)
+    report.set(layout.buildDirectory.file("reports/verification/no-keystores.txt"))
+}
+
 tasks.named("check") {
     dependsOn(verifyModuleGraph)
     dependsOn(verifyNoDestructiveMigration)
@@ -127,6 +140,7 @@ tasks.named("check") {
     dependsOn(verifyNoMultiInstanceInvalidation)
     dependsOn(verifyNoBackgroundScheduling)
     dependsOn(verifyNoBannedWords)
+    dependsOn(verifyNoKeystoresInRepo)
     // Fixture tests of the verification rules live in the build-logic included build.
     dependsOn(gradle.includedBuild("build-logic").task(":convention:check"))
 }

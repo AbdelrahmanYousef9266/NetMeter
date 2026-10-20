@@ -67,14 +67,18 @@ internal fun AlertDetailScreen(
                     .testTag(AlertsTestTags.DETAIL),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                ChecksStatus(
+                    phase = checkPhase(
+                        hasResult = content is AlertDetailContent.Result,
+                        failedWithoutResult = content == AlertDetailContent.Error,
+                        progress = (content as? AlertDetailContent.Result)?.progress,
+                    ),
+                    onTryAgain = actions.onCheckAgain,
+                )
                 when (content) {
-                    AlertDetailContent.Loading -> CheckingBanner()
-
-                    AlertDetailContent.Error -> CheckFailed(actions.onCheckAgain)
+                    AlertDetailContent.Loading, AlertDetailContent.Error -> Unit
 
                     is AlertDetailContent.Result -> {
-                        if (content.progress.checking) CheckingBanner()
-                        if (content.progress.failed) CheckFailed(actions.onCheckAgain)
                         when (alert) {
                             null -> Text(
                                 text = stringResource(R.string.feature_alerts_finding_not_found),

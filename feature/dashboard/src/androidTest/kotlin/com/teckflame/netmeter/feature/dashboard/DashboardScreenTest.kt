@@ -330,7 +330,10 @@ class DashboardScreenTest {
         summary = NetworkSecurityCardSummary.LastCheck(onWifi = true, findings = 2)
         card.assertContentDescriptionEquals("$description Last check: Wi-Fi. For your information (2).")
         summary = NetworkSecurityCardSummary.LastCheck(onWifi = true, findings = 0)
-        card.assertContentDescriptionEquals("$description Last check: Wi-Fi. No findings from NetMeter's checks.")
+        // V0.95 step 8 (RISK-054 option B): says which checks.
+        card.assertContentDescriptionEquals(
+            "$description Last check: Wi-Fi. No findings from NetMeter's network checks.",
+        )
         summary = NetworkSecurityCardSummary.LastCheck(onWifi = false, findings = 0)
         card.assertContentDescriptionEquals("$description Last check: not on Wi-Fi.")
 

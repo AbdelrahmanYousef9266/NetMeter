@@ -35,6 +35,8 @@ import com.teckflame.netmeter.core.domain.rules.CorrelationRules
 import com.teckflame.netmeter.core.domain.rules.RejectionPolicy
 import com.teckflame.netmeter.core.domain.rules.RuleRejection
 import com.teckflame.netmeter.core.domain.time.Clock
+import com.teckflame.netmeter.core.domain.time.ScanSections
+import com.teckflame.netmeter.core.domain.time.ScanTrace
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -80,17 +82,22 @@ class ScanAppsUseCase @Inject constructor(
     private val history: BackgroundHistorySource,
     private val rejections: RejectionPolicy = RejectionPolicy.FailFast,
     private val baseline: ScanBaseline = ScanBaseline.None,
+    private val trace: ScanTrace = ScanTrace.None,
 ) {
     suspend operator fun invoke(): DomainResult<AppScan> = coroutineScope {
-        val laps = Laps(clock)
-        val today = clock.now().atZone(clock.zone()).toLocalDate()
-        val baselineRead = async { baseline.read(today, clock.zone()) }
-        val inventory = inventory()
-        if (inventory == null) {
-            baselineRead.cancel()
-            return@coroutineScope DomainResult.Failure(DomainError.DataUnavailable)
+        val laps = Laps(clock, trace)
+        try {
+            val today = clock.now().atZone(clock.zone()).toLocalDate()
+            val baselineRead = async { baseline.read(today, clock.zone()) }
+            val inventory = inventory()
+            if (inventory == null) {
+                baselineRead.cancel()
+                return@coroutineScope DomainResult.Failure(DomainError.DataUnavailable)
+            }
+            DomainResult.Success(scan(inventory, laps, today, baselineRead))
+        } finally {
+            laps.close()
         }
-        DomainResult.Success(scan(inventory, laps, today, baselineRead))
     }
 
     @Suppress("TooGenericExceptionCaught", "SwallowedException") // any read failure is shown; nothing is logged
@@ -349,16 +356,38 @@ class UpdateFindingMarksUseCase @Inject constructor(
 /**
  * Consecutive laps on the elapsed-real-time clock (V0.7 step 11f): each [lap] is the time since the previous one; the
  * scan takes them in the order of [ScanTimings]' parts, so [timings] maps them by position.
+ *
+ * V0.95 step 4 (OD-105): the whole scan and each lap are also a trace section ([ScanSections]); [lap] ends the current
+ * part's section and starts the next one, the last lap ends the scan's. [close] ends whatever is still open when the
+ * scan stops early. The sections never change the laps.
  */
-private class Laps(private val clock: Clock) {
+private class Laps(private val clock: Clock, private val trace: ScanTrace) {
     private val startedAt: Long = clock.elapsedRealtimeMillis()
     private var last: Long = startedAt
     private val laps = mutableListOf<Long>()
+    private val scanCookie = trace.begin(ScanSections.SCAN)
+    private var partCookie = trace.begin(ScanSections.PARTS[0])
+    private var open = true
 
     fun lap() {
         val now = clock.elapsedRealtimeMillis()
         laps += now - last
         last = now
+        trace.end(ScanSections.PARTS[laps.size - 1], partCookie)
+        if (laps.size < PARTS) {
+            partCookie = trace.begin(ScanSections.PARTS[laps.size])
+        } else {
+            trace.end(ScanSections.SCAN, scanCookie)
+            open = false
+        }
+    }
+
+    /** Ends the open sections of a scan that stopped before its last lap (no inventory, cancellation, an error). */
+    fun close() {
+        if (!open) return
+        trace.end(ScanSections.PARTS[laps.size], partCookie)
+        trace.end(ScanSections.SCAN, scanCookie)
+        open = false
     }
 
     fun timings(): ScanTimings {

@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
@@ -36,6 +37,7 @@ import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.feature.settings.license.OpenSourceLicense
 import com.teckflame.netmeter.feature.settings.license.OpenSourceLicenses
+import com.teckflame.netmeter.core.designsystem.R as DesignR
 
 /** Test tag of the About & Privacy list. */
 internal const val ABOUT_PRIVACY_LIST_TAG = "aboutPrivacyList"
@@ -161,7 +163,18 @@ private fun LicenseItem(license: OpenSourceLicense) {
                 Text(text = stringResource(license.detail) + "\n" + stringResource(license.licenseName))
             },
             trailingContent = {
-                IconButton(onClick = { expanded = !expanded }) {
+                // V0.95 step 5 (WCAG 4.1.2): TalkBack reads the button's action and the license text's state.
+                val state = stringResource(
+                    if (expanded) {
+                        DesignR.string.core_designsystem_expanded
+                    } else {
+                        DesignR.string.core_designsystem_collapsed
+                    },
+                )
+                IconButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier.semantics { stateDescription = state },
+                ) {
                     val icon = if (expanded) NetMeterIcons.ExpandLess else NetMeterIcons.ExpandMore
                     val label = if (expanded) {
                         R.string.feature_settings_license_hide

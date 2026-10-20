@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -183,6 +184,8 @@ class BaselineScreensTest {
             Detail(SYNC, confirming = true, reset = reset)
         }
         composeRule.onNodeWithText(CONFIRM_TEXT).assertIsDisplayed()
+        // V0.95 step 8 (L-01): the dialog's title, a heading.
+        composeRule.onNode(hasText("Reset what NetMeter learned?") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
         assertEquals(1, cancelled)
         composeRule.onNode(hasText(RESET) and hasAnyAncestor(isDialog())).performClick()

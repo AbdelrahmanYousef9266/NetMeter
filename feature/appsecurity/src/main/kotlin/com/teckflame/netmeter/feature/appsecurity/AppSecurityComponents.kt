@@ -1,21 +1,14 @@
 package com.teckflame.netmeter.feature.appsecurity
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
@@ -24,6 +17,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.CheckPhase
+import com.teckflame.netmeter.core.designsystem.component.CheckStatus
+import com.teckflame.netmeter.core.designsystem.component.CheckTexts
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 
 /** Maximum content width on large screens (UI/UX Specification, window sizes). */
@@ -98,28 +94,34 @@ internal fun SectionHeading(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** "Checking your apps…" with a progress bar, above the last result while a new scan runs (RISK-050). */
-@Composable
-internal fun CheckingBanner(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = stringResource(R.string.feature_appsecurity_checking), style = MaterialTheme.typography.bodyMedium)
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+/** The check's phase: running (no result yet, or a new scan above the last result), failed, or finished. */
+internal fun ScanContent<*>.checkPhase(): CheckPhase = when (this) {
+    ScanContent.Loading -> CheckPhase.CHECKING
+
+    ScanContent.Error -> CheckPhase.FAILED
+
+    is ScanContent.Result -> when {
+        progress.checking -> CheckPhase.CHECKING
+        progress.failed -> CheckPhase.FAILED
+        else -> CheckPhase.FINISHED
     }
 }
 
-/** "Couldn't check your apps." with "Try again" (the error state, and above an earlier result). */
+/**
+ * "Checking your apps…" with a progress bar (before the first result, and above the last result while a new scan
+ * runs, RISK-050), "Couldn't check your apps." with "Try again", or "Check finished.": one polite live region for
+ * TalkBack (V0.95 step 5).
+ */
 @Composable
-internal fun CheckFailed(onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.feature_appsecurity_error),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        Button(onClick = onTryAgain) { Text(text = stringResource(R.string.feature_appsecurity_try_again)) }
-    }
+internal fun ScanStatus(content: ScanContent<*>, onTryAgain: () -> Unit, modifier: Modifier = Modifier) {
+    CheckStatus(
+        phase = content.checkPhase(),
+        texts = CheckTexts(
+            checking = stringResource(R.string.feature_appsecurity_checking),
+            failed = stringResource(R.string.feature_appsecurity_error),
+            tryAgain = stringResource(R.string.feature_appsecurity_try_again),
+        ),
+        onTryAgain = onTryAgain,
+        modifier = modifier,
+    )
 }

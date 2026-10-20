@@ -22,7 +22,7 @@
     <string name="feature_settings_retention_confirm_body">Days older than %1$s will be deleted now.</string>
     <string name="feature_settings_retention_confirm">Delete older days</string>
     <string name="feature_settings_delete_all_heading">Delete all data</string>
-    <string name="feature_settings_delete_all_text">Deletes your stored usage history, your reviewed or dismissed findings, and what NetMeter learned about your apps, and resets your settings.</string>
+    <string name="feature_settings_delete_all_text">Deletes your stored usage history, your reviewed or dismissed findings, what NetMeter learned about your apps, and when findings were first shown, and resets your settings. Only the date of the deletion is kept, so deleted days aren\'t copied back.</string>
     <string name="feature_settings_delete_all_button">Delete all data</string>
     <string name="feature_settings_delete_all_confirm_title">Delete all NetMeter data?</string>
     <string name="feature_settings_delete_all_confirm_body">This deletes your stored usage history, the findings you marked as reviewed or dismissed, and what NetMeter learned about your apps, and resets your settings. History starts again from now. Android keeps its own usage records, which NetMeter can\'t delete.</string>
@@ -56,8 +56,8 @@
     <string name="feature_settings_privacy_stored">Stored on this phone: your daily usage history, your settings, the findings you marked as reviewed or dismissed, when each app finding was first shown, and the day NetMeter started learning each app\'s usual background data. A mark is saved with a code made from the app\'s package name, a fingerprint of the app\'s signing certificate, the classification you marked, and the kinds of evidence the finding had (not the evidence itself), so the finding shows again if the app changes. A first-shown time is saved with the same code. Together they identify the app.</string>
     <!-- V0.7 step 11c (approved in step 12b): when a mark ends. -->
     <string name="feature_settings_privacy_marks_kept">A mark stays on this phone until you undo it, reset reviewed findings, or delete all data, or until the marked app is uninstalled or signed with a different certificate.</string>
-    <string name="feature_settings_privacy_delete_all">Delete all data, in Settings › Data management, removes from NetMeter\'s files the usage history, the marks, when findings were first shown, and the days NetMeter started learning each app, and resets your settings.</string>
-    <string name="feature_settings_privacy_backup">Android backup is turned off for NetMeter, so its data is not copied to your cloud backup.</string>
+    <string name="feature_settings_privacy_delete_all">Delete all data, in Settings › Data management, removes your usage history, your marks, when findings were first shown, what NetMeter learned about your apps, and when you last opened Security Alerts, and resets your settings. It keeps only the date you used it, so the deleted days aren\'t copied back from Android.</string>
+    <string name="feature_settings_privacy_backup">Android backup and device-to-device transfer are turned off for NetMeter, so its data is not copied to your cloud backup or to a new phone.</string>
 
     <string name="feature_settings_licenses_header">Open-source licenses</string>
     <string name="feature_settings_license_show">Show license text</string>

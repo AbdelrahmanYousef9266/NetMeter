@@ -16,8 +16,15 @@ import org.gradle.kotlin.dsl.register
 private val ARTIFACT_TYPE: Attribute<String> = Attribute.of("artifactType", String::class.java)
 
 /**
- * Registers the merged-manifest checks (debug and release) and the release dependency denylist check
- * for the application module, and makes `check` depend on them (NFR-BUILD-002).
+ * The build types that ship or measure the release build: `release`, and `benchmark` (V0.95 step 4, OD-105: R8 as
+ * release, not debuggable, profileable). Each gets every release gate and the release allowlists.
+ */
+private val RELEASE_LIKE_BUILD_TYPES = setOf("release", "benchmark")
+
+/**
+ * Registers the merged-manifest checks (every variant) and, for the release-like build types (release, benchmark), the
+ * backup-rules, dependency-denylist, and pure-JVM API-level checks for the application module, and makes `check` depend
+ * on them (NFR-BUILD-002; benchmark since V0.95 step 4).
  */
 internal fun Project.registerAppVerificationTasks() {
     val manifestConfig = rootProject.layout.projectDirectory.dir("config/manifest")
@@ -34,18 +41,19 @@ internal fun Project.registerAppVerificationTasks() {
     extensions.configure<ApplicationAndroidComponentsExtension> {
         onVariants { variant ->
             val variantName = variant.name.replaceFirstChar { it.uppercase() }
+            val releaseLike = variant.buildType in RELEASE_LIKE_BUILD_TYPES
             tasks.register<VerifyMergedManifestTask>("verify${variantName}MergedManifest") {
                 group = "verification"
                 description = "Checks the ${variant.name} merged manifest against the allowlists in config/manifest."
                 mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
                 applicationId.set(variant.applicationId)
-                requireNonDebuggable.set(variant.buildType == "release")
+                requireNonDebuggable.set(releaseLike)
                 permissionAllowlist.set(manifestConfig.file("permission-allowlist.txt"))
                 forbiddenPermissions.set(manifestConfig.file("forbidden-permissions.txt"))
                 queriesAllowlist.set(manifestConfig.file("queries-allowlist.txt"))
                 exportedAllowlists.from(manifestConfig.file("exported-allowlist.txt"))
                 componentAllowlists.from(manifestConfig.file("component-allowlist.txt"))
-                if (variant.buildType != "release") {
+                if (!releaseLike) {
                     exportedAllowlists.from(manifestConfig.file("exported-allowlist-debug.txt"))
                     componentAllowlists.from(manifestConfig.file("component-allowlist-debug.txt"))
                 }
@@ -60,7 +68,7 @@ internal fun Project.registerAppVerificationTasks() {
                 rootDirectory.set(rootProject.layout.projectDirectory)
                 report.set(layout.buildDirectory.file("reports/verification/${variant.name}-merged-manifest.txt"))
             }
-            if (variant.buildType == "release") {
+            if (releaseLike) {
                 // PRIV-CTRL-003 (TC-V04-017): the rule files the manifest names exclude every NetMeter file.
                 tasks.register<VerifyBackupRulesTask>("verify${variantName}BackupRules") {
                     group = "verification"
@@ -117,6 +125,10 @@ internal fun Project.registerAppVerificationTasks() {
             "verifyReleaseDependencyDenylist",
             "verifyReleaseJvmModuleApiLevel",
             "verifyReleaseBackupRules",
+            "verifyBenchmarkMergedManifest",
+            "verifyBenchmarkDependencyDenylist",
+            "verifyBenchmarkJvmModuleApiLevel",
+            "verifyBenchmarkBackupRules",
         )
     }
 }

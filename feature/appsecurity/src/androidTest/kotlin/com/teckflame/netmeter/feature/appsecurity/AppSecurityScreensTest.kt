@@ -298,6 +298,7 @@ class AppSecurityScreensTest {
         )
 
         val ordered = listOf(
+            "Accessibility with more access", // V0.95 step 8: the title first
             "Review recommended",
             "Why you're seeing this",
             "Based on what this app is allowed to do. NetMeter didn't observe what the app does.",

@@ -45,13 +45,13 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| NFR-PERF-001 | Cold start to first dashboard frame shall be at most 1.5 s on the reference mid-range device **(proposed)**. | Responsiveness. | V0.95 | S | A |
-| NFR-PERF-002 | Slow (janky) frames shall be under 5% while scrolling primary screens **(proposed)**. | Smooth UI. | V0.95 | S | A |
+| NFR-PERF-001 | Cold start to first dashboard frame shall be at most 1.5 s on the reference mid-range device. *Confirmed (OD-010, V0.95 Plan §15, 2026-10-16). V0.95 step 6 (2026-10-18): `am start -W` `TotalTime` median 242 ms of 5 on the `benchmark` build (release-like). **Limitation:** measured on the Galaxy S22 Ultra, a flagship, not a mid-range device (OD-018 closed: no other device); not a measured pass on a mid-range device.* | Responsiveness. | V0.95 | S | A |
+| NFR-PERF-002 | Slow (janky) frames shall be under 5% while scrolling primary screens. *Confirmed (OD-010, V0.95 Plan §15). V0.95 step 6 (2026-10-18, `benchmark` build, S22 Ultra, `dumpsys gfxinfo`): 1.19–1.74 % on Dashboard, App Security, Privacy Monitor, Security Alerts, App usage, and Usage history.* | Smooth UI. | V0.95 | S | A |
 | NFR-PERF-003 | Live traffic rates shall be consistent with Android's device counters: (a) the sum of displayed rate × sampling interval equals the session total computed from the counters (JVM test, exact); (b) during a known-size download on the reference device, the session total is at least the file size and at most 5% above it plus the measured idle traffic. *Test method decided 2026-10-06 (OD-029); the 5% value stays proposed under OD-010.* | Accuracy (G-01). | V0.3 | S | T, A |
 | NFR-PERF-004 | History screens shall load 90 days of per-app data in at most 500 ms on the reference device **(proposed)**. | Usability at scale. | V0.4 | S | A |
 | NFR-PERF-005 | VPN monitoring shall reduce download throughput by at most 10% versus no VPN on the reference device and network **(proposed)**. *V0.8 spike (2026-10-14): measured by probe P32; the spike's own DNS-only limits are K3 (≤ 10 ms median, ≤ 50 ms p95 per lookup, 0 failures, OD-079).* | Must not degrade browsing. | After V1.0 (not committed) (V0.8 spike verdict D) | M | A |
 | NFR-PERF-006 | Blocking I/O and computation shall never run on the main thread. | ANR prevention. | V0.1 | M | I, T |
-| NFR-PERF-007 | A full app scan (all visible packages, special access, and rules) shall finish within 1 s on the reference device, median of 10 **(proposed)**. | App Security and Privacy Monitor open without a long wait. | V0.5 | S | A |
+| NFR-PERF-007 | A full app scan (all visible packages, special access, and rules) shall finish within 1 s on the reference device, median of 10. *Confirmed (OD-010, V0.95 Plan §15). V0.95 step 6 (2026-10-18): median 496.5 ms of 10 cold scans on the `benchmark` build (release-like), S22 Ultra, read from the `android.os.Trace` sections of a `perfetto` capture.* | App Security and Privacy Monitor open without a long wait. | V0.5 | S | A |
 
 ## NFR-BATTERY
 
@@ -66,7 +66,7 @@ Conventions are defined in the [SRS](system-requirements-specification.md#4-requ
 
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
-| NFR-COMPAT-001 | The app shall support Android 10 (API 29) through Android 16 (API 36), with minSdk 29, targetSdk 36, and compileSdk 37. *Amended 2026-10-04: compileSdk raised from 36 to 37. compileSdk affects only compile-time API visibility. Runtime behaviour and Google Play requirements follow targetSdk.* | [ADR-0004](../08-decisions/0004-minsdk-29-targetsdk-36.md). | V0.1 | M | T |
+| NFR-COMPAT-001 | The app shall support Android 10 (API 29) through Android 16 (API 36), with minSdk 29, targetSdk 36, and compileSdk 37. *Amended 2026-10-04: compileSdk raised from 36 to 37. compileSdk affects only compile-time API visibility. Runtime behaviour and Google Play requirements follow targetSdk.* *Amended 2026-10-16 (OD-100, [ADR-0020](../08-decisions/0020-v0.95-target-37-play-signing-no-internet.md)): from V0.95 (step 3) targetSdk 37, and the supported range through Android 17 (API 37).* | [ADR-0004](../08-decisions/0004-minsdk-29-targetsdk-36.md). | V0.1 | M | T |
 | NFR-COMPAT-002 | The app shall display edge-to-edge with correct inset handling and support predictive back. | Enforced by targetSdk 36. | V0.1 | M | D |
 | NFR-COMPAT-003 | Each version shall be verified on at least API 29, 33, and 36. | Covers the minimum, a mid-range, and the target level. | V0.1 | M | T |
 | NFR-COMPAT-004 | When an API is unavailable or restricted on a device (API level, OEM change), the feature shall show an "unavailable on this device" state instead of failing. | OEM variance. | V0.2 | M | T |

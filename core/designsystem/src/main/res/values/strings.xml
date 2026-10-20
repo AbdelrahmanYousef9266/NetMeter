@@ -29,4 +29,7 @@
     <string name="core_designsystem_hide">Hide</string>
     <string name="core_designsystem_expanded">Expanded</string>
     <string name="core_designsystem_collapsed">Collapsed</string>
+    <!-- V0.95 step 5 (WCAG 4.1.3): the check-status line after a check has finished, also what TalkBack announces then
+         (CheckStatus). Approved in the V0.95 language review (owner, 2026-10-19). -->
+    <string name="core_designsystem_check_finished">Check finished.</string>
 </resources>

@@ -343,7 +343,9 @@ class TrafficScreensTest {
             "What is stored",
             "A daily total per app, on this phone only, for as long as you choose (90 days by default). You can " +
                 "delete it at any time in Settings.",
-            "Where it goes", "Nowhere. NetMeter has no internet access.",
+            "Where it goes",
+            "Nowhere. NetMeter has no internet access. Only you can take it off the phone, by exporting it as a file " +
+                "you save.",
             "How to turn it off",
             "Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without " +
                 "it, with live rates for the whole device.",

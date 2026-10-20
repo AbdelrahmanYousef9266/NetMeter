@@ -2,7 +2,11 @@ package com.teckflame.netmeter.feature.alerts
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -22,6 +26,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.teckflame.netmeter.core.designsystem.component.CHECK_STATUS_TAG
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.feature.alerts.AlertsFixtures.alerts
@@ -44,7 +49,8 @@ import org.junit.runner.RunWith
  * subject, label, summary; the filter groups and the sections are headings, the sections with their expanded state;
  * the screens render in the dark theme; the list keeps its scroll position when it is recreated (the filters and
  * sections are kept by the ViewModel's saved state, `AlertsViewModelsTest`). Same 48 dp rule as the earlier
- * touch-target tests: the node's own laid-out size.
+ * touch-target tests: the node's own laid-out size. V0.95 step 5 (TC-V095-004): the title heading and the checks' live
+ * region.
  */
 @RunWith(AndroidJUnit4::class)
 class AlertsAccessibilityTest {
@@ -141,9 +147,10 @@ class AlertsAccessibilityTest {
         list.performScrollToNode(hasTestTag(row))
         val node = composeRule.onNodeWithTag(row).fetchSemanticsNode()
         assertEquals(Role.Button, node.config.getOrNull(SemanticsProperties.Role))
+        // V0.95 step 8: app name, title, label (then the summary): one button, read in this order.
         assertEquals(
-            listOf("Name of com.example.reader", "Review recommended"),
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().take(2).map { it.text },
+            listOf("Name of com.example.reader", "Accessibility with more access", "Review recommended"),
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().take(3).map { it.text },
         )
     }
 
@@ -207,6 +214,41 @@ class AlertsAccessibilityTest {
 
         composeRule.onNodeWithText("Dismissed (1)").assertIsDisplayed()
     }
+
+    /**
+     * V0.95 step 5 (TC-V095-004; WCAG 1.3.1, 4.1.3): the title is a heading; the checks' status is one polite live
+     * region, the same node from loading to the result and through a new check, so TalkBack announces each change once.
+     */
+    @Test
+    fun theTitleIsAHeadingAndTheStatusIsOnePoliteLiveRegion() {
+        var uiState by mutableStateOf(AlertsUiState(content = AlertsContent.Loading))
+        setContent { AlertsScreen(uiState, AlertsActions(), label = names) }
+
+        composeRule.onNode(hasText("Security Alerts") and isHeading()).assertIsDisplayed()
+        val first = status()
+        assertEquals(LiveRegionMode.Polite, first.config.getOrNull(SemanticsProperties.LiveRegion))
+        assertEquals("Checking your apps and network…", first.text())
+
+        uiState = state(withMarks)
+        composeRule.waitForIdle()
+        assertEquals(first.id, status().id)
+        assertEquals("Check finished.", status().text())
+
+        uiState = state(withMarks, progress = CheckProgress(checking = true))
+        composeRule.waitForIdle()
+        assertEquals(first.id, status().id)
+        assertEquals("Checking your apps and network…", status().text())
+
+        uiState = state(withMarks, progress = CheckProgress(failed = true))
+        composeRule.waitForIdle()
+        assertEquals(first.id, status().id)
+        assertEquals("Couldn't check your apps.", status().text())
+    }
+
+    private fun status(): SemanticsNode = composeRule.onNodeWithTag(CHECK_STATUS_TAG, useUnmergedTree = true)
+        .fetchSemanticsNode()
+
+    private fun SemanticsNode.text(): String = config[SemanticsProperties.Text].joinToString { it.text }
 
     private companion object {
         val MIN = 48.dp

@@ -160,7 +160,7 @@ The hand-maintained list in `feature/settings/src/main/kotlin/com/teckflame/netm
 | hilt-android-testing | 2.60.1 | Hilt in instrumented tests | Apache-2.0 | androidTest | Approved |
 | Turbine (app.cash.turbine) | 1.2.1 | Flow assertions | Apache-2.0 | test | Approved (2026-10-04). Third-party, test only, no runtime footprint. |
 
-Transitive test-only components (not in the APK): androidx.test:monitor 1.8.0, androidx.test:annotation 1.0.1, androidx.test.services:storage 1.6.0, Espresso core and idling-resource 3.5.0 (Apache-2.0); Hamcrest 1.3 (BSD-3-Clause), pulled in by JUnit 4.
+Transitive test-only components (not in the APK): androidx.test:monitor 1.8.0, androidx.test:annotation 1.0.1, androidx.test.services:storage 1.6.0, Espresso core and idling-resource 3.7.0 (Apache-2.0; constrained from 3.5.0 in V0.95 step 3 for API 37, owner-approved 2026-10-17); Hamcrest 1.3 (BSD-3-Clause), pulled in by JUnit 4.
 
 ### V0.1 build tooling
 

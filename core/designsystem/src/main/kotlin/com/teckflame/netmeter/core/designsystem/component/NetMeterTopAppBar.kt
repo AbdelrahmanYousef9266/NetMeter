@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.teckflame.netmeter.core.designsystem.R
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
@@ -31,7 +33,8 @@ fun NetMeterTopAppBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
-        title = { Text(text = title) },
+        // V0.95 step 5 (NFR-A11Y-001, WCAG 1.3.1): the screen title is announced as a heading.
+        title = { Text(text = title, modifier = Modifier.semantics { heading() }) },
         modifier = modifier,
         navigationIcon = {
             if (onNavigateUp != null) {

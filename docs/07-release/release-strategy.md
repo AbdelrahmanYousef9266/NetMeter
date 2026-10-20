@@ -15,7 +15,7 @@
 
 ### Merge protection on `main` (recorded 2026-10-04)
 
-- *Updated 2026-10-14:* **required status checks are enforced on `main`**: "Checks (build, lint, detekt, unit tests, verification)" and "Instrumented tests (API 36)". A pull request can't be merged until both report green (the V0.7 merge was held by a stale required check name, step 15; lesson in the release procedure below). *(Recorded 2026-10-04: a ruleset existed but was not enforced on the private repository on GitHub Free.)*
+- *Updated 2026-10-14:* **required status checks are enforced on `main`**: "Checks (build, lint, detekt, unit tests, verification)" and "Instrumented tests (API 36)" (*2026-10-20:* and "Instrumented tests (API 37)" from 0.95.0, added by the owner at V0.95 step 12). A pull request can't be merged until "Checks (build, lint, detekt, unit tests, verification)", "Instrumented tests (API 36)", and "Instrumented tests (API 37)" all report green (the V0.7 merge was held by a stale required check name, step 15; lesson in the release procedure below). *(Recorded 2026-10-04: a ruleset existed but was not enforced on the private repository on GitHub Free.)*
 - Protection therefore relies on process:
   1. Every change goes on a branch and arrives by pull request. Nothing is pushed directly to `main`.
   2. A pull request is merged only when every CI job on it is green (`checks` and the API 36 instrumented job). A red or still-running pull request is not merged.
@@ -37,15 +37,15 @@ Each version is released in this order. The exact commands are in the version pl
    ```
 
    The script is pure ASCII (no BOM needed): Windows PowerShell 5.1 reads a BOM-less script in the system code page, so any non-ASCII character would be misread; keep it ASCII when editing. It refuses unless: current branch `main`; clean working tree (untracked files count, ignored do not); local `main` equals `main` on `origin` (`git ls-remote`; a real run fetches first); `HEAD`'s subject starts with `docs: V<major.minor> final` and ends with `(#nn)` (the docs-final squash merge); `versionName` in `app/build.gradle.kts` at `HEAD` equals `-Version`; `versionCode` equals MAJOR × 10000 + MINOR × 100 + PATCH; `CHANGELOG.md` has `## [<Version>]`; tag `v<Version>` exists neither locally nor on `origin`. It creates the annotated tag, pushes it, and verifies that the peeled tag on `origin` equals `HEAD` (PASS). *Lesson: `v0.4.0` and `v0.5.0` were both first tagged on the code merge and then moved.* Never tag by hand.
-4. **GitHub pre-release** from the tag, with the merged release manifest and the dependency report attached.
+4. **GitHub pre-release** from the tag, with **no attachments**: no APK (the release build is unsigned until the upload key exists, OD-016) and no CI reports; the merged-manifest and dependency evidence lives in the version's release readiness file and test plan, as decided in V0.9. *(Corrected 2026-10-20, V0.95 step 12: this step first said "with the merged release manifest and the dependency report attached"; `v0.7.0` and `v0.9.0` were published with none.)*
 
 ## Distribution by phase
 
 | Phase | Versions | Channel | Notes |
 |---|---|---|---|
 | Development | V0.1 – V0.2 | Local builds and CI artifacts installed on the developer's own devices | No public distribution. |
-| Play internal testing | From V0.3 (recommended) | Google Play internal testing track | Needs OD-006 decided. Uploading fixes the application ID (ADR-0011) permanently. Surfaces Play policy issues early, before the restricted permissions of V0.5. |
-| Closed testing | V0.95 | Google Play closed testing track | For personal developer accounts created after November 2023, Play currently requires at least 12 testers opted in for 14 continuous days before production access (RISK-009, OD-006). |
+| Play internal testing | V0.95, after OD-006 (planned from V0.3 but never started: no Play account yet; [V0.95 Plan](v0.95-plan.md) §13.3) | Google Play internal testing track | Needs OD-006 decided. Uploading fixes the application ID (ADR-0011) permanently. Surfaces Play policy issues early, before the restricted permissions of V0.5. |
+| Closed testing | V0.95 | Google Play closed testing track | For personal developer accounts created after November 2023, Play currently requires at least 12 testers opted in for 14 continuous days before production access (RISK-009, OD-006). *V0.95 (2026-10-16, OD-108):* conditional on OD-006: for an organization account, an internal or closed test on the owner's devices and an emulator with Google Play. |
 | Production | V1.0 | Google Play production, staged rollout | See below. |
 
 ## Production rollout (V1.0)

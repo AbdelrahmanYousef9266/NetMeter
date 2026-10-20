@@ -1,12 +1,16 @@
 package com.teckflame.netmeter.core.findingui.app
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.findingui.R
 
@@ -30,15 +34,28 @@ fun learningStatus(count: Int): UiPlural? =
 private val MinTouchTarget = 48.dp
 
 /**
- * The confirmation before "Reset what NetMeter learned" for [appName] (FR-BASELINE-004): the plan's text, "Cancel",
- * and "Reset what NetMeter learned", equal-size text buttons at least 48 dp high (as Data management's dialogs).
- * Dismissing cancels.
+ * The confirmation before "Reset what NetMeter learned" for [appName] (FR-BASELINE-004): the title "Reset what
+ * NetMeter learned?" (a heading, V0.95 step 8), the plan's text, "Cancel", and "Reset what NetMeter learned",
+ * equal-size text buttons at least 48 dp high (as Data management's dialogs). Dismissing cancels.
  */
 @Composable
 fun ResetBaselineDialog(appName: String, onCancel: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
-        text = { Text(text = stringResource(R.string.feature_appsecurity_reset_baseline_confirm, appName)) },
+        // V0.95 step 8 (L-01): a title, a heading, as the app's other confirmations.
+        title = {
+            Text(
+                text = stringResource(R.string.core_findingui_reset_baseline_title),
+                modifier = Modifier.semantics { heading() },
+            )
+        },
+        // V0.95 step 5 (NFR-A11Y-002): the message scrolls when it doesn't fit (200 % font, largest display size).
+        text = {
+            Text(
+                text = stringResource(R.string.feature_appsecurity_reset_baseline_confirm, appName),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
         dismissButton = {
             TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = MinTouchTarget)) {
                 Text(text = stringResource(R.string.core_findingui_cancel))

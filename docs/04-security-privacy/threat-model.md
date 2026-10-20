@@ -1,6 +1,6 @@
 # Initial Threat Model
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-16
 
 This is the initial threat model. It is revisited at V0.4 (first stored data), V0.5 (app inventory), V0.6 (first network access), V0.7 (detection engine, correlation, and marks that outlive a scan), and V0.8 (closed as a spike, verdict D, 2026-10-14: no VpnService before V1.0, so no V0.8 review was triggered). Controls are defined in [Security Architecture](security-architecture.md) and [Privacy Architecture](privacy-architecture.md).
 

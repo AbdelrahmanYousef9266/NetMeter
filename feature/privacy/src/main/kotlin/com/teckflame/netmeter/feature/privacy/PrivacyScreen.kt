@@ -26,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
@@ -79,17 +80,11 @@ internal fun PrivacyScreen(
                         modifier = Modifier.testTag(PrivacyTestTags.LIMITS),
                     )
                 }
-                when (content) {
-                    ScanContent.Loading -> item(key = "loading") { Loading() }
-
-                    ScanContent.Error -> item(key = "error") { CheckFailed(onCheckAgain) }
-
-                    is ScanContent.Result -> {
-                        if (content.progress.checking) item(key = "checking") { CheckingBanner() }
-                        if (content.progress.failed) item(key = "failed") { CheckFailed(onCheckAgain) }
-                        statusLines(content.value)
-                        groups(content.value, onOpenCapability)
-                    }
+                // One status item in every state, so TalkBack announces the check's changes (V0.95 step 5).
+                item(key = "status") { ScanStatus(content, onCheckAgain) }
+                if (content is ScanContent.Result) {
+                    statusLines(content.value)
+                    groups(content.value, onOpenCapability)
                 }
             }
         }
@@ -131,10 +126,12 @@ private fun LazyListScope.group(
  */
 @Composable
 private fun CapabilityRowItem(row: CapabilityRow, onOpen: () -> Unit) {
+    // V0.95 step 5 (WCAG 1.3.1): a row Android doesn't let NetMeter read is no button, but TalkBack still reads it as
+    // one item ("Camera, Not available on this device, …").
     val clickable = if (row.readable) {
         Modifier.clickable(role = Role.Button, onClick = onOpen)
     } else {
-        Modifier
+        Modifier.semantics(mergeDescendants = true) {}
     }
     Row(
         modifier = Modifier

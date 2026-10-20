@@ -144,8 +144,8 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 ### V0.95 — Release candidate and production hardening
 
 - **Objective:** Production quality and Play compliance.
-- **Features:** Accessibility audit. Performance budgets (NFR-PERF-001, -002). Data Safety declaration. Privacy policy. Restricted-permission declarations (no VPN declaration: VPN monitoring is not in V1.0). Closed testing track.
-- **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided. FR-NETSEC-003 re-decided here with targetSdk 37 (OD-056, OD-086; V0.8 did not bring `INTERNET`).
+- **Features:** Accessibility audit. Performance budgets (NFR-PERF-001, -002). Data Safety declaration. Privacy policy. Restricted-permission declarations (no VPN declaration: VPN monitoring is not in V1.0). A Play test track (closed testing with 12+ testers for a personal account; an internal or closed test for an organization account; OD-006, OD-108). Target SDK 37 (OD-100).
+- **Dependencies:** All features frozen. OD-006, OD-007, OD-011, OD-016 decided. FR-NETSEC-003 re-decided 2026-10-16: **after V1.0, not committed** (OD-102; no `INTERNET` in V1.0). *Decided 2026-10-16 ([ADR-0020](../08-decisions/0020-v0.95-target-37-play-signing-no-internet.md)):* OD-007, OD-010, OD-011, OD-013, OD-016, OD-017, OD-018; **OD-006 still open** (every Play step waits on it, the code track doesn't).
 - **Risks:** RISK-008, RISK-009, RISK-010.
 - **Carried from V0.5–V0.9** ([V0.9 Release Readiness](v0.9-release-readiness.md), section 7):
   - the manual visual checks on API 29 and 33 (W-V03-001 … W-V07-001, and W-V09-001, approved by the owner on 2026-10-16);
@@ -157,8 +157,9 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
   - the measured 24-hour `batterystats` run (optional, OD-095 note);
   - the release log check split by NetMeter's own tags and framework tags;
   - release signing (OD-016).
-- **Testing:** Full regression on the device matrix. Release-build smoke tests. Accessibility audit. Macrobenchmarks.
-- **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met. The manual visual checks deferred from V0.1 under waiver W-002 have passed on API 29 and API 33: release smoke test (TC-V01-019), edge-to-edge (TC-V01-020), predictive back (TC-V01-021), and theme with the fallback palette on API 29 and dynamic color on API 33 (TC-V01-023), with their V0.95 equivalents. The manual visual checks of the Network screen deferred from V0.2 under waiver W-V02-001 have passed on API 29 and API 33 (TC-V02-014 and the visual part of TC-V02-006, with their V0.95 equivalents).
+- **Testing:** Full regression on the reference phone and the emulators (API 29, 33, 37, and one with Google Play). Release-build smoke tests. Accessibility audit. Performance measurements on a release-like `benchmark` build (no Macrobenchmark, OD-105). [V0.95 Test Plan](../06-testing/v0.95-test-plan.md).
+- **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met. The manual visual checks deferred from V0.1 under waiver W-002 have passed on API 29 and API 33: release smoke test (TC-V01-019), edge-to-edge (TC-V01-020), predictive back (TC-V01-021), and theme with the fallback palette on API 29 and dynamic color on API 33 (TC-V01-023), with their V0.95 equivalents. The manual visual checks of the Network screen deferred from V0.2 under waiver W-V02-001 have passed on API 29 and API 33 (TC-V02-014 and the visual part of TC-V02-006, with their V0.95 equivalents). The manual visual checks deferred under W-V03-001, W-V04-001, W-V05-001, W-V06-001, W-V07-001, and W-V09-001 have passed on API 29 and API 33 (TC-V095-009). The Play test track done, conditional on OD-006 (OD-108).
+- **Plan:** [V0.95 Plan](v0.95-plan.md), approved 2026-10-16.
 
 ### V1.0 — Google Play production release
 

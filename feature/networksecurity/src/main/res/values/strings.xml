@@ -42,6 +42,8 @@
     <!-- Findings (plan §4, OD-058; all "For your information"; no mark or dismiss, OD-059). -->
     <string name="feature_networksecurity_findings_heading">Findings</string>
     <string name="feature_networksecurity_no_findings">No findings from the checks NetMeter can perform.</string>
+    <!-- V0.95 step 8 (RISK-054 option B; owner, 2026-10-19): directly under the line above. -->
+    <string name="feature_networksecurity_no_findings_limits">No findings doesn\'t mean nothing is wrong. NetMeter checks how this network is set up, not who is on it.</string>
 
     <!-- Finding detail (the V0.5 pattern, UI-SCR-031). -->
 

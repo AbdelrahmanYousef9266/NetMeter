@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
@@ -158,7 +159,7 @@ private fun LazyListScope.perAppSection(
             UsageAccess.GRANTED -> ListItem(
                 headlineContent = { Text(stringResource(R.string.feature_traffic_app_usage)) },
                 supportingContent = { Text(stringResource(R.string.feature_traffic_app_usage_supporting)) },
-                modifier = Modifier.clickable(onClick = onOpenAppUsage),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onOpenAppUsage),
             )
 
             UsageAccess.NOT_GRANTED -> NeedsUsageAccess(onSetUpUsageAccess)
@@ -169,7 +170,7 @@ private fun LazyListScope.perAppSection(
         ListItem(
             headlineContent = { Text(stringResource(R.string.feature_traffic_usage_history)) },
             supportingContent = { Text(stringResource(R.string.feature_traffic_usage_history_supporting)) },
-            modifier = Modifier.clickable(onClick = onOpenUsageHistory),
+            modifier = Modifier.clickable(role = Role.Button, onClick = onOpenUsageHistory),
         )
     }
 }

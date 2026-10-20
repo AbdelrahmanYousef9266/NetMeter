@@ -18,6 +18,7 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.UntrackedTask
 import java.util.jar.JarFile
 
 private fun failOrReport(report: RegularFileProperty, title: String, violations: List<String>) {
@@ -398,5 +399,26 @@ abstract class VerifyBackupRulesTask : DefaultTask() {
         ruleFile("dataExtractionRules")?.let { violations += verifyDataExtractionRules(it.name, it.readText()) }
         ruleFile("fullBackupContent")?.let { violations += verifyFullBackupContent(it.name, it.readText()) }
         failOrReport(report, "Backup rules check (PRIV-CTRL-003)", violations)
+    }
+}
+
+/**
+ * V0.95 step 4 (OD-016, ADR-0020, SEC-CTRL-009, TC-V095-011): no signing material in the repository. Walks the whole
+ * project tree except build outputs, Gradle and IDE state, `.git`, and "Claude outputs" ([findSigningMaterialIn]), and
+ * fails on a keystore or key file, a signing property file, or a `NETMETER_UPLOAD_*` key in any `gradle.properties` or
+ * `local.properties`. Untracked: a new file anywhere must be found, so it never reports up to date.
+ */
+@UntrackedTask(because = "It scans the whole project tree; a newly added file anywhere must always be found.")
+abstract class VerifyNoKeystoresInRepoTask : DefaultTask() {
+    @get:Internal
+    abstract val rootDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val violations = findSigningMaterialIn(rootDirectory.get().asFile)
+        failOrReport(report, "Signing material check (keys must live outside the repository)", violations)
     }
 }

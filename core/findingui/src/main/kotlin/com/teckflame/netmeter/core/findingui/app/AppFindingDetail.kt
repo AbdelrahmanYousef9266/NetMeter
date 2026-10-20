@@ -14,7 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.appsecurity.ScannedApp
@@ -45,9 +48,16 @@ data class AppFindingDetailActions(
     val onUndo: () -> Unit = {},
 )
 
-/** A finding in a list row: its label as text and its summary, never a bare label (FR-ALERT-001). */
+/** Test tag of an app finding's title in its detail (a heading). */
+const val FINDING_TITLE_TAG: String = "findingTitle"
+
+/**
+ * A finding in a list row: its title (V0.95 step 8), its label as text, and its summary, never a bare label
+ * (FR-ALERT-001). The row reads app name, ("New"), title, label, summary.
+ */
 @Composable
 fun AppFindingSummary(finding: Finding, app: ScannedApp, name: String) {
+    finding.titleText()?.let { Text(text = it.resolve(name), style = MaterialTheme.typography.titleSmall) }
     ClassificationLabel(finding.classification)
     finding.summaryText(app)?.let { summary ->
         Text(text = summary.resolve(name), style = MaterialTheme.typography.bodyMedium)
@@ -55,7 +65,8 @@ fun AppFindingSummary(finding: Finding, app: ScannedApp, name: String) {
 }
 
 /**
- * An app finding's detail (UI-SCR-031, FR-ALERT-002), in this order: label and summary; why you're seeing this (with
+ * An app finding's detail (UI-SCR-031, FR-ALERT-002), in this order: the title (a heading, V0.95 step 8); label and
+ * summary; why you're seeing this (with
  * the evidence level in words); what NetMeter found (each item; one "From …, checked …" line per run of items from
  * the same source, step 10d); what changed (escalated findings); what this doesn't show; what you can do (Android's
  * settings, at least one: invariant 7); the safety note for R-01 and R-09; and "Mark as reviewed" / "Dismiss", or
@@ -70,6 +81,16 @@ fun AppFindingDetail(
     markedOn: LocalDate?,
     actions: AppFindingDetailActions,
 ) {
+    // V0.95 step 8: the title first, as a heading; the top bar keeps the app's name.
+    finding.titleText()?.let {
+        Text(
+            text = it.resolve(name),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier
+                .testTag(FINDING_TITLE_TAG)
+                .semantics { heading() },
+        )
+    }
     ClassificationLabel(finding.classification)
     finding.summaryText(app)?.let { Text(it.resolve(name), style = MaterialTheme.typography.bodyLarge) }
 

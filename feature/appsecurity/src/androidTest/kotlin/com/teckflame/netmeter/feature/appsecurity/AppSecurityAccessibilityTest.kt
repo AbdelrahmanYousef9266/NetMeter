@@ -2,7 +2,11 @@ package com.teckflame.netmeter.feature.appsecurity
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -14,12 +18,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.teckflame.netmeter.core.designsystem.component.CHECK_STATUS_TAG
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.debug
@@ -193,6 +199,83 @@ class AppSecurityAccessibilityTest {
         assertTrue("Undo in $labels", "Undo" in labels)
         composeRule.onNodeWithText("For your information").performScrollTo().assertIsDisplayed()
     }
+
+    /**
+     * V0.95 step 5 (TC-V095-004; WCAG 1.3.1, 2.5.5): the Reset dialog's title is a heading and its buttons are at
+     * least 48 dp (a dialog's Material 3 text buttons are 40 dp by themselves, as V0.9's Reset dialog fix); the screen
+     * title is a heading.
+     */
+    @Test
+    fun resetDialogTitleIsAHeadingAndItsButtonsAreAtLeast48dp() {
+        setContent {
+            AppSecurityListScreen(expandedList.copy(confirmingReset = true), AppSecurityListActions(), display = names)
+        }
+
+        composeRule.onNode(hasText("Reset reviewed findings?") and isHeading()).assertIsDisplayed()
+        val labels = assertPlacedClickableSizes()
+        listOf("Cancel", "Reset").forEach { assertTrue("$it in $labels", it in labels) }
+        composeRule.onNode(hasText("App security") and isHeading()).assertIsDisplayed()
+    }
+
+    /**
+     * V0.95 step 5 (TC-V095-004; WCAG 4.1.3): the scan's status is one polite live region, the same node from loading
+     * to the result and through a new scan, so TalkBack announces each change once and nothing while it runs.
+     */
+    @Test
+    fun theScanStatusIsOnePoliteLiveRegion() {
+        var uiState by mutableStateOf(AppSecurityListUiState())
+        setContent { AppSecurityListScreen(uiState, AppSecurityListActions(), display = names) }
+
+        val first = status()
+        assertEquals(LiveRegionMode.Polite, first.config.getOrNull(SemanticsProperties.LiveRegion))
+        assertEquals("Checking your apps…", first.text())
+
+        uiState = AppSecurityListUiState(ScanContent.Result(scan(reader).toSections(), ScanProgress()))
+        composeRule.waitForIdle()
+        assertEquals(first.id, status().id)
+        assertEquals("Check finished.", status().text())
+
+        uiState = AppSecurityListUiState(ScanContent.Result(scan(reader).toSections(), ScanProgress(checking = true)))
+        composeRule.waitForIdle()
+        assertEquals(first.id, status().id)
+        assertEquals("Checking your apps…", status().text())
+
+        uiState = AppSecurityListUiState(ScanContent.Error)
+        composeRule.waitForIdle()
+        assertEquals(first.id, status().id)
+        assertEquals("Couldn't check your apps.", status().text())
+    }
+
+    /** V0.95 step 5 (WCAG 4.1.2): the signing certificate line tells whether it shows the full value. */
+    @Test
+    fun theSigningCertificateLineTellsItsState() {
+        var expanded by mutableStateOf(false)
+        setContent {
+            AppDetailScreen(
+                uiState = AppDetailUiState(
+                    ScanContent.Result(scan(reader).detailOf(reader.app.packageName), ScanProgress()),
+                    signerExpanded = expanded,
+                ),
+                packageName = reader.app.packageName,
+                onNavigateUp = {},
+                onCheckAgain = {},
+                onToggleSigner = { expanded = !expanded },
+                onOpenFinding = { _, _ -> },
+                onOpenAppInfo = {},
+                display = names,
+            )
+        }
+
+        val signer = composeRule.onNode(hasClickAction() and hasText("Signing certificate SHA-256", substring = true))
+        assertEquals("Collapsed", signer.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
+        signer.performScrollTo().performClick()
+        assertEquals("Expanded", signer.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
+    }
+
+    private fun status(): SemanticsNode = composeRule.onNodeWithTag(CHECK_STATUS_TAG, useUnmergedTree = true)
+        .fetchSemanticsNode()
+
+    private fun SemanticsNode.text(): String = config[SemanticsProperties.Text].joinToString { it.text }
 
     private companion object {
         val MIN = 48.dp

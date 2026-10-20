@@ -93,20 +93,31 @@ jobs:
     name: Instrumented tests (API ${{ matrix.api-level }})
     needs: checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # V0.95 step 7: the weekly and manual runs also take the screenshots (TC-V095-009) and run the modules one at a
+    # time (--no-parallel, below), so they get 120 minutes; pull requests and pushes keep 60.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 120 || 60 }}
     strategy:
       fail-fast: false
       matrix:
-        # API 36 on every pull request and push to main. API 29 and 33 only on the weekly schedule and
-        # manual runs, to stay within the CI-minutes budget (OD-012). Testing Strategy §4.
-        api-level: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[29, 33]' || '[36]') }}
+        # API 36 and 37 on every pull request and push to main. API 29, 33, and 37 on the weekly schedule and
+        # manual runs, to stay within the CI-minutes budget (OD-012). Testing Strategy §4. API 37: targetSdk 37
+        # since V0.95 (OD-100, ADR-0020); API 36 stays because the reference phone runs it. Required checks on main:
+        # "Instrumented tests (API 36)" and, from 0.95.0, "Instrumented tests (API 37)" (owner decision 2026-10-20).
+        api-level: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[29, 33, 37]' || '[36, 37]') }}
     env:
       # API 36: Automated Test Device image (no launcher, SystemUI or preinstalled apps), so it boots faster
       # and uses less CPU and RAM. aosp_atd rather than google_atd because NetMeter uses no Google Play services.
       # API 29 and 33: google_apis. API 29 has no ATD image. The API 33 aosp_atd emulator exited during
       # start-up on the GitHub runner (weekly run 2026-10-04, KVM usable, no OOM), while google_apis boots on
-      # the same runner, so API 33 uses the known-good image.
+      # the same runner, so API 33 uses the known-good image. API 37 (V0.95): google_apis, the image type known to
+      # boot on this runner for the other non-36 levels; whether an API 37 ATD image exists isn't assumed.
       EMULATOR_TARGET: ${{ matrix.api-level == 36 && 'aosp_atd' || 'google_apis' }}
+      # The API level as Google's SDK repository names its packages. API 37's platform and system images are
+      # published as "android-37.0" ("platforms;android-37.0", "system-images;android-37.0;google_apis;x86_64";
+      # there is no "android-37" package: the first run failed with "Failed to find package"). Every other level
+      # keeps its plain number. The job name and the emulator's expected SDK (wait-for-emulator.sh) stay
+      # matrix.api-level.
+      SDK_PACKAGE_API_LEVEL: ${{ matrix.api-level == 37 && '37.0' || matrix.api-level }}
       # Emulator data partition in MiB, written into the AVD's config.ini before launch (see the emulator step).
       # Far more than the app and test APKs need. The emulator needs 1.2 times this much free disk to create it.
       EMULATOR_DATA_PARTITION_MB: 4096
@@ -223,6 +234,31 @@ jobs:
           fi
           echo "$avail_gb GB free on / (need $MIN_FREE_DISK_GB GB)"
 
+      # API 37 only (owner decision 2026-10-17): Command-line Tools 22.0 (build 15859902) replace the runner's older
+      # ones before any sdkmanager or avdmanager call. The first API 37 runs used the runner's tools, whose avdmanager
+      # wrote target=android-0 into the AVD for the "android-37.0" image; that coincides with the surfaceflinger
+      # RegionSampling crash loop (hasReadColorBufferDma). The zip is pinned by its SHA-256 (the value Google lists on
+      # developer.android.com/studio for this file, checked against a download on 2026-10-17) and refused on mismatch.
+      - name: Command-line Tools 22.0 for the API 37 AVD
+        if: ${{ matrix.api-level == 37 }}
+        env:
+          CLT_URL: https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
+          CLT_SHA256: 4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
+        run: |
+          curl -fsSL --retry 3 -o /tmp/clt.zip "$CLT_URL"
+          actual=$(sha256sum /tmp/clt.zip | cut -d' ' -f1)
+          if [ "$actual" != "$CLT_SHA256" ]; then
+            echo "::error title=Command-line Tools checksum mismatch::$CLT_URL has SHA-256 $actual, expected $CLT_SHA256. Not installed."
+            exit 1
+          fi
+          echo "SHA-256 verified: $actual"
+          rm -rf /tmp/clt && unzip -q /tmp/clt.zip -d /tmp/clt
+          rm -rf "$ANDROID_HOME/cmdline-tools/latest" && mkdir -p "$ANDROID_HOME/cmdline-tools"
+          mv /tmp/clt/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          rm -rf /tmp/clt /tmp/clt.zip
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
+
       # The emulator runner downloads the system image itself, once, and continues after a failed download: on the
       # manual runs of 2026-10-09 the API 33 google_apis image failed twice with "Error on ZipFile unknown
       # archive", and the emulator then never started ("could not connect to TCP port 5554"). The package on
@@ -234,7 +270,7 @@ jobs:
       # then finds the image installed and does not download it again (RISK-051).
       - name: Install the emulator system image
         env:
-          API_LEVEL: ${{ matrix.api-level }}
+          API_LEVEL: ${{ env.SDK_PACKAGE_API_LEVEL }}
         run: |
           SYSTEM_IMAGE="system-images;android-$API_LEVEL;$EMULATOR_TARGET;x86_64"
           IMAGE_DIR="$ANDROID_HOME/system-images/android-$API_LEVEL/$EMULATOR_TARGET/x86_64"
@@ -260,16 +296,36 @@ jobs:
           echo "::error title=System image could not be installed::$SYSTEM_IMAGE failed 3 times (see the --verbose output above). If the package itself is broken on Google's repository, switch this API level to another target (V0.5 test plan §4, RISK-051)."
           exit 1
 
+      # API 37 blocks like every other level from 0.95.0 (owner decision 2026-10-20). From 2026-10-17 it was
+      # non-blocking (continue-on-error on this step and the count check, and a warning step) because the image
+      # crashed in surfaceflinger (RegionSampling, "hasReadColorBufferDma") with the runner's older Command-line Tools
+      # (AVD target=android-0); with Command-line Tools 22.0 and target=android-37.0 its runs were green (V0.95 steps
+      # 3 and 7). Rollback if that crash returns: put back continue-on-error (the expression matrix.api-level == 37)
+      # on this step and on "Check that every module reported instrumented tests", and the warning step after it
+      # (V0.95 Plan step 12; RISK-074), and remove "Instrumented tests (API 37)" from main's required checks.
       - name: Run instrumented tests on the emulator
+        id: instrumented-tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           # Scheduled and manual runs also run the emulator-only tests, which change emulator settings: the network
           # transition tests (TC-V02-013, runTransitionTests) and the Usage Access tests (TC-V03-013,
           # runEmulatorOnlyTests, which grant and revoke Usage Access with appops). They are skipped without these
           # arguments and on physical devices. Passed to both Gradle commands in the script below.
-          EMULATOR_ONLY_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '-Pandroid.testInstrumentationRunnerArguments.runTransitionTests=true -Pandroid.testInstrumentationRunnerArguments.runEmulatorOnlyTests=true' || '' }}
+          # V0.95 step 7 (TC-V095-009): and the feature modules' screenshot classes (runScreenshots; skipped by an
+          # assumption without it, so pull requests and pushes still count them as executed for the test-count check).
+          EMULATOR_ONLY_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '-Pandroid.testInstrumentationRunnerArguments.runTransitionTests=true -Pandroid.testInstrumentationRunnerArguments.runEmulatorOnlyTests=true -Pandroid.testInstrumentationRunnerArguments.runScreenshots=true' || '' }}
+          # V0.95 step 7: the screenshot classes set dark theme and font size system-wide (and put them back), so no
+          # other module's tests may run at the same time on this emulator: the weekly and manual runs run the first
+          # command's modules one at a time. Pull requests and pushes keep org.gradle.parallel (RISK-033 unchanged).
+          SERIAL_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--no-parallel' || '' }}
+          # API 37 only (see the script below); empty for every other level.
+          READINESS_ARGS: ${{ matrix.api-level == 37 && '--user-storage' || '' }}
+          AVD_TARGET: ${{ matrix.api-level == 37 && 'android-37.0' || '' }}
+          DEVICE_LOG: ${{ matrix.api-level == 37 && 'build/outputs/androidTest-results/device-logcat-api-37.txt' || '' }}
         with:
-          api-level: ${{ matrix.api-level }}
+          # The action installs "platforms;android-<api-level>" and "system-images;android-<api-level>;<target>;<arch>"
+          # (no system-image-api-level set), so it gets the repository's package name (SDK_PACKAGE_API_LEVEL).
+          api-level: ${{ env.SDK_PACKAGE_API_LEVEL }}
           target: ${{ env.EMULATOR_TARGET }}
           arch: x86_64
           profile: pixel_6
@@ -284,7 +340,10 @@ jobs:
           # depends on a shell variable from another line. It replaces every disk.dataPartition.size line with
           # one value (bytes, the format avdmanager writes), prints it, and checks free disk again now that the
           # system image is installed: 1.2 times the partition (the emulator's own requirement) plus 1 GB.
+          # First line, API 37 only (AVD_TARGET is empty for every other level): the AVD must name its image's
+          # platform (target=android-37.0); target=android-0 is the older Command-line Tools' broken metadata.
           pre-emulator-launch-script: |
+            if [ -n "$AVD_TARGET" ]; then t=$(grep '^target=' "$ANDROID_AVD_HOME/test.avd/config.ini"); echo "AVD $t (expected target=$AVD_TARGET)"; if [ "$t" != "target=$AVD_TARGET" ]; then echo "::error title=Bad AVD target::$t in $ANDROID_AVD_HOME/test.avd/config.ini, expected target=$AVD_TARGET"; exit 1; fi; fi
             sed -i '/^disk\.dataPartition\.size[[:space:]]*=/d' "$ANDROID_AVD_HOME/test.avd/config.ini"
             echo "disk.dataPartition.size=$((EMULATOR_DATA_PARTITION_MB * 1024 * 1024))" >> "$ANDROID_AVD_HOME/test.avd/config.ini"
             echo "AVD data partition setting:" && grep -E '^disk\.dataPartition\.size' "$ANDROID_AVD_HOME/test.avd/config.ini"
@@ -316,9 +375,24 @@ jobs:
           # boot completed, API level, package manager, activity manager; at most 300 s), so the Android Gradle
           # plugin can read the device's API level. On 2026-10-09 the first module was skipped with "Unknown API
           # Level" 47 s after "Emulator booted". A failing wait stops the step before any test runs.
+          # API 37 only (V0.95; READINESS_ARGS and DEVICE_LOG are empty for every other level, so those lines and
+          # conditions do nothing there): on the first API 37 run the framework restarted between two modules, and
+          # :core:data's tests started before user 0's credential-encrypted storage was prepared again. The readiness
+          # wait then also requires sys.user.0.ce_available and runs again before :core:data; the device's full logcat
+          # (all buffers, made larger first) and its boot properties are saved into the uploaded results, so the cause
+          # of a restart can be read (the emulator stops with this step, before "Emulator diagnostics" runs).
           script: |
-            bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }}
-            ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --continue --stacktrace $EMULATOR_ONLY_ARGS; others=$?; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
+            bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }} $READINESS_ARGS
+            if [ -n "$DEVICE_LOG" ]; then "$ANDROID_HOME/platform-tools/adb" logcat -G 16M || true; fi
+            ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --continue --stacktrace $SERIAL_ARGS $EMULATOR_ONLY_ARGS; others=$?; if [ -n "$READINESS_ARGS" ]; then bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }} $READINESS_ARGS; fi; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; if [ -n "$DEVICE_LOG" ]; then mkdir -p "$(dirname "$DEVICE_LOG")"; { "$ANDROID_HOME/platform-tools/adb" shell getprop | grep -E 'boot|sys\.user|system_server'; "$ANDROID_HOME/platform-tools/adb" logcat -d -b all -v threadtime; } > "$DEVICE_LOG" 2>&1 || true; fi; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
+
+      # V0.95 (owner decision 2026-10-17), every API level: fail the job when a module with androidTest tests reported 0
+      # executed tests. A skipped or interrupted module run doesn't make Gradle fail (first API 37 run: eight modules
+      # with 0 tests while the job's commands exited 0). Skipped and assumption-violated tests count as executed.
+      - name: Check that every module reported instrumented tests
+        id: test-counts
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/check-instrumented-test-counts.py
 
       # Runs only when an earlier step failed. Every command may fail without stopping the others.
       - name: Emulator diagnostics
@@ -348,12 +422,25 @@ jobs:
           section "Settings the emulator actually used (hardware-qemu.ini; only written if the emulator started; expected disk.dataPartition.size = $((EMULATOR_DATA_PARTITION_MB * 1024 * 1024)))"
           grep -E '^(disk\.dataPartition\.size|hw\.ramSize|hw\.cpu\.ncore)' "$ANDROID_AVD_HOME/test.avd/hardware-qemu.ini" 2>/dev/null || echo "(no hardware-qemu.ini)"
           section "Installed system images for API ${{ matrix.api-level }}"
-          ls "$ANDROID_HOME/system-images/android-${{ matrix.api-level }}/" 2>/dev/null || echo "(none)"
+          ls "$ANDROID_HOME/system-images/android-${{ env.SDK_PACKAGE_API_LEVEL }}/" 2>/dev/null || echo "(none)"
           section "Emulator crash reports and log files from the last 90 minutes (last 100 lines each)"
           find /tmp "$HOME/.android" -maxdepth 4 -type f \( -name '*.dmp' -o -name '*.log' \) -mmin -90 2>/dev/null \
             | grep -iE 'emu|qemu|crash|avd' | while read -r f; do echo "--- $f"; tail -n 100 "$f"; done || true
           section "Device logcat, last 300 lines (only if a device is connected)"
           timeout 30 "$adb" -s emulator-5554 logcat -d -t 300 2>&1 || echo "(no device to read logcat from)"
+
+      # V0.95 step 7 (TC-V095-009): the screenshots of the weekly and manual runs, for the owner's review (V0.95 Test
+      # Plan §7.2). Written by the screenshot classes to AGP's additional test output, which connectedAndroidTest
+      # copies from the emulator (Verify on the first run: a missing folder only warns). Fixed test data only.
+      - name: Upload screenshots
+        if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: screenshots-api-${{ matrix.api-level }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            **/build/outputs/connected_android_test_additional_output/**/*.png
 
       - name: Upload instrumented test results
         if: always()

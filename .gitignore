@@ -29,6 +29,11 @@ Thumbs.db
 *.jks
 *.keystore
 *.p12
+*.pfx
+*.pk8
+*.pem
 keystore.properties
+signing.properties
+# V0.95 step 4: the build also fails on these (verifyNoKeystoresInRepo); .gitignore is the second line of defense.
 *.apk
 *.aab

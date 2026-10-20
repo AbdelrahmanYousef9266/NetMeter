@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -164,8 +166,20 @@ private fun ExportAction(enabled: Boolean, inProgress: Boolean, onExport: () -> 
 private fun ExportWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.feature_traffic_history_export_title)) },
-        text = { Text(stringResource(R.string.feature_traffic_history_export_body)) },
+        // V0.95 step 5: the title is a heading for TalkBack.
+        title = {
+            Text(
+                text = stringResource(R.string.feature_traffic_history_export_title),
+                modifier = Modifier.semantics { heading() },
+            )
+        },
+        // V0.95 step 5 (NFR-A11Y-002): the message scrolls when it doesn't fit (200 % font, largest display size).
+        text = {
+            Text(
+                text = stringResource(R.string.feature_traffic_history_export_body),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            )
+        },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = MinTouchTarget)) {
                 Text(stringResource(R.string.feature_traffic_history_export_cancel))

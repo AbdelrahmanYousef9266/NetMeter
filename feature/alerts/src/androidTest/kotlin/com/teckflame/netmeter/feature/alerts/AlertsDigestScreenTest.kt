@@ -3,12 +3,15 @@ package com.teckflame.netmeter.feature.alerts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -127,6 +130,12 @@ class AlertsDigestScreenTest {
         composeRule.onNodeWithText(LEARNING_LINE).assertIsDisplayed()
         list.performScrollToNode(hasTestTag(AlertsTestTags.row(b01.id)))
         composeRule.onNode(hasTestTag(AlertsTestTags.row(b01.id)) and hasText("New")).assertIsDisplayed()
+        // V0.95 step 8: the row is one TalkBack item, read as app name, "New", title, label, summary.
+        val row = composeRule.onNodeWithTag(AlertsTestTags.row(b01.id)).fetchSemanticsNode()
+        assertEquals(
+            listOf("Name of $SYNC", "New", "Unusual background data", "For your information", SUMMARY),
+            row.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text },
+        )
         list.performScrollToNode(hasTestTag(AlertsTestTags.row(debugId)))
         composeRule.onNode(hasTestTag(AlertsTestTags.row(debugId)) and hasText("New")).assertDoesNotExist()
         composeRule.onNodeWithTag(AlertsTestTags.row(debugId)).assertIsDisplayed()
@@ -178,6 +187,8 @@ class AlertsDigestScreenTest {
             )
         }
         composeRule.onNodeWithText(CONFIRM_TEXT).assertIsDisplayed()
+        // V0.95 step 8 (L-01): the dialog's title, a heading.
+        composeRule.onNode(hasText("Reset what NetMeter learned?") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
         composeRule.onNode(hasText(RESET) and hasAnyAncestor(isDialog())).performClick()
         assertEquals(1, cancelled)
@@ -205,6 +216,8 @@ class AlertsDigestScreenTest {
         const val LOW = 2_000_000L
         const val HIGH = 60_000_000L
         const val RESET = "Reset what NetMeter learned"
+        const val SUMMARY = "Name of $SYNC sent much more data in the background than it usually does, on at " +
+            "least 2 of the last 3 days."
         const val LEARNING_LINE = "NetMeter is still learning how much data 1 app usually sends in the background " +
             "(needs 14 days of history)."
         const val CONFIRM_TEXT = "NetMeter will start learning again, from today, how much data Name of $SYNC " +

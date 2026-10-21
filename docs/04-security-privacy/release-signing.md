@@ -1,12 +1,14 @@
 # Release Signing
 
 > **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-17
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
-How NetMeter's release build is signed, and the controls that keep signing material out of the repository (V0.95 step 4; OD-016, [ADR-0020](../08-decisions/0020-v0.95-target-37-play-signing-no-internet.md), SEC-CTRL-009, NFR-SECURITY-010, TM-009, RISK-076).
+How NetLucid's release build is signed, and the controls that keep signing material out of the repository (V0.95 step 4; OD-016, [ADR-0020](../08-decisions/0020-v0.95-target-37-play-signing-no-internet.md), SEC-CTRL-009, NFR-SECURITY-010, TM-009, RISK-076).
 
 ## The model
 
-- **Play App Signing:** Google holds the app signing key. NetMeter's owner holds only an **upload key**, used to sign the bundle uploaded to Play. A lost or exposed upload key can be reset through Play (verify the procedure on Play's pages when it is needed).
+- **Play App Signing:** Google holds the app signing key. NetLucid's owner holds only an **upload key**, used to sign the bundle uploaded to Play. A lost or exposed upload key can be reset through Play (verify the procedure on Play's pages when it is needed).
 - **The upload key lives offline, outside the repository**, with two offline backups, and its password in a password manager. It is created only when the Play account exists (OD-006).
 - **Signing happens only locally.** CI builds the release unsigned and holds no signing secret.
 - **Never** in the repository, the docs, a CI log, a chat, or a commit message: the keystore, its password, the key password, or the key alias. Documents name only the variable names below.

@@ -10,7 +10,7 @@
     <string name="feature_appsecurity_checking">Checking your apps…</string>
     <string name="feature_appsecurity_error">Couldn\'t check your apps.</string>
     <string name="feature_appsecurity_try_again">Try again</string>
-    <string name="feature_appsecurity_no_findings_at_all">No findings from the checks NetMeter can perform.</string>
+    <string name="feature_appsecurity_no_findings_at_all">No findings from the checks NetLucid can perform.</string>
 
     <!-- The "What NetMeter checks" card and expandable headings are in :core:designsystem (one source, step 11). -->
 
@@ -45,9 +45,9 @@
     <string name="feature_appsecurity_signer_show_short">Show the short value</string>
     <string name="feature_appsecurity_findings_heading">Findings</string>
     <string name="feature_appsecurity_access_heading">Access this app has</string>
-    <string name="feature_appsecurity_access_none">This app has none of the access NetMeter checks.</string>
+    <string name="feature_appsecurity_access_none">This app has none of the access NetLucid checks.</string>
     <string name="feature_appsecurity_not_available">Not available on this device</string>
-    <string name="feature_appsecurity_app_not_found">NetMeter can no longer see this app. It may have been uninstalled.</string>
+    <string name="feature_appsecurity_app_not_found">NetLucid can no longer see this app. It may have been uninstalled.</string>
     <string name="feature_appsecurity_finding_not_found">This finding no longer applies.</string>
 
     <!-- Special access names (FR-APPSEC-002, FR-PRIVACY-001). -->

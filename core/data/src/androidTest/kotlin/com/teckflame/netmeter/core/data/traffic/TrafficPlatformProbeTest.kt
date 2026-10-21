@@ -126,7 +126,7 @@ class TrafficPlatformProbeTest {
         val packageManager = context.packageManager
         listOf(
             "list" to Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
-            "NetMeter" to Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$APP_PACKAGE")),
+            "NetLucid" to Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$APP_PACKAGE")),
             "probe" to Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:${context.packageName}")),
             "app info" to Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$APP_PACKAGE")),
         ).forEach { (name, intent) ->
@@ -166,7 +166,7 @@ class TrafficPlatformProbeTest {
 
     private companion object {
         const val TAG = "NetMeterProbe"
-        const val APP_PACKAGE = "com.teckflame.netmeter"
+        const val APP_PACKAGE = "com.teckflame.netlucid" // the app (V0.95.1 application ID), not this test APK
         const val TOP_ROWS = 10
         const val MILLIS_PER_SECOND = 1_000
     }

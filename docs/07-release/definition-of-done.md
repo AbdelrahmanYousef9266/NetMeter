@@ -1,11 +1,13 @@
 # Definition of Done
 
 > **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-11
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 ## Change level (every pull request)
 
 - [ ] Change traces to a requirement ID, or is explicitly a refactor or chore.
-- [ ] Diff self-reviewed before merge. NetMeter has one developer, so there is no second reviewer; CI is the independent check.
+- [ ] Diff self-reviewed before merge. NetLucid has one developer, so there is no second reviewer; CI is the independent check.
 - [ ] Android Lint and detekt clean (NFR-MAINT-001).
 - [ ] Unit tests added or updated and passing. UI tests for changed screens.
 - [ ] CI green, including the manifest, dependency, and module-rule gates.

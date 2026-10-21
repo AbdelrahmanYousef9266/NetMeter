@@ -1,6 +1,8 @@
 # Testing Strategy
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 This strategy applies to every version. Each version has its own test plan; the first is the [V0.1 Test Plan](v0.1-test-plan.md). Test IDs follow `TC-V<ver>-nnn` (see the [SRS](../02-requirements/system-requirements-specification.md#3-requirement-identifiers)).
 
@@ -43,7 +45,7 @@ Every pull request and push to main (NFR-BUILD-002):
 
 1. Gradle wrapper validation.
 2. Build: `assembleDebug` and `assembleRelease` (R8 enabled).
-3. Android Lint and detekt. Lint runs with warnings as errors and no baseline. Disabled in every module (from V0.4, RISK-042): the checks whose result depends on what has been published on the internet that day rather than on the repository, namely `AndroidGradlePluginVersion` (a newer AGP or Gradle exists), `GradleDependency` and `NewerVersionAvailable` (a newer library version exists), and `KtxExtensionAvailable` (a `-ktx` artifact exists). Upgrades are deliberate changes through the [dependency register](../04-security-privacy/third-party-dependencies.md), not lint findings. Kept on although their data also comes from outside: the Google Play SDK Index checks (`PlaySdkIndexVulnerability`, `PlaySdkIndexNonCompliant`, `PlaySdkIndexGenericIssues`, `PlaySdkIndexDeprecated`, `OutdatedLibrary`, `RiskyLibrary`) and `ExpiringTargetSdkVersion` / `ExpiredTargetSdkVersion`, because they report a problem with what NetMeter ships. `:app` also disables `OldTargetApi` (ADR-0004, OD-007). The list is in `build-logic` `QualityConfiguration.kt`.
+3. Android Lint and detekt. Lint runs with warnings as errors and no baseline. Disabled in every module (from V0.4, RISK-042): the checks whose result depends on what has been published on the internet that day rather than on the repository, namely `AndroidGradlePluginVersion` (a newer AGP or Gradle exists), `GradleDependency` and `NewerVersionAvailable` (a newer library version exists), and `KtxExtensionAvailable` (a `-ktx` artifact exists). Upgrades are deliberate changes through the [dependency register](../04-security-privacy/third-party-dependencies.md), not lint findings. Kept on although their data also comes from outside: the Google Play SDK Index checks (`PlaySdkIndexVulnerability`, `PlaySdkIndexNonCompliant`, `PlaySdkIndexGenericIssues`, `PlaySdkIndexDeprecated`, `OutdatedLibrary`, `RiskyLibrary`) and `ExpiringTargetSdkVersion` / `ExpiredTargetSdkVersion`, because they report a problem with what NetLucid ships. `:app` also disables `OldTargetApi` (ADR-0004, OD-007). The list is in `build-logic` `QualityConfiguration.kt`.
 4. JVM unit tests with coverage report.
 5. Merged-manifest checks: permission allowlist (SEC-CTRL-001), exported-component allowlist (SEC-CTRL-002), backup and cleartext attributes.
 6. Dependency denylist check on the resolved release runtime classpath (SEC-CTRL-005).

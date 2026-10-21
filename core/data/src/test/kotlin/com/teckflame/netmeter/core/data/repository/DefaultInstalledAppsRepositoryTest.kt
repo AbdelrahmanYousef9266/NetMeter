@@ -292,7 +292,7 @@ class DefaultInstalledAppsRepositoryTest {
     private companion object {
         const val SIDELOADED = "com.example.sideloaded"
         const val INSTALLER = "com.google.android.packageinstaller"
-        const val OWN = "com.teckflame.netmeter"
+        const val OWN = "com.teckflame.netlucid"
         const val CORE = "android"
     }
 }

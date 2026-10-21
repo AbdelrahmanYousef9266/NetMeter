@@ -16,7 +16,7 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0008](0008-room-deferred-until-persistence.md) | Room deferred until persistence is needed | Accepted | 2026-10-04 |
 | [ADR-0009](0009-local-first-privacy-architecture.md) | Local-first privacy architecture | Accepted | 2026-10-04 |
 | [ADR-0010](0010-english-only-through-v1.md) | English only through V1.0 | Accepted | 2026-10-04 |
-| [ADR-0011](0011-application-id-and-package-namespace.md) | Application ID and package namespace | Accepted | 2026-10-04 |
+| [ADR-0011](0011-application-id-and-package-namespace.md) | Application ID and package namespace | Accepted (amended by ADR-0021, 2026-10-21) | 2026-10-04 |
 | [ADR-0012](0012-v0.2-network-permissions.md) | V0.2 network permissions (no location) | Accepted | 2026-10-05 |
 | [ADR-0013](0013-v0.3-usage-access-and-launcher-visibility.md) | V0.3 Usage Access and launcher-app visibility (no usage-events access) | Accepted (`<queries>` extended by ADR-0015) | 2026-10-06 |
 | [ADR-0014](0014-v0.4-persistence.md) | V0.4 persistence: Room 3 history copied at app open, file-based encryption, file-picker export | Accepted | 2026-10-07 |
@@ -26,3 +26,4 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0018](0018-v0.8-vpn-spike-default-defer.md) | V0.8 is a spike; VPN monitoring decided by evidence; the default is to defer it past V1.0 | Accepted | 2026-10-14 |
 | [ADR-0019](0019-v0.9-baseline-without-notifications.md) | V0.9 behavioral baseline computed on demand, deviation findings Informational, no notifications before V1.0 | Accepted | 2026-10-14 |
 | [ADR-0020](0020-v0.95-target-37-play-signing-no-internet.md) | V0.95: target SDK 37, Play distribution with Play App Signing, no `INTERNET` in V1.0 | Accepted | 2026-10-16 |
+| [ADR-0021](0021-v0.95.1-netlucid-application-id.md) | V0.95.1: the product name NetLucid and the application ID `com.teckflame.netlucid` (amends ADR-0011's application ID) | Accepted | 2026-10-21 |

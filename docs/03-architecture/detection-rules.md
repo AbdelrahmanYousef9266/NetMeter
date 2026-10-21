@@ -1,8 +1,10 @@
 # Detection Rules Catalogue
 
 > **Status:** All 16 rules registered and checked by `RuleCatalogueTest` (B-01 since V0.9 step 7) · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
-Every rule NetMeter evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). A JVM test in `:core:detection` (`RuleCatalogueTest`, TC-V07-003) reads this file and fails if a registered rule (`RuleRegistry`) has no section here, if a section here has no registered rule, if a version differs from the code, if the rationale or known-false-positives entry is empty, or if the registry repeats an id. A registered rule's section heading is `### <ID> <title>`; a rule not yet registered would be headed `### Planned: <ID> <title>`, which the test does not treat as registered (B-01 from V0.9 step 5 until step 7; none since). The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
+Every rule NetLucid evaluates, with its version, rationale, and known false positives (FR-DETECT-004; [V0.7 Plan](../07-release/v0.7-plan.md) §2.1, OD-067). A JVM test in `:core:detection` (`RuleCatalogueTest`, TC-V07-003) reads this file and fails if a registered rule (`RuleRegistry`) has no section here, if a section here has no registered rule, if a version differs from the code, if the rationale or known-false-positives entry is empty, or if the registry repeats an id. A registered rule's section heading is `### <ID> <title>`; a rule not yet registered would be headed `### Planned: <ID> <title>`, which the test does not treat as registered (B-01 from V0.9 step 5 until step 7; none since). The model's ceilings and invariants are in the [Finding model](component-architecture.md#finding-model); the wording rules in [Design Principles](../05-design/design-principles.md#language-rules).
 
 **Rules of this catalogue.**
 - A rule's **version** changes only when its logic changes (trigger, threshold, classification, evidence); the change is recorded under "History". The version is part of each finding's evidence fingerprint, so a new version re-shows earlier marks for that rule.
@@ -44,7 +46,7 @@ Shared exclusions: R-01, R-02, R-05..R-08 skip pre-installed apps; R-02, R-04, R
 - **Trigger:** not pre-installed; installed from a file or by another app; accessibility turned on; and notification access or device admin turned on.
 - **Evidence:** the special accesses that are on, and the install source.
 - **Rationale:** this combination lets an app see the screen, act for the user, and read notifications or resist removal; it is the access monitoring apps rely on, and an app store did not review it.
-- **Known false positives:** legitimate automation, accessibility, or enterprise tools installed from a file; apps from an app store NetMeter does not recognise (classified as "installed from a file").
+- **Known false positives:** legitimate automation, accessibility, or enterprise tools installed from a file; apps from an app store NetLucid does not recognise (classified as "installed from a file").
 - **History:** V0.5 (version 1).
 
 ### R-02 Accessibility, installed from a file
@@ -95,7 +97,7 @@ Shared exclusions: R-01, R-02, R-05..R-08 skip pre-installed apps; R-02, R-04, R
 ### R-07 Allowed to install other apps
 
 - **Version:** 1. **Evidence level:** 1. **Classification:** Informational. **Ceiling:** Suspicious.
-- **Trigger:** not pre-installed; "install unknown apps" allowed (not evaluated when NetMeter cannot read it).
+- **Trigger:** not pre-installed; "install unknown apps" allowed (not evaluated when NetLucid cannot read it).
 - **Evidence:** install unknown apps.
 - **Rationale:** the app can install other apps without an app store.
 - **Known false positives:** browsers, file managers, alternative app stores.
@@ -163,7 +165,7 @@ Subject `Network("wifi:current")` (no network identity); evaluated only on Wi-Fi
 
 Registered since V0.7 step 8 (`CorrelationRuleSet` in `:core:detection`). Shared definitions, all **fixed constants of each rule's version 1**, never adaptive (OD-077, decided 2026-10-12 from probe P25):
 
-- **Data:** background bytes **sent** (upload, Wi-Fi and mobile together) per app and day, from NetMeter's stored usage history (V0.4), read in **one** query for all apps per scan (RISK-060).
+- **Data:** background bytes **sent** (upload, Wi-Fi and mobile together) per app and day, from NetLucid's stored usage history (V0.4), read in **one** query for all apps per scan (RISK-060).
 - **Window, "the last 7 complete stored days":** the 7 local calendar days immediately before today (today − 7 … today − 1) in the phone's time zone at the time of the scan. Today is never included (not complete). The window never reaches further back: a day of the window with no stored row at all is a **gap** and cannot count; a stored day without a row for the app counts as 0 bytes for it. Just after midnight the window moves by one day.
 - **Threshold T = 5,000,000 bytes** (5 MB; 1 MB = 1,000,000 bytes): a day **counts** when the app sent **at least** T that day (`>=`, the comparison probe P25 used; exactly 5,000,000 counts, 4,999,999 does not).
 - **N = 3:** the condition holds when at least 3 days of the window count.
@@ -202,7 +204,7 @@ Registered since V0.7 step 8 (`CorrelationRuleSet` in `:core:detection`). Shared
 
 Written in V0.9 step 5 (`BaselineRuleSet` in `:core:detection`, pure JVM); **registered in V0.9 step 7** (`RuleRegistry`, `DetectionRules.baseline`, the app scan). In the scan its statistic runs concurrently with the inventory and the other rules; scope, suppression, and the findings come after the correlation (RISK-070). Shared definitions, all **fixed constants of B-01's version 1**, never adaptive (OD-090, final 2026-10-14 from probe P34):
 
-- **Data:** background bytes **sent** per app and local day, **summed over Wi-Fi and mobile**, from NetMeter's stored usage history (V0.4), read in **one** grouped SQL query for all apps over the read range (RISK-070), with each app's first stored day. Category rows (system component, removed app, tethering, not visible) never match an app. Time of day is not used (OD-091, deferred).
+- **Data:** background bytes **sent** per app and local day, **summed over Wi-Fi and mobile**, from NetLucid's stored usage history (V0.4), read in **one** grouped SQL query for all apps over the read range (RISK-070), with each app's first stored day. Category rows (system component, removed app, tethering, not visible) never match an app. Time of day is not used (OD-091, deferred).
 - **Days:** the **evaluation day** is yesterday (the last complete day); today is never read or evaluated. The read range is the 28-day learning window plus the 3 days of the persistence rule: today − 31 … today − 1.
 - **Covered, zero, and missing days (V0.9 Plan §2, fix 1):** a day is **covered** when it lies inside the history copy's examined range (the history settings' copied range) and on or after the first stored day. On a covered day an app without a row sent **0** bytes. Any other day is **missing** and never counts, never as 0.
 - **Anchor:** the app's first stored day; a later reset or signer-change day (stored from V0.9 step 6) replaces it. Days before the anchor are missing.
@@ -210,7 +212,7 @@ Written in V0.9 step 5 (`BaselineRuleSet` in `:core:detection`, pure JVM); **reg
 - **Statistic:** *m* = median of *S*; MAD = median of |*x* − *m*| over *S*; σ = 1.4826 × MAD; floor *F* = max(0.25 × *m*, 1,000,000 bytes). A day is **unusual** when it is valid, its own learning window has ≥ 14 days, and *x* ≥ 5,000,000 bytes **and** *x* ≥ *m* + 6 × max(σ, *F*).
 - **Learning (FR-BASELINE-002):** fewer than 14 valid days in the evaluated day's learning window: no B-01, and the app is counted as learning.
 - **Persistence:** the condition holds when at least **2 of the last 3 valid days** on or before the evaluated day (looking back at most 28 days) are unusual.
-- **Scope (OD-092):** apps not pre-installed, with no shared user ID, matched to history by the exact package name. NetMeter itself is left out by the caller, as for the C rules.
+- **Scope (OD-092):** apps not pre-installed, with no shared user ID, matched to history by the exact package name. NetLucid itself is left out by the caller, as for the C rules.
 - **No double counting (OD-092):** an app with an active C-01 (an escalated R-02) or C-02 finding in the same scan gets no B-01; the suppression is counted.
 - **When B-01 cannot run** it emits nothing and returns a status: `NO_USAGE_ACCESS` or `HISTORY_UNREADABLE`; otherwise `CHECKED`, with the counts of apps evaluated, learning, and suppressed.
 - **Read range, cut windows (owner decision A, 2026-10-14):** only the 31 days before today are read. When valid days lie before them, a day whose 28-day window would reach before the read range **never counts as unusual** (`BaselineScratch.windowCut`), so the read range can only remove a finding the full history would give, never add one. The days evaluated for persistence are the last three valid days; their windows are whole when the copy covers the evaluated day (yesterday). When the copy is behind (the last valid day is the day before yesterday or earlier), the third (and then the second) last valid day has a cut window and cannot count, so B-01 then needs the remaining valid days to be unusual, and with the copy 2 or more days behind it cannot flag. Measured on 1,500 generated series against the probe's full-history statistic: 13 probe flags, 9 removed (2 of 3 with the copy 1 day behind, 5 of 5 at 2 days, 2 of 3 at 3 or more), none at 0 days, none added (`BaselinePropertyTest.theReadRangeCanOnlyRemoveAFlag`; pinned case in `BaselineRuleSetTest.aDayWhoseWindowIsCutByTheReadRangeIsNeverUnusual`).
@@ -221,7 +223,7 @@ Written in V0.9 step 5 (`BaselineRuleSet` in `:core:detection`, pure JVM); **reg
 - **Version:** 1. **Evidence level:** 2 (Observed behaviour, from the stored history). **Classification:** Informational ("For your information"); never escalates (no `Finding.escalate`, invariant 8 untouched). **Ceiling:** Suspicious (model, level 2); V0.9 keeps it at Informational (FR-BASELINE-003).
 - **Trigger:** in scope, not learning, and 2 of the last 3 valid days unusual against the app's own 28-day baseline (shared definitions above).
 - **Evidence:** background data (`BACKGROUND_DATA`, level 2, source `NETWORK_STATS_HISTORY`, observed over the read range; detail `rule`, `ruleVersion`, `comparison` = `ownBaseline`, `condition` = `met`).
-- **Explanation keys:** `base_b01_summary`, `base_b01_why`, `base_b01_does_not_prove` (no arguments). No "what changed". Actions: app info and "Reset what NetMeter learned" (`RESET_BASELINE`, V0.9 step 8, owner decision; not part of the fingerprint, so ids and marks are unchanged). Words: the V0.9 Plan §7 drafts since step 8 (language review in step 9).
+- **Explanation keys:** `base_b01_summary`, `base_b01_why`, `base_b01_does_not_prove` (no arguments). No "what changed". Actions: app info and "Reset what NetLucid learned" (`RESET_BASELINE`, V0.9 step 8, owner decision; not part of the fingerprint, so ids and marks are unchanged). Words: the V0.9 Plan §7 drafts since step 8 (language review in step 9).
 - **Rationale:** the app sent much more data in the background than it usually does, on more than one recent day; measured only against its own history, so heavy but steady apps stay quiet.
 - **Known false positives:** an app update that adds a sync or backup feature; a new or changed account; a first cloud backup or a large upload the user started; an app returning to its usual use after weeks of silence at 6 MB a day or more; a strong weekly rhythm (two weekend days at or above the larger of weekday + 6 MB and 2.5 × weekday, and at least 5 MB).
 - **Reference phone (P34, 2026-10-14):** 0 apps flagged over 60 days at the final values (74 apps not pre-installed, 71 eligible).

@@ -1,8 +1,10 @@
-# NetMeter Documentation
+# NetLucid Documentation
 
 > **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
-This is the index of NetMeter's SDLC documentation. The project is in the documentation phase. No Android code exists yet.
+This is the index of NetLucid's SDLC documentation. The project is in the documentation phase. No Android code exists yet.
 
 **Status values.** *Draft*: initial version, open to change. *Baseline*: approved, changed only through review. *Living*: a register or log that changes continuously.
 
@@ -115,10 +117,10 @@ Assumptions made while writing the initial documents. Each one should be confirm
 
 | ID | Assumption | Where it matters |
 |---|---|---|
-| AS-01 | NetMeter targets phones and tablets only. Wear OS, TV, Auto, and ChromeOS-specific layouts are out of scope. | Scope, UI/UX |
-| AS-02 | **Confirmed 2026-10-04:** NetMeter has one developer, Abdelrahman (sole developer), who holds every role. No process step requires a second person. | Stakeholders, DoD, release strategy |
+| AS-01 | NetLucid targets phones and tablets only. Wear OS, TV, Auto, and ChromeOS-specific layouts are out of scope. | Scope, UI/UX |
+| AS-02 | **Confirmed 2026-10-04:** NetLucid has one developer, Abdelrahman (sole developer), who holds every role. No process step requires a second person. | Stakeholders, DoD, release strategy |
 | AS-03 | Distribution is through Google Play only. No other app stores before V1.0. | Release strategy |
-| AS-04 | NetMeter is free for V1.0 unless OD-017 decides otherwise. | Dependencies, scope |
+| AS-04 | NetLucid is free for V1.0 unless OD-017 decides otherwise. | Dependencies, scope |
 | AS-05 | Numeric NFR targets marked "proposed" are starting points pending OD-010. | NFRs |
 | AS-06 | Play policy facts (target API dates, closed-testing rule for personal accounts, restricted permissions) reflect policy as understood on 2026-10-04 and must be re-checked before each Play submission. | Risks, release strategy |
 | AS-07 | Platform behaviours marked "Verify" in the Platform Constraints are believed correct but unconfirmed on devices. | Privacy Monitor, network features |

@@ -36,7 +36,7 @@ import java.time.ZoneId
 /**
  * V0.9 step 8 (TC-V09-010 Security Alerts; OD-096, owner decisions: the visit is written on open with the previous
  * value kept for this visit; no last visit recorded counts nothing): the "New" labels, the visit, the learning line,
- * and B-01's "Reset what NetMeter learned" from the alert detail.
+ * and B-01's "Reset what NetLucid learned" from the alert detail.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AlertsDigestViewModelTest {

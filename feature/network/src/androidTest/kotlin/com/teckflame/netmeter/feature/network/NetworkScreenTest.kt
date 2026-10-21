@@ -97,7 +97,7 @@ class NetworkScreenTest {
 
         assertText(
             "Android shares the Wi-Fi network name only with apps that have location access. " +
-                "NetMeter doesn't ask for location.",
+                "NetLucid doesn't ask for location.",
         )
         assertText("Open Wi-Fi settings")
         composeRule.onNodeWithText("Open Wi-Fi settings").performClick()

@@ -29,7 +29,7 @@ import org.junit.runner.RunWith
 
 /**
  * TC-V06-006 (UI-SCR-050, UI/UX spec §3e): every security type's label and the OD-065 Private DNS wording on screen,
- * the facts as one TalkBack item each, no proxy host anywhere, the "What NetMeter checks" lines, every finding with
+ * the facts as one TalkBack item each, no proxy host anywhere, the "What NetLucid checks" lines, every finding with
  * its V0.5 sections and at least one action, and the not-on-Wi-Fi, no-network, loading, and error states. Scrolls to
  * each node before asserting it.
  */
@@ -81,10 +81,10 @@ class NetworkSecurityScreenTest {
         assertFact("Sign-in, No sign-in needed")
         assertFact("Private DNS, Not in use on this network")
         assertFact("Proxy, Not set")
-        assertText("No findings from the checks NetMeter can perform.")
+        assertText("No findings from the checks NetLucid can perform.")
         // V0.95 step 8 (RISK-054 option B): directly under it.
         assertText(
-            "No findings doesn't mean nothing is wrong. NetMeter checks how this network is set up, not who is on it.",
+            "No findings doesn't mean nothing is wrong. NetLucid checks how this network is set up, not who is on it.",
         )
         composeRule.onNodeWithText("See it on the Network screen").assertDoesNotExist()
         composeRule.onNodeWithText("For your information").assertDoesNotExist()
@@ -100,7 +100,7 @@ class NetworkSecurityScreenTest {
         uiState = state(NetworkSecurityFixtures.olderAndroid)
         assertFact(
             "Security type, Not available on this device, On Android 10 and 11, apps can only read the security " +
-                "type with location access, which NetMeter doesn't ask for.",
+                "type with location access, which NetLucid doesn't ask for.",
         )
         uiState = state(NetworkSecurityFixtures.unknownType)
         assertFact("Security type, Android didn't report it")
@@ -144,14 +144,14 @@ class NetworkSecurityScreenTest {
     fun whatNetMeterChecksHasThisScreensLines() {
         setContent()
 
-        composeRule.onNode(hasText("What NetMeter checks") and isHeading()).performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasText("What NetLucid checks") and isHeading()).performScrollTo().assertIsDisplayed()
         listOf(
             NetworkSecurityFixtures.LIMITS_CHECKS,
             NetworkSecurityFixtures.LIMITS_WPA,
             NetworkSecurityFixtures.LIMITS_NO_DEVICES,
             NetworkSecurityFixtures.LIMITS_NO_FINDINGS,
         ).forEach { assertText(it) }
-        composeRule.onNodeWithText("What NetMeter checks").performClick()
+        composeRule.onNodeWithText("What NetLucid checks").performClick()
         assertEquals(1, limitsToggled)
 
         uiState = state(NetworkSecurityFixtures.home, limitsExpanded = false)
@@ -178,7 +178,7 @@ class NetworkSecurityScreenTest {
             composeRule.onNodeWithText(summary).performScrollTo().assertIsDisplayed()
         }
         assertEquals(3, composeRule.onAllNodesWithText("For your information").fetchSemanticsNodes().size)
-        listOf("Why you're seeing this", "What NetMeter found", "What this doesn't show", "What you can do").forEach {
+        listOf("Why you're seeing this", "What NetLucid found", "What this doesn't show", "What you can do").forEach {
             assertEquals("$it once per finding", 3, composeRule.onAllNodesWithText(it).fetchSemanticsNodes().size)
         }
         assertText("Security type: Open (no password)")

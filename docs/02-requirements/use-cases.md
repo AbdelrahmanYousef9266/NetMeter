@@ -1,6 +1,8 @@
 # Use Cases
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 Use cases describe user–system interactions for flows with meaningful branches. The primary actor is always the device owner. Screens are specified in the [UI/UX Specification](../05-design/ui-ux-specification.md).
 
@@ -9,7 +11,7 @@ Use cases describe user–system interactions for flows with meaningful branches
 - **Requirements:** FR-DASH-001..004
 - **Precondition:** App installed.
 - **Main flow:**
-  1. User opens NetMeter.
+  1. User opens NetLucid.
   2. System shows the loading state, then one card per product area with status and target version, and the privacy banner.
 - **Alternate flows:**
   - 2a. Module data cannot be loaded. System shows the error state with Retry. Retry restarts step 2.
@@ -40,7 +42,7 @@ Use cases describe user–system interactions for flows with meaningful branches
 - **Requirements:** FR-TRAFFIC-003, FR-TRAFFIC-005
 - **Main flow:**
   1. User opens per-app traffic.
-  2. System explains Usage Access: what it reveals to NetMeter, that data stays on the device, and how to revoke it.
+  2. System explains Usage Access: what it reveals to NetLucid, that data stays on the device, and how to revoke it.
   3. User chooses Open settings. System opens the Usage Access settings screen.
   4. User grants access and returns. System detects the grant on resume and shows per-app usage.
 - **Alternate flows:**
@@ -108,5 +110,5 @@ Use cases describe user–system interactions for flows with meaningful branches
 - **Requirements:** FR-TRAFFIC-008
 - **Main flow:**
   1. User opens history and chooses Export.
-  2. System states that the file will leave NetMeter and go wherever the user sends it.
+  2. System states that the file will leave NetLucid and go wherever the user sends it.
   3. User confirms. System creates the CSV and opens the Android share sheet.

@@ -1,6 +1,8 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-20
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-21
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).* The rows of earlier releases keep the texts they verified.
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -260,3 +262,13 @@ Filled in at the docs-final step (2026-10-20). Test IDs and procedures: [V0.95 T
 | NFR-BATTERY-001, -003 (V0.95) | — | OD-097, OD-106 | No background work (the gates on every non-test source set and the benchmark variant, step 4) | TC-V095-014 (M ✓ 2026-10-20: debug and benchmark builds; the 24-hour run not run) | v0.95.0 | NFR-BATTERY-001 Verified; NFR-BATTERY-003 Implemented (24 h not measured) |
 | NFR-PERM-002 (V0.95) | — | SEC-CTRL-001, SEC-CTRL-005 | Merged release manifest = 0.9.0 except the version and the target SDK; dependencies 147 = 147; benchmark = release except the application ID and `profileable`; release dex without a background component | TC-V095-016 (CI ✓, I ✓; #57–#68 red), TC-V095-019 (CI ✓) | v0.95.0 | Verified |
 | NFR-PRIVACY-009 (V0.95) | US-002 | PRIV-CTRL-008 | Four in-app privacy texts aligned with the code and the policy (step 9) | TC-V095-015 (in-app part: U ✓, M ✓ owner review 2026-10-19) | v0.95.0 | Verified |
+
+## V0.95.1
+
+The rename ([V0.95.1 Plan](../07-release/v0.95.1-plan.md), [ADR-0021](../08-decisions/0021-v0.95.1-netlucid-application-id.md)). Filled in at its release.
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| NFR-TRUST-001 (V0.95.1) | — | OD-013, [V0.95.1 Rename Review](../05-design/v0.95.1-rename-review.md) | 81 strings, the launcher label, the export file name; golden texts re-recorded once (44 lines) | TC-V0951-001, -002 (U ✓ 2026-10-21), -003 (⏳ CI) | | Implemented |
+| NFR-PERM-002 (V0.95.1) | — | ADR-0021, SEC-CTRL-001 | `applicationId = "com.teckflame.netlucid"` (namespace unchanged); merged manifest = 0.95.0 except the version, the package, and the two derived names | TC-V0951-004 (I ✓ 2026-10-21) | | Implemented |
+| NFR-PRIVACY-008 (V0.95.1) | — | ADR-0021 | The owner's data moved to the new ID (V0.95.1 Plan §6) | TC-V0951-005 (⏳ phone) | | Planned |

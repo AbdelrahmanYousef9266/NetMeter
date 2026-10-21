@@ -40,7 +40,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * TC-V05-013 (UI-SCR-040; FR-PRIVACY-001, -002; OD-054): the header, "What NetMeter checks" with exactly its four
+ * TC-V05-013 (UI-SCR-040; FR-PRIVACY-001, -002; OD-054): the header, "What NetLucid checks" with exactly its four
  * lines, both groups with counts, an unreadable row that says why and opens nothing, capability lists (what the list
  * shows, Android's settings page, the pre-installed section, location in the background), an overlay allowed through
  * "default" listed as allowed, "turned on" and never "running"; 48 dp targets, 200% font, dark theme, headings.
@@ -124,7 +124,7 @@ class PrivacyScreensTest {
 
         composeRule.onNodeWithText("Privacy Monitor").assertIsDisplayed()
         composeRule.onNodeWithText(HEADER).assertIsDisplayed()
-        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
         scrollList("Checking your apps…")
         composeRule.onNodeWithText("Checking your apps…").assertIsDisplayed()
     }
@@ -140,7 +140,7 @@ class PrivacyScreensTest {
             .fetchSemanticsNodes()
             .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { text -> text.text } }
             .distinct()
-        assertEquals(listOf("What NetMeter checks") + LIMITS, inCard)
+        assertEquals(listOf("What NetLucid checks") + LIMITS, inCard)
         assertNoBannedWords()
     }
 
@@ -162,7 +162,7 @@ class PrivacyScreensTest {
         composeRule.onNodeWithTag(PrivacyTestTags.LIST).performScrollToNode(hasTestTag(install))
         composeRule.onNodeWithTag(install, useUnmergedTree = true).assertHasNoClickAction()
         composeRule.onNodeWithText("Not available on this device").assertIsDisplayed()
-        composeRule.onNodeWithText("Android doesn't let NetMeter read this setting on this phone.").assertIsDisplayed()
+        composeRule.onNodeWithText("Android doesn't let NetLucid read this setting on this phone.").assertIsDisplayed()
 
         scrollList("Permissions")
         composeRule.onNode(hasText("Permissions") and isHeading()).assertIsDisplayed()
@@ -180,7 +180,7 @@ class PrivacyScreensTest {
         overview(PrivacyUiState(result(overview)))
         composeRule.onNodeWithTag(PrivacyTestTags.LEARNING_STATUS)
             .assertTextEquals(
-                "NetMeter is still learning how much data 3 apps usually send in the background (needs 14 days " +
+                "NetLucid is still learning how much data 3 apps usually send in the background (needs 14 days " +
                     "of history).",
             )
     }
@@ -250,7 +250,7 @@ class PrivacyScreensTest {
     fun deviceAdminHasNoSettingsPageAndSaysWhenNoAppHasIt() {
         apps(Capability.Special(SpecialAccess.DEVICE_ADMIN), darkTheme = true)
 
-        composeRule.onNodeWithText("NetMeter found no apps with this access.").assertIsDisplayed()
+        composeRule.onNodeWithText("NetLucid found no apps with this access.").assertIsDisplayed()
         composeRule.onAllNodesWithText("Open Device", substring = true).assertCountEquals(0)
         assertPlacedClickableSizes()
     }
@@ -268,7 +268,7 @@ class PrivacyScreensTest {
         overview(fontScale = 2f)
 
         val stops =
-            listOf("What NetMeter checks", "Special access", "Unrestricted battery use", "Permissions", "Calendar")
+            listOf("What NetLucid checks", "Special access", "Unrestricted battery use", "Permissions", "Calendar")
         stops.forEach {
             scrollList(it)
             assertPlacedClickableSizes()
@@ -283,7 +283,7 @@ class PrivacyScreensTest {
             PrivacyScreen(PrivacyUiState(result(view.toOverview(36)), limitsExpanded = false), {}, {}, {}, {})
         }
 
-        val limits = composeRule.onNode(hasText("What NetMeter checks") and isHeading()).fetchSemanticsNode()
+        val limits = composeRule.onNode(hasText("What NetLucid checks") and isHeading()).fetchSemanticsNode()
         assertEquals("Collapsed", limits.config.getOrNull(SemanticsProperties.StateDescription))
         LIMITS.forEach { composeRule.onAllNodesWithText(it).assertCountEquals(0) }
         assertPlacedClickableSizes()
@@ -297,10 +297,10 @@ class PrivacyScreensTest {
             "Android's Privacy dashboard in Settings."
         val LIMITS = listOf(
             "Apps in Secure Folder or a work profile aren't checked.",
-            "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app " +
+            "Without access to the full list of apps, NetLucid can't see some apps that have no icon in your app " +
                 "list. Apps that offer accessibility, notification access, device admin, or VPN services are checked " +
                 "even when they have no icon.",
-            "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.",
+            "No findings doesn't mean nothing is wrong. NetLucid can only check what Android lets it see.",
             "Android's own core components aren't listed.",
         )
 

@@ -71,7 +71,7 @@ class DashboardAccessibilityTest {
     fun theTitleAndTheSectionAreHeadings() {
         setContent()
 
-        composeRule.onNode(hasText("NetMeter") and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText("NetLucid") and isHeading()).assertIsDisplayed()
         composeRule.onNode(hasText("Product areas") and isHeading()).assertIsDisplayed()
     }
 

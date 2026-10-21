@@ -37,7 +37,7 @@ import java.time.ZoneId
  * V0.95 step 7 (TC-V095-009; W-V05-001, W-V07-001, W-V09-001): App Security's list with every section expanded (the
  * partial-scan note, "Review recommended", "For your information" with B-01, "Still learning", "No findings",
  * "Reviewed", "Dismissed", "Reset reviewed findings") and its Reset dialog; the app detail of an R-01 app, of a
- * learning app, and of the B-01 app with "Reset what NetMeter learned" and its dialog; the finding detail of R-01, of
+ * learning app, and of the B-01 app with "Reset what NetLucid learned" and its dialog; the finding detail of R-01, of
  * C-01's escalation of R-02 ("What changed"), of B-01, and of a reviewed finding with "Undo". Dialogs only shown,
  * never confirmed. Made-up apps ("Name of com.example.…"). [ScreenshotRule].
  */

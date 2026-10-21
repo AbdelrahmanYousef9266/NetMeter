@@ -1,8 +1,10 @@
 # Scope
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
-This document defines the product boundary for NetMeter up to and including V1.0. The version in which each capability arrives is defined in the [Development Roadmap](../07-release/roadmap.md). Detailed behaviour is in [Functional Requirements](../02-requirements/functional-requirements.md).
+This document defines the product boundary for NetLucid up to and including V1.0. The version in which each capability arrives is defined in the [Development Roadmap](../07-release/roadmap.md). Detailed behaviour is in [Functional Requirements](../02-requirements/functional-requirements.md).
 
 ## Product areas in scope for V1.0
 
@@ -32,7 +34,7 @@ This document defines the product boundary for NetMeter up to and including V1.0
 - Routing traffic to a remote VPN server.
 - Malware signature scanning of app binaries.
 - Root-only or ADB-granted capabilities.
-- Monitoring a device other than the one NetMeter is installed on.
+- Monitoring a device other than the one NetLucid is installed on.
 - Languages other than English, and language selection.
 - Platforms other than Android phones and tablets running Android 10 (API 29) or later.
 

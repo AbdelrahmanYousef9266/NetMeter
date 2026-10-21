@@ -10,7 +10,7 @@ networksecurity | evidence | WIFI_SECURITY_TYPE{securityType=WEP} | Security typ
 networksecurity | evidenceFrom | LINK_PROPERTIES | From Android connection settings, checked {checked}
 networksecurity | evidenceFrom | NETWORK_CAPABILITIES | From Android network information, checked {checked}
 networksecurity | evidenceFrom | WIFI_INFO | From Android Wi-Fi information, checked {checked}
-networksecurity | evidenceLevel | CAPABILITY | Based on the network's settings. NetMeter doesn't look at your traffic.
+networksecurity | evidenceLevel | CAPABILITY | Based on the network's settings. NetLucid doesn't look at your traffic.
 networksecurity | evidenceSource | LINK_PROPERTIES | Android connection settings
 networksecurity | evidenceSource | NETWORK_CAPABILITIES | Android network information
 networksecurity | evidenceSource | WIFI_INFO | Android Wi-Fi information
@@ -23,4 +23,4 @@ networksecurity | title | NS-01 | Open Wi-Fi network
 networksecurity | title | NS-02 | WEP Wi-Fi security
 networksecurity | title | NS-03 | Sign-in page
 networksecurity | title | NS-04 | Proxy set
-networksecurity | why | netsec_why_network_setting{} | NetMeter shows this for your information: it describes how the Wi-Fi network you're connected to is set up, as Android reports it.
+networksecurity | why | netsec_why_network_setting{} | NetLucid shows this for your information: it describes how the Wi-Fi network you're connected to is set up, as Android reports it.

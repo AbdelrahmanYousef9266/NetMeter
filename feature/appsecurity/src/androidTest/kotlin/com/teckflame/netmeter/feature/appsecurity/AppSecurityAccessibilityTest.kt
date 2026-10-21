@@ -103,8 +103,8 @@ class AppSecurityAccessibilityTest {
         setContent { AppSecurityListScreen(expandedList, AppSecurityListActions(), display = names) }
 
         val labels =
-            checkListAt("What NetMeter checks", "Try again", "Review recommended (1)", "Dismissed (1)", "Reset")
-        listOf("Navigate up", "Check again", "What NetMeter checks", "Try again", "Reset reviewed findings").forEach {
+            checkListAt("What NetLucid checks", "Try again", "Review recommended (1)", "Dismissed (1)", "Reset")
+        listOf("Navigate up", "Check again", "What NetLucid checks", "Try again", "Reset reviewed findings").forEach {
             assertTrue("$it in $labels", labels.any { label -> label.contains(it) })
         }
     }
@@ -113,7 +113,7 @@ class AppSecurityAccessibilityTest {
     fun listAtTwiceTheFontSize() {
         setContent(fontScale = 2f) { AppSecurityListScreen(expandedList, AppSecurityListActions(), display = names) }
 
-        checkListAt("What NetMeter checks", "Review recommended (1)", "No findings (1 app)", "Reset")
+        checkListAt("What NetLucid checks", "Review recommended (1)", "No findings (1 app)", "Reset")
         composeRule.onNodeWithTag(AppSecurityTestTags.LIST)
             .performScrollToNode(hasText("Android's own core components aren't listed."))
         composeRule.onNodeWithText("Android's own core components aren't listed.").assertIsDisplayed()
@@ -129,8 +129,8 @@ class AppSecurityAccessibilityTest {
         list.performScrollToNode(hasText("Dismissed (1)"))
         val dismissed = composeRule.onNode(hasText("Dismissed (1)") and isHeading()).fetchSemanticsNode()
         assertEquals("Expanded", dismissed.config.getOrNull(SemanticsProperties.StateDescription))
-        list.performScrollToNode(hasText("What NetMeter checks"))
-        composeRule.onNode(hasText("What NetMeter checks") and isHeading()).assertIsDisplayed()
+        list.performScrollToNode(hasText("What NetLucid checks"))
+        composeRule.onNode(hasText("What NetLucid checks") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Check again").assertIsDisplayed()
     }
 

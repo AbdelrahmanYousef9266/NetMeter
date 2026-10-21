@@ -2,11 +2,11 @@ appsecurity | action | ACCESSIBILITY_SETTINGS | Open Accessibility settings
 appsecurity | action | APP_INFO | Open app info
 appsecurity | action | INSTALL_UNKNOWN_APPS_SETTINGS | Open Install unknown apps settings
 appsecurity | action | NOTIFICATION_ACCESS_SETTINGS | Open Notification access settings
-appsecurity | action | RESET_BASELINE | Reset what NetMeter learned
-appsecurity | doesNotProve | appsec_does_not_prove{} | Having this access doesn't show that {App} misuses it. NetMeter can't see what {App} does with it.
-appsecurity | doesNotProve | base_b01_does_not_prove{} | This doesn't show what {App} sent or why. Apps can send more than usual after an update, a new account, or a backup. NetMeter can't see the content of any data.
-appsecurity | doesNotProve | corr_c01_does_not_prove{} | This doesn't show what {App} sent or why. Many apps sync in the background. NetMeter can't see the content of any data.
-appsecurity | doesNotProve | corr_c02_does_not_prove{} | This doesn't show what {App} sent, or that it used the microphone or the camera. Many apps sync in the background. NetMeter can't see the content of any data.
+appsecurity | action | RESET_BASELINE | Reset what NetLucid learned
+appsecurity | doesNotProve | appsec_does_not_prove{} | Having this access doesn't show that {App} misuses it. NetLucid can't see what {App} does with it.
+appsecurity | doesNotProve | base_b01_does_not_prove{} | This doesn't show what {App} sent or why. Apps can send more than usual after an update, a new account, or a backup. NetLucid can't see the content of any data.
+appsecurity | doesNotProve | corr_c01_does_not_prove{} | This doesn't show what {App} sent or why. Many apps sync in the background. NetLucid can't see the content of any data.
+appsecurity | doesNotProve | corr_c02_does_not_prove{} | This doesn't show what {App} sent, or that it used the microphone or the camera. Many apps sync in the background. NetLucid can't see the content of any data.
 appsecurity | evidence | BACKGROUND_DATA{comparison=ownBaseline,condition=met,rule=B-01,ruleVersion=1} | Data sent in the background, compared with this app's usual amount
 appsecurity | evidence | BACKGROUND_DATA{condition=met} | Data sent in the background on 3 or more of the last 7 days
 appsecurity | evidence | CAPABILITY_BEHAVIOUR_CORRELATION{behaviour=BACKGROUND_DATA,capability=accessibility,condition=met,rule=C-01,ruleVersion=1} | Accessibility, plus data sent in the background
@@ -38,15 +38,15 @@ appsecurity | evidence | TARGET_SDK{targetSdk=22} | Built for API level 22
 appsecurity | evidenceFrom | ACCESSIBILITY_SETTING | From Android accessibility settings, checked {checked}
 appsecurity | evidenceFrom | APP_OPS | From Android special app access settings, checked {checked}
 appsecurity | evidenceFrom | DEVICE_POLICY | From Android device admin settings, checked {checked}
-appsecurity | evidenceFrom | NETWORK_STATS_HISTORY | From NetMeter's usage history (from Android's network statistics), checked {checked}
+appsecurity | evidenceFrom | NETWORK_STATS_HISTORY | From NetLucid's usage history (from Android's network statistics), checked {checked}
 appsecurity | evidenceFrom | NOTIFICATION_LISTENER_SETTING | From Android notification access settings, checked {checked}
 appsecurity | evidenceFrom | PACKAGE_MANAGER | From Android package information, checked {checked}
-appsecurity | evidenceLevel | CAPABILITY | Based on what this app is allowed to do. NetMeter didn't observe what the app does.
-appsecurity | evidenceLevel | SUSPICIOUS_CORRELATION | Based on two things together: what this app is allowed to do, and how much data it sent in the background. NetMeter didn't see what the app sent.
+appsecurity | evidenceLevel | CAPABILITY | Based on what this app is allowed to do. NetLucid didn't observe what the app does.
+appsecurity | evidenceLevel | SUSPICIOUS_CORRELATION | Based on two things together: what this app is allowed to do, and how much data it sent in the background. NetLucid didn't see what the app sent.
 appsecurity | evidenceSource | ACCESSIBILITY_SETTING | Android accessibility settings
 appsecurity | evidenceSource | APP_OPS | Android special app access settings
 appsecurity | evidenceSource | DEVICE_POLICY | Android device admin settings
-appsecurity | evidenceSource | NETWORK_STATS_HISTORY | NetMeter's usage history (from Android's network statistics)
+appsecurity | evidenceSource | NETWORK_STATS_HISTORY | NetLucid's usage history (from Android's network statistics)
 appsecurity | evidenceSource | NOTIFICATION_LISTENER_SETTING | Android notification access settings
 appsecurity | evidenceSource | PACKAGE_MANAGER | Android package information
 appsecurity | label | INFORMATIONAL | For your information
@@ -105,9 +105,9 @@ appsecurity | whatChanged | corr_c01_what_changed{days=3,minDays=3,thresholdByte
 appsecurity | whatChanged | corr_c01_what_changed{days=4,minDays=3,thresholdBytes=5000000} | Now also: {App} sent 5 MB or more in the background on 4 of the last 7 days.
 appsecurity | whatChanged | corr_c01_what_changed{days=7,minDays=3,thresholdBytes=5000000} | Now also: {App} sent 5 MB or more in the background on 7 of the last 7 days.
 appsecurity | why | appsec_why_capability_combination{} | {App} was installed from a file or by another app, not from an app store, and has this combination of access. Some legitimate tools use this access, but it's also the access that monitoring apps rely on. This doesn't mean {App} is misusing it. If you don't recognise {App} or don't remember allowing this, review its access.
-appsecurity | why | appsec_why_capability{} | NetMeter shows this for your information: it describes what {App} can do or how it was built. Many apps have this for good reasons.
-appsecurity | why | base_b01_why{} | NetMeter compares how much data {App} sends in the background with its own usual amount over the last 4 weeks.
-appsecurity | why | corr_c01_why{} | NetMeter recommends a review because both are true for {App}: it can see what's on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.
-appsecurity | why | corr_c02_why{}#both | Android allows {App} to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.
-appsecurity | why | corr_c02_why{}#camera | Android allows {App} to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.
-appsecurity | why | corr_c02_why{}#microphone | Android allows {App} to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.
+appsecurity | why | appsec_why_capability{} | NetLucid shows this for your information: it describes what {App} can do or how it was built. Many apps have this for good reasons.
+appsecurity | why | base_b01_why{} | NetLucid compares how much data {App} sends in the background with its own usual amount over the last 4 weeks.
+appsecurity | why | corr_c01_why{} | NetLucid recommends a review because both are true for {App}: it can see what's on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.
+appsecurity | why | corr_c02_why{}#both | Android allows {App} to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.
+appsecurity | why | corr_c02_why{}#camera | Android allows {App} to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.
+appsecurity | why | corr_c02_why{}#microphone | Android allows {App} to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.

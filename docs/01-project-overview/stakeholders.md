@@ -1,10 +1,12 @@
 # Stakeholders and Target Users
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 ## Project roles
 
-NetMeter has one developer: Abdelrahman (sole developer). There are no other contributors, reviewers, or approvers, so Abdelrahman holds every responsibility below. Document owners in the [documentation index](../README.md) and owners in the risk register and open-decisions log name Abdelrahman.
+NetLucid has one developer: Abdelrahman (sole developer). There are no other contributors, reviewers, or approvers, so Abdelrahman holds every responsibility below. Document owners in the [documentation index](../README.md) and owners in the risk register and open-decisions log name Abdelrahman.
 
 No process step requires a second person. Where a document asks for a "review" (privacy review, security review, review of a change), it means a self-review by Abdelrahman, recorded in the pull request description or the relevant document, with CI as the independent automated check.
 
@@ -33,4 +35,4 @@ No process step requires a second person. Where a document asks for a "review" (
 | P3 Concerned user | Suspects their phone is being monitored, for example by stalkerware installed by someone with physical access. | Evidence-based review of apps with accessibility, device-admin, notification, or overlay access. | Findings must be careful and actionable. False reassurance and false accusation are both harmful. |
 | P4 Home network owner | Wants to know whether their Wi-Fi is secure and what devices are on it. | Wi-Fi security assessment, user-initiated LAN discovery. | Scanning must be limited to networks the user controls. |
 
-All personas use NetMeter only on their own device. NetMeter is not designed or marketed for monitoring another person.
+All personas use NetLucid only on their own device. NetLucid is not designed or marketed for monitoring another person.

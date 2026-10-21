@@ -10,9 +10,10 @@ library only. Prints counts and log tags only: never a package name, an address,
     <packages file>  `adb shell pm list packages --user 0`: one "package:<name>" per line (the names to look for)
 
 Each log line is either **NetMeter's own** (its tag is `NetMeterHistory`, the only tag NetMeter's code uses, in debug
-builds only, or any tag containing "netmeter" or "teckflame", so a tag added later is caught too; Android's runtime
-also logs under the process name cut to its last 15 characters, `kflame.netmeter`, which is not NetMeter's code but
-counts as own: the safe side, V0.95 step 11) or a **framework**
+builds only, or any tag containing "netmeter", "netlucid", or "teckflame", so a tag added later is caught too;
+Android's runtime also logs under the process name cut to its last 15 characters, `kflame.netmeter` (0.95.0) or
+`kflame.netlucid` (0.95.1, ADR-0021), which is not NetMeter's code but counts as own: the safe side, V0.95 step 11)
+or a **framework**
 line (Android, the phone maker's framework, or a library, written inside NetMeter's process). Counted in both:
 installed package names (NetMeter's own application IDs excluded; names without a dot, such as the system package
 "android", are words, not identifiers, and are not counted), IPv4-looking strings, MAC- or IPv6-looking strings.
@@ -31,9 +32,13 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-OWN_IDS = {"com.teckflame.netmeter", "com.teckflame.netmeter.benchmark", "com.teckflame.netmeter.test"}
+# V0.95.1 (ADR-0021): the netlucid IDs; the old netmeter IDs stay excluded while the old app may still be installed.
+OWN_IDS = {
+    "com.teckflame.netlucid", "com.teckflame.netlucid.benchmark", "com.teckflame.netlucid.test",
+    "com.teckflame.netmeter", "com.teckflame.netmeter.benchmark", "com.teckflame.netmeter.test",
+}
 OWN_TAG = "NetMeterHistory"
-OWN_TAG_PATTERN = re.compile(r"netmeter|teckflame", re.IGNORECASE)
+OWN_TAG_PATTERN = re.compile(r"netmeter|netlucid|teckflame", re.IGNORECASE)
 LINE = re.compile(r"^([VDIWEFAS])/(.*?): ?(.*)$")
 SEPARATOR = re.compile(r"^-+ beginning of ")
 DOTTED = re.compile(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+")
@@ -156,7 +161,8 @@ def main(argv):
     print(f"Installed package names looked for: {len(names)} (NetMeter's own IDs excluded)")
     print(f"Log lines: own {own.lines}, framework {framework.lines}, without a tag {untagged.lines}; "
           f"buffer separators {separators}")
-    print(f"NetMeter's own lines (tag {OWN_TAG}, or a tag with 'netmeter' or 'teckflame'): {own.summary()}")
+    print(f"NetMeter's own lines (tag {OWN_TAG}, or a tag with 'netmeter', 'netlucid', or 'teckflame'): "
+          f"{own.summary()}")
     if own.lines:
         print("  own tags: " + ", ".join(printable_tags(own.tags, names)))
     print(f"Framework lines (counted, not a failure): {framework.summary()}")

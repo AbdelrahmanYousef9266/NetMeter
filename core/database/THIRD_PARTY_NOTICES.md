@@ -1,6 +1,8 @@
 # Third-Party Notices: `:core:database`
 
-Libraries this module adds to NetMeter (ADR-0014, OD-036). All are AndroidX libraries by The Android Open Source Project, licensed under the **Apache License 2.0** (https://www.apache.org/licenses/LICENSE-2.0). Register entries: `docs/04-security-privacy/third-party-dependencies.md` ("V0.4 runtime"). In-app attribution: the "AndroidX libraries" entry of the open-source licenses list on About & Privacy (UI-SCR-003), which names Room and SQLite.
+*Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
+
+Libraries this module adds to NetLucid (ADR-0014, OD-036). All are AndroidX libraries by The Android Open Source Project, licensed under the **Apache License 2.0** (https://www.apache.org/licenses/LICENSE-2.0). Register entries: `docs/04-security-privacy/third-party-dependencies.md` ("V0.4 runtime"). In-app attribution: the "AndroidX libraries" entry of the open-source licenses list on About & Privacy (UI-SCR-003), which names Room and SQLite.
 
 ## Shipped in the app (release runtime classpath)
 

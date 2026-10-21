@@ -108,14 +108,14 @@ class AlertsAccessibilityTest {
         setContent { AlertsScreen(expanded, AlertsActions(), label = names) }
 
         val labels = checkListAt(
-            "What NetMeter checks",
+            "What NetLucid checks",
             "Type",
             "Try again",
             "Review recommended (1)",
             "For your information (1)",
             "Dismissed (1)",
         )
-        listOf("Navigate up", "Check again", "What NetMeter checks", "Network", "Try again", "Dismissed (1)").forEach {
+        listOf("Navigate up", "Check again", "What NetLucid checks", "Network", "Try again", "Dismissed (1)").forEach {
             assertTrue("$it in $labels", labels.any { label -> label.contains(it) })
         }
     }
@@ -124,7 +124,7 @@ class AlertsAccessibilityTest {
     fun listAtTwiceTheFontSizeInTheDarkTheme() {
         setContent(fontScale = 2f, darkTheme = true) { AlertsScreen(expanded, AlertsActions(), label = names) }
 
-        checkListAt("What NetMeter checks", "Type", "Review recommended (1)", "Dismissed (1)")
+        checkListAt("What NetLucid checks", "Type", "Review recommended (1)", "Dismissed (1)")
         val row = AlertsTestTags.row(withMarks.app("com.example.debug").finding.id)
         composeRule.onNodeWithTag(AlertsTestTags.LIST).performScrollToNode(hasTestTag(row))
         composeRule.onNodeWithTag(row).assertIsDisplayed()

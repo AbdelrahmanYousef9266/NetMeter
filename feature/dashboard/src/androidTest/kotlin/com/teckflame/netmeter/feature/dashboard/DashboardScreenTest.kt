@@ -112,7 +112,7 @@ class DashboardScreenTest {
             "Privacy Monitor. See which apps can use your microphone, camera, and other sensitive capabilities. " +
             "Planned for version 0.5.",
         ProductAreaId.SECURITY_ALERTS to
-            "Security Alerts. Explained findings from NetMeter's on-device checks. Planned for version 0.7.",
+            "Security Alerts. Explained findings from NetLucid's on-device checks. Planned for version 0.7.",
     )
 
     /** TC-V01-006: no monitoring values, scores, counts, or reassurance wording. */
@@ -148,7 +148,7 @@ class DashboardScreenTest {
 
         composeRule.onNodeWithText("All data stays on this device").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "NetMeter reads your network details, data usage, and the access your apps have, to show them to " +
+            "NetLucid reads your network details, data usage, and the access your apps have, to show them to " +
                 "you. It keeps a daily usage history on this phone only and has no internet access.",
         )
             .assertIsDisplayed()
@@ -332,7 +332,7 @@ class DashboardScreenTest {
         summary = NetworkSecurityCardSummary.LastCheck(onWifi = true, findings = 0)
         // V0.95 step 8 (RISK-054 option B): says which checks.
         card.assertContentDescriptionEquals(
-            "$description Last check: Wi-Fi. No findings from NetMeter's network checks.",
+            "$description Last check: Wi-Fi. No findings from NetLucid's network checks.",
         )
         summary = NetworkSecurityCardSummary.LastCheck(onWifi = false, findings = 0)
         card.assertContentDescriptionEquals("$description Last check: not on Wi-Fi.")
@@ -378,7 +378,7 @@ class DashboardScreenTest {
             }
         }
         val card = composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.SECURITY_ALERTS))
-        val description = "Security Alerts. Explained findings from NetMeter's on-device checks."
+        val description = "Security Alerts. Explained findings from NetLucid's on-device checks."
 
         scrollTo(ProductAreaId.SECURITY_ALERTS)
         card.assertContentDescriptionEquals("$description Check your apps and network.")
@@ -405,7 +405,7 @@ class DashboardScreenTest {
         card.assertContentDescriptionEquals("$description Review recommended (1). For your information (2).")
 
         summary = SecurityAlertsCardSummary.Counts(reviewRecommended = 0, forYourInformation = 0, marked = 0)
-        card.assertContentDescriptionEquals("$description No findings from NetMeter's checks.")
+        card.assertContentDescriptionEquals("$description No findings from NetLucid's checks.")
 
         card.performClick()
         assertEquals(listOf(ProductAreaId.SECURITY_ALERTS), opened)

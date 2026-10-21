@@ -114,7 +114,7 @@ class UsageHistoryScreenTest {
         scrollTo("Android records usage in 2-hour periods")
         composeRule.onNodeWithText(
             "Android records usage in 2-hour periods, so values near midnight may be counted on the neighbouring " +
-                "day. NetMeter copies each day from Android after the day ends, when you open the app.",
+                "day. NetLucid copies each day from Android after the day ends, when you open the app.",
         ).assertIsDisplayed()
     }
 
@@ -123,7 +123,7 @@ class UsageHistoryScreenTest {
         history(UsageHistoryUiState(content = UsageHistoryContent.NoHistoryYet))
 
         composeRule.onNodeWithText(
-            "No history yet. NetMeter copies each day's usage from Android after the day ends, when you open the app.",
+            "No history yet. NetLucid copies each day's usage from Android after the day ends, when you open the app.",
         ).assertIsDisplayed()
     }
 
@@ -217,7 +217,7 @@ class UsageHistoryScreenTest {
         composeRule.onNodeWithText("Export usage history?").assertIsDisplayed()
         composeRule.onNodeWithText(
             "The file lists the apps you use and how much data each one used on each day. Once saved, it is " +
-                "outside NetMeter's control: anyone or any app that can open the file can read it, and saving it to " +
+                "outside NetLucid's control: anyone or any app that can open the file can read it, and saving it to " +
                 "a cloud folder uploads it.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()

@@ -28,7 +28,7 @@ import org.junit.Test
 /**
  * TC-V06-006, -008, -012 ViewModel part (UI-SCR-050, NFR-BATTERY-001): the network is read only while the screen
  * collects, it follows changes live, the last check reaches the dashboard's session, and the expanded findings and
- * the "What NetMeter checks" card survive recreation through [SavedStateHandle].
+ * the "What NetLucid checks" card survive recreation through [SavedStateHandle].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class NetworkSecurityViewModelTest {

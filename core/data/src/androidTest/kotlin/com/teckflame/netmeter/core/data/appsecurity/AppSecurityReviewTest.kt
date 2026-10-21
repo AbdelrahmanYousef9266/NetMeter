@@ -144,7 +144,7 @@ class AppSecurityReviewTest {
             // history (no Usage Access in its scan), so it never meets these; the phone check counts them.
             EvidenceKind.BACKGROUND_DATA,
             EvidenceKind.CAPABILITY_BEHAVIOUR_CORRELATION,
-            -> Fact("correlation evidence ${item.kind}", "from NetMeter's history", "no Settings page", "none")
+            -> Fact("correlation evidence ${item.kind}", "from NetLucid's history", "no Settings page", "none")
         }
     }
 
@@ -162,7 +162,7 @@ class AppSecurityReviewTest {
             seen == installer.installingPackage -> "MATCH (pm -i installer=$seen)"
 
             installer.installingPackage == null ->
-                "MATCH (installer hidden from NetMeter, pm names one; UNKNOWN by design)"
+                "MATCH (installer hidden from NetLucid, pm names one; UNKNOWN by design)"
 
             else -> "MISMATCH (pm -i installer=$seen)"
         }

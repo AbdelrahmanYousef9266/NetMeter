@@ -1,8 +1,14 @@
 # Changelog
 
-All notable changes to NetMeter are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
+All notable changes to NetLucid (named NetMeter until 0.95.0) are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow the scheme in the [Release Strategy](docs/07-release/release-strategy.md#versioning).
 
 ## [Unreleased]
+
+### Changed
+
+- **NetMeter is now NetLucid.** The app's name changes on the launcher, in every screen, in About, and in Android's settings, because another app on Google Play is already called NetMeter. Nothing else about what the app does or keeps changes.
+- The app's Android identity changes with the name, to `com.teckflame.netlucid`, before NetLucid is published anywhere. On a phone that has the earlier test build, NetLucid installs as a new app beside it.
+- An exported usage history file is suggested as `netlucid-usage-history-<date>.csv`.
 
 ## [0.95.0] - 2026-10-20
 

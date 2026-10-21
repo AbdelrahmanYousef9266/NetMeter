@@ -75,12 +75,12 @@ internal object NetworkSecurityFixtures {
         PrivateDnsStatus.NOT_AVAILABLE to "Android didn't report it",
     )
 
-    const val LIMITS_CHECKS = "NetMeter checks only the Wi-Fi network you're connected to now: its security type " +
+    const val LIMITS_CHECKS = "NetLucid checks only the Wi-Fi network you're connected to now: its security type " +
         "(Android 12 and later), whether it asks you to sign in, whether Private DNS is in use, and whether a proxy " +
         "is set."
-    const val LIMITS_WPA = "Android reports WPA and WPA2 as one type, so NetMeter can't tell which of the two this " +
+    const val LIMITS_WPA = "Android reports WPA and WPA2 as one type, so NetLucid can't tell which of the two this " +
         "network uses."
-    const val LIMITS_NO_DEVICES = "NetMeter doesn't look for other devices on the network and doesn't test your router."
-    const val LIMITS_NO_FINDINGS = "No findings doesn't mean nothing is wrong. NetMeter can only check what Android " +
+    const val LIMITS_NO_DEVICES = "NetLucid doesn't look for other devices on the network and doesn't test your router."
+    const val LIMITS_NO_FINDINGS = "No findings doesn't mean nothing is wrong. NetLucid can only check what Android " +
         "lets it see."
 }

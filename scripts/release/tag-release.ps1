@@ -14,7 +14,7 @@
       7. CHANGELOG.md at HEAD has a "## [<Version>]" entry;
       8. the tag v<Version> exists neither locally nor on origin.
     With -DryRun it prints every check and what it would do, and changes nothing (no fetch, no tag, no push).
-    Without -DryRun it creates the annotated tag "v<Version>" with the message "NetMeter <Version>: <Title>", pushes
+    Without -DryRun it creates the annotated tag "v<Version>" with the message "NetLucid <Version>: <Title>", pushes
     it to origin, and checks with git ls-remote that the peeled tag (^{}) equals HEAD: PASS or FAIL.
 
     Run it from inside the repository (any folder of it). Windows PowerShell 5.1 or later:
@@ -34,7 +34,8 @@ param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
     [string]$Version,
 
-    # Release title for the tag message "NetMeter <Version>: <Title>" (as for v0.1.0, v0.2.0, v0.5.0). Required without -DryRun.
+    # Release title for the tag message "NetLucid <Version>: <Title>" (NetMeter up to v0.95.0; NetLucid from v0.95.1, OD-013).
+    # Required without -DryRun.
     [string]$Title,
 
     [switch]$DryRun
@@ -133,9 +134,9 @@ elseif ($remoteTag.Text) { $remoteTagDetail = 'origin: exists (' + ($remoteTag.L
 Add-Check "Tag $tag does not exist on origin" ($remoteTag.Code -eq 0 -and $remoteTag.Text -eq '') $remoteTagDetail
 
 # Title (real run only)
-$message = "NetMeter ${Version}: $Title"
+$message = "NetLucid ${Version}: $Title"
 if (-not $Title) {
-    $message = "NetMeter ${Version}: <Title>"
+    $message = "NetLucid ${Version}: <Title>"
     if (-not $DryRun) { Add-Check 'Tag title given (-Title)' $false 'a real run needs -Title "<release title>"' }
 }
 

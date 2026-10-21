@@ -22,7 +22,7 @@
         <item quantity="other">%1$d apps</item>
     </plurals>
     <string name="feature_privacy_not_available">Not available on this device</string>
-    <string name="feature_privacy_not_available_why">Android doesn\'t let NetMeter read this setting on this phone.</string>
+    <string name="feature_privacy_not_available_why">Android doesn\'t let NetLucid read this setting on this phone.</string>
 
     <!-- Special access (FR-PRIVACY-001). -->
     <string name="feature_privacy_access_accessibility">Accessibility</string>
@@ -56,13 +56,13 @@
     <string name="feature_privacy_about_accessibility">Apps with an accessibility service turned on in Settings.</string>
     <string name="feature_privacy_about_notifications">Apps with notification access turned on in Settings.</string>
     <string name="feature_privacy_about_device_admin">Apps turned on as device admin apps in Settings. Open an app to find its App info.</string>
-    <string name="feature_privacy_about_vpn">Apps that offer a VPN service. Android doesn\'t show NetMeter which VPN is in use.</string>
+    <string name="feature_privacy_about_vpn">Apps that offer a VPN service. Android doesn\'t show NetLucid which VPN is in use.</string>
     <string name="feature_privacy_about_usage">Apps allowed Usage Access.</string>
     <string name="feature_privacy_about_overlay">Apps allowed to display over other apps.</string>
     <string name="feature_privacy_about_install">Apps allowed to install other apps.</string>
     <string name="feature_privacy_about_battery">Apps allowed unrestricted battery use.</string>
     <string name="feature_privacy_about_permission">Apps allowed this permission. Open an app to find its App info.</string>
-    <string name="feature_privacy_no_apps">NetMeter found no apps with this access.</string>
+    <string name="feature_privacy_no_apps">NetLucid found no apps with this access.</string>
     <string name="feature_privacy_preinstalled_section">Pre-installed apps (%1$d)</string>
 
     <!-- Android's settings pages (V0.5 Plan §8.4); each falls back to Android's list of apps. -->

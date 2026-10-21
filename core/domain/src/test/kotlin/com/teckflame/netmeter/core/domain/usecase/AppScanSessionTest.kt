@@ -88,7 +88,7 @@ class AppScanSessionTest {
     fun neverTwoScansAtOnce() = runTest {
         val gate = CompletableDeferred<Unit>()
         val slow = object : InstalledAppsRepository {
-            override val ownPackageName = "com.teckflame.netmeter"
+            override val ownPackageName = "com.teckflame.netlucid"
             var active = 0
             var maxActive = 0
 
@@ -207,7 +207,7 @@ class AppScanSessionTest {
     fun aScanRunningDuringTheResetDoesNotPublish() = runTest {
         val gate = CompletableDeferred<Unit>()
         val slow = object : InstalledAppsRepository {
-            override val ownPackageName = "com.teckflame.netmeter"
+            override val ownPackageName = "com.teckflame.netlucid"
 
             override suspend fun installedApps(): List<InstalledApp> {
                 gate.await()

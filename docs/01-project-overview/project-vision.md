@@ -1,10 +1,12 @@
 # Project Vision
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 ## Vision statement
 
-NetMeter helps Android users understand what their device and its apps are doing on the network, and which apps hold privacy-sensitive capabilities, **without sending any of that information off the device** and **without overstating what the evidence shows**.
+NetLucid helps Android users understand what their device and its apps are doing on the network, and which apps hold privacy-sensitive capabilities, **without sending any of that information off the device** and **without overstating what the evidence shows**.
 
 ## Problem
 
@@ -16,9 +18,9 @@ NetMeter helps Android users understand what their device and its apps are doing
 
 1. **Local-first.** Analysis runs on the device. User activity data does not leave the device by default. See [Privacy Architecture](../04-security-privacy/privacy-architecture.md).
 2. **Evidence over alarm.** Every finding states its classification, its evidence level, why it was classified that way, and what it does *not* prove. A permission is a capability, not proof of misuse. See the [Finding model](../03-architecture/component-architecture.md#finding-model).
-3. **No hidden monitoring.** Any monitoring NetMeter performs is started by the user and is visible while it runs.
+3. **No hidden monitoring.** Any monitoring NetLucid performs is started by the user and is visible while it runs.
 4. **Minimal permissions.** Each permission is requested only by the version and feature that needs it, with an explanation. See [Permissions Strategy](../04-security-privacy/permissions-strategy.md).
-5. **Honest availability.** Features that do not exist yet are shown as planned. NetMeter never displays simulated scores, results, or alerts.
+5. **Honest availability.** Features that do not exist yet are shown as planned. NetLucid never displays simulated scores, results, or alerts.
 
 ## What success looks like at V1.0
 

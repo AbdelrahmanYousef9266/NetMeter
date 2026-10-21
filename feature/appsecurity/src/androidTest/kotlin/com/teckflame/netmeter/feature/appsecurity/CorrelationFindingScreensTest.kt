@@ -105,7 +105,7 @@ class CorrelationFindingScreensTest {
             sourceLines = mapOf(
                 "From Android accessibility settings, checked" to 1,
                 "From Android package information, checked" to 1,
-                "From NetMeter's usage history (from Android's network statistics), checked" to 1,
+                "From NetLucid's usage history (from Android's network statistics), checked" to 1,
             ),
         )
     }
@@ -131,7 +131,7 @@ class CorrelationFindingScreensTest {
             // The permission and the install source come from the same source at the same time: one line for both.
             sourceLines = mapOf(
                 "From Android package information, checked" to 1,
-                "From NetMeter's usage history (from Android's network statistics), checked" to 1,
+                "From NetLucid's usage history (from Android's network statistics), checked" to 1,
             ),
         )
     }

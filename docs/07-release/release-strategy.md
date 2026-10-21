@@ -1,6 +1,8 @@
 # Initial Release Strategy
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 ## Versioning
 
@@ -11,7 +13,7 @@
 ## Branching and integration
 
 - Trunk-based: `main` is always releasable. Changes arrive by pull request from a short-lived branch and are merged only when CI is green. Squash merge.
-- NetMeter has one developer, Abdelrahman (sole developer). There is no second reviewer or approver. Before merging, Abdelrahman self-reviews the diff, and the CI checks are the independent gate.
+- NetLucid has one developer, Abdelrahman (sole developer). There is no second reviewer or approver. Before merging, Abdelrahman self-reviews the diff, and the CI checks are the independent gate.
 
 ### Merge protection on `main` (recorded 2026-10-04)
 

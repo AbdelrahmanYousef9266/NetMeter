@@ -1,8 +1,9 @@
 # V0.95 step 6 (TC-V095-008, OD-105 option A): the perfetto capture of the benchmark app's scan sections.
-# Records only the android.os.Trace sections of com.teckflame.netmeter.benchmark (atrace_apps; the app is
+# Records only the android.os.Trace sections of com.teckflame.netlucid.benchmark (atrace_apps; the app is
 # profileable by the shell, so its sections are recorded although it isn't debuggable). No atrace category, no
 # kernel event, no process list, no other app, no network, location, or screen content.
 # 8 MB buffer; 10 minutes at most; stopped earlier with kill -TERM (V0.95 Test Plan section 6.1, Part 3).
+# V0.95.1: the application ID is com.teckflame.netlucid (ADR-0021); before, com.teckflame.netmeter.benchmark.
 
 buffers {
   size_kb: 8192
@@ -13,7 +14,7 @@ data_sources {
   config {
     name: "linux.ftrace"
     ftrace_config {
-      atrace_apps: "com.teckflame.netmeter.benchmark"
+      atrace_apps: "com.teckflame.netlucid.benchmark"
     }
   }
 }

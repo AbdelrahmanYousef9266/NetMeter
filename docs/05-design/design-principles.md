@@ -1,6 +1,8 @@
 # Design Principles
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-04
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 These principles guide every screen and every line of user-facing text. Screen-level specifications are in the [UI/UX Specification](ui-ux-specification.md).
 
@@ -9,10 +11,10 @@ These principles guide every screen and every line of user-facing text. Screen-l
 1. **Truthful by default.** Show only real data. If a feature is not available, say so and say when it is planned. Never show sample numbers, scores, or alerts (NFR-TRUST-003).
 2. **Evidence before alarm.** Every finding shows what was observed, how strong the evidence is, and what it does not prove. Severity is never implied by tone alone.
 3. **Calm, readable UI.** Neutral colours by default. Strong colour is reserved for High Risk and above, and is always paired with text and an icon (NFR-A11Y-005).
-4. **Local-first is visible.** The user can always find out what NetMeter stores and that it stays on the device.
+4. **Local-first is visible.** The user can always find out what NetLucid stores and that it stays on the device.
 5. **Explain before asking.** Every permission request is preceded by a plain-language rationale. Declining is a first-class choice.
 6. **Degrade gracefully.** Missing permissions, unsupported API levels, and OEM restrictions produce clear "unavailable" states, not errors or empty screens.
-7. **User decides.** NetMeter recommends actions and links to system settings. It never uninstalls apps, revokes permissions, or blocks traffic on its own.
+7. **User decides.** NetLucid recommends actions and links to system settings. It never uninstalls apps, revokes permissions, or blocks traffic on its own.
 8. **Accessible by default.** TalkBack, 200% font scale, contrast, and 48 dp touch targets are part of every screen's definition of done.
 9. **Material 3, consistently.** Use Material 3 components and tokens from `:core:designsystem`. Do not invent custom components when a Material one fits.
 10. **No dark patterns.** No nagging, no fake urgency, no confirm-shaming, and no pre-ticked consent.
@@ -32,7 +34,7 @@ These rules implement FR-PRIVACY-008 and NFR-TRUST-001. They apply to UI text, n
 
 ### Confirmed Threat is not currently possible
 
-NetMeter has no admissible source of evidence of malicious behaviour (FR-DETECT-008). It therefore never shows a Confirmed Threat finding. UI text, notifications, release notes, and the store listing must not say or imply that NetMeter confirms threats, detects malware, or proves that a device is compromised. The highest classification users can see is High Risk, described as "worth reviewing", not as proof.
+NetLucid has no admissible source of evidence of malicious behaviour (FR-DETECT-008). It therefore never shows a Confirmed Threat finding. UI text, notifications, release notes, and the store listing must not say or imply that NetLucid confirms threats, detects malware, or proves that a device is compromised. The highest classification users can see is High Risk, described as "worth reviewing", not as proof.
 
 ### Forbidden unless backed by Confirmed Threat evidence that shows exactly that
 
@@ -50,5 +52,5 @@ While Confirmed Threat is unreachable, these phrases are forbidden outright.
 |---|---|
 | "WARNING: App X is spying on you!" | "App X has microphone permission. This does not mean it is recording. Review its permissions if you do not expect it to need the microphone." |
 | "Suspicious app is stealing your data" | "Unusual background network activity detected. App X uploaded 120 MB in the background last night, much more than its usual 2 MB." |
-| "Microphone hacked" | "The microphone was in use at 02:14. Android does not tell NetMeter which app used it. Check Settings › Privacy › Privacy dashboard to see which app accessed it." |
-| "Your device is safe" | "No findings from the checks NetMeter can perform. NetMeter cannot detect every kind of threat." |
+| "Microphone hacked" | "The microphone was in use at 02:14. Android does not tell NetLucid which app used it. Check Settings › Privacy › Privacy dashboard to see which app accessed it." |
+| "Your device is safe" | "No findings from the checks NetLucid can perform. NetLucid cannot detect every kind of threat." |

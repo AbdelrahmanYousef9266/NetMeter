@@ -37,18 +37,18 @@
 
     <!-- Security types (OD-064): WPA and WPA2 are one type for Android; never "WPA2" alone. -->
     <string name="feature_networksecurity_type_not_available">Not available on this device</string>
-    <string name="feature_networksecurity_type_not_available_why">On Android 10 and 11, apps can only read the security type with location access, which NetMeter doesn\'t ask for.</string>
+    <string name="feature_networksecurity_type_not_available_why">On Android 10 and 11, apps can only read the security type with location access, which NetLucid doesn\'t ask for.</string>
 
     <!-- Findings (plan §4, OD-058; all "For your information"; no mark or dismiss, OD-059). -->
     <string name="feature_networksecurity_findings_heading">Findings</string>
-    <string name="feature_networksecurity_no_findings">No findings from the checks NetMeter can perform.</string>
+    <string name="feature_networksecurity_no_findings">No findings from the checks NetLucid can perform.</string>
     <!-- V0.95 step 8 (RISK-054 option B; owner, 2026-10-19): directly under the line above. -->
-    <string name="feature_networksecurity_no_findings_limits">No findings doesn\'t mean nothing is wrong. NetMeter checks how this network is set up, not who is on it.</string>
+    <string name="feature_networksecurity_no_findings_limits">No findings doesn\'t mean nothing is wrong. NetLucid checks how this network is set up, not who is on it.</string>
 
     <!-- Finding detail (the V0.5 pattern, UI-SCR-031). -->
 
     <!-- "What NetMeter checks" (VisibleLimitsCard with this screen's lines; the last line is the shared one). -->
-    <string name="feature_networksecurity_limits_checks">NetMeter checks only the Wi-Fi network you\'re connected to now: its security type (Android 12 and later), whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set.</string>
-    <string name="feature_networksecurity_limits_wpa">Android reports WPA and WPA2 as one type, so NetMeter can\'t tell which of the two this network uses.</string>
-    <string name="feature_networksecurity_limits_no_devices">NetMeter doesn\'t look for other devices on the network and doesn\'t test your router.</string>
+    <string name="feature_networksecurity_limits_checks">NetLucid checks only the Wi-Fi network you\'re connected to now: its security type (Android 12 and later), whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set.</string>
+    <string name="feature_networksecurity_limits_wpa">Android reports WPA and WPA2 as one type, so NetLucid can\'t tell which of the two this network uses.</string>
+    <string name="feature_networksecurity_limits_no_devices">NetLucid doesn\'t look for other devices on the network and doesn\'t test your router.</string>
 </resources>

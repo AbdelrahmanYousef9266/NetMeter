@@ -59,7 +59,7 @@ class NoNetworkAccessTest {
     fun socketConnectIsBlockedByMissingPermission() {
         val error = try {
             Socket().use { it.connect(InetSocketAddress(TEST_NET_1_ADDRESS, HTTPS_PORT), CONNECT_TIMEOUT_MILLIS) }
-            fail("Socket connect to $TEST_NET_1_ADDRESS:$HTTPS_PORT succeeded; NetMeter must not open sockets")
+            fail("Socket connect to $TEST_NET_1_ADDRESS:$HTTPS_PORT succeeded; NetLucid must not open sockets")
             return
         } catch (e: IOException) {
             e

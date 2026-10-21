@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix (RTM)
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-20
 
 Chain: **Requirement → Design → Implementation → Test → Release.** ID formats are defined in the [SRS](system-requirements-specification.md#3-requirement-identifiers).
 
@@ -18,7 +18,7 @@ Filled in at build-order step 15 (2026-10-04). Paths are module plus class or fi
 
 **Where each test runs:** **JVM** = unit test in `./gradlew build` (locally and in the CI Checks job). **CI** = Gradle verification task in `./gradlew build` (CI Checks job). **Device** = instrumented test on the Galaxy S22 Ultra, API 36. **CI-emu** = instrumented test on the CI API 36 emulator (`aosp_atd`). **M** = manual procedure. **I** = inspection.
 **Result marks:** ✓ passed, ⏳ not yet executed, ✗ not implemented.
-**Status:** *Verified* = every listed test or inspection has passed. Rows marked W-002 passed on API 36 and in the automated suite on API 29 and 33; their manual checks on API 29 and 33 are deferred to V0.95 under the accepted waiver W-002. **Release:** `v0.1.0` for every V0.1 requirement (final evidence recorded 2026-10-05).
+**Status:** *Verified* = every listed test or inspection has passed. Rows marked W-002 passed on API 36 and in the automated suite on API 29 and 33; their manual checks on API 29 and 33 are deferred to V0.95 under the accepted waiver W-002 (*closed 2026-10-19, V0.95 step 7, TC-V095-009; section V0.95 below*). **Release:** `v0.1.0` for every V0.1 requirement (final evidence recorded 2026-10-05).
 
 | Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
 |---|---|---|---|---|---|---|
@@ -75,7 +75,7 @@ Filled in at build-order step 15 (2026-10-04). Paths are module plus class or fi
 
 **Requirements without a passing test:** none (final results 2026-10-05).
 
-**Deferred under waiver W-002 (accepted, V0.1 only):** the manual checks on API 29 and 33 for FR-APP-002 (TC-V01-023), NFR-SECURITY-003 (TC-V01-019), NFR-COMPAT-002 (TC-V01-020, -021), and NFR-COMPAT-003. They are V0.95 exit criteria in the [Roadmap](../07-release/roadmap.md).
+**Deferred under waiver W-002 (accepted, V0.1 only):** the manual checks on API 29 and 33 for FR-APP-002 (TC-V01-023), NFR-SECURITY-003 (TC-V01-019), NFR-COMPAT-002 (TC-V01-020, -021), and NFR-COMPAT-003. They are V0.95 exit criteria in the [Roadmap](../07-release/roadmap.md). *Closed 2026-10-19 (V0.95 step 7, TC-V095-009: CI screenshots on API 29 and 33 reviewed, the emulator sessions passed; TC-V01-019 through the `benchmark` build).*
 
 **Test cases without an implementation:** none. TC-V01-025's automated touch-target test was written on 2026-10-04 (waiver W-003 rejected).
 
@@ -111,7 +111,7 @@ Filled in at the end of the V0.2 build order (2026-10-05); final evidence record
 | NFR-PERM-002 (V0.2) | — | ADR-0012 | `:core:data` manifest; `permission-allowlist.txt` | TC-V02-012 (CI ✓: exactly the allowlist; location, `NEARBY_WIFI_DEVICES`, INTERNET fixtures fail; negative INTERNET PR [#6](https://github.com/AbdelrahmanYousef9266/NetMeter/pull/6) rejected) | v0.2.0 | Verified |
 | NFR-PRIVACY-009 (V0.2) | US-002 | PRIV-CTRL-008 | Banner and About & Privacy strings | TC-V02-010 (Device ✓) | v0.2.0 | Verified |
 
-**Deferred under waiver W-V02-001 (accepted, V0.2 only):** the manual visual checks of the Network screen on API 29 and 33 (TC-V02-014, visual part of TC-V02-006). The automated suite, including TC-V02-013, passed on API 29 and 33 in CI. They are V0.95 exit criteria in the [Roadmap](../07-release/roadmap.md). **Known limitation:** FR-NET-007 on a real VPN (RISK-022).
+**Deferred under waiver W-V02-001 (accepted, V0.2 only):** the manual visual checks of the Network screen on API 29 and 33 (TC-V02-014, visual part of TC-V02-006). The automated suite, including TC-V02-013, passed on API 29 and 33 in CI. They are V0.95 exit criteria in the [Roadmap](../07-release/roadmap.md). *Closed 2026-10-19 (V0.95 step 7, TC-V095-009).* **Known limitation:** FR-NET-007 on a real VPN (RISK-022).
 
 ## V0.3
 
@@ -232,12 +232,31 @@ Design references are initial. Tests are defined in each version's test plan. *2
 | NFR-PRIVACY-008 (V0.9) | — | OD-093, OD-096, PRIV-CTRL-005 | `DeleteAllDataUseCase`: the cutoff write also clears the last visit (settings replaced by defaults); the history delete also deletes `baseline_anchor` and `seen_finding` (`BaselineStateDao.deleteAll`) before `VACUUM` and WAL truncation; migration 3 → 4 additive | v0.9.0 | Verified |
 | NFR-TRUST-001 (V0.9) | — | Language rules, gate 14, RISK-058, V0.9 Plan §7 | Every V0.9 string (14 added, 5 changed): B-01, the learning lines, Reset, the digest, About and Data management; golden records (`appsecurity-finding-texts.txt`, `string-templates.txt`); `BaselineRuleSet.kt` and `BaselineText.kt` on gate 14's Kotlin list (step 9) | v0.9.0 | Verified |
 | NFR-PRIVACY-009 (V0.9) | US-002 | PRIV-CTRL-008 | About & Privacy: new `feature_settings_privacy_baseline`; `feature_settings_privacy_security_alerts`, `_stored`, `_delete_all` completed; Data management Delete all text and dialog (step 9); data inventory and Data safety (Privacy Architecture) | v0.9.0 | Verified |
-| NFR-PERF-001, -002 | — | OD-010 (confirmed 2026-10-16), OD-105 | Planned: the `benchmark` build type (V0.95 step 4) | TC-V095-006, -007 (V0.95) | | Approved |
+| NFR-PERF-001, -002 | — | OD-010 (confirmed 2026-10-16), OD-105 | The `benchmark` build type (V0.95 step 4: `initWith(release)`, R8, not debuggable, profileable); cold start by `am start -W`, frames by `dumpsys gfxinfo` after scripted swipes (OD-105) | TC-V095-006 (P ✓ 2026-10-18: median 242 ms ≤ 1,500), TC-V095-007 (P ✓: 1.19–1.74 % on the 6 primary screens, < 5 %) | v0.95.0 | Verified (on the S22 Ultra only, OD-018) |
 | NFR-PERF-005, NFR-BATTERY-004 | — | CMP-VPN | TBD | TBD (after V1.0, not committed: V0.8 spike verdict D) | | Deferred |
 | NFR-BATTERY-002 | — | — (no background work; OD-088) | TBD | TBD (after V1.0, not committed: OD-088, 2026-10-14; moved from V0.4, OD-034) | | Deferred |
 | NFR-BATTERY-001 (V0.9) | — | OD-088, OD-097, [ADR-0019](../08-decisions/0019-v0.9-baseline-without-notifications.md) | Source gate `verifyNoBackgroundScheduling` (build-logic `BackgroundSchedulingVerification.kt`, root `build.gradle.kts`): no scheduling or background API in production sources (strings checked), no service or receiver subclass, no own `<service>`/`<receiver>`; permissions `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM` forbidden by the manifest gate; `androidx.work:*` denylisted (step 4) | v0.9.0 | Verified |
 | NFR-PERM-002 (V0.9) | — | SEC-CTRL-001, SEC-CTRL-005 | Merged release manifest = 0.7.0 except the version; dependencies 147 → 147 vs `v0.7.0`; release dex without `androidx.work`, `android.app.job`, `AlarmManager`, `startForeground*`, or an own service or receiver (step 10) | v0.9.0 | Verified |
 | NFR-BATTERY-003 | — | OD-095, OD-097 | No background work in V0.9 (OD-088): source gate `verifyNoBackgroundScheduling`, the manifest gates, the dependency denylist, the release dex check (step 10) | v0.9.0 | | Implemented (24 h measurement accepted without the run) |
 | NFR-TRUST-002 | — | CMP-DETECTION, OD-094 (replaced 2026-10-14) | Planned: synthetic replay, the owner's installed set, real-history replay | v0.9.0 | Verified |
-| NFR-COMPLY-001 | — | Release strategy, OD-011, OD-016 | Planned: the policy page, Data Safety, declarations (the Play track waits on OD-006) | TC-V095-015 (V0.95) | | Approved |
-| NFR-COMPLY-002 | — | OD-007 (decided 2026-10-16: target 37 in V0.95) | Planned: V0.95 step 3 | TC-V095-001 (V0.95); I (V1.0) | | Approved |
+| NFR-COMPLY-001 | — | Release strategy, OD-011, OD-016 | Drafts approved 2026-10-19 (V0.95 step 9): [privacy policy](../04-security-privacy/privacy-policy.md) (.md, .html), [Data safety and declarations](../07-release/data-safety.md), [store listing](../07-release/store-listing.md) (step 8) | TC-V095-015 (I ✓ drafts; ⏳ the policy published, P3c; ⏳ the forms filed, P4) | | Implemented (drafts; publishing and filing on the Play track, OD-006) |
+| NFR-COMPLY-002 | — | OD-007 (decided 2026-10-16: target 37 in V0.95) | `targetSdk = 37` (V0.95 step 3, OD-100) | TC-V095-001 (CI ✓, I ✓ 2026-10-17: Android 17's behaviour changes, no change needed; M ✓ 2026-10-19: the API 37 run-through); I (V1.0: Play's target requirement at the upload) | v0.95.0 | Verified |
+
+## V0.95
+
+Filled in at the docs-final step (2026-10-20). Test IDs and procedures: [V0.95 Test Plan](../06-testing/v0.95-test-plan.md); design: [V0.95 Plan](../07-release/v0.95-plan.md); results: [V0.95 Release Readiness](../07-release/v0.95-release-readiness.md). The Play track's rows (NFR-COMPLY-001, TC-V095-018) stay open (OD-006).
+
+| Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
+|---|---|---|---|---|---|---|
+| NFR-COMPAT-001 (V0.95) | — | OD-007, OD-100, [ADR-0020](../08-decisions/0020-v0.95-target-37-play-signing-no-internet.md) | `targetSdk = 37` in `gradle/libs.versions.toml` (step 3) | TC-V095-001 (CI ✓, I ✓, M ✓ API 37 emulator 2026-10-19) | v0.95.0 | Verified |
+| NFR-COMPAT-003 (V0.95) | — | Testing strategy §4 | `ci.yml`: API 36 and 37 on every pull request and push; 29, 33, 37 weekly and manual; API 37 blocking and a required check from 0.95.0 (step 12) | TC-V095-002 (CI ✓: the manual run on the final code green on 29, 33, 37; #56 green on 36 and 37) | v0.95.0 | Verified |
+| W-002 … W-V09-001 (FR-APP-002, NFR-SECURITY-003, NFR-COMPAT-002, -003, and the V0.2–V0.9 screens on API 29 and 33) | — | V0.95 Plan §10 (OD-107) | Screenshot classes and `ScreenshotRule` (tests only, step 7); the emulator sessions | TC-V095-009 (CI ✓ screenshots reviewed 2026-10-19; M ✓ emulators API 29, 33, 37) | v0.95.0 | Verified (every waiver closed) |
+| NFR-A11Y-001..005 (V0.95) | US-004 | [V0.95 Accessibility Review](../05-design/v0.95-accessibility-review.md) | 11 fixes (step 5): headings, `CheckStatus` (one polite live region), 48 dp dialog buttons, states, roles, grouping, no line limit, scrolling dialog messages | TC-V095-003 (JVM ✓ `ContrastTest`), -004 (CI ✓ 21 Compose tests), -005 (M ✓ 2026-10-18; Switch Access not run) | v0.95.0 | Verified (Switch Access not run, RISK-079) |
+| NFR-PERF-007 (V0.95) | — | OD-010, OD-105 | `ScanTrace` / `AndroidScanTrace` trace sections (step 4) on the `benchmark` build | TC-V095-008 (P ✓ 2026-10-18: median 496.5 ms ≤ 1,000); debug for comparison 619 ms (step 11) | v0.95.0 | Verified |
+| NFR-TRUST-001 (V0.95) | — | Language rules, gate 14, OD-103 | 16 finding titles on rows and details, the R-09 article, RISK-054 option B, the baseline dialog's title (step 8); golden texts re-recorded once | TC-V095-010 (U ✓, M ✓ review approved 2026-10-19; gate 14 ✓) | v0.95.0 | Verified |
+| NFR-SECURITY-010 (V0.95) | — | SEC-CTRL-009, OD-016 | Release signing read only from outside the repository (unsigned when absent); `verifyNoKeystoresInRepo` (step 4) | TC-V095-011 (CI ✓ the gate, #57 and #58 red; I ✓ the local configuration; ⏳ the signed build, P3d) | v0.95.0 | Implemented (the signed build after the upload key) |
+| NFR-PRIVACY-008 (V0.95) | — | Q8, TC-V095-012 (amended 2026-10-19) | No code change: the schema 3 → 4 migration and the data kept under R8 | TC-V095-012 (M ✓ 2026-10-20: release builds 0.7.0 → 0.9.0 → 0.95.0 on `nm-api37`; counts unchanged; no crash) | v0.95.0 | Verified (closes V0.9's carried gap) |
+| PRIV-CTRL-014, NFR-SECURITY-009 (V0.95) | — | Q8 (the log check by tag) | The release source set has no `Log` call; R8 removes `Log.v`/`.d`/`.i`; `scripts/release_log_check.py` | TC-V095-013 (M ✓ 2026-10-20: the benchmark build's own lines 0; framework lines counted) | v0.95.0 | Verified |
+| NFR-BATTERY-001, -003 (V0.95) | — | OD-097, OD-106 | No background work (the gates on every non-test source set and the benchmark variant, step 4) | TC-V095-014 (M ✓ 2026-10-20: debug and benchmark builds; the 24-hour run not run) | v0.95.0 | NFR-BATTERY-001 Verified; NFR-BATTERY-003 Implemented (24 h not measured) |
+| NFR-PERM-002 (V0.95) | — | SEC-CTRL-001, SEC-CTRL-005 | Merged release manifest = 0.9.0 except the version and the target SDK; dependencies 147 = 147; benchmark = release except the application ID and `profileable`; release dex without a background component | TC-V095-016 (CI ✓, I ✓; #57–#68 red), TC-V095-019 (CI ✓) | v0.95.0 | Verified |
+| NFR-PRIVACY-009 (V0.95) | US-002 | PRIV-CTRL-008 | Four in-app privacy texts aligned with the code and the policy (step 9) | TC-V095-015 (in-app part: U ✓, M ✓ owner review 2026-10-19) | v0.95.0 | Verified |

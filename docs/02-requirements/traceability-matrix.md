@@ -265,10 +265,10 @@ Filled in at the docs-final step (2026-10-20). Test IDs and procedures: [V0.95 T
 
 ## V0.95.1
 
-The rename ([V0.95.1 Plan](../07-release/v0.95.1-plan.md), [ADR-0021](../08-decisions/0021-v0.95.1-netlucid-application-id.md)). Filled in at its release.
+The rename ([V0.95.1 Plan](../07-release/v0.95.1-plan.md), [ADR-0021](../08-decisions/0021-v0.95.1-netlucid-application-id.md)). Filled in at the docs-final step (2026-10-21).
 
 | Requirement | Source | Design | Implementation | Test (where, result) | Release | Status |
 |---|---|---|---|---|---|---|
-| NFR-TRUST-001 (V0.95.1) | — | OD-013, [V0.95.1 Rename Review](../05-design/v0.95.1-rename-review.md) | 81 strings, the launcher label, the export file name; golden texts re-recorded once (44 lines) | TC-V0951-001, -002 (U ✓ 2026-10-21), -003 (⏳ CI) | | Implemented |
-| NFR-PERM-002 (V0.95.1) | — | ADR-0021, SEC-CTRL-001 | `applicationId = "com.teckflame.netlucid"` (namespace unchanged); merged manifest = 0.95.0 except the version, the package, and the two derived names | TC-V0951-004 (I ✓ 2026-10-21) | | Implemented |
-| Phone switch (V0.95.1) | — | ADR-0021 | NetLucid installed on the S22; the old app uninstalled by the owner's decision; no data moved (decision 7) | TC-V0951-005, -006 (⏳ phone) | | Planned |
+| NFR-TRUST-001 (V0.95.1) | — | OD-013, [V0.95.1 Rename Review](../05-design/v0.95.1-rename-review.md) | 81 strings, the launcher label, the export file name; golden texts re-recorded once (44 lines) | TC-V0951-001, -002 (U ✓, I ✓ 2026-10-21), -003 (CI ✓ 2026-10-21), -006 (M ✓ 2026-10-21: no "NetMeter" on any screen) | v0.95.1 | Verified |
+| NFR-PERM-002 (V0.95.1) | — | ADR-0021, SEC-CTRL-001 | `applicationId = "com.teckflame.netlucid"` (namespace unchanged); merged manifest = 0.95.0 except the version, the package, and the two derived names | TC-V0951-004 (I ✓, CI ✓ 2026-10-21: aapt2, the manifest diffs, 147 = 147) | v0.95.1 | Verified |
+| Phone switch (V0.95.1) | — | ADR-0021 | NetLucid installed on the S22; the old app uninstalled by the owner's decision; no data moved (decision 7) | TC-V0951-005 (M ✓ 2026-10-21: NetLucid installed, the old app uninstalled by the owner's decision), -006 (M ✓ 2026-10-21: every screen, About "Version 0.95.1 (9501)", Usage Access, history imported, no crash) | v0.95.1 | Verified |

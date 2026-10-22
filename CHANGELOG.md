@@ -4,11 +4,26 @@ All notable changes to NetLucid (named NetMeter until 0.95.0) are recorded here.
 
 ## [Unreleased]
 
+## [0.95.1] - 2026-10-21
+
+0.95.1 renames the app: **NetMeter is now NetLucid**, because another app on Google Play is already called NetMeter. Nothing else about what the app does, reads, or keeps changes: NetLucid still has no internet access, does no work in the background, and asks for no new permission.
+
+Verified on CI emulators for API 29, 33, 36, and 37 and on a Samsung Galaxy S22 Ultra (Android 16): every screen shows the new name. Evidence: [V0.95.1 Plan](docs/07-release/v0.95.1-plan.md) and [V0.95.1 Release Readiness](docs/07-release/v0.95.1-release-readiness.md).
+
+### Added
+
+- Version 0.95.1 (version code 9501).
+
 ### Changed
 
 - **NetMeter is now NetLucid.** The app's name changes on the launcher, in every screen, in About, and in Android's settings, because another app on Google Play is already called NetMeter. Nothing else about what the app does or keeps changes.
 - The app's Android identity changes with the name, to `com.teckflame.netlucid`, before NetLucid is published anywhere. On a phone that has the earlier test build, NetLucid installs as a new app beside it.
 - An exported usage history file is suggested as `netlucid-usage-history-<date>.csv`.
+
+### Known limitations
+
+- Anyone who had NetMeter gets NetLucid as a fresh install: its Android identity changed, so NetLucid starts without NetMeter's marks or what it learned about your apps, and copies about 90 days of usage history from Android when it is first opened. NetMeter can be uninstalled afterwards.
+- Not on Google Play yet: the Play account, a signed release build, the published privacy policy, and the Data safety form are still to come. This release has no APK (the release build is unsigned).
 
 ## [0.95.0] - 2026-10-20
 

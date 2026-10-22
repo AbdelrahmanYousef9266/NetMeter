@@ -133,7 +133,7 @@ private fun Choice(onContinue: () -> Unit, onNotNow: () -> Unit) {
 @Preview
 @Composable
 private fun UsageAccessRationaleScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         UsageAccessRationaleScreen(
             showRestrictedHelp = false,
             onNavigateUp = {},

@@ -76,7 +76,7 @@ fun CheckStatus(phase: CheckPhase, texts: CheckTexts, onTryAgain: () -> Unit, mo
 @Preview
 @Composable
 private fun CheckStatusPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         CheckStatus(
             phase = CheckPhase.FAILED,
             texts = CheckTexts("Checking your apps…", "Couldn't check your apps.", "Try again"),

@@ -40,7 +40,7 @@ class NetworkScreenTest {
 
     private fun setContent(uiState: NetworkUiState) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 NetworkScreen(
                     uiState = uiState,
                     onNavigateUp = {},
@@ -170,7 +170,7 @@ class NetworkScreenTest {
     fun loadingAndErrorStates() {
         var state: NetworkUiState by mutableStateOf(NetworkUiState.Loading)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 NetworkScreen(uiState = state, onNavigateUp = {}, onRetry = { retries++ }, onOpenWifiSettings = {})
             }
         }

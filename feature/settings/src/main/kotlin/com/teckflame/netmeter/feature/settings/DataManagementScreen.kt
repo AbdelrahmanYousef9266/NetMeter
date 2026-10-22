@@ -243,7 +243,7 @@ private fun RetentionPeriod.label(): Int = when (this) {
 @Preview
 @Composable
 private fun DataManagementScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         DataManagementScreen(
             uiState = DataManagementUiState(retention = RetentionPeriod.DAYS_90),
             actions = DataManagementActions(),

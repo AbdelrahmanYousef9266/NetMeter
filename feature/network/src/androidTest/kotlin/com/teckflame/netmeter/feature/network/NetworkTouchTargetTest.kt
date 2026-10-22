@@ -35,7 +35,7 @@ class NetworkTouchTargetTest {
 
     private fun setContent(uiState: NetworkUiState) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 NetworkScreen(uiState = uiState, onNavigateUp = {}, onRetry = {}, onOpenWifiSettings = {})
             }
         }

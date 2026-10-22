@@ -24,7 +24,7 @@ class AboutPrivacyScreenTest {
 
     private fun setAboutContent() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AboutPrivacyScreen(
                     versionName = "0.1.0",
                     versionCode = 100,
@@ -160,7 +160,7 @@ class SettingsScreenTest {
     fun aboutPrivacyEntryInvokesCallback() {
         var opened = 0
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 SettingsScreen(onNavigateUp = {}, onOpenAboutPrivacy = { opened++ })
             }
         }

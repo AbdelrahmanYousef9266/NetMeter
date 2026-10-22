@@ -368,7 +368,7 @@ private fun periodLabel(period: HistoryPeriod, from: LocalDate, toExclusive: Loc
 @Preview
 @Composable
 private fun UsageHistoryScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         UsageHistoryScreen(
             uiState = UsageHistoryUiState(
                 period = HistoryPeriod.WEEK,

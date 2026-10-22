@@ -205,7 +205,7 @@ internal fun SectionHeading(text: String) {
 @Preview
 @Composable
 private fun NetworkSecurityScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         NetworkSecurityScreen(
             uiState = NetworkSecurityUiState(
                 content = NetworkSecurityContent.Wifi(

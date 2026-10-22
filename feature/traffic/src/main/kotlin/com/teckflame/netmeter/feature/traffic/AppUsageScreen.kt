@@ -272,7 +272,7 @@ private fun AppIcon(packageName: String?, loadIcon: suspend (String, Int) -> Ima
 @Preview
 @Composable
 private fun AppUsageScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         AppUsageScreen(
             uiState = AppUsageUiState(
                 range = UsageRange.TODAY,

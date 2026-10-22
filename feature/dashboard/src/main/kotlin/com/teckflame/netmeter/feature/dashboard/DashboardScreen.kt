@@ -194,7 +194,7 @@ private fun trafficSummaryText(summary: TrafficCardSummary): TrafficSummaryText 
 @Preview
 @Composable
 private fun DashboardScreenContentPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         DashboardScreen(
             uiState = DashboardUiState.Content(
                 listOf(
@@ -217,7 +217,7 @@ private fun DashboardScreenContentPreview() {
 @Preview
 @Composable
 private fun DashboardScreenErrorPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         DashboardScreen(uiState = DashboardUiState.Error, onOpenSettings = {}, onRetry = {})
     }
 }

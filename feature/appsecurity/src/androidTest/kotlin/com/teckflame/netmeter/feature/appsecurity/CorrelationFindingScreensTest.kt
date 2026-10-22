@@ -55,7 +55,7 @@ class CorrelationFindingScreensTest {
     @Test
     fun theAppDetailListsBothCorrelationFindingsWithTheirSummaries() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppDetailScreen(
                     uiState = AppDetailUiState(
                         ScanContent.Result(scan(both).detailOf(both.app.packageName), ScanProgress()),
@@ -149,7 +149,7 @@ class CorrelationFindingScreensTest {
 
     private fun detail(findingId: String) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 FindingDetailScreen(
                     uiState = FindingDetailUiState(
                         ScanContent.Result(scan(both).findingOf(both.app.packageName, findingId), ScanProgress()),

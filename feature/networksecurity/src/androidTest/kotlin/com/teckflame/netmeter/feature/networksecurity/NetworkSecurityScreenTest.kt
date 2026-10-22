@@ -47,7 +47,7 @@ class NetworkSecurityScreenTest {
 
     private fun setContent() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 NetworkSecurityScreen(
                     uiState = uiState,
                     actions = NetworkSecurityActions(

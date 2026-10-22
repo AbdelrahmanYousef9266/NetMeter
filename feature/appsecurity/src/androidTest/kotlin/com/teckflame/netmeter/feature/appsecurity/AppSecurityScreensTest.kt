@@ -57,7 +57,7 @@ class AppSecurityScreensTest {
 
     private fun list(state: AppSecurityListUiState, actions: AppSecurityListActions = listActions()) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) { AppSecurityListScreen(state, actions, display = names) }
+            NetMeterTheme { AppSecurityListScreen(state, actions, display = names) }
         }
     }
 
@@ -217,7 +217,7 @@ class AppSecurityScreensTest {
     fun appDetail() {
         var appInfo = 0
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppDetailScreen(
                     uiState = AppDetailUiState(
                         ScanContent.Result(scan(reader).detailOf(reader.app.packageName), ScanProgress()),
@@ -258,7 +258,7 @@ class AppSecurityScreensTest {
     @Test
     fun appDetailOfAnAppNoLongerSeen() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppDetailScreen(
                     uiState = AppDetailUiState(ScanContent.Result(null, ScanProgress())),
                     packageName = "com.example.gone",
@@ -277,7 +277,7 @@ class AppSecurityScreensTest {
 
     private fun findingDetail(detail: FindingDetail?, actions: FindingDetailActions = FindingDetailActions()) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 FindingDetailScreen(
                     uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
                     packageName = detail?.app?.app?.packageName ?: "x",
@@ -335,7 +335,7 @@ class AppSecurityScreensTest {
     fun everyFindingShowsAtLeastOneActionAndTheSafetyNoteOnlyForR01AndR09() {
         var detail by mutableStateOf<FindingDetail?>(null)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 FindingDetailScreen(
                     uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
                     packageName = detail?.app?.app?.packageName ?: "x",
@@ -365,7 +365,7 @@ class AppSecurityScreensTest {
     fun reviewedSummariesForR02AndR09() {
         var detail by mutableStateOf<FindingDetail?>(null)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 FindingDetailScreen(
                     uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
                     packageName = detail?.app?.app?.packageName ?: "x",

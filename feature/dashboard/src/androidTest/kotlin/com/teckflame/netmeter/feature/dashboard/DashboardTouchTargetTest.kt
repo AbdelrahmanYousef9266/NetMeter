@@ -37,7 +37,7 @@ class DashboardTouchTargetTest {
 
     private fun setContent(uiState: DashboardUiState) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 DashboardScreen(uiState = uiState, onOpenSettings = {}, onRetry = {})
             }
         }

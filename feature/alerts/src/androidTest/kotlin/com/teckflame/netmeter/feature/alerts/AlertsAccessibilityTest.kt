@@ -72,7 +72,7 @@ class AlertsAccessibilityTest {
     private fun Themed(fontScale: Float, darkTheme: Boolean, content: @Composable () -> Unit) {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-            NetMeterTheme(darkTheme = darkTheme, dynamicColor = false) { content() }
+            NetMeterTheme(darkTheme = darkTheme) { content() }
         }
     }
 

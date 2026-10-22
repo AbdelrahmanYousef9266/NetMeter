@@ -35,8 +35,8 @@ class Shot(val name: String, val scroll: Boolean = true, val content: @Composabl
  *   which still counts as an executed test for the CI's zero-tests check. Never passed on the owner's phone.
  * - **Like the user's own settings:** dark theme and font size are set system-wide through the shell
  *   (`cmd uimode night`, `settings put system font_scale`) and put back afterwards, so each screenshot shows the app
- *   as it runs: `enableEdgeToEdge()` as `MainActivity`, `NetMeterTheme` as it is (the fallback palette on API 29,
- *   dynamic color from 31), the system bars. Because the settings are system-wide, CI runs these runs with
+ *   as it runs: `enableEdgeToEdge()` as `MainActivity`, `NetMeterTheme` as it is (the NetLucid scheme on every
+ *   API level, ADR-0022), the system bars. Because the settings are system-wide, CI runs these runs with
  *   `--no-parallel` (no other module's test may run at the same time).
  * - **The whole screen** through `UiAutomation.takeScreenshot()` (framework, no dependency): a dialog is a window of
  *   its own, which Compose's `captureToImage` of the activity's content would leave out.

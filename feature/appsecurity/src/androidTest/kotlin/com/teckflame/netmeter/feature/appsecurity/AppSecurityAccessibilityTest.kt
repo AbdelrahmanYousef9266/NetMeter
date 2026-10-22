@@ -65,7 +65,7 @@ class AppSecurityAccessibilityTest {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                NetMeterTheme(darkTheme = darkTheme, dynamicColor = false) { content() }
+                NetMeterTheme(darkTheme = darkTheme) { content() }
             }
         }
     }

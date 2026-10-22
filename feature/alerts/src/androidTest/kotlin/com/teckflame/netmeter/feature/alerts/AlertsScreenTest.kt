@@ -72,7 +72,7 @@ class AlertsScreenTest {
 
     private fun setContent(uiState: AlertsUiState) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) { AlertsScreen(uiState, actions, label = names) }
+            NetMeterTheme { AlertsScreen(uiState, actions, label = names) }
         }
     }
 

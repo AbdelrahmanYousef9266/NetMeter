@@ -150,7 +150,7 @@ class FindingTitlesScreenTest {
     }
 
     private fun setContent() {
-        composeRule.setContent { NetMeterTheme(dynamicColor = false) { shown() } }
+        composeRule.setContent { NetMeterTheme { shown() } }
     }
 
     @Test

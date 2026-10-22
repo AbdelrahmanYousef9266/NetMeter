@@ -8,13 +8,14 @@ import org.junit.Test
 import kotlin.math.pow
 
 /**
- * TC-V095-003 (NFR-A11Y-003, WCAG 2.1 AA 1.4.3 and 1.4.11): every text and essential-graphic color pair the screens use
- * in the fallback light and dark palettes (Android 10–11; dynamic color is checked by hand on the phone, V0.95 step 5)
- * meets 4.5:1 for text and 3:1 for user-interface components and graphics. Computed with WCAG 2.1's relative luminance
+ * TC-V095-003, TC-V096-001 (NFR-A11Y-003, WCAG 2.1 AA 1.4.3 and 1.4.11): every text and essential-graphic color pair
+ * the screens use, in the NetLucid brand scheme's light and dark variants (ADR-0022: the only scheme, on every Android
+ * version, so nothing is left to check by hand), meets 4.5:1 for text and 3:1 for user-interface components and
+ * graphics. The pairs are the V0.96 UI Polish Review's §6 table (C01–C31). Computed with WCAG 2.1's relative luminance
  * and contrast ratio formulas. The text pairs are checked at 4.5:1 even where the text is large.
  */
 class ContrastTest {
-    /** A foreground on a background, where the screens use it, and its minimum ratio. */
+    /** A foreground on a background, where the screens use it. */
     private class ColorPair(
         val use: String,
         val foreground: (ColorScheme) -> Color,
@@ -22,29 +23,40 @@ class ContrastTest {
     )
 
     private val textPairs = listOf(
-        ColorPair("body text on the screen", { it.onSurface }, { it.surface }),
-        ColorPair("body text on the background", { it.onBackground }, { it.background }),
-        ColorPair("secondary text and labels", { it.onSurfaceVariant }, { it.surface }),
-        ColorPair("section headings, text buttons", { it.primary }, { it.surface }),
-        ColorPair("filled button (Try again)", { it.onPrimary }, { it.primary }),
-        ColorPair("banner, New label, selected chip", { it.onSecondaryContainer }, { it.secondaryContainer }),
-        ColorPair("Review recommended label", { it.onTertiaryContainer }, { it.tertiaryContainer }),
-        ColorPair("For your information label", { it.onSurfaceVariant }, { it.surfaceVariant }),
-        ColorPair("text in a filled card", { it.onSurface }, { it.surfaceContainerHighest }),
-        ColorPair("source lines in a filled card", { it.onSurfaceVariant }, { it.surfaceContainerHighest }),
-        ColorPair("expandable heading in a filled card", { it.primary }, { it.surfaceContainerHighest }),
-        ColorPair("dialog title", { it.onSurface }, { it.surfaceContainerHigh }),
-        ColorPair("dialog text", { it.onSurfaceVariant }, { it.surfaceContainerHigh }),
-        ColorPair("dialog buttons", { it.primary }, { it.surfaceContainerHigh }),
-        ColorPair("confirm button of Delete all and a shorter period", { it.error }, { it.surfaceContainerHigh }),
-        ColorPair("snackbar text", { it.inverseOnSurface }, { it.inverseSurface }),
+        ColorPair("C01 body text on the screen", { it.onSurface }, { it.surface }),
+        ColorPair("C02 body text on the background", { it.onBackground }, { it.background }),
+        ColorPair("C03 secondary text, labels, source lines", { it.onSurfaceVariant }, { it.surface }),
+        ColorPair("C04 section headings, text buttons, links", { it.primary }, { it.surface }),
+        ColorPair("C05 filled button", { it.onPrimary }, { it.primary }),
+        ColorPair("C06 header card, summary line", { it.onPrimaryContainer }, { it.primaryContainer }),
+        ColorPair("C07 New label, tonal button, selected chip", { it.onSecondaryContainer }, { it.secondaryContainer }),
+        ColorPair("C08 Review recommended label", { it.onTertiaryContainer }, { it.tertiaryContainer }),
+        ColorPair("C09 For your information label", { it.onSurfaceVariant }, { it.surfaceVariant }),
+        ColorPair("C10 text in a filled card", { it.onSurface }, { it.surfaceContainerHighest }),
+        ColorPair("C11 secondary text in a filled card", { it.onSurfaceVariant }, { it.surfaceContainerHighest }),
+        ColorPair("C12 expandable heading in a filled card", { it.primary }, { it.surfaceContainerHighest }),
+        ColorPair("C13 text in an outlined or elevated card", { it.onSurface }, { it.surfaceContainerLow }),
+        ColorPair("C14 dialog title", { it.onSurface }, { it.surfaceContainerHigh }),
+        ColorPair("C15 dialog text", { it.onSurfaceVariant }, { it.surfaceContainerHigh }),
+        ColorPair("C16 dialog buttons", { it.primary }, { it.surfaceContainerHigh }),
+        ColorPair("C17 error button in a dialog (Delete, Reset)", { it.error }, { it.surfaceContainerHigh }),
+        ColorPair("C18 error outlined button on the screen", { it.error }, { it.surface }),
+        ColorPair("C19 error filled button", { it.onError }, { it.error }),
+        ColorPair("C20 error container text", { it.onErrorContainer }, { it.errorContainer }),
+        ColorPair("C21 snackbar text", { it.inverseOnSurface }, { it.inverseSurface }),
+        ColorPair("C22 snackbar action", { it.inversePrimary }, { it.inverseSurface }),
     )
 
     private val graphicPairs = listOf(
-        ColorPair("icons (Up, Settings, Check again, chevrons)", { it.onSurfaceVariant }, { it.surface }),
-        ColorPair("outlined button, chip, and segmented button borders", { it.outline }, { it.surface }),
-        ColorPair("selected radio button, progress bar", { it.primary }, { it.surface }),
-        ColorPair("icons in a filled card (expand, collapse)", { it.onSurface }, { it.surfaceContainerHighest }),
+        ColorPair("C23 icons (Up, Settings, Check again, chevrons)", { it.onSurfaceVariant }, { it.surface }),
+        ColorPair("C24 outlined button, chip, and segmented button borders", { it.outline }, { it.surface }),
+        ColorPair("C25 error outlined button border", { it.error }, { it.surface }),
+        ColorPair("C26 selected radio button, progress bar", { it.primary }, { it.surface }),
+        ColorPair("C27 icons in a filled card (expand, collapse)", { it.onSurface }, { it.surfaceContainerHighest }),
+        ColorPair("C28 empty-state icon", { it.onSurfaceVariant }, { it.surface }),
+        ColorPair("C29 the brand tile on the screen", { BRAND }, { it.surface }),
+        ColorPair("C30 the white glyph on the brand tile", { GLYPH }, { BRAND }),
+        ColorPair("C31 the lit node on the brand tile", { LIT_NODE }, { BRAND }),
     )
 
     private val schemes = mapOf("light" to NetMeterLightColorScheme, "dark" to NetMeterDarkColorScheme)
@@ -57,6 +69,11 @@ class ContrastTest {
     @Test
     fun graphicPairsMeetThreeToOne() {
         assertPairs(graphicPairs, GRAPHIC_MINIMUM)
+    }
+
+    @Test
+    fun everyPairOfTheReviewIsChecked() {
+        assertEquals(REVIEW_PAIRS, textPairs.size + graphicPairs.size)
     }
 
     @Test
@@ -81,6 +98,12 @@ class ContrastTest {
         const val TEXT_MINIMUM = 4.5
         const val GRAPHIC_MINIMUM = 3.0
         const val DELTA = 0.001
+        const val REVIEW_PAIRS = 31
+
+        /** The brand colour (launcher background, launch screen, the in-app mark's tile) and the glyph's colours. */
+        val BRAND = Color(0xFF0B6E79)
+        val GLYPH = Color(0xFFFFFFFF)
+        val LIT_NODE = Color(0xFF8FF0E6)
 
         /** WCAG 2.1 relative luminance of an opaque sRGB color. */
         fun luminance(color: Color): Double {

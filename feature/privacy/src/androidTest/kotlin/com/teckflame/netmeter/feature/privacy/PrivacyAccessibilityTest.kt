@@ -36,7 +36,7 @@ class PrivacyAccessibilityTest {
 
     private fun overview(content: () -> ScanContent<PrivacyOverview>) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 PrivacyScreen(PrivacyUiState(content()), {}, {}, {}, {})
             }
         }

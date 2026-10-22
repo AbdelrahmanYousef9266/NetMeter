@@ -78,7 +78,7 @@ class UsageHistoryScreenTest {
         exportActions: HistoryExportActions = HistoryExportActions(),
     ) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 UsageHistoryScreen(
                     uiState = state,
                     onNavigateUp = {},

@@ -54,7 +54,7 @@ class AlertDetailScreenTest {
 
     private fun setContent(content: AlertDetailContent, actions: AlertDetailActions = AlertDetailActions()) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) { AlertDetailScreen(content, actions, label = names) }
+            NetMeterTheme { AlertDetailScreen(content, actions, label = names) }
         }
     }
 
@@ -97,7 +97,7 @@ class AlertDetailScreenTest {
         var undone = 0
         var shown by mutableStateOf<Alert>(r01)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AlertDetailScreen(
                     content = result(shown),
                     actions = AlertDetailActions(
@@ -171,7 +171,7 @@ class AlertDetailScreenTest {
         var checkAgain = 0
         var content by mutableStateOf<AlertDetailContent>(AlertDetailContent.Loading)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AlertDetailScreen(
                     content = content,
                     actions = AlertDetailActions(onNavigateUp = { up++ }, onCheckAgain = { checkAgain++ }),

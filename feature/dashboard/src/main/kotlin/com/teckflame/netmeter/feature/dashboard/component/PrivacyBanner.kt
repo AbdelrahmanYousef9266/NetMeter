@@ -57,7 +57,7 @@ internal fun PrivacyBanner(modifier: Modifier = Modifier) {
 @Preview
 @Composable
 private fun PrivacyBannerPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         PrivacyBanner()
     }
 }

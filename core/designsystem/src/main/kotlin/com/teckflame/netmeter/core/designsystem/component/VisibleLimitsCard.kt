@@ -112,7 +112,7 @@ fun ExpandableHeading(text: String, expanded: Boolean, onToggle: () -> Unit, mod
 @Preview
 @Composable
 private fun VisibleLimitsCardPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         VisibleLimitsCard(expanded = true, onToggle = {})
     }
 }

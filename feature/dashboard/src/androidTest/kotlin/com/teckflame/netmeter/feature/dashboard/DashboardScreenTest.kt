@@ -54,7 +54,7 @@ class DashboardScreenTest {
 
     private fun setContent(uiState: DashboardUiState, onRetry: () -> Unit = {}) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 DashboardScreen(uiState = uiState, onOpenSettings = {}, onRetry = onRetry)
             }
         }
@@ -183,7 +183,7 @@ class DashboardScreenTest {
             listOf(R.string.feature_dashboard_network_wifi, R.string.feature_dashboard_network_internet_verified),
         )
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 DashboardScreen(
                     uiState = DashboardUiState.Content(areas, summary),
                     onOpenSettings = {},
@@ -215,7 +215,7 @@ class DashboardScreenTest {
             if (it.id == ProductAreaId.TRAFFIC) ProductArea(ProductAreaId.TRAFFIC, Availability.Available) else it
         }
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 DashboardScreen(
                     uiState = DashboardUiState.Content(
                         areas,
@@ -268,7 +268,7 @@ class DashboardScreenTest {
             }
         }
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 DashboardScreen(
                     uiState = DashboardUiState.Content(
                         areas,
@@ -311,7 +311,7 @@ class DashboardScreenTest {
         }
         var summary by mutableStateOf<NetworkSecurityCardSummary>(NetworkSecurityCardSummary.NotChecked)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 DashboardScreen(
                     uiState = DashboardUiState.Content(areas, networkSecuritySummary = summary),
                     onOpenSettings = {},
@@ -368,7 +368,7 @@ class DashboardScreenTest {
         }
         var summary by mutableStateOf<SecurityAlertsCardSummary>(SecurityAlertsCardSummary.NotChecked)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 DashboardScreen(
                     uiState = DashboardUiState.Content(areas, securityAlertsSummary = summary),
                     onOpenSettings = {},

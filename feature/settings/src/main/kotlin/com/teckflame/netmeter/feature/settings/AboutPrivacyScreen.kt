@@ -199,7 +199,7 @@ private fun LicenseItem(license: OpenSourceLicense) {
 @Preview
 @Composable
 private fun AboutPrivacyScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         AboutPrivacyScreen(versionName = "0.1.0", versionCode = 100, licenses = OpenSourceLicenses, onNavigateUp = {})
     }
 }

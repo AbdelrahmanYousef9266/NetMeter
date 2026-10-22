@@ -47,7 +47,7 @@ class TrafficScreensTest {
         onOpenUsageHistory: () -> Unit = {},
     ) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 TrafficScreen(
                     state,
                     onNavigateUp = {},
@@ -156,7 +156,7 @@ class TrafficScreensTest {
         onSetUp: () -> Unit = {},
     ) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppUsageScreen(
                     uiState = AppUsageUiState(UsageRange.TODAY, content),
                     onNavigateUp = {},
@@ -272,7 +272,7 @@ class TrafficScreensTest {
             AppUsageContent.Content(null, emptyList()),
         )
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppUsageScreen(
                     uiState = AppUsageUiState(UsageRange.TODAY, content.value),
                     onNavigateUp = {},
@@ -311,7 +311,7 @@ class TrafficScreensTest {
 
     private fun rationale(showRestrictedHelp: Boolean, events: MutableList<String> = mutableListOf()) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 UsageAccessRationaleScreen(
                     showRestrictedHelp = showRestrictedHelp,
                     onNavigateUp = { events += "up" },

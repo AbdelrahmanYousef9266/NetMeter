@@ -145,7 +145,7 @@ private fun PlannedChip(version: ReleaseVersion) {
 @Preview
 @Composable
 private fun ProductAreaCardPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         ProductAreaCard(
             ProductArea(ProductAreaId.PRIVACY_MONITOR, Availability.Planned(ReleaseVersion(0, 5))),
         )

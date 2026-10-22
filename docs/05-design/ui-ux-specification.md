@@ -10,7 +10,7 @@ This specification defines the V0.1 screens in detail and lists later screens at
 
 | Topic | Specification |
 |---|---|
-| Theme | Material 3. Follows system light/dark. Dynamic color on Android 12+, with a NetLucid fallback palette on Android 10–11. No theme setting in V0.1. |
+| Theme | Material 3. Follows system light/dark. The NetLucid color scheme (seed `#0B6E79`, Lucid Teal) on every Android version; no dynamic color ([ADR-0022](../08-decisions/0022-v0.96-brand-color-scheme.md), V0.96; until 0.95.1: dynamic color on Android 12+ with a fallback palette on Android 10–11). Launch screen on Android 12+: the brand colour behind the "Graph N" glyph (platform attributes). No theme setting. |
 | Layout | Edge-to-edge on all supported API levels. Content respects system bar and display cutout insets. Scrollable content may draw behind the navigation bar with bottom padding equal to the inset. |
 | Navigation | Single activity, Compose Navigation. Top app bar with Up on non-root screens. System back and predictive back return to the previous screen. |
 | Window sizes | Phone portrait and landscape. Tablets use the same layout with a maximum content width (proposed 840 dp) in V0.1. |

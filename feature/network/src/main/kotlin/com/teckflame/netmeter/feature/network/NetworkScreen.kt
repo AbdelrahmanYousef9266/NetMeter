@@ -212,7 +212,7 @@ private fun NetworkNameExplanation(onOpenWifiSettings: () -> Unit) {
 @Preview
 @Composable
 private fun NetworkScreenWifiPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         NetworkScreen(
             uiState = NetworkUiState.Connected(
                 listOf(
@@ -251,7 +251,7 @@ private fun NetworkScreenWifiPreview() {
 @Preview
 @Composable
 private fun NetworkScreenAirplanePreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         NetworkScreen(
             uiState = NetworkUiState.Disconnected(airplaneModeOn = true),
             onNavigateUp = {},

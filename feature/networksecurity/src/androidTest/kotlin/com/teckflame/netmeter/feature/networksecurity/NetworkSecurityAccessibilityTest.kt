@@ -49,7 +49,7 @@ class NetworkSecurityAccessibilityTest {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                NetMeterTheme(darkTheme = darkTheme, dynamicColor = false) {
+                NetMeterTheme(darkTheme = darkTheme) {
                     NetworkSecurityScreen(uiState, NetworkSecurityActions())
                 }
             }
@@ -172,7 +172,7 @@ class NetworkSecurityAccessibilityTest {
     fun theTitleIsAHeadingAndTheStatusIsOnePoliteLiveRegion() {
         var uiState by mutableStateOf(NetworkSecurityUiState(content = NetworkSecurityContent.Loading))
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) { NetworkSecurityScreen(uiState, NetworkSecurityActions()) }
+            NetMeterTheme { NetworkSecurityScreen(uiState, NetworkSecurityActions()) }
         }
 
         composeRule.onNode(hasText("Network Security") and isHeading()).assertIsDisplayed()

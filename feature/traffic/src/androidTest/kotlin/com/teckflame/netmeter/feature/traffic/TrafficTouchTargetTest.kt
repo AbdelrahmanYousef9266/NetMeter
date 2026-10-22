@@ -31,7 +31,7 @@ class TrafficTouchTargetTest {
     val composeRule = createComposeRule()
 
     private fun setContent(content: @Composable () -> Unit) {
-        composeRule.setContent { NetMeterTheme(dynamicColor = false) { content() } }
+        composeRule.setContent { NetMeterTheme { content() } }
     }
 
     private fun assertPlacedClickableSizes(): List<String> {

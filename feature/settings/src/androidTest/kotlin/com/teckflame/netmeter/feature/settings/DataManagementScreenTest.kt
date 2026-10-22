@@ -31,7 +31,7 @@ class DataManagementScreenTest {
 
     private fun show(uiState: DataManagementUiState, actions: DataManagementActions = DataManagementActions()) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) { DataManagementScreen(uiState = uiState, actions = actions) }
+            NetMeterTheme { DataManagementScreen(uiState = uiState, actions = actions) }
         }
     }
 

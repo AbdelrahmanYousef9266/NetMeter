@@ -201,7 +201,7 @@ private fun factPair(rate: Fact<ByteRate>): Spoken = when (rate) {
 @Preview
 @Composable
 private fun TrafficScreenLivePreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         TrafficScreen(
             uiState = TrafficUiState(
                 live = LiveSection.Live(

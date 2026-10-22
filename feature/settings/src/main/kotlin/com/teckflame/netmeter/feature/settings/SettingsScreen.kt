@@ -64,7 +64,7 @@ fun SettingsScreen(
 @Preview
 @Composable
 private fun SettingsScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         SettingsScreen(onNavigateUp = {}, onOpenAboutPrivacy = {})
     }
 }

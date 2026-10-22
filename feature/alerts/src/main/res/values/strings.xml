@@ -32,16 +32,16 @@
     <!-- V0.9 step 8 (OD-096): a finding first shown since the last visit. DRAFT (V0.9 Plan section 7). -->
     <string name="feature_alerts_new_label">New</string>
     <string name="feature_alerts_network_subject">The Wi-Fi network you\'re connected to</string>
-    <string name="feature_alerts_network_unmarkable">Network findings can\'t be marked as reviewed or dismissed: NetMeter keeps nothing that identifies a Wi-Fi network.</string>
+    <string name="feature_alerts_network_unmarkable">Network findings can\'t be marked as reviewed or dismissed: NetLucid keeps nothing that identifies a Wi-Fi network.</string>
     <string name="feature_alerts_finding_not_found">This finding no longer applies.</string>
 
     <!-- Empty states: say what was checked; never that nothing is wrong. -->
-    <string name="feature_alerts_empty">No findings from the checks NetMeter can perform.</string>
+    <string name="feature_alerts_empty">No findings from the checks NetLucid can perform.</string>
     <string name="feature_alerts_empty_filtered">No findings match these filters.</string>
     <string name="feature_alerts_network_not_checked">The network check runs while this screen is open and needs a Wi-Fi connection.</string>
 
     <!-- "What NetMeter checks" on this screen (plan §7.1); the last line is the shared, approved one. -->
-    <string name="feature_alerts_limits_network">NetMeter also checks how the Wi-Fi network you\'re connected to is set up.</string>
+    <string name="feature_alerts_limits_network">NetLucid also checks how the Wi-Fi network you\'re connected to is set up.</string>
     <string name="feature_alerts_limits_correlation">With Usage Access, it also compares what apps can do with how much data they sent in the background.</string>
-    <string name="feature_alerts_limits_mic">NetMeter doesn\'t check when the microphone or the camera is used.</string>
+    <string name="feature_alerts_limits_mic">NetLucid doesn\'t check when the microphone or the camera is used.</string>
 </resources>

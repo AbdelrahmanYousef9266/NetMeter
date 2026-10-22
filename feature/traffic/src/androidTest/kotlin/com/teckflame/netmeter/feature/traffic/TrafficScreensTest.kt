@@ -242,7 +242,7 @@ class TrafficScreensTest {
             "Whole device: Wi-Fi 1.28 GB · Mobile data 245 MB",
             "Includes other users and profiles.",
             "Android records per-app usage in 2-hour periods, so recent values are estimates. Apps in a work " +
-                "profile or Secure Folder aren't included. NetMeter names apps that have an icon in your app list; " +
+                "profile or Secure Folder aren't included. NetLucid names apps that have an icon in your app list; " +
                 "others are grouped under a label.",
         ).forEach { text ->
             if (text != "App usage") scrollToAppUsageText(text)
@@ -256,7 +256,7 @@ class TrafficScreensTest {
                 "Foreground 0 megabytes, background 4.0 megabytes.",
             "Removed app, 3.0 megabytes.",
             "Hotspot / tethering, 2.0 megabytes.",
-            "Other app (not visible to NetMeter), 1.0 megabytes.",
+            "Other app (not visible to NetLucid), 1.0 megabytes.",
         ).forEach { description ->
             val matcher = hasContentDescription(description, substring = true)
             composeRule.onNodeWithTag(TrafficTestTags.APP_USAGE_LIST).performScrollToNode(matcher)
@@ -336,18 +336,18 @@ class TrafficScreensTest {
 
         composeRule.onNodeWithText("Allow Usage Access?").assertIsDisplayed() // top app bar
         listOf(
-            "What NetMeter will read",
+            "What NetLucid will read",
             "How much data each app used on Wi-Fi and mobile data, as recorded by Android.",
-            "What NetMeter won't read",
-            "NetMeter reads only network data usage. It does not read which apps you open or when.",
+            "What NetLucid won't read",
+            "NetLucid reads only network data usage. It does not read which apps you open or when.",
             "What is stored",
             "A daily total per app, on this phone only, for as long as you choose (90 days by default). You can " +
                 "delete it at any time in Settings.",
             "Where it goes",
-            "Nowhere. NetMeter has no internet access. Only you can take it off the phone, by exporting it as a file " +
+            "Nowhere. NetLucid has no internet access. Only you can take it off the phone, by exporting it as a file " +
                 "you save.",
             "How to turn it off",
-            "Android Settings › Apps › Special access › Usage access › NetMeter. NetMeter keeps working without " +
+            "Android Settings › Apps › Special access › Usage access › NetLucid. NetLucid keeps working without " +
                 "it, with live rates for the whole device.",
             "Not now", "Continue",
         ).forEach(::assertRationaleBody)
@@ -376,7 +376,7 @@ class TrafficScreensTest {
         listOf(
             "Couldn't turn on Usage Access?",
             "Android may restrict this setting for apps installed outside an app store. If Android said the " +
-                "setting is restricted, open NetMeter's App info, tap ⋮ (More), choose Allow restricted settings, " +
+                "setting is restricted, open NetLucid's App info, tap ⋮ (More), choose Allow restricted settings, " +
                 "and try again.",
             "Open App info",
         ).forEach(::assertRationaleBody)

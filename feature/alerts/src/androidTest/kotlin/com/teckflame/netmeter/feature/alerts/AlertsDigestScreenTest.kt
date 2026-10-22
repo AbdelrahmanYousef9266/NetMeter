@@ -54,7 +54,7 @@ import java.time.ZoneId
 /**
  * V0.9 step 8 (TC-V09-010 Security Alerts; OD-096, FR-BASELINE-004, RISK-068; NFR-A11Y): the "New" label on the
  * alerts first seen since the last visit only (a word, read with the row), the learning line next to the correlation
- * status, B-01's detail with "Reset what NetMeter learned" and its confirmation; 48 dp at 200 % in the dark theme.
+ * status, B-01's detail with "Reset what NetLucid learned" and its confirmation; 48 dp at 200 % in the dark theme.
  */
 @RunWith(AndroidJUnit4::class)
 class AlertsDigestScreenTest {
@@ -188,7 +188,7 @@ class AlertsDigestScreenTest {
         }
         composeRule.onNodeWithText(CONFIRM_TEXT).assertIsDisplayed()
         // V0.95 step 8 (L-01): the dialog's title, a heading.
-        composeRule.onNode(hasText("Reset what NetMeter learned?") and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText("Reset what NetLucid learned?") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
         composeRule.onNode(hasText(RESET) and hasAnyAncestor(isDialog())).performClick()
         assertEquals(1, cancelled)
@@ -215,12 +215,12 @@ class AlertsDigestScreenTest {
         const val SYNC = "com.example.sync"
         const val LOW = 2_000_000L
         const val HIGH = 60_000_000L
-        const val RESET = "Reset what NetMeter learned"
+        const val RESET = "Reset what NetLucid learned"
         const val SUMMARY = "Name of $SYNC sent much more data in the background than it usually does, on at " +
             "least 2 of the last 3 days."
-        const val LEARNING_LINE = "NetMeter is still learning how much data 1 app usually sends in the background " +
+        const val LEARNING_LINE = "NetLucid is still learning how much data 1 app usually sends in the background " +
             "(needs 14 days of history)."
-        const val CONFIRM_TEXT = "NetMeter will start learning again, from today, how much data Name of $SYNC " +
+        const val CONFIRM_TEXT = "NetLucid will start learning again, from today, how much data Name of $SYNC " +
             "usually sends in the background. For at least 14 days, it won't show when this app sends more than " +
             "usual. Your usage history isn't deleted."
     }

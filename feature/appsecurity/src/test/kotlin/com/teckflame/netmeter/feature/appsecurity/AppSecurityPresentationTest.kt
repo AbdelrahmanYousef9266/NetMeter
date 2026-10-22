@@ -331,7 +331,7 @@ class AppSecurityPresentationTest {
 
     @Test
     fun everyActionOpensAndroidSettingsWithAppInfoLast() {
-        // V0.9 step 8: "Reset what NetMeter learned" is NetMeter's own action (a confirmation), not a settings page.
+        // V0.9 step 8: "Reset what NetLucid learned" is NetMeter's own action (a confirmation), not a settings page.
         assertEquals(emptyList<SettingsLink>(), UserAction.RESET_BASELINE.links())
         UserAction.entries.filter { it != UserAction.RESET_BASELINE }.forEach { action ->
             val links = action.links()

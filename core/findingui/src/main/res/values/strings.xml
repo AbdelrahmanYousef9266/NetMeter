@@ -74,10 +74,10 @@
     <string name="feature_appsecurity_r09_parental">a parental control</string>
     <string name="feature_appsecurity_r09_employee">an employee management</string>
     <string name="feature_appsecurity_r09_monitoring">a monitoring</string>
-    <string name="feature_appsecurity_why_capability">NetMeter shows this for your information: it describes what %1$s can do or how it was built. Many apps have this for good reasons.</string>
+    <string name="feature_appsecurity_why_capability">NetLucid shows this for your information: it describes what %1$s can do or how it was built. Many apps have this for good reasons.</string>
     <string name="feature_appsecurity_why_combination">%1$s was installed from a file or by another app, not from an app store, and has this combination of access. Some legitimate tools use this access, but it\'s also the access that monitoring apps rely on. This doesn\'t mean %1$s is misusing it. If you don\'t recognise %1$s or don\'t remember allowing this, review its access.</string>
-    <string name="feature_appsecurity_evidence_level_capability">Based on what this app is allowed to do. NetMeter didn\'t observe what the app does.</string>
-    <string name="feature_appsecurity_does_not_prove">Having this access doesn\'t show that %1$s misuses it. NetMeter can\'t see what %1$s does with it.</string>
+    <string name="feature_appsecurity_evidence_level_capability">Based on what this app is allowed to do. NetLucid didn\'t observe what the app does.</string>
+    <string name="feature_appsecurity_does_not_prove">Having this access doesn\'t show that %1$s misuses it. NetLucid can\'t see what %1$s does with it.</string>
     <string name="feature_appsecurity_safety_note">If you think someone else installed this app to monitor you, think about your safety before removing it: removing it or turning off its access may alert the person who installed it. You can get advice from a support service first.</string>
     <string name="feature_appsecurity_evidence_target_sdk">Built for API level %1$s</string>
     <string name="feature_appsecurity_evidence_debuggable">Test (debuggable) version</string>
@@ -124,8 +124,8 @@
     <string name="feature_networksecurity_ns04_title">Proxy set</string>
     <string name="feature_networksecurity_ns04_summary">Web traffic on this network is set to go through a proxy. Workplaces and schools often use one. If you didn\'t set it up, check your Wi-Fi settings, or ask whoever manages this phone.</string>
     <string name="feature_networksecurity_ns04_does_not_prove">Apps can ignore the proxy setting. It doesn\'t show what the proxy does.</string>
-    <string name="feature_networksecurity_why_network_setting">NetMeter shows this for your information: it describes how the Wi-Fi network you\'re connected to is set up, as Android reports it.</string>
-    <string name="feature_networksecurity_evidence_level_capability">Based on the network\'s settings. NetMeter doesn\'t look at your traffic.</string>
+    <string name="feature_networksecurity_why_network_setting">NetLucid shows this for your information: it describes how the Wi-Fi network you\'re connected to is set up, as Android reports it.</string>
+    <string name="feature_networksecurity_evidence_level_capability">Based on the network\'s settings. NetLucid doesn\'t look at your traffic.</string>
     <string name="feature_networksecurity_evidence_security_type">Security type: %1$s</string>
     <string name="feature_networksecurity_evidence_sign_in">Android reports that this network asks you to sign in</string>
     <string name="feature_networksecurity_evidence_proxy">A proxy is set for this network</string>
@@ -136,7 +136,7 @@
     <string name="feature_networksecurity_action_wifi">Open Wi-Fi settings</string>
     <!-- V0.7 step 11: the finding detail's headings and marks, moved with the shared detail composables (identical text). -->
     <string name="feature_appsecurity_why_heading">Why you\'re seeing this</string>
-    <string name="feature_appsecurity_found_heading">What NetMeter found</string>
+    <string name="feature_appsecurity_found_heading">What NetLucid found</string>
     <string name="feature_appsecurity_does_not_show_heading">What this doesn\'t show</string>
     <string name="feature_appsecurity_actions_heading">What you can do</string>
     <string name="feature_appsecurity_mark_reviewed">Mark as reviewed</string>
@@ -145,7 +145,7 @@
     <string name="feature_appsecurity_marked_dismissed">You marked this as dismissed on %1$s. It shows again if the app\'s access or signing certificate changes.</string>
     <string name="feature_appsecurity_undo">Undo</string>
     <string name="feature_networksecurity_why_heading">Why you\'re seeing this</string>
-    <string name="feature_networksecurity_found_heading">What NetMeter found</string>
+    <string name="feature_networksecurity_found_heading">What NetLucid found</string>
     <string name="feature_networksecurity_does_not_show_heading">What this doesn\'t show</string>
     <string name="feature_networksecurity_actions_heading">What you can do</string>
     <!--
@@ -156,24 +156,24 @@
         number of days that counted.
     -->
     <string name="core_findingui_c01_summary">%1$s can see what\'s on your screen and act for you, and sent %2$s MB or more in the background on %3$s of the last 7 days. It was installed from a file or by another app.</string>
-    <string name="core_findingui_c01_why">NetMeter recommends a review because both are true for %1$s: it can see what\'s on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
-    <string name="core_findingui_c01_does_not_prove">This doesn\'t show what %1$s sent or why. Many apps sync in the background. NetMeter can\'t see the content of any data.</string>
+    <string name="core_findingui_c01_why">NetLucid recommends a review because both are true for %1$s: it can see what\'s on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c01_does_not_prove">This doesn\'t show what %1$s sent or why. Many apps sync in the background. NetLucid can\'t see the content of any data.</string>
     <string name="core_findingui_c01_what_changed">Now also: %1$s sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
     <string name="core_findingui_c02_summary_microphone">%1$s is allowed to use the microphone and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone.</string>
     <string name="core_findingui_c02_summary_camera">%1$s is allowed to use the camera and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the camera.</string>
     <string name="core_findingui_c02_summary_both">%1$s is allowed to use the microphone and the camera, and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone or the camera.</string>
-    <string name="core_findingui_c02_why_microphone">Android allows %1$s to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
-    <string name="core_findingui_c02_why_camera">Android allows %1$s to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
-    <string name="core_findingui_c02_why_both">Android allows %1$s to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetMeter compares what Android allows an app to do with how much data it sent.</string>
-    <string name="core_findingui_c02_does_not_prove">This doesn\'t show what %1$s sent, or that it used the microphone or the camera. Many apps sync in the background. NetMeter can\'t see the content of any data.</string>
+    <string name="core_findingui_c02_why_microphone">Android allows %1$s to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_why_camera">Android allows %1$s to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_why_both">Android allows %1$s to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_does_not_prove">This doesn\'t show what %1$s sent, or that it used the microphone or the camera. Many apps sync in the background. NetLucid can\'t see the content of any data.</string>
     <string name="core_findingui_evidence_background_data">Data sent in the background on 3 or more of the last 7 days</string>
     <string name="core_findingui_evidence_correlation">%1$s, plus data sent in the background</string>
     <string name="core_findingui_capability_both">Microphone and camera</string>
-    <string name="core_findingui_source_usage_history">NetMeter\'s usage history (from Android\'s network statistics)</string>
-    <string name="core_findingui_evidence_level_correlation">Based on two things together: what this app is allowed to do, and how much data it sent in the background. NetMeter didn\'t see what the app sent.</string>
+    <string name="core_findingui_source_usage_history">NetLucid\'s usage history (from Android\'s network statistics)</string>
+    <string name="core_findingui_evidence_level_correlation">Based on two things together: what this app is allowed to do, and how much data it sent in the background. NetLucid didn\'t see what the app sent.</string>
     <string name="core_findingui_what_changed_heading">What changed</string>
-    <string name="core_findingui_status_no_usage_access">NetMeter needs Usage Access to compare what apps can do with how much data they sent in the background. You can allow it on the Traffic screen.</string>
-    <string name="core_findingui_status_not_enough_history">NetMeter needs at least 3 days of usage history from the last 7 days to compare what apps can do with how much data they sent in the background (%1$s).</string>
+    <string name="core_findingui_status_no_usage_access">NetLucid needs Usage Access to compare what apps can do with how much data they sent in the background. You can allow it on the Traffic screen.</string>
+    <string name="core_findingui_status_not_enough_history">NetLucid needs at least 3 days of usage history from the last 7 days to compare what apps can do with how much data they sent in the background (%1$s).</string>
     <plurals name="core_findingui_days_so_far">
         <item quantity="one">%1$d day so far</item>
         <item quantity="other">%1$d days so far</item>
@@ -181,28 +181,28 @@
     <!-- V0.7 step 11c (approved in step 12b): a scan in which some apps couldn't be read fully.
          Counts only, never app names; such a scan is never shown as complete or as "no findings". -->
     <string name="core_findingui_partial_scan">Some apps couldn\'t be fully checked this time. Tap Check again.</string>
-    <string name="core_findingui_status_unreadable">NetMeter couldn\'t read its usage history, so it didn\'t compare what apps can do with how much data they sent in the background.</string>
+    <string name="core_findingui_status_unreadable">NetLucid couldn\'t read its usage history, so it didn\'t compare what apps can do with how much data they sent in the background.</string>
     <!-- V0.9 step 8: B-01 ("unusual for this app") and the baseline. The V0.9 Plan section 7 drafts, reworded in step 9
          (docs/05-design/v0.9-language-review.md, approved by the owner on 2026-10-15). Never "suspicious behaviour",
          "anomaly", or "attack"; no intent implied. B-01 fires on at least 2 of the last 3 days (OD-090). -->
     <string name="core_findingui_b01_summary">%1$s sent much more data in the background than it usually does, on at least 2 of the last 3 days.</string>
-    <string name="core_findingui_b01_why">NetMeter compares how much data %1$s sends in the background with its own usual amount over the last 4 weeks.</string>
-    <string name="core_findingui_b01_does_not_prove">This doesn\'t show what %1$s sent or why. Apps can send more than usual after an update, a new account, or a backup. NetMeter can\'t see the content of any data.</string>
+    <string name="core_findingui_b01_why">NetLucid compares how much data %1$s sends in the background with its own usual amount over the last 4 weeks.</string>
+    <string name="core_findingui_b01_does_not_prove">This doesn\'t show what %1$s sent or why. Apps can send more than usual after an update, a new account, or a backup. NetLucid can\'t see the content of any data.</string>
     <string name="core_findingui_evidence_baseline">Data sent in the background, compared with this app\'s usual amount</string>
-    <string name="core_findingui_status_learning">NetMeter is still learning how much data %1$s usually sends in the background (needs 14 days of history).</string>
+    <string name="core_findingui_status_learning">NetLucid is still learning how much data %1$s usually sends in the background (needs 14 days of history).</string>
     <!-- V0.9 step 9 (owner, 2026-10-15): under the learning line in the app detail, only for an app that is learning
          and has no other finding; never shown with a finding, never instead of the learning line. -->
-    <string name="core_findingui_status_learning_no_other_findings">No findings from NetMeter\'s other checks.</string>
+    <string name="core_findingui_status_learning_no_other_findings">No findings from NetLucid\'s other checks.</string>
     <!-- Not in the plan's drafts: the status line's count form for Privacy Monitor and Security Alerts (owner decision
          for step 8); reworded with the line above in step 9. -->
     <plurals name="core_findingui_status_learning_count">
-        <item quantity="one">NetMeter is still learning how much data %1$d app usually sends in the background (needs 14 days of history).</item>
-        <item quantity="other">NetMeter is still learning how much data %1$d apps usually send in the background (needs 14 days of history).</item>
+        <item quantity="one">NetLucid is still learning how much data %1$d app usually sends in the background (needs 14 days of history).</item>
+        <item quantity="other">NetLucid is still learning how much data %1$d apps usually send in the background (needs 14 days of history).</item>
     </plurals>
-    <string name="feature_appsecurity_reset_baseline">Reset what NetMeter learned</string>
-    <string name="feature_appsecurity_reset_baseline_confirm">NetMeter will start learning again, from today, how much data %1$s usually sends in the background. For at least 14 days, it won\'t show when this app sends more than usual. Your usage history isn\'t deleted.</string>
+    <string name="feature_appsecurity_reset_baseline">Reset what NetLucid learned</string>
+    <string name="feature_appsecurity_reset_baseline_confirm">NetLucid will start learning again, from today, how much data %1$s usually sends in the background. For at least 14 days, it won\'t show when this app sends more than usual. Your usage history isn\'t deleted.</string>
     <!-- V0.95 step 8 (L-01; owner, 2026-10-19): the reset dialog's title, a heading. -->
-    <string name="core_findingui_reset_baseline_title">Reset what NetMeter learned?</string>
+    <string name="core_findingui_reset_baseline_title">Reset what NetLucid learned?</string>
     <!-- Not in the plan's drafts: the reset dialog's other button. The features' "Cancel" strings can't be reused here:
          :core:findingui depends only on :core:domain and :core:designsystem (module gate). -->
     <string name="core_findingui_cancel">Cancel</string>

@@ -132,17 +132,17 @@ internal object AlertsFixtures {
     const val NS01_SUMMARY = "This Wi-Fi network has no password and doesn't encrypt Wi-Fi traffic. Other people " +
         "nearby can see what isn't encrypted by the apps or websites themselves."
     const val NETWORK_SUBJECT = "The Wi-Fi network you're connected to"
-    const val UNMARKABLE = "Network findings can't be marked as reviewed or dismissed: NetMeter keeps nothing that " +
+    const val UNMARKABLE = "Network findings can't be marked as reviewed or dismissed: NetLucid keeps nothing that " +
         "identifies a Wi-Fi network."
 
     val LIMITS = listOf(
-        "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app " +
+        "Without access to the full list of apps, NetLucid can't see some apps that have no icon in your app " +
             "list. Apps that offer accessibility, notification access, device admin, or VPN services are checked " +
             "even when they have no icon.",
-        "NetMeter also checks how the Wi-Fi network you're connected to is set up.",
+        "NetLucid also checks how the Wi-Fi network you're connected to is set up.",
         "With Usage Access, it also compares what apps can do with how much data they sent in the background.",
-        "NetMeter doesn't check when the microphone or the camera is used.",
-        "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.",
+        "NetLucid doesn't check when the microphone or the camera is used.",
+        "No findings doesn't mean nothing is wrong. NetLucid can only check what Android lets it see.",
     )
 
     /** The plan's banned words (§4.3); gate 14 holds the complete list of forms. */

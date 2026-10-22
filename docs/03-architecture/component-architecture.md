@@ -1,8 +1,10 @@
 # Component Architecture
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
-This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The application ID and root package are `com.teckflame.netmeter` ([ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md)). Each module's Gradle namespace equals its root package in the table below.
+This document defines modules (components), their contents and dependency rules, and the shared Finding model. The reasoning for the module set is in [ADR-0002](../08-decisions/0002-module-and-architecture-strategy.md). The root package and Gradle namespace are `com.teckflame.netmeter` ([ADR-0011](../08-decisions/0011-application-id-and-package-namespace.md)); the application ID is `com.teckflame.netlucid` since 0.95.1 ([ADR-0021](../08-decisions/0021-v0.95.1-netlucid-application-id.md)). Each module's Gradle namespace equals its root package in the table below.
 
 ## 1. V0.1 modules
 
@@ -11,7 +13,7 @@ This document defines modules (components), their contents and dependency rules,
 | CMP-APP | `:app` | Android application | `@HiltAndroidApp` Application, `MainActivity`, navigation host and graph, manifest, Hilt bindings that span modules. | `com.teckflame.netmeter` |
 | CMP-DOMAIN | `:core:domain` | Pure Kotlin/JVM | Domain models, repository interfaces, use cases, domain result types. | `com.teckflame.netmeter.core.domain` (`model/`, `repository/`, `usecase/`) |
 | CMP-DATA | `:core:data` | Android library | Repository implementations, data sources, Hilt modules binding them. | `com.teckflame.netmeter.core.data` (`repository/`, `source/`, `di/`) |
-| CMP-DESIGNSYSTEM | `:core:designsystem` | Android library | Material 3 theme (light, dark, dynamic color), tokens, shared composables, icons. *V0.5 step 11:* `VisibleLimitsCard` ("What NetMeter checks", the four approved lines) and `ExpandableHeading`, used by App Security and Privacy Monitor. | `com.teckflame.netmeter.core.designsystem` (`theme/`, `component/`, `icon/`) |
+| CMP-DESIGNSYSTEM | `:core:designsystem` | Android library | Material 3 theme (light, dark, dynamic color), tokens, shared composables, icons. *V0.5 step 11:* `VisibleLimitsCard` ("What NetLucid checks", the four approved lines) and `ExpandableHeading`, used by App Security and Privacy Monitor. | `com.teckflame.netmeter.core.designsystem` (`theme/`, `component/`, `icon/`) |
 | CMP-TESTING | `:core:testing` | Pure Kotlin/JVM | Shared test fakes of repository interfaces, `MainDispatcherRule`, test dispatchers. Used only as a test dependency. | `com.teckflame.netmeter.core.testing` |
 | CMP-FEAT-DASHBOARD | `:feature:dashboard` | Android library | Dashboard route, screen, ViewModel, UI state, navigation entry. | `com.teckflame.netmeter.feature.dashboard` |
 | CMP-FEAT-SETTINGS | `:feature:settings` | Android library | Settings and About & Privacy screens, license list. | `com.teckflame.netmeter.feature.settings` |

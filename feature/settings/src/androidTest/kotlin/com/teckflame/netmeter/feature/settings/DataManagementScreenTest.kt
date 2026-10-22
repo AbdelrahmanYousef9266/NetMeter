@@ -58,13 +58,13 @@ class DataManagementScreenTest {
         composeRule.onNodeWithText("90 days").assertIsSelected()
         listOf("30 days", "1 year").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
         composeRule.onNodeWithText(
-            "Android keeps about 90 days of records. History fills without gaps only if you open NetMeter at least " +
+            "Android keeps about 90 days of records. History fills without gaps only if you open NetLucid at least " +
                 "once in that time.",
         ).assertIsDisplayed()
-        scrollTo("Older days are removed when NetMeter is next opened.")
-        composeRule.onNodeWithText("Older days are removed when NetMeter is next opened.").assertIsDisplayed()
+        scrollTo("Older days are removed when NetLucid is next opened.")
+        composeRule.onNodeWithText("Older days are removed when NetLucid is next opened.").assertIsDisplayed()
         val deleteAllText =
-            "Deletes your stored usage history, your reviewed or dismissed findings, what NetMeter learned about " +
+            "Deletes your stored usage history, your reviewed or dismissed findings, what NetLucid learned about " +
                 "your apps, and when findings were first shown, and resets your settings. Only the date of the " +
                 "deletion is kept, so deleted days aren't copied back."
         scrollTo(deleteAllText)
@@ -132,11 +132,11 @@ class DataManagementScreenTest {
             DataManagementActions(onDeleteAllConfirmed = { confirmed++ }, onDeleteAllDismissed = { dismissed++ }),
         )
 
-        composeRule.onNodeWithText("Delete all NetMeter data?").assertIsDisplayed()
+        composeRule.onNodeWithText("Delete all NetLucid data?").assertIsDisplayed()
         composeRule.onNodeWithText(
             "This deletes your stored usage history, the findings you marked as reviewed or dismissed, and what " +
-                "NetMeter learned about your apps, and resets your settings. History starts again from now. " +
-                "Android keeps its own usage records, which NetMeter can't delete.",
+                "NetLucid learned about your apps, and resets your settings. History starts again from now. " +
+                "Android keeps its own usage records, which NetLucid can't delete.",
         ).assertIsDisplayed()
         dialogButton("Cancel").performClick()
         dialogButton("Delete").performClick()
@@ -152,7 +152,7 @@ class DataManagementScreenTest {
             DataManagementActions(onMessageShown = { shown++ }),
         )
 
-        composeRule.onNodeWithText("All NetMeter data deleted.").assertIsDisplayed()
+        composeRule.onNodeWithText("All NetLucid data deleted.").assertIsDisplayed()
         assertEquals(1, shown)
     }
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- UI-SCR-001 Dashboard. Copy must match docs/05-design/ui-ux-specification.md (sections 3 and 3a) exactly. -->
 <resources>
-    <string name="feature_dashboard_title">NetMeter</string>
+    <string name="feature_dashboard_title">NetLucid</string>
     <string name="feature_dashboard_action_settings">Settings</string>
 
     <string name="feature_dashboard_loading">Loading</string>
@@ -9,7 +9,7 @@
     <string name="feature_dashboard_error_retry">Try again</string>
 
     <string name="feature_dashboard_privacy_banner_title">All data stays on this device</string>
-    <string name="feature_dashboard_privacy_banner_body">NetMeter reads your network details, data usage, and the access your apps have, to show them to you. It keeps a daily usage history on this phone only and has no internet access.</string>
+    <string name="feature_dashboard_privacy_banner_body">NetLucid reads your network details, data usage, and the access your apps have, to show them to you. It keeps a daily usage history on this phone only and has no internet access.</string>
 
     <string name="feature_dashboard_section_product_areas">Product areas</string>
 
@@ -24,7 +24,7 @@
     <string name="feature_dashboard_area_privacy_monitor_name">Privacy Monitor</string>
     <string name="feature_dashboard_area_privacy_monitor_description">See which apps can use your microphone, camera, and other sensitive capabilities.</string>
     <string name="feature_dashboard_area_security_alerts_name">Security Alerts</string>
-    <string name="feature_dashboard_area_security_alerts_description">Explained findings from NetMeter\'s on-device checks.</string>
+    <string name="feature_dashboard_area_security_alerts_description">Explained findings from NetLucid\'s on-device checks.</string>
 
     <!-- %1$s is a roadmap version such as 0.2. -->
     <string name="feature_dashboard_planned_chip">Planned for V%1$s</string>
@@ -61,7 +61,7 @@
 
     <!-- V0.5 App Security card (UI-SCR-001 V0.5): from the last scan of this process; counts only. -->
     <string name="feature_dashboard_app_security_not_checked">Check the access your apps have</string>
-    <string name="feature_dashboard_app_security_no_findings">No findings from NetMeter\'s checks</string>
+    <string name="feature_dashboard_app_security_no_findings">No findings from NetLucid\'s checks</string>
     <string name="feature_dashboard_app_security_review">Review recommended (%1$d)</string>
     <string name="feature_dashboard_app_security_info">For your information (%1$d)</string>
     <string name="feature_dashboard_app_security_marked">Reviewed or dismissed (%1$d)</string>
@@ -69,11 +69,11 @@
     <string name="feature_dashboard_network_security_not_checked">Check the Wi-Fi network you\'re connected to</string>
     <string name="feature_dashboard_network_security_last_wifi">Last check: Wi-Fi</string>
     <string name="feature_dashboard_network_security_last_not_wifi">Last check: not on Wi-Fi</string>
-    <string name="feature_dashboard_network_security_no_findings">No findings from NetMeter\'s network checks</string>
+    <string name="feature_dashboard_network_security_no_findings">No findings from NetLucid\'s network checks</string>
     <string name="feature_dashboard_network_security_info">For your information (%1$d)</string>
     <!-- Security Alerts card (V0.7 step 11, plan §7.3; approved in step 12b): counts only, no badge. -->
     <string name="feature_dashboard_security_alerts_not_checked">Check your apps and network</string>
-    <string name="feature_dashboard_security_alerts_no_findings">No findings from NetMeter\'s checks</string>
+    <string name="feature_dashboard_security_alerts_no_findings">No findings from NetLucid\'s checks</string>
     <string name="feature_dashboard_security_alerts_review">Review recommended (%1$d)</string>
     <string name="feature_dashboard_security_alerts_info">For your information (%1$d)</string>
     <string name="feature_dashboard_security_alerts_marked">Reviewed or dismissed (%1$d)</string>

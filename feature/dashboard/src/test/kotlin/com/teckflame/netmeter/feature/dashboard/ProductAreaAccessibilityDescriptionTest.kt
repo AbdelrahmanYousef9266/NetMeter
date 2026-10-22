@@ -35,7 +35,7 @@ class ProductAreaAccessibilityDescriptionTest {
             "Privacy Monitor. See which apps can use your microphone, camera, and other sensitive capabilities. " +
             "Planned for version 0.5.",
         area(ProductAreaId.SECURITY_ALERTS, 7) to
-            "Security Alerts. Explained findings from NetMeter's on-device checks. Planned for version 0.7.",
+            "Security Alerts. Explained findings from NetLucid's on-device checks. Planned for version 0.7.",
     )
 
     private val strings = XmlStringResolver(File("src/main/res/values/strings.xml"))

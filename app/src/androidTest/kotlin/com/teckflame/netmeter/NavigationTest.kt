@@ -54,7 +54,7 @@ class NavigationTest {
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
 
         composeRule.onNodeWithText("About & Privacy").performClick()
-        composeRule.onNodeWithText("Version 0.95.0 (9500)").assertIsDisplayed()
+        composeRule.onNodeWithText("Version 0.95.1 (9501)").assertIsDisplayed()
 
         pressSystemBack()
         composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
@@ -114,7 +114,7 @@ class NavigationTest {
         openCard(ProductAreaId.APP_SECURITY)
 
         composeRule.onNodeWithText("App security").assertIsDisplayed()
-        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()
@@ -138,9 +138,9 @@ class NavigationTest {
     fun networkSecurityCardOpensNetworkSecurityAndBackReturns() {
         openCard(ProductAreaId.NETWORK_SECURITY)
 
-        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "Android reports WPA and WPA2 as one type, so NetMeter can't tell which of the two this network uses.",
+            "Android reports WPA and WPA2 as one type, so NetLucid can't tell which of the two this network uses.",
         ).assertIsDisplayed()
 
         pressSystemBack()
@@ -165,10 +165,10 @@ class NavigationTest {
         composeRule.onNodeWithText("Open Network Security").performClick()
         // V0.9 step 8 CI (API 33): wait for the screen's content, then bring the card into view before asserting.
         composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
-            composeRule.onAllNodesWithText("What NetMeter checks").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("What NetLucid checks").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag(NetworkSecurityTestTags.LIST).performScrollToNode(hasText("What NetMeter checks"))
-        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        composeRule.onNodeWithTag(NetworkSecurityTestTags.LIST).performScrollToNode(hasText("What NetLucid checks"))
+        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Navigate up").performClick()
         composeRule.onNodeWithTag(NetworkTestTags.LIST).assertIsDisplayed()
@@ -185,7 +185,7 @@ class NavigationTest {
             composeRule.onAllNodesWithTag(AlertsTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Security Alerts").assertIsDisplayed()
-        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()

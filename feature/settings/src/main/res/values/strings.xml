@@ -15,49 +15,49 @@
     <string name="feature_settings_retention_30_days">30 days</string>
     <string name="feature_settings_retention_90_days">90 days</string>
     <string name="feature_settings_retention_1_year">1 year</string>
-    <string name="feature_settings_retention_supporting">Older days are removed when NetMeter is next opened.</string>
-    <string name="feature_settings_retention_year_note">Android keeps about 90 days of records. History fills without gaps only if you open NetMeter at least once in that time.</string>
+    <string name="feature_settings_retention_supporting">Older days are removed when NetLucid is next opened.</string>
+    <string name="feature_settings_retention_year_note">Android keeps about 90 days of records. History fills without gaps only if you open NetLucid at least once in that time.</string>
     <!-- %1$s is a period, for example "30 days". -->
     <string name="feature_settings_retention_confirm_title">Keep history for %1$s?</string>
     <string name="feature_settings_retention_confirm_body">Days older than %1$s will be deleted now.</string>
     <string name="feature_settings_retention_confirm">Delete older days</string>
     <string name="feature_settings_delete_all_heading">Delete all data</string>
-    <string name="feature_settings_delete_all_text">Deletes your stored usage history, your reviewed or dismissed findings, what NetMeter learned about your apps, and when findings were first shown, and resets your settings. Only the date of the deletion is kept, so deleted days aren\'t copied back.</string>
+    <string name="feature_settings_delete_all_text">Deletes your stored usage history, your reviewed or dismissed findings, what NetLucid learned about your apps, and when findings were first shown, and resets your settings. Only the date of the deletion is kept, so deleted days aren\'t copied back.</string>
     <string name="feature_settings_delete_all_button">Delete all data</string>
-    <string name="feature_settings_delete_all_confirm_title">Delete all NetMeter data?</string>
-    <string name="feature_settings_delete_all_confirm_body">This deletes your stored usage history, the findings you marked as reviewed or dismissed, and what NetMeter learned about your apps, and resets your settings. History starts again from now. Android keeps its own usage records, which NetMeter can\'t delete.</string>
+    <string name="feature_settings_delete_all_confirm_title">Delete all NetLucid data?</string>
+    <string name="feature_settings_delete_all_confirm_body">This deletes your stored usage history, the findings you marked as reviewed or dismissed, and what NetLucid learned about your apps, and resets your settings. History starts again from now. Android keeps its own usage records, which NetLucid can\'t delete.</string>
     <string name="feature_settings_delete_all_confirm">Delete</string>
     <string name="feature_settings_cancel">Cancel</string>
-    <string name="feature_settings_delete_all_done">All NetMeter data deleted.</string>
+    <string name="feature_settings_delete_all_done">All NetLucid data deleted.</string>
     <!-- Not in the UI/UX spec: failure messages added in V0.4 step 8. -->
     <string name="feature_settings_delete_all_failed">Couldn\'t delete all data. Try again.</string>
     <string name="feature_settings_retention_failed">Couldn\'t change the history period. Try again.</string>
 
     <!-- UI-SCR-003 About & Privacy -->
     <string name="feature_settings_about_privacy_title">About &amp; Privacy</string>
-    <string name="feature_settings_app_name">NetMeter</string>
+    <string name="feature_settings_app_name">NetLucid</string>
     <!-- %1$s versionName, %2$d versionCode. -->
     <string name="feature_settings_version">Version %1$s (%2$d)</string>
 
     <string name="feature_settings_privacy_header">Privacy</string>
-    <string name="feature_settings_privacy_local_first">NetMeter is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else.</string>
+    <string name="feature_settings_privacy_local_first">NetLucid is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else.</string>
     <!-- Must stay accurate for the installed version (PRIV-CTRL-008). -->
-    <string name="feature_settings_privacy_this_version">This version: NetMeter reads network details and data usage only while you view them. With Usage Access, it also reads how much data each app used, as recorded by Android, and keeps a daily total per app on this phone for as long as you choose (90 days by default). It does not read which apps you open or when, and has no internet access.</string>
+    <string name="feature_settings_privacy_this_version">This version: NetLucid reads network details and data usage only while you view them. With Usage Access, it also reads how much data each app used, as recorded by Android, and keeps a daily total per app on this phone for as long as you choose (90 days by default). It does not read which apps you open or when, and has no internet access.</string>
     <!-- V0.5 (build step 12, TC-V05-022): App Security and Privacy Monitor, what is stored, and Delete all. -->
     <string name="feature_settings_privacy_app_security">App Security and Privacy Monitor read which apps are installed and what access they have, such as which permissions are allowed and which accessibility services are turned on. They read this on this phone only, while you view them. They can\'t check apps in Secure Folder or a work profile, some apps that have no icon in your app list, or Android\'s own core components. No findings doesn\'t mean nothing is wrong.</string>
     <!-- V0.7 step 12b (owner-approved P1, P2): correlation and Security Alerts. -->
-    <string name="feature_settings_privacy_correlation">With Usage Access, App Security, Privacy Monitor, and Security Alerts compare what each app is allowed to do, such as accessibility, the microphone, or the camera, with how much data it sent in the background on each of the last 7 days. The comparison uses the usage history NetMeter already keeps on this phone, runs on this phone while you view these screens, and stores nothing new.</string>
-    <string name="feature_settings_privacy_security_alerts">Security Alerts shows the findings of App Security and Network Security in one list. It is built from the checks NetMeter runs while you view it: NetMeter keeps no list of alerts and sends no notifications. It stores the marks you set, when you last viewed it, and when each app finding was first shown, so it can show what\'s new.</string>
+    <string name="feature_settings_privacy_correlation">With Usage Access, App Security, Privacy Monitor, and Security Alerts compare what each app is allowed to do, such as accessibility, the microphone, or the camera, with how much data it sent in the background on each of the last 7 days. The comparison uses the usage history NetLucid already keeps on this phone, runs on this phone while you view these screens, and stores nothing new.</string>
+    <string name="feature_settings_privacy_security_alerts">Security Alerts shows the findings of App Security and Network Security in one list. It is built from the checks NetLucid runs while you view it: NetLucid keeps no list of alerts and sends no notifications. It stores the marks you set, when you last viewed it, and when each app finding was first shown, so it can show what\'s new.</string>
     <!-- V0.9 step 9 (approved 2026-10-15, docs/05-design/v0.9-language-review.md): the baseline (FR-BASELINE-001..004) and what
          it stores (baseline_anchor, OD-093); anchors exist only for the apps B-01 checks (not pre-installed). -->
-    <string name="feature_settings_privacy_baseline">With Usage Access, App Security, Privacy Monitor, and Security Alerts also compare how much data each app sent in the background with its own usual amount over the last 4 weeks. NetMeter works this out on this phone while you view these screens, from the usage history it already keeps, and doesn\'t store the result. For each app it compares, it stores the day it started learning and why, with the app\'s package name and a fingerprint of the app\'s signing certificate. This is removed after the app is uninstalled, or when you delete all data.</string>
+    <string name="feature_settings_privacy_baseline">With Usage Access, App Security, Privacy Monitor, and Security Alerts also compare how much data each app sent in the background with its own usual amount over the last 4 weeks. NetLucid works this out on this phone while you view these screens, from the usage history it already keeps, and doesn\'t store the result. For each app it compares, it stores the day it started learning and why, with the app\'s package name and a fingerprint of the app\'s signing certificate. This is removed after the app is uninstalled, or when you delete all data.</string>
     <!-- V0.6 (build step 8, TC-V06-011): what Network Security reads; nothing stored, no internet access. -->
-    <string name="feature_settings_privacy_network_security">Network Security reads the security type of the Wi-Fi network you\'re connected to, whether Android verified its internet access, whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set. It reads this on this phone only, while you view it, and stores nothing. It doesn\'t read the network\'s name, any address, or the proxy\'s host, and doesn\'t look for other devices on the network. NetMeter still has no internet access.</string>
-    <string name="feature_settings_privacy_stored">Stored on this phone: your daily usage history, your settings, the findings you marked as reviewed or dismissed, when each app finding was first shown, and the day NetMeter started learning each app\'s usual background data. A mark is saved with a code made from the app\'s package name, a fingerprint of the app\'s signing certificate, the classification you marked, and the kinds of evidence the finding had (not the evidence itself), so the finding shows again if the app changes. A first-shown time is saved with the same code. Together they identify the app.</string>
+    <string name="feature_settings_privacy_network_security">Network Security reads the security type of the Wi-Fi network you\'re connected to, whether Android verified its internet access, whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set. It reads this on this phone only, while you view it, and stores nothing. It doesn\'t read the network\'s name, any address, or the proxy\'s host, and doesn\'t look for other devices on the network. NetLucid still has no internet access.</string>
+    <string name="feature_settings_privacy_stored">Stored on this phone: your daily usage history, your settings, the findings you marked as reviewed or dismissed, when each app finding was first shown, and the day NetLucid started learning each app\'s usual background data. A mark is saved with a code made from the app\'s package name, a fingerprint of the app\'s signing certificate, the classification you marked, and the kinds of evidence the finding had (not the evidence itself), so the finding shows again if the app changes. A first-shown time is saved with the same code. Together they identify the app.</string>
     <!-- V0.7 step 11c (approved in step 12b): when a mark ends. -->
     <string name="feature_settings_privacy_marks_kept">A mark stays on this phone until you undo it, reset reviewed findings, or delete all data, or until the marked app is uninstalled or signed with a different certificate.</string>
-    <string name="feature_settings_privacy_delete_all">Delete all data, in Settings › Data management, removes your usage history, your marks, when findings were first shown, what NetMeter learned about your apps, and when you last opened Security Alerts, and resets your settings. It keeps only the date you used it, so the deleted days aren\'t copied back from Android.</string>
-    <string name="feature_settings_privacy_backup">Android backup and device-to-device transfer are turned off for NetMeter, so its data is not copied to your cloud backup or to a new phone.</string>
+    <string name="feature_settings_privacy_delete_all">Delete all data, in Settings › Data management, removes your usage history, your marks, when findings were first shown, what NetLucid learned about your apps, and when you last opened Security Alerts, and resets your settings. It keeps only the date you used it, so the deleted days aren\'t copied back from Android.</string>
+    <string name="feature_settings_privacy_backup">Android backup and device-to-device transfer are turned off for NetLucid, so its data is not copied to your cloud backup or to a new phone.</string>
 
     <string name="feature_settings_licenses_header">Open-source licenses</string>
     <string name="feature_settings_license_show">Show license text</string>

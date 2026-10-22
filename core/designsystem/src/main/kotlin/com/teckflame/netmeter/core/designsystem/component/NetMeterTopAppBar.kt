@@ -55,7 +55,7 @@ fun NetMeterTopAppBar(
 private fun NetMeterTopAppBarRootPreview() {
     NetMeterTheme(dynamicColor = false) {
         NetMeterTopAppBar(
-            title = "NetMeter",
+            title = "NetLucid",
             actions = {
                 IconButton(onClick = {}) {
                     Icon(painter = painterResource(NetMeterIcons.Settings), contentDescription = "Settings")

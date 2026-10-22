@@ -1,6 +1,6 @@
 # ADR-0011: Application ID and Package Namespace
 
-- **Status:** Accepted
+- **Status:** Accepted; **amended by [ADR-0021](0021-v0.95.1-netlucid-application-id.md)** (2026-10-21: the application ID only)
 - **Date:** 2026-10-04
 - **Deciders:** Abdelrahman (sole developer)
 - **Related:** OD-001 (closed), [ADR-0002](0002-module-and-architecture-strategy.md), [Component Architecture](../03-architecture/component-architecture.md), RISK-016
@@ -13,7 +13,7 @@ Android identifies an app by its application ID. Google Play binds a listing to 
 
 | Item | Value |
 |---|---|
-| Application ID | `com.teckflame.netmeter` |
+| Application ID | `com.teckflame.netmeter` (*2026-10-21: `com.teckflame.netlucid` from 0.95.1, before the first upload, [ADR-0021](0021-v0.95.1-netlucid-application-id.md); the rows below stay*) |
 | Kotlin root package / `:app` Gradle namespace | `com.teckflame.netmeter` |
 | Module namespaces and packages | `com.teckflame.netmeter.<area>`, for example `com.teckflame.netmeter.core.domain`, `com.teckflame.netmeter.feature.dashboard` |
 | Owning domain | `teckflame.com`, owned by Abdelrahman (sole developer) |

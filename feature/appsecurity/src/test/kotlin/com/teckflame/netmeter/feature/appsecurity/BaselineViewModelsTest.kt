@@ -35,7 +35,7 @@ import java.time.ZoneId
 
 /**
  * V0.9 step 8 (TC-V09-010 App Security; FR-PRIVACY-006, FR-BASELINE-002, -004; RISK-068): B-01 in the list and the
- * detail, the learning apps in their own section and never under "No findings", and "Reset what NetMeter learned"
+ * detail, the learning apps in their own section and never under "No findings", and "Reset what NetLucid learned"
  * from the app detail and from B-01's detail (cancel, confirm, a new scan, kept through recreation).
  */
 @OptIn(ExperimentalCoroutinesApi::class)

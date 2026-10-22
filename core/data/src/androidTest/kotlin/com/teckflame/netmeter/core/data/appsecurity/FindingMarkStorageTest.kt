@@ -152,7 +152,7 @@ class FindingMarkStorageTest {
         var signer = SIGNER
         var installer = PLAY
 
-        override val ownPackageName = "com.teckflame.netmeter"
+        override val ownPackageName = "com.teckflame.netlucid"
 
         /**
          * V0.7 step 11c: an uninstalled app is absent from a package list that isn't empty (a device always lists

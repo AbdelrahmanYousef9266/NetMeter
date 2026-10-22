@@ -1,13 +1,15 @@
 # Permissions Strategy
 
 > **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 ## Policy
 
 1. A permission is added only for a requirement that cannot be met without it (NFR-PERM-001).
 2. Each permission is introduced by an ADR and added to this register and to the CI permission allowlist (SEC-CTRL-001) in the same pull request. Entries added by libraries through manifest merging are allowed only if they are listed, with their reason, in the documented [CI allowlist](security-architecture.md#v01-manifest-allowlists).
 3. Runtime and special permissions are requested in context, after a rationale screen, and denial leaves the rest of the app working (NFR-PERM-003, FR-APP-006).
-4. NetMeter never uses an Android capability to *perform* the behaviour it warns about. It does not use an AccessibilityService, notification listener, device admin, or overlay.
+4. NetLucid never uses an Android capability to *perform* the behaviour it warns about. It does not use an AccessibilityService, notification listener, device admin, or overlay.
 5. Play-restricted permissions are used only when a Play declaration is realistic. Each has a fallback if the declaration is rejected.
 
 ## Permission register
@@ -16,7 +18,7 @@ Platform behaviour is described in [Android Platform Constraints](../03-architec
 
 | Permission / access | Type | Version | Requirement | Play | Fallback if denied or rejected | Status |
 |---|---|---|---|---|---|---|
-| No app-requested permissions. Only library-added entries on the documented [CI allowlist](security-architecture.md#v01-manifest-allowlists), currently `com.teckflame.netmeter.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (signature, AndroidX Core). INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. | Signature (allowlisted entry only) | V0.1 | NFR-PERM-002 | — | — | **Approved** ([ADR-0006](../08-decisions/0006-no-internet-permission-in-v0.1.md), OD-009). Allowlist entry provisional until verified (TC-V01-033). |
+| No app-requested permissions. Only library-added entries on the documented [CI allowlist](security-architecture.md#v01-manifest-allowlists), currently `com.teckflame.netlucid.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (since 0.95.1, ADR-0021) (signature, AndroidX Core). INTERNET and all dangerous, special-access, and other sensitive permissions are forbidden. | Signature (allowlisted entry only) | V0.1 | NFR-PERM-002 | — | — | **Approved** ([ADR-0006](../08-decisions/0006-no-internet-permission-in-v0.1.md), OD-009). Allowlist entry provisional until verified (TC-V01-033). |
 | `ACCESS_NETWORK_STATE` | Normal | V0.2 | FR-NET-001..003, -007 | No | — | **Approved** ([ADR-0012](../08-decisions/0012-v0.2-network-permissions.md)) |
 | `ACCESS_WIFI_STATE` | Normal | V0.2 | FR-NET-004 (API 29–30 `getConnectionInfo`) | No | Wi-Fi details shown as not available | **Approved** ([ADR-0012](../08-decisions/0012-v0.2-network-permissions.md)), no `maxSdkVersion` |
 | `ACCESS_FINE_LOCATION` (+ `ACCESS_COARSE_LOCATION`, requested together on API 31+) | Runtime (dangerous) | — | Would be needed for SSID/BSSID | Foreground use only | — | **Not requested in V0.2** (OD-019 option A, ADR-0012). Stays forbidden. Revisit at V0.6. |
@@ -34,11 +36,11 @@ Platform behaviour is described in [Android Platform Constraints](../03-architec
 | `RECEIVE_BOOT_COMPLETED` | Normal | — | — | — | — | Not planned. Monitoring never auto-starts after reboot without user action. *V0.4 (OD-034):* not added; WorkManager, which would bring it with `WAKE_LOCK` and `FOREGROUND_SERVICE`, is not used. |
 | V0.4 storage and export (Room, DataStore, CSV export) | — | V0.4 | FR-TRAFFIC-006..008, FR-APP-004, -005 | No | — | **No new permission or component** ([ADR-0014](../08-decisions/0014-v0.4-persistence.md)): app-private storage needs none; export uses Android's file picker (`ACTION_CREATE_DOCUMENT`), which needs no storage permission. The merged release manifest stays identical to 0.3.0 (SEC-CTRL-017). |
 
-## Capabilities NetMeter will never request
+## Capabilities NetLucid will never request
 
 | Capability | Reason |
 |---|---|
-| AccessibilityService | Play restricts it to accessibility tools. It would let NetMeter do what it warns about. |
+| AccessibilityService | Play restricts it to accessibility tools. It would let NetLucid do what it warns about. |
 | Notification listener | Not needed. Would expose message content. |
 | Device admin | Not needed. Would make the app hard to uninstall. |
 | `SYSTEM_ALERT_WINDOW` (overlay) | Not needed. |

@@ -92,7 +92,7 @@ class SettingsAccessibilityTest {
         }
 
         composeRule.onNode(hasText("Data management") and isHeading()).assertIsDisplayed()
-        composeRule.onNode(hasText("Delete all NetMeter data?") and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText("Delete all NetLucid data?") and isHeading()).assertIsDisplayed()
     }
 
     @Test

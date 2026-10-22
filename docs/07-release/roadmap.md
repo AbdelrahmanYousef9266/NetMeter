@@ -1,6 +1,8 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-20
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-21
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).* Earlier versions' sections keep the name they had.
 
 Each version lists its objective, features (by requirement group), dependencies, risks (from the [Risk Register](risk-register.md)), testing requirements, and exit criteria. Every version must also meet the [Definition of Done](definition-of-done.md). Platform limits behind these plans are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
 
@@ -161,6 +163,8 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Exit criteria:** No open P0/P1 defects. Compliance documents complete (NFR-COMPLY-001). Closed-testing requirements met. The manual visual checks deferred from V0.1 under waiver W-002 have passed on API 29 and API 33: release smoke test (TC-V01-019), edge-to-edge (TC-V01-020), predictive back (TC-V01-021), and theme with the fallback palette on API 29 and dynamic color on API 33 (TC-V01-023), with their V0.95 equivalents. The manual visual checks of the Network screen deferred from V0.2 under waiver W-V02-001 have passed on API 29 and API 33 (TC-V02-014 and the visual part of TC-V02-006, with their V0.95 equivalents). The manual visual checks deferred under W-V03-001, W-V04-001, W-V05-001, W-V06-001, W-V07-001, and W-V09-001 have passed on API 29 and API 33 (TC-V095-009). The Play test track done, conditional on OD-006 (OD-108).
 - **Plan:** [V0.95 Plan](v0.95-plan.md), approved 2026-10-16.
 - **Status:** *Code track released 0.95.0 (2026-10-20):* pull request #56 squash-merged as `e21b533` "plan: start V0.95 (release candidate and production hardening) (#56)" (title edited as planned); tag `v0.95.0` (pre-release) pending, made only by the tagging guard on the docs-final merge. The code-track exit criteria are met ([V0.95 Release Readiness](v0.95-release-readiness.md)): target SDK 37, the accessibility audit (Switch Access not run), the performance targets on a release-like build (242 ms, 1.19–1.74 %, 496.5 ms), every waiver W-002 … W-V09-001 closed, the log check by tag, the merged manifest and dependencies, and the R8 release upgrade on an emulator; the 24-hour run not run (optional, OD-106). Final CI green on API 29, 33, 37 (manual run) and 36, 37 (#56); API 37 a required check from 0.95.0. **Play track open:** the signed build, the published policy and filed forms, and the Play test track wait on OD-006 (the organization TeckFlame LLC, a D-U-N-S number, the Play account), OD-011, and OD-016; they remain V0.95's last exit criteria after the tag (OD-099).
+
+- **V0.95.1 (in progress, 2026-10-21):** the product renamed **NetLucid** and the application ID `com.teckflame.netlucid` (OD-013: an app named NetMeter exists on Google Play), before the first upload; on the S22 NetLucid replaces the old app with fresh data (the old data not needed) ([V0.95.1 Plan](v0.95.1-plan.md), [ADR-0021](../08-decisions/0021-v0.95.1-netlucid-application-id.md)). The name check (Google Play, USPTO) must pass before its merge.
 
 ### V1.0 — Google Play production release
 

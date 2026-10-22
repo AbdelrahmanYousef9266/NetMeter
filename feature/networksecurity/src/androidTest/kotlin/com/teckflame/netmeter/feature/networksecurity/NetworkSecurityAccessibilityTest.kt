@@ -101,7 +101,7 @@ class NetworkSecurityAccessibilityTest {
     private fun heading(text: String) = hasText(text) and isHeading()
 
     private val stops = arrayOf(
-        heading("What NetMeter checks"),
+        heading("What NetLucid checks"),
         hasText("See it on the Network screen") and hasClickAction(),
         heading("Open Wi-Fi network"),
         heading("Sign-in page"),
@@ -113,7 +113,7 @@ class NetworkSecurityAccessibilityTest {
         setContent(everything)
 
         val labels = checkAt(*stops) + checkEveryAction()
-        listOf("Navigate up", "What NetMeter checks", "See it on the Network screen", WIFI_SETTINGS).forEach {
+        listOf("Navigate up", "What NetLucid checks", "See it on the Network screen", WIFI_SETTINGS).forEach {
             assertTrue("$it in $labels", labels.any { label -> label.contains(it) })
         }
     }
@@ -132,7 +132,7 @@ class NetworkSecurityAccessibilityTest {
     fun notOnWifiAtTwiceTheFontSize() {
         setContent(state(NetworkSecurityFixtures.mobileData), fontScale = 2f)
 
-        checkAt(heading("What NetMeter checks"), hasText("Not connected to Wi-Fi."))
+        checkAt(heading("What NetLucid checks"), hasText("Not connected to Wi-Fi."))
         composeRule.onNodeWithText(
             "Network Security checks the Wi-Fi network you're connected to. Connect to Wi-Fi to see it here.",
         ).performScrollTo().assertIsDisplayed()
@@ -143,7 +143,7 @@ class NetworkSecurityAccessibilityTest {
         setContent(state(NetworkSecurityFixtures.open, expanded = setOf("NS-03")))
 
         val order = listOf(
-            "What NetMeter checks",
+            "What NetLucid checks",
             "The Wi-Fi network you're connected to",
             "Findings",
             "Open Wi-Fi network",

@@ -149,8 +149,8 @@ internal class HistoryExportViewModel @Inject constructor(
         progress.value = progress.value.copy(message = null)
     }
 
-    /** `netmeter-usage-history-{yyyy-MM-dd}.csv`, with today's local date. */
-    fun suggestedFileName(): String = "netmeter-usage-history-${clock.now().atZone(clock.zone()).toLocalDate()}.csv"
+    /** `netlucid-usage-history-{yyyy-MM-dd}.csv`, with today's local date (V0.95.1: NetLucid). */
+    fun suggestedFileName(): String = "netlucid-usage-history-${clock.now().atZone(clock.zone()).toLocalDate()}.csv"
 
     private data class Progress(val inProgress: Boolean = false, val message: ExportMessage? = null)
 

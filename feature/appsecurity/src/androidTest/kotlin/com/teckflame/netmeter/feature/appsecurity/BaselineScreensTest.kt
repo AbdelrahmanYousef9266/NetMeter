@@ -44,7 +44,7 @@ import java.time.ZoneId
 /**
  * V0.9 step 8 (TC-V09-010 App Security; FR-PRIVACY-006, FR-BASELINE-002, -004; RISK-068; NFR-A11Y): B-01's row and
  * detail with the plan's words, the learning apps in "Still learning" and never under "No findings", the learning line
- * and "Reset what NetMeter learned" in the app detail (only with a baseline), the confirmation (cancel and confirm),
+ * and "Reset what NetLucid learned" in the app detail (only with a baseline), the confirmation (cancel and confirm),
  * B-01's Reset action; 48 dp targets at 200 % font in the dark theme.
  */
 @RunWith(AndroidJUnit4::class)
@@ -185,7 +185,7 @@ class BaselineScreensTest {
         }
         composeRule.onNodeWithText(CONFIRM_TEXT).assertIsDisplayed()
         // V0.95 step 8 (L-01): the dialog's title, a heading.
-        composeRule.onNode(hasText("Reset what NetMeter learned?") and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText("Reset what NetLucid learned?") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
         assertEquals(1, cancelled)
         composeRule.onNode(hasText(RESET) and hasAnyAncestor(isDialog())).performClick()
@@ -208,11 +208,11 @@ class BaselineScreensTest {
         listOf(
             "For your information",
             SUMMARY,
-            "NetMeter compares how much data Name of $SYNC sends in the background with its own usual amount over " +
+            "NetLucid compares how much data Name of $SYNC sends in the background with its own usual amount over " +
                 "the last 4 weeks.",
             "Data sent in the background, compared with this app's usual amount",
             "This doesn't show what Name of $SYNC sent or why. Apps can send more than usual after an update, a " +
-                "new account, or a backup. NetMeter can't see the content of any data.",
+                "new account, or a backup. NetLucid can't see the content of any data.",
             "Open app info",
         ).forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         composeRule.onNodeWithText(RESET).performScrollTo().performClick()
@@ -247,15 +247,15 @@ class BaselineScreensTest {
         const val HIGH = 60_000_000L
         const val SUMMARY = "Name of $SYNC sent much more data in the background than it usually does, on at " +
             "least 2 of the last 3 days."
-        const val LEARNING_LINE = "NetMeter is still learning how much data Name of $LEARNING usually sends in the " +
+        const val LEARNING_LINE = "NetLucid is still learning how much data Name of $LEARNING usually sends in the " +
             "background (needs 14 days of history)."
         const val LEARNING_DEBUG = "com.example.learningdebug"
         const val R08_SUMMARY = "Name of $LEARNING_DEBUG is a test (debuggable) version. Apps from app stores " +
             "normally aren't."
-        const val NO_FINDINGS = "No findings from the checks NetMeter can perform."
-        const val NO_OTHER_FINDINGS = "No findings from NetMeter's other checks."
-        const val RESET = "Reset what NetMeter learned"
-        const val CONFIRM_TEXT = "NetMeter will start learning again, from today, how much data Name of $SYNC " +
+        const val NO_FINDINGS = "No findings from the checks NetLucid can perform."
+        const val NO_OTHER_FINDINGS = "No findings from NetLucid's other checks."
+        const val RESET = "Reset what NetLucid learned"
+        const val CONFIRM_TEXT = "NetLucid will start learning again, from today, how much data Name of $SYNC " +
             "usually sends in the background. For at least 14 days, it won't show when this app sends more than " +
             "usual. Your usage history isn't deleted."
     }

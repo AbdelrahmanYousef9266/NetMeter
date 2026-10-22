@@ -9,8 +9,8 @@ an app key, a finding id, a day, or a byte value.
     python -I scripts/db_counts.py compare <counts file A> <counts file B>          prints each key: same or differs
 
 Keys: schema (SQLite user_version), integrity (PRAGMA integrity_check), history.days (distinct days of the device
-history), the row count of every table, marks by status, and testApk.anchor (the one baseline anchor of NetMeter's own
-test package, the V0.9 step 7 note).
+history), the row count of every table, marks by status, and testApk.anchor (the one baseline anchor of NetLucid's own
+test package, `com.teckflame.netlucid.test` since V0.95.1, the V0.9 step 7 note).
 
 Exit code 0: counted (count), or every key the same (compare); 1: compare found a difference, or the integrity check
 failed; 2: a file is missing or not a NetMeter database.
@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 TABLES = ["app_daily_usage", "device_daily_usage", "finding_acknowledgement", "baseline_anchor", "seen_finding"]
-TEST_APK_KEY = "pkg:com.teckflame.netmeter.test"
+TEST_APK_KEY = "pkg:com.teckflame.netlucid.test"  # V0.95.1 (ADR-0021); 0.95.0 and earlier: netmeter.test
 
 
 def count(folder):

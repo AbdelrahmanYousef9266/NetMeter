@@ -306,7 +306,7 @@ class ScanFiltersTest {
     }
 
     private companion object {
-        const val OWN = "com.teckflame.netmeter"
+        const val OWN = "com.teckflame.netlucid"
         const val PLAY = "com.android.vending"
         const val SHELL = "com.android.shell"
         const val OVERLAY_REQUESTER = "com.example.overlay"

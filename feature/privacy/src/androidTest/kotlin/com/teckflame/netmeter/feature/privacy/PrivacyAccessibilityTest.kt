@@ -58,7 +58,7 @@ class PrivacyAccessibilityTest {
             hasTestTag(install) and
                 hasText("Install unknown apps") and
                 hasText("Not available on this device") and
-                hasText("Android doesn't let NetMeter read this setting on this phone."),
+                hasText("Android doesn't let NetLucid read this setting on this phone."),
         ).assertIsDisplayed()
     }
 

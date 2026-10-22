@@ -73,11 +73,11 @@ class AlertDetailScreenTest {
         composeRule.onNodeWithText("Name of com.example.reader").assertIsDisplayed()
         composeRule.onNodeWithText("Review recommended").assertIsDisplayed()
         composeRule.onNodeWithText(R01_SUMMARY).assertIsDisplayed()
-        listOf("Why you're seeing this", "What NetMeter found", "What this doesn't show", "What you can do").forEach {
+        listOf("Why you're seeing this", "What NetLucid found", "What this doesn't show", "What you can do").forEach {
             composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed()
         }
         composeRule.onNodeWithText(
-            "Based on what this app is allowed to do. NetMeter didn't observe what the app does.",
+            "Based on what this app is allowed to do. NetLucid didn't observe what the app does.",
             substring = true,
         ).performScrollTo().assertIsDisplayed()
 

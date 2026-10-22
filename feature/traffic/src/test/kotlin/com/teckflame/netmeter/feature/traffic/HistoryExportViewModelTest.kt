@@ -87,7 +87,7 @@ class HistoryExportViewModelTest {
         val name = viewModel.onConfirm()
         advanceUntilIdle()
 
-        assertEquals("netmeter-usage-history-2026-10-07.csv", name)
+        assertEquals("netlucid-usage-history-2026-10-07.csv", name)
         assertFalse(viewModel.uiState.value.confirming)
         assertTrue("nothing is written before a document is picked", written.isEmpty())
     }

@@ -46,7 +46,7 @@ import com.teckflame.netmeter.core.findingui.R as FindingR
 /**
  * TC-V07-011 (UI-SCR-060, UI/UX spec §3f; FR-ALERT-001 as amended, OD-073): the sections in order, "For your
  * information" collapsed at first; every row with its label and summary; the filters; the correlation status; the
- * honest empty states; the "What NetMeter checks" card with exactly its lines. Exact or indexed finders only. No
+ * honest empty states; the "What NetLucid checks" card with exactly its lines. Exact or indexed finders only. No
  * rendered text contains a banned word (gate 14 checks the strings themselves).
  */
 @RunWith(AndroidJUnit4::class)
@@ -105,7 +105,7 @@ class AlertsScreenTest {
 
         composeRule.onNodeWithText("Security Alerts").assertIsDisplayed()
         composeRule.onNodeWithText("Checking your apps and network…").assertIsDisplayed()
-        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
         assertNoBannedWords()
     }
 
@@ -128,7 +128,7 @@ class AlertsScreenTest {
             .fetchSemanticsNodes()
             .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { text -> text.text } }
             .distinct()
-        assertEquals(listOf("What NetMeter checks") + LIMITS, inCard)
+        assertEquals(listOf("What NetLucid checks") + LIMITS, inCard)
     }
 
     @Test
@@ -239,7 +239,7 @@ class AlertsScreenTest {
         scrollTo(AlertsTestTags.CORRELATION_STATUS)
         composeRule.onNodeWithTag(AlertsTestTags.CORRELATION_STATUS).assertIsDisplayed()
         composeRule.onNodeWithText(
-            "NetMeter needs Usage Access to compare what apps can do with how much data they sent in the " +
+            "NetLucid needs Usage Access to compare what apps can do with how much data they sent in the " +
                 "background. You can allow it on the Traffic screen.",
         ).assertIsDisplayed()
     }
@@ -249,14 +249,14 @@ class AlertsScreenTest {
         setContent(state(alerts(plain, network = homeWifi)))
 
         scrollTo(AlertsTestTags.EMPTY)
-        composeRule.onNodeWithText("No findings from the checks NetMeter can perform.").assertIsDisplayed()
+        composeRule.onNodeWithText("No findings from the checks NetLucid can perform.").assertIsDisplayed()
         composeRule.onAllNodesWithText(
             "The network check runs while this screen is open and needs a Wi-Fi connection.",
         ).assertCountEquals(0)
         assertNoBannedWords()
     }
 
-    /** V0.7 step 11c: a partial scan shows its note and never "No findings from the checks NetMeter can perform." */
+    /** V0.7 step 11c: a partial scan shows its note and never "No findings from the checks NetLucid can perform." */
     @Test
     fun aPartialScanShowsItsNoteAndNeverNoFindings() {
         setContent(state(alerts(plain, network = homeWifi).copy(incompleteApps = 1)))
@@ -264,7 +264,7 @@ class AlertsScreenTest {
         val note = "Some apps couldn't be fully checked this time. Tap Check again."
         scrollToText(note)
         composeRule.onNodeWithText(note).assertIsDisplayed()
-        composeRule.onAllNodesWithText("No findings from the checks NetMeter can perform.").assertCountEquals(0)
+        composeRule.onAllNodesWithText("No findings from the checks NetLucid can perform.").assertCountEquals(0)
         assertNoBannedWords()
     }
 

@@ -41,7 +41,7 @@ import org.junit.runner.RunWith
 import java.time.LocalDate
 
 /**
- * TC-V05-012, -014 (UI-SCR-030, -031; UI/UX spec §3d): every state with the approved copy; the "What NetMeter
+ * TC-V05-012, -014 (UI-SCR-030, -031; UI/UX spec §3d): every state with the approved copy; the "What NetLucid
  * checks" card with exactly its four lines; labels as text; accessibility "turned on"; an overlay allowed through
  * "default" with the permission shown as allowed (OD-054); every finding shows at least one action; the safety
  * note only for R-01 and R-09; marks and "Undo". No rendered text contains a banned word (gate 14 checks the
@@ -90,7 +90,7 @@ class AppSecurityScreensTest {
 
         composeRule.onNodeWithText("App security").assertIsDisplayed()
         composeRule.onNodeWithText("Checking your apps…").assertIsDisplayed()
-        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed()
+        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
         assertNoBannedWords()
     }
 
@@ -113,7 +113,7 @@ class AppSecurityScreensTest {
             .fetchSemanticsNodes()
             .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { text -> text.text } }
             .distinct()
-        assertEquals(listOf("What NetMeter checks") + LIMITS, inCard)
+        assertEquals(listOf("What NetLucid checks") + LIMITS, inCard)
     }
 
     @Test
@@ -124,7 +124,7 @@ class AppSecurityScreensTest {
             AppSecurityListActions(onToggleLimits = { toggled++ }),
         )
 
-        composeRule.onNodeWithText("What NetMeter checks").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed().performClick()
         LIMITS.forEach { composeRule.onAllNodesWithText(it).assertCountEquals(0) }
         assertEquals(1, toggled)
     }
@@ -179,12 +179,12 @@ class AppSecurityScreensTest {
         list(AppSecurityListUiState(content = checking))
 
         composeRule.onNodeWithText("Checking your apps…").assertIsDisplayed()
-        scrollList("No findings from the checks NetMeter can perform.")
-        composeRule.onNodeWithText("No findings from the checks NetMeter can perform.").assertIsDisplayed()
+        scrollList("No findings from the checks NetLucid can perform.")
+        composeRule.onNodeWithText("No findings from the checks NetLucid can perform.").assertIsDisplayed()
         composeRule.onAllNodesWithText("Reset reviewed findings").assertCountEquals(0)
     }
 
-    /** V0.7 step 11c: a partial scan shows its note and never "No findings from the checks NetMeter can perform." */
+    /** V0.7 step 11c: a partial scan shows its note and never "No findings from the checks NetLucid can perform." */
     @Test
     fun aPartialScanShowsItsNoteAndNeverNoFindings() {
         val partial = AppScan(AppSecurityFixtures.scanTime, listOf(plain), 3, incompleteApps = 1)
@@ -193,7 +193,7 @@ class AppSecurityScreensTest {
         val note = "Some apps couldn't be fully checked this time. Tap Check again."
         scrollList(note)
         composeRule.onNodeWithText(note).assertIsDisplayed()
-        composeRule.onAllNodesWithText("No findings from the checks NetMeter can perform.").assertCountEquals(0)
+        composeRule.onAllNodesWithText("No findings from the checks NetLucid can perform.").assertCountEquals(0)
         assertNoBannedWords()
     }
 
@@ -271,7 +271,7 @@ class AppSecurityScreensTest {
             }
         }
 
-        composeRule.onNodeWithText("NetMeter can no longer see this app. It may have been uninstalled.")
+        composeRule.onNodeWithText("NetLucid can no longer see this app. It may have been uninstalled.")
             .assertIsDisplayed()
     }
 
@@ -301,12 +301,12 @@ class AppSecurityScreensTest {
             "Accessibility with more access", // V0.95 step 8: the title first
             "Review recommended",
             "Why you're seeing this",
-            "Based on what this app is allowed to do. NetMeter didn't observe what the app does.",
-            "What NetMeter found",
+            "Based on what this app is allowed to do. NetLucid didn't observe what the app does.",
+            "What NetLucid found",
             "Accessibility: turned on",
             "From Android accessibility settings, checked",
             "What this doesn't show",
-            "Having this access doesn't show that Name of com.example.reader misuses it. NetMeter can't see what " +
+            "Having this access doesn't show that Name of com.example.reader misuses it. NetLucid can't see what " +
                 "Name of com.example.reader does with it.",
             "What you can do",
             "Open Accessibility settings",
@@ -418,10 +418,10 @@ class AppSecurityScreensTest {
     private companion object {
         val LIMITS = listOf(
             "Apps in Secure Folder or a work profile aren't checked.",
-            "Without access to the full list of apps, NetMeter can't see some apps that have no icon in your app " +
+            "Without access to the full list of apps, NetLucid can't see some apps that have no icon in your app " +
                 "list. Apps that offer accessibility, notification access, device admin, or VPN services are checked " +
                 "even when they have no icon.",
-            "No findings doesn't mean nothing is wrong. NetMeter can only check what Android lets it see.",
+            "No findings doesn't mean nothing is wrong. NetLucid can only check what Android lets it see.",
             "Android's own core components aren't listed.",
         )
 

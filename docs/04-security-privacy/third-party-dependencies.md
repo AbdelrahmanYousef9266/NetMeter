@@ -1,6 +1,8 @@
 # Third-Party Dependency Policy and Register
 
 > **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 ## Policy
 
@@ -62,7 +64,7 @@ Versions are the latest stable releases verified on 2026-10-04 and recorded in t
 | androidx.room3:room3-testing | 3.0.3 | `MigrationTestHelper` | Apache-2.0 | androidTest | None | Approved (OD-036) |
 
 | androidx.datastore:datastore-preferences (+ datastore, datastore-core, datastore-preferences-core, -proto, -external-protobuf, datastore-core-okio) | 1.2.1 | Settings file (FR-APP-004, OD-020) in `:core:data` | Apache-2.0, except `datastore-preferences-external-protobuf`: **BSD-3-Clause** (a repackaged copy of Protocol Buffers; its POM and bundled `LICENSE.txt` say so; corrected in V0.4 step 11, 2026-10-08) | runtime | Stores DC-1 settings in `files/datastore/netmeter_settings.preferences_pb`. No network. No manifest entry. | Approved (OD-020) |
-| com.squareup.okio:okio (transitive through DataStore) | 3.9.1 | File input and output for DataStore; NetMeter uses `OkioStorage` with `FileSystem.SYSTEM` directly (so writes replace the file atomically on every platform) | Apache-2.0 | runtime | File I/O only. No network (Square's HTTP clients stay denylisted). | **Approved** (Abdelrahman (sole developer), 2026-10-07): Apache-2.0, no networking, required by DataStore. Okio storage kept. |
+| com.squareup.okio:okio (transitive through DataStore) | 3.9.1 | File input and output for DataStore; NetLucid uses `OkioStorage` with `FileSystem.SYSTEM` directly (so writes replace the file atomically on every platform) | Apache-2.0 | runtime | File I/O only. No network (Square's HTTP clients stay denylisted). | **Approved** (Abdelrahman (sole developer), 2026-10-07): Apache-2.0, no networking, required by DataStore. Okio storage kept. |
 | org.jetbrains.kotlinx:kotlinx-serialization-json (transitive through DataStore) | 1.7.3 | Used internally by DataStore | Apache-2.0 | runtime | None | **Approved** (Abdelrahman (sole developer), 2026-10-07): Apache-2.0, no networking, required by DataStore. |
 
 Release runtime classpath change (measured in the spike, 2026-10-07): 121 → 131 coordinates with Room; 131 → 147 with DataStore (step 6); `androidx.annotation:annotation-experimental` 1.4.1 → 1.5.0. Notices: `core/database/THIRD_PARTY_NOTICES.md`. The in-app "AndroidX libraries" entry covers both groups and names Room and SQLite.
@@ -184,7 +186,7 @@ Transitive test-only components (not in the APK): androidx.test:monitor 1.8.0, a
 - **Scope:** Build-time only. It is not packaged in the app and has no runtime or data footprint.
 - **Conditions:**
   - The version is pinned exactly.
-  - If detekt causes CI failures unrelated to NetMeter's code, work stops and the failure is reported to Abdelrahman (sole developer). Nobody works around it silently.
+  - If detekt causes CI failures unrelated to NetLucid's code, work stops and the failure is reported to Abdelrahman (sole developer). Nobody works around it silently.
   - Fallback, which needs approval by Abdelrahman (sole developer): ktlint plus Android Lint, with an amendment to NFR-MAINT-001.
 - **Exit:** Move to the first stable detekt 2.x release.
 

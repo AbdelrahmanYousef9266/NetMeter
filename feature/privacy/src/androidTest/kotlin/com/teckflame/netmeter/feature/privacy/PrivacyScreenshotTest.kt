@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * V0.95 step 7 (TC-V095-009; W-V05-001, W-V09-001 the learning line): Privacy Monitor (header, "What NetMeter checks",
+ * V0.95 step 7 (TC-V095-009; W-V05-001, W-V09-001 the learning line): Privacy Monitor (header, "What NetLucid checks",
  * both groups, a capability Android doesn't let NetMeter read, the learning line) and one capability's list of apps
  * with its pre-installed section expanded. Made-up app names ("Name of …"). [ScreenshotRule].
  */

@@ -1,30 +1,32 @@
 # System Requirements Specification (SRS)
 
 > **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+>
+> *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
 ## 1. Purpose
 
-This SRS defines how NetMeter requirements are written, identified, prioritised, verified, and traced. The requirements themselves live in two documents so that each is stated once:
+This SRS defines how NetLucid requirements are written, identified, prioritised, verified, and traced. The requirements themselves live in two documents so that each is stated once:
 
-- [Functional Requirements](functional-requirements.md): what NetMeter does.
+- [Functional Requirements](functional-requirements.md): what NetLucid does.
 - [Non-Functional Requirements](non-functional-requirements.md): the qualities and constraints it must meet.
 
 User-facing intent is captured in [User Stories](user-stories.md) and [Use Cases](use-cases.md). Links between all artifacts are kept in the [Traceability Matrix](traceability-matrix.md).
 
 ## 2. System context
 
-NetMeter is a single Android application running on the user's device. It has no server component. It reads information from Android platform services and stores derived data locally from V0.4.
+NetLucid is a single Android application running on the user's device. It has no server component. It reads information from Android platform services and stores derived data locally from V0.4.
 
 ```mermaid
 flowchart LR
-    User((User)) -- interacts --> App[NetMeter app]
+    User((User)) -- interacts --> App[NetLucid app]
     App -- reads --> Platform["Android platform services<br/>ConnectivityManager, TrafficStats,<br/>NetworkStatsManager, PackageManager, ..."]
     App -- stores locally from V0.4 --> Store[(On-device storage)]
     App -. "user-initiated export only (V0.4+)" .-> Share[Android share sheet]
     App -. "optional, opt-in (after V1.0, not committed)" .-> VPN[Local VpnService TUN]
 ```
 
-No arrow leads to an internet service. The constraints that shape what NetMeter can observe are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
+No arrow leads to an internet service. The constraints that shape what NetLucid can observe are in [Android Platform Constraints](../03-architecture/android-platform-constraints.md).
 
 ## 3. Requirement identifiers
 
@@ -74,6 +76,6 @@ Implementation and test columns stay `TBD` until code exists. A version cannot m
 
 ## 7. Assumptions and dependencies
 
-- Target devices run Android 10 (API 29) or later with Google Play available for distribution. NetMeter itself does not depend on Google Play services.
+- Target devices run Android 10 (API 29) or later with Google Play available for distribution. NetLucid itself does not depend on Google Play services.
 - OEM builds may change or restrict platform APIs. Requirements that depend on such APIs state degraded behaviour.
 - Assumptions made while writing these documents are listed in the [documentation index](../README.md#assumptions).

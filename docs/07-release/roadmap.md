@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-21
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-22
 >
 > *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).* Earlier versions' sections keep the name they had.
 
@@ -18,6 +18,7 @@ Each version lists its objective, features (by requirement group), dependencies,
 | V0.8 | Spike: VpnService monitoring (closed 2026-10-14, verdict D: not in V1.0) | None (probe test APK only, never merged) |
 | V0.9 | Behavioral baseline (notifications after V1.0, not committed: OD-089) | None |
 | V0.95 | Release candidate and production hardening | None |
+| V0.96 | Brand and polish (plan approved 2026-10-22) | None |
 | V1.0 | Google Play production release | None |
 
 ## Privacy Monitor placement
@@ -164,7 +165,17 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 - **Plan:** [V0.95 Plan](v0.95-plan.md), approved 2026-10-16.
 - **Status:** *Code track released 0.95.0 (2026-10-20):* pull request #56 squash-merged as `e21b533` "plan: start V0.95 (release candidate and production hardening) (#56)" (title edited as planned); tag `v0.95.0` (pre-release) pending, made only by the tagging guard on the docs-final merge. The code-track exit criteria are met ([V0.95 Release Readiness](v0.95-release-readiness.md)): target SDK 37, the accessibility audit (Switch Access not run), the performance targets on a release-like build (242 ms, 1.19–1.74 %, 496.5 ms), every waiver W-002 … W-V09-001 closed, the log check by tag, the merged manifest and dependencies, and the R8 release upgrade on an emulator; the 24-hour run not run (optional, OD-106). Final CI green on API 29, 33, 37 (manual run) and 36, 37 (#56); API 37 a required check from 0.95.0. **Play track open:** the signed build, the published policy and filed forms, and the Play test track wait on OD-006 (the organization TeckFlame LLC, a D-U-N-S number, the Play account), OD-011, and OD-016; they remain V0.95's last exit criteria after the tag (OD-099).
 
-- **V0.95.1 (0.95.1, released 2026-10-21):** the product renamed **NetLucid** and the application ID `com.teckflame.netlucid` (OD-013: an app named NetMeter exists on Google Play), before the first upload; on the S22 NetLucid replaces the old app with fresh data (the old data not needed) ([V0.95.1 Plan](v0.95.1-plan.md), [ADR-0021](../08-decisions/0021-v0.95.1-netlucid-application-id.md)). The owner's name check (Google Play, USPTO) passed on 2026-10-21 (not a legal clearance; OD-013 closed). Pull request #70 squash-merged as `3ee4d1a` "plan: start V0.95.1 (rename to NetLucid) (#70)"; tag `v0.95.1` (pre-release) pending, made only by the tagging guard on the docs-final merge ([V0.95.1 Release Readiness](v0.95.1-release-readiness.md)).
+- **V0.95.1 (0.95.1, released 2026-10-21):** the product renamed **NetLucid** and the application ID `com.teckflame.netlucid` (OD-013: an app named NetMeter exists on Google Play), before the first upload; on the S22 NetLucid replaces the old app with fresh data (the old data not needed) ([V0.95.1 Plan](v0.95.1-plan.md), [ADR-0021](../08-decisions/0021-v0.95.1-netlucid-application-id.md)). The owner's name check (Google Play, USPTO) passed on 2026-10-21 (not a legal clearance; OD-013 closed). Pull request #70 squash-merged as `3ee4d1a` "plan: start V0.95.1 (rename to NetLucid) (#70)"; the docs-final pull request #71 squash-merged as `35608f9`; **tag `v0.95.1`** (annotated, made by the tagging guard on `35608f9`, "NetLucid 0.95.1: Rename to NetLucid", 2026-10-22); the GitHub pre-release "NetLucid 0.95.1" published with no attachments; the branches deleted ([V0.95.1 Release Readiness](v0.95.1-release-readiness.md); owner, 2026-10-22).
+
+### V0.96 — Brand and polish
+
+- **Objective:** Give NetLucid its brand and fix the UI/UX findings of the CI screenshot review before the first Play upload (P4).
+- **Features:** The NetLucid color scheme (seed `#0B6E79`) on every Android version, dynamic color removed (FR-APP-002 amended by [ADR-0022](../08-decisions/0022-v0.96-brand-color-scheme.md), Proposed); the app icon "Graph N" with a themed (monochrome) layer; a launch screen on Android 12+ from platform attributes (no new dependency); the [V0.96 UI Polish Review](../05-design/v0.96-ui-polish-review.md)'s findings UX-01 … UX-23 (number and unit kept together, the dashboard's hierarchy, finding details with a header card, collapsible explanations, one button rule, About in sections, a Settings header); the Play graphics. Version 0.96.0 (9600).
+- **Dependencies:** V0.95.1 released. No new permission, component, dependency, or background work.
+- **Risks:** RISK-011; RISK-085 … RISK-090 (golden-text churn, accessibility regressions, brand contrast, icon legibility, scope creep delaying P4, remembered UI state and Delete all data).
+- **Testing:** TC-V096-001 … -016: CI (the required checks, the manual run on API 29, 33, 37 with screenshots in light, dark, and 200 %), the screenshot review, the phone check on the S22.
+- **Exit criteria:** [V0.96 Plan](v0.96-plan.md) §6.
+- **Plan:** [V0.96 Plan](v0.96-plan.md), step 1 done (the owner's review 2026-10-22). *Approved (owner, 2026-10-22; decision 5, OD-099):* the first Play upload (P4) carries 0.96.0 or later instead of 0.95.x.
 
 ### V1.0 — Google Play production release
 

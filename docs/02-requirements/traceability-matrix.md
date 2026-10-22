@@ -271,4 +271,4 @@ The rename ([V0.95.1 Plan](../07-release/v0.95.1-plan.md), [ADR-0021](../08-deci
 |---|---|---|---|---|---|---|
 | NFR-TRUST-001 (V0.95.1) | — | OD-013, [V0.95.1 Rename Review](../05-design/v0.95.1-rename-review.md) | 81 strings, the launcher label, the export file name; golden texts re-recorded once (44 lines) | TC-V0951-001, -002 (U ✓ 2026-10-21), -003 (⏳ CI) | | Implemented |
 | NFR-PERM-002 (V0.95.1) | — | ADR-0021, SEC-CTRL-001 | `applicationId = "com.teckflame.netlucid"` (namespace unchanged); merged manifest = 0.95.0 except the version, the package, and the two derived names | TC-V0951-004 (I ✓ 2026-10-21) | | Implemented |
-| NFR-PRIVACY-008 (V0.95.1) | — | ADR-0021 | The owner's data moved to the new ID (V0.95.1 Plan §6) | TC-V0951-005 (⏳ phone) | | Planned |
+| Phone switch (V0.95.1) | — | ADR-0021 | NetLucid installed on the S22; the old app uninstalled by the owner's decision; no data moved (decision 7) | TC-V0951-005, -006 (⏳ phone) | | Planned |

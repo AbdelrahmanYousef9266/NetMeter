@@ -10,6 +10,13 @@ import androidx.compose.ui.graphics.Color
 // version (no dynamic color). All on-color pairs are Material 3 tone pairs; ContrastTest checks the pairs the screens
 // use against WCAG 2.1 AA (NFR-A11Y-003, V0.96 UI Polish Review §6).
 
+/**
+ * Lucid Teal, the brand colour (ADR-0022): the launcher icon's background, the launch screen, and the tile behind the
+ * in-app mark ([com.teckflame.netmeter.core.designsystem.component.BrandMark]); the same in light and dark. The white
+ * glyph and the lit node on it are checked by ContrastTest (C29–C31).
+ */
+internal val BrandTeal: Color = Color(0xFF0B6E79)
+
 internal val NetMeterLightColorScheme: ColorScheme = lightColorScheme(
     primary = Color(0xFF006973),
     onPrimary = Color(0xFFFFFFFF),

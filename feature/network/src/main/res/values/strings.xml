@@ -62,24 +62,24 @@
     <string name="feature_network_vpn_note">A VPN is active. The addresses below belong to the VPN connection.</string>
 
     <!-- Signal. %1$s level word, %2$d RSSI magnitude: the value is shown with a minus sign. -->
-    <string name="feature_network_signal_quality_dbm">%1$s (−%2$d dBm)</string>
-    <string name="feature_network_signal_dbm">−%1$d dBm</string>
+    <string name="feature_network_signal_quality_dbm">%1$s (−%2$d\u00A0dBm)</string>
+    <string name="feature_network_signal_dbm">−%1$d\u00A0dBm</string>
     <string name="feature_network_signal_excellent">Excellent</string>
     <string name="feature_network_signal_good">Good</string>
     <string name="feature_network_signal_fair">Fair</string>
     <string name="feature_network_signal_weak">Weak</string>
 
     <!-- Frequency. %1$s band, %2$d MHz. -->
-    <string name="feature_network_frequency_band_mhz">%1$s (%2$d MHz)</string>
-    <string name="feature_network_frequency_mhz">%1$d MHz</string>
-    <string name="feature_network_band_2_4">2.4 GHz</string>
-    <string name="feature_network_band_5">5 GHz</string>
-    <string name="feature_network_band_6">6 GHz</string>
-    <string name="feature_network_band_60">60 GHz</string>
+    <string name="feature_network_frequency_band_mhz">%1$s (%2$d\u00A0MHz)</string>
+    <string name="feature_network_frequency_mhz">%1$d\u00A0MHz</string>
+    <string name="feature_network_band_2_4">2.4\u00A0GHz</string>
+    <string name="feature_network_band_5">5\u00A0GHz</string>
+    <string name="feature_network_band_6">6\u00A0GHz</string>
+    <string name="feature_network_band_60">60\u00A0GHz</string>
 
     <!-- Link speed in Mbps. -->
-    <string name="feature_network_link_speed_mbps">%1$d Mbps</string>
-    <string name="feature_network_link_speed_send_receive">Send %1$d Mbps, receive %2$d Mbps</string>
+    <string name="feature_network_link_speed_mbps">%1$d\u00A0Mbps</string>
+    <string name="feature_network_link_speed_send_receive">Send %1$d\u00A0Mbps, receive %2$d\u00A0Mbps</string>
 
     <!-- Wi-Fi standards -->
     <string name="feature_network_standard_legacy">802.11a/b/g</string>

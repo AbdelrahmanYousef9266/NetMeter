@@ -54,9 +54,9 @@ class ContrastTest {
         ColorPair("C26 selected radio button, progress bar", { it.primary }, { it.surface }),
         ColorPair("C27 icons in a filled card (expand, collapse)", { it.onSurface }, { it.surfaceContainerHighest }),
         ColorPair("C28 empty-state icon", { it.onSurfaceVariant }, { it.surface }),
-        ColorPair("C29 the brand tile on the screen", { BRAND }, { it.surface }),
-        ColorPair("C30 the white glyph on the brand tile", { GLYPH }, { BRAND }),
-        ColorPair("C31 the lit node on the brand tile", { LIT_NODE }, { BRAND }),
+        ColorPair("C29 the brand tile on the screen", { BrandTeal }, { it.surface }),
+        ColorPair("C30 the white glyph on the brand tile", { GLYPH }, { BrandTeal }),
+        ColorPair("C31 the lit node on the brand tile", { LIT_NODE }, { BrandTeal }),
     )
 
     private val schemes = mapOf("light" to NetMeterLightColorScheme, "dark" to NetMeterDarkColorScheme)
@@ -100,8 +100,7 @@ class ContrastTest {
         const val DELTA = 0.001
         const val REVIEW_PAIRS = 31
 
-        /** The brand colour (launcher background, launch screen, the in-app mark's tile) and the glyph's colours. */
-        val BRAND = Color(0xFF0B6E79)
+        /** The glyph's colours on [BrandTeal] (the launcher icon, the launch screen, the in-app mark). */
         val GLYPH = Color(0xFFFFFFFF)
         val LIT_NODE = Color(0xFF8FF0E6)
 

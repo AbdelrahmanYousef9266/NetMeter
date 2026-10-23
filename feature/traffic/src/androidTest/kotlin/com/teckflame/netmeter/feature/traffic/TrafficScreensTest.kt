@@ -239,7 +239,7 @@ class TrafficScreensTest {
             "App usage",
             "Today",
             "Last 24 hours",
-            "Whole device: Wi-Fi 1.28 GB · Mobile data 245 MB",
+            "Whole device: Wi-Fi 1.28\u00A0GB · Mobile data 245\u00A0MB",
             "Includes other users and profiles.",
             "Android records per-app usage in 2-hour periods, so recent values are estimates. Apps in a work " +
                 "profile or Secure Folder aren't included. NetLucid names apps that have an icon in your app list; " +

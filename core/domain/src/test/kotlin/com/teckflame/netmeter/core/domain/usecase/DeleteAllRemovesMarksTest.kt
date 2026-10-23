@@ -3,6 +3,8 @@ package com.teckflame.netmeter.core.domain.usecase
 import com.teckflame.netmeter.core.domain.model.appsecurity.FindingMark
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.history.HistorySettings
+import com.teckflame.netmeter.core.domain.model.ui.ChecksScreen
+import com.teckflame.netmeter.core.domain.model.ui.UiHints
 import com.teckflame.netmeter.core.domain.repository.FindingMarkRepository
 import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
 import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
@@ -71,6 +73,28 @@ class DeleteAllRemovesMarksTest {
         DeleteAllDataUseCase(recordingHistory, recordingSettings, recordingMarks, clock)()
 
         assertEquals(null, settings.value.alertsLastVisit)
+        assertEquals(listOf("cutoff", "marks", "history"), steps)
+    }
+
+    /**
+     * TC-V096-008 (V0.96 UX-06, UX-07, RISK-090): the UI-only values (the "What NetLucid checks" cards, the privacy
+     * card) are reset in the cutoff write too, so the explanations show again as on a fresh install.
+     */
+    @Test
+    fun deleteAllResetsTheUiHintsInTheCutoffWrite() = runTest {
+        settings.update {
+            it.copy(
+                ui = UiHints()
+                    .afterOpening(ChecksScreen.APP_SECURITY)
+                    .withChoice(ChecksScreen.NETWORK_SECURITY, expanded = false)
+                    .afterPrivacyCardShown(),
+            )
+        }
+        steps.clear()
+
+        DeleteAllDataUseCase(recordingHistory, recordingSettings, recordingMarks, clock)()
+
+        assertEquals(UiHints(), settings.value.ui)
         assertEquals(listOf("cutoff", "marks", "history"), steps)
     }
 

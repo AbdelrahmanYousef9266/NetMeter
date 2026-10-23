@@ -155,13 +155,13 @@
         shows (data sent in the background on some days) and what it doesn't show. %2$s is T in MB ("5"), %3$s the
         number of days that counted.
     -->
-    <string name="core_findingui_c01_summary">%1$s can see what\'s on your screen and act for you, and sent %2$s MB or more in the background on %3$s of the last 7 days. It was installed from a file or by another app.</string>
+    <string name="core_findingui_c01_summary">%1$s can see what\'s on your screen and act for you, and sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days. It was installed from a file or by another app.</string>
     <string name="core_findingui_c01_why">NetLucid recommends a review because both are true for %1$s: it can see what\'s on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
     <string name="core_findingui_c01_does_not_prove">This doesn\'t show what %1$s sent or why. Many apps sync in the background. NetLucid can\'t see the content of any data.</string>
-    <string name="core_findingui_c01_what_changed">Now also: %1$s sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
-    <string name="core_findingui_c02_summary_microphone">%1$s is allowed to use the microphone and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone.</string>
-    <string name="core_findingui_c02_summary_camera">%1$s is allowed to use the camera and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the camera.</string>
-    <string name="core_findingui_c02_summary_both">%1$s is allowed to use the microphone and the camera, and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone or the camera.</string>
+    <string name="core_findingui_c01_what_changed">Now also: %1$s sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days.</string>
+    <string name="core_findingui_c02_summary_microphone">%1$s is allowed to use the microphone and sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone.</string>
+    <string name="core_findingui_c02_summary_camera">%1$s is allowed to use the camera and sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the camera.</string>
+    <string name="core_findingui_c02_summary_both">%1$s is allowed to use the microphone and the camera, and sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone or the camera.</string>
     <string name="core_findingui_c02_why_microphone">Android allows %1$s to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
     <string name="core_findingui_c02_why_camera">Android allows %1$s to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
     <string name="core_findingui_c02_why_both">Android allows %1$s to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>

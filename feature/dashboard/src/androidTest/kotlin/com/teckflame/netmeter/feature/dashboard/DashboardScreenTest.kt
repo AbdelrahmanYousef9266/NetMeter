@@ -229,7 +229,7 @@ class DashboardScreenTest {
         }
         scrollTo(ProductAreaId.TRAFFIC)
 
-        composeRule.onNodeWithText("↓ 1.2 MB/s · ↑ 80 kB/s", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("↓ 1.2\u00A0MB/s · ↑ 80\u00A0kB/s", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.TRAFFIC))
             .assertContentDescriptionEquals(
                 "Traffic. Live data rates and per-app data usage. " +

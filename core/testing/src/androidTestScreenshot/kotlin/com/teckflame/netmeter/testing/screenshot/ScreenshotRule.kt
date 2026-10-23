@@ -1,13 +1,17 @@
 package com.teckflame.netmeter.testing.screenshot
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
@@ -95,6 +99,13 @@ class ScreenshotRule : TestRule {
                 activity.setContent { NetMeterTheme { shot.content() } }
             }
             var previous: Bitmap? = null
+            settle()
+            var statusBarHeight = 0
+            scenario.onActivity { activity ->
+                statusBarHeight = ViewCompat.getRootWindowInsets(activity.window.decorView)
+                    ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+            }
+            awaitStatusBar(variant, statusBarHeight, name)
             for (page in 1..(if (shot.scroll) MAX_PAGES else 1)) {
                 if (page > 1) swipeUp(requireNotNull(previous))
                 settle()
@@ -109,6 +120,43 @@ class ScreenshotRule : TestRule {
                 previous = bitmap
             }
             previous?.recycle()
+        }
+    }
+
+    /**
+     * V0.96 UX-04: after the night mode is switched, System UI can take longer than [SETTLE_MS] to redraw the status
+     * bar, so the first capture of a variant showed light icons on the light background (every module's first light
+     * 200 % shot on API 33). Android has no call that reports when the status bar has been redrawn for a new night mode
+     * on API 29–37, so this waits for the result itself: until the status bar strip (its inset height) contains icon
+     * pixels of the colour the variant needs (dark icons on a light theme, light icons on a dark theme), checked every
+     * [STATUS_BAR_POLL_MS], at most [STATUS_BAR_TIMEOUT_MS]. On a timeout it logs a warning and captures anyway, so a
+     * real status-bar bug in the app stays visible in the image instead of failing the run.
+     */
+    private fun awaitStatusBar(variant: Variant, statusBarHeight: Int, name: String) {
+        if (statusBarHeight <= 0) return
+        val darkIcons = variant.night == "no"
+        val deadline = SystemClock.uptimeMillis() + STATUS_BAR_TIMEOUT_MS
+        while (true) {
+            val screen = instrumentation.uiAutomation.takeScreenshot() ?: return
+            val ready = iconPixels(screen, statusBarHeight, darkIcons) >= MIN_ICON_PIXELS
+            screen.recycle()
+            if (ready) return
+            if (SystemClock.uptimeMillis() > deadline) {
+                Log.w(TAG, "Status bar not redrawn for ${variant.theme} after $STATUS_BAR_TIMEOUT_MS ms: $name")
+                return
+            }
+            Thread.sleep(STATUS_BAR_POLL_MS)
+        }
+    }
+
+    /** Pixels in the top [height] rows that are dark (for [darkIcons]) or light, by their luminance. */
+    private fun iconPixels(screen: Bitmap, height: Int, darkIcons: Boolean): Int {
+        val rows = minOf(height, screen.height)
+        val pixels = IntArray(screen.width * rows)
+        screen.getPixels(pixels, 0, screen.width, 0, 0, screen.width, rows)
+        return pixels.count { pixel ->
+            val luminance = Color.luminance(pixel)
+            if (darkIcons) luminance < DARK_ICON_LUMINANCE else luminance > LIGHT_ICON_LUMINANCE
         }
     }
 
@@ -154,6 +202,13 @@ class ScreenshotRule : TestRule {
         const val PNG_QUALITY = 100
         const val SWIPE_MS = 400
         const val MAX_PAGES = 6
+        const val STATUS_BAR_POLL_MS = 100L
+        const val STATUS_BAR_TIMEOUT_MS = 5_000L
+
+        /** Enough pixels for the clock's digits, so a strip with no visible icon at all doesn't count. */
+        const val MIN_ICON_PIXELS = 200
+        const val DARK_ICON_LUMINANCE = 0.15f
+        const val LIGHT_ICON_LUMINANCE = 0.6f
         val NIGHT_MODES = setOf("yes", "no", "auto")
     }
 }

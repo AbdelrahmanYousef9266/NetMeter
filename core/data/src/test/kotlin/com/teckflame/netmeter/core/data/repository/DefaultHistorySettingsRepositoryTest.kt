@@ -6,9 +6,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.teckflame.netmeter.core.domain.model.history.CopiedRange
 import com.teckflame.netmeter.core.domain.model.history.HistorySettings
 import com.teckflame.netmeter.core.domain.model.history.RetentionPeriod
+import com.teckflame.netmeter.core.domain.model.ui.ChecksScreen
+import com.teckflame.netmeter.core.domain.model.ui.UiHints
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -68,6 +71,40 @@ class DefaultHistorySettingsRepositoryTest {
         repository.update { HistorySettings(historyStart = Instant.parse("2026-10-07T16:00:00Z")) }
 
         assertEquals(HistorySettings(historyStart = Instant.parse("2026-10-07T16:00:00Z")), repository.current())
+    }
+
+    /**
+     * TC-V096-008 (V0.96 UX-06, UX-07): the UI-only values survive a new instance on the same file (no new file), and
+     * a later settings write (here, the copy's range) keeps them.
+     */
+    @Test
+    fun uiHintsSurviveANewInstanceAndOtherSettingsWrites() = runTest {
+        val hints = UiHints()
+            .afterOpening(ChecksScreen.SECURITY_ALERTS)
+            .withChoice(ChecksScreen.PRIVACY_MONITOR, expanded = true)
+            .withChoice(ChecksScreen.NETWORK_SECURITY, expanded = false)
+            .afterPrivacyCardShown()
+        val firstScope = CoroutineScope(Job() + StandardTestDispatcher(testScheduler))
+        val first = DefaultHistorySettingsRepository(createHistorySettingsDataStore(firstScope, { NOW }) { file })
+        DefaultUiHintsRepository(first).update { hints }
+        first.update { it.copy(copied = CopiedRange(LocalDate.of(2026, 7, 9), LocalDate.of(2026, 10, 6))) }
+        firstScope.coroutineContext[Job]!!.cancelAndJoin()
+
+        val second = DefaultUiHintsRepository(
+            DefaultHistorySettingsRepository(createHistorySettingsDataStore(backgroundScope, { NOW }) { file }),
+        )
+
+        assertEquals(hints, second.hints().first())
+        assertEquals(listOf(DefaultHistorySettingsRepository.FILE_NAME), folder.root.list()!!.toList())
+    }
+
+    @Test
+    fun unknownChecksCardValueIsUnseen() {
+        val preferences = mutablePreferencesOf(
+            DefaultHistorySettingsRepository.checksCardKey(ChecksScreen.APP_SECURITY) to "SOMETHING_ELSE",
+        )
+
+        assertEquals(UiHints(), DefaultHistorySettingsRepository.toSettings(preferences).ui)
     }
 
     /**

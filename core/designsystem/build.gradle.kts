@@ -9,6 +9,10 @@ android {
     buildFeatures {
         compose = true
     }
+    defaultConfig {
+        // V0.96 step 3: the shared components' Compose semantics tests (headings, 48 dp, merged rows, wrapping).
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 }
 
 dependencies {
@@ -23,4 +27,12 @@ dependencies {
 
     // JVM tests of the data formats (DataFormatTest).
     testImplementation(libs.junit)
+
+    // V0.96 step 3: the components' Compose semantics tests. The same test libraries as the feature modules'
+    // (netmeter.android.feature); test scopes only, so the app's runtime classpath is unchanged.
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

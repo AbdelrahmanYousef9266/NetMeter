@@ -4,11 +4,11 @@
     <string name="core_designsystem_navigate_up">Navigate up</string>
 
     <!-- Data formats (UI/UX specification §3b, OD-025). SI units. %1$s is the formatted number. -->
-    <string name="core_designsystem_kb_per_second">%1$s kB/s</string>
-    <string name="core_designsystem_mb_per_second">%1$s MB/s</string>
-    <string name="core_designsystem_mb">%1$s MB</string>
-    <string name="core_designsystem_gb">%1$s GB</string>
-    <string name="core_designsystem_less_than_mb">Less than %1$s MB</string>
+    <string name="core_designsystem_kb_per_second">%1$s\u00A0kB/s</string>
+    <string name="core_designsystem_mb_per_second">%1$s\u00A0MB/s</string>
+    <string name="core_designsystem_mb">%1$s\u00A0MB</string>
+    <string name="core_designsystem_gb">%1$s\u00A0GB</string>
+    <string name="core_designsystem_less_than_mb">Less than %1$s\u00A0MB</string>
     <!-- What TalkBack reads for the formats above. -->
     <string name="core_designsystem_kb_per_second_spoken">%1$s kilobytes per second</string>
     <string name="core_designsystem_mb_per_second_spoken">%1$s megabytes per second</string>
@@ -32,4 +32,9 @@
     <!-- V0.95 step 5 (WCAG 4.1.3): the check-status line after a check has finished, also what TalkBack announces then
          (CheckStatus). Approved in the V0.95 language review (owner, 2026-10-19). -->
     <string name="core_designsystem_check_finished">Check finished.</string>
+    <!-- V0.96 UX-07, UX-08 (OD-109 B): the one count a summary shows, as plain text (OneCountSummaryLine). The
+         approved labels, word for word as the dashboard's (V0.7 step 12b, V0.9 OD-096); %1$d is above 0. -->
+    <string name="core_designsystem_summary_new_since_last_visit">New since your last visit (%1$d)</string>
+    <string name="core_designsystem_summary_review_recommended">Review recommended (%1$d)</string>
+    <string name="core_designsystem_summary_for_your_information">For your information (%1$d)</string>
 </resources>

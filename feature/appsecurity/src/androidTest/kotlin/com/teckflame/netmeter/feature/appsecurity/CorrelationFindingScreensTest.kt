@@ -74,10 +74,10 @@ class CorrelationFindingScreensTest {
         listOf(
             "Review recommended",
             "For your information",
-            "Name of com.example.both can see what's on your screen and act for you, and sent 5 MB or more in the " +
-                "background on 4 of the last 7 days.",
-            "Name of com.example.both is allowed to use the microphone and sent 5 MB or more in the background on 4 " +
-                "of the last 7 days. This doesn't mean it used the microphone.",
+            "Name of com.example.both can see what's on your screen and act for you, and sent 5\u00A0MB or more " +
+                "in the background on 4 of the last 7 days.",
+            "Name of com.example.both is allowed to use the microphone and sent 5\u00A0MB or more in the " +
+                "background on 4 of the last 7 days. This doesn't mean it used the microphone.",
         ).forEach { composeRule.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed() }
     }
 
@@ -90,7 +90,7 @@ class CorrelationFindingScreensTest {
             "Review recommended",
             "Based on two things together",
             "What changed",
-            "Now also: Name of com.example.both sent 5 MB or more in the background on 4 of the last 7 days.",
+            "Now also: Name of com.example.both sent 5\u00A0MB or more in the background on 4 of the last 7 days.",
             "This doesn't show what Name of com.example.both sent or why.",
             "Open Accessibility settings",
         ).forEach { composeRule.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed() }

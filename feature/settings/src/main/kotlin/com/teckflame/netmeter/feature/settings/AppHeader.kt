@@ -15,7 +15,9 @@ import com.teckflame.netmeter.core.designsystem.component.HeaderDetails
 internal fun AppHeader(versionName: String, versionCode: Long, modifier: Modifier = Modifier) {
     HeaderCard(
         title = stringResource(R.string.feature_settings_app_name),
-        details = HeaderDetails(subtitle = stringResource(R.string.feature_settings_version, versionName, versionCode)),
+        details = HeaderDetails(
+            subtitle = listOf(stringResource(R.string.feature_settings_version, versionName, versionCode)),
+        ),
         icon = { BrandMark() },
         modifier = modifier,
     )

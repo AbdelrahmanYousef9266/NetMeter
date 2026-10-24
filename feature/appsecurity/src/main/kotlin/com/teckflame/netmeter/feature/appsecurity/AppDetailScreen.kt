@@ -150,15 +150,16 @@ private fun Detail(
     }
     val installer = detail.app.installSource.installerPackage
     val installerName = installer?.let { appName(it, display) }
-    // V0.96 UX-10, UX-12: the header card: the app's icon, its full name, the package and the version, and "Open app
-    // info" as the screen's one filled button (UX-13).
+    // V0.96 UX-10, UX-12: the header card: the app's icon, its full name, the package name and the version (each its
+    // own line, as before step 4: the package name tells a look-alike from the real app), and "Open app info" as the
+    // screen's one filled button (UX-13).
     HeaderCard(
         title = name,
         details = HeaderDetails(
             subtitle = listOfNotNull(
                 app.packageName,
                 version?.let { stringResource(R.string.feature_appsecurity_version, it) },
-            ).joinToString("\n"),
+            ),
             action = HeaderAction(stringResource(FindingR.string.feature_appsecurity_action_app_info), onOpenAppInfo),
         ),
         icon = { AppIcon(app.packageName, display) },

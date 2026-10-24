@@ -45,11 +45,12 @@ val HeaderIconSize: Dp = 48.dp
 data class HeaderAction(val label: String, val onClick: () -> Unit)
 
 /**
- * What a [HeaderCard] shows under its title, all optional: a [subtitle] (for example a version, or a finding's
- * summary), the [pills] (UX-11), and the main [action].
+ * What a [HeaderCard] shows under its title, all optional: the [subtitle] lines, each its own text that wraps and is
+ * never cut (for example the package name and the version of the app detail, or a version), the [pills] (UX-11), and
+ * the main [action].
  */
 data class HeaderDetails(
-    val subtitle: String? = null,
+    val subtitle: List<String> = emptyList(),
     val pills: List<StatusPill> = emptyList(),
     val action: HeaderAction? = null,
 )
@@ -61,8 +62,8 @@ data class HeaderDetails(
  * - The [title] is the full name, wrapping as needed and never truncated (the top bar keeps a short title, UX-12); it
  *   is a heading for TalkBack.
  * - [icon] is decorative (the title says what it is): a feature's app icon, [HeaderAreaIcon], or [BrandMark].
- * - TalkBack reads it in one order: title, subtitle, pills, action. The action is a [PrimaryButton] (the screen's one
- *   filled button, UX-13), 48 dp.
+ * - TalkBack reads it in one order: title, the subtitle lines, pills, action. The action is a [PrimaryButton] (the
+ *   screen's one filled button, UX-13), 48 dp.
  * - Colours: `onPrimaryContainer` on `primaryContainer` (C06); the pills keep their own (C07–C09).
  */
 @Composable
@@ -92,7 +93,7 @@ fun HeaderCard(
                             .testTag(HEADER_CARD_TITLE_TAG)
                             .semantics { heading() },
                     )
-                    details.subtitle?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+                    details.subtitle.forEach { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
                 }
             }
             StatusPillRow(details.pills)
@@ -136,7 +137,7 @@ private fun HeaderCardPreview() {
             HeaderCard(
                 title = "Example Reader",
                 details = HeaderDetails(
-                    subtitle = "This app can see what's on your screen and act for you.",
+                    subtitle = listOf("com.example.reader", "Version 2.4.1"),
                     pills = listOf(
                         StatusPill("New", PillTone.NEW),
                         StatusPill("Review recommended", PillTone.REVIEW_RECOMMENDED),
@@ -147,7 +148,7 @@ private fun HeaderCardPreview() {
             )
             HeaderCard(
                 title = "NetLucid",
-                details = HeaderDetails(subtitle = "Version 0.96.0 (9600)"),
+                details = HeaderDetails(subtitle = listOf("Version 0.96.0 (9600)")),
                 icon = { BrandMark() },
             )
         }

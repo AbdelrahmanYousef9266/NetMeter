@@ -130,10 +130,11 @@ class AlertsDigestScreenTest {
         composeRule.onNodeWithText(LEARNING_LINE).assertIsDisplayed()
         list.performScrollToNode(hasTestTag(AlertsTestTags.row(b01.id)))
         composeRule.onNode(hasTestTag(AlertsTestTags.row(b01.id)) and hasText("New")).assertIsDisplayed()
-        // V0.95 step 8: the row is one TalkBack item, read as app name, "New", title, label, summary.
+        // V0.95 step 8: the row is one TalkBack item. V0.96 UX-11: "New" and the label are one row of pills under the
+        // title, so it reads app name, title, "New", label, summary (the same order as every app finding row).
         val row = composeRule.onNodeWithTag(AlertsTestTags.row(b01.id)).fetchSemanticsNode()
         assertEquals(
-            listOf("Name of $SYNC", "New", "Unusual background data", "For your information", SUMMARY),
+            listOf("Name of $SYNC", "Unusual background data", "New", "For your information", SUMMARY),
             row.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text },
         )
         list.performScrollToNode(hasTestTag(AlertsTestTags.row(debugId)))

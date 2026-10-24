@@ -11,6 +11,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -182,7 +184,9 @@ class AlertDetailScreenTest {
     fun aFindingThatNoLongerApplies() {
         setContent(result(null))
 
-        composeRule.onNodeWithText("Security Alerts").assertIsDisplayed()
+        // V0.96 UX-12 (L-18): the detail's top bar says "Finding" in every state (before, this state fell back to
+        // "Security Alerts" as its title).
+        composeRule.onNode(hasText("Finding") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithText("This finding no longer applies.").assertIsDisplayed()
     }
 

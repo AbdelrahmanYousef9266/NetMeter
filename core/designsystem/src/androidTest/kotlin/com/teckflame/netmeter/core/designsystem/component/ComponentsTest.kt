@@ -88,7 +88,7 @@ class ComponentsTest {
             HeaderCard(
                 title = LONG_NAME,
                 details = HeaderDetails(
-                    subtitle = "Summary",
+                    subtitle = listOf("Summary"),
                     pills = listOf(StatusPill("Review recommended", PillTone.REVIEW_RECOMMENDED)),
                     action = HeaderAction("Open app info") {},
                 ),

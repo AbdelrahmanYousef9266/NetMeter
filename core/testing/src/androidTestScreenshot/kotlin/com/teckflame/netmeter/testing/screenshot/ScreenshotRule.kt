@@ -1,21 +1,26 @@
 package com.teckflame.netmeter.testing.screenshot
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
 import android.os.ParcelFileDescriptor
-import android.os.SystemClock
 import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.rules.TestRule
 import org.junit.runner.Description
@@ -23,6 +28,8 @@ import org.junit.runners.model.Statement
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.util.concurrent.TimeoutException
+import kotlin.math.abs
 
 /**
  * One screen or dialog to capture: its file-name part (`list`), its content with fixed data, and whether it is
@@ -38,10 +45,18 @@ class Shot(val name: String, val scroll: Boolean = true, val content: @Composabl
  * - **Runs only with `-e runScreenshots true`** (the weekly and manual CI runs); otherwise the assumption skips it,
  *   which still counts as an executed test for the CI's zero-tests check. Never passed on the owner's phone.
  * - **Like the user's own settings:** dark theme and font size are set system-wide through the shell
- *   (`cmd uimode night`, `settings put system font_scale`) and put back afterwards, so each screenshot shows the app
- *   as it runs: `enableEdgeToEdge()` as `MainActivity`, `NetMeterTheme` as it is (the NetLucid scheme on every
- *   API level, ADR-0022), the system bars. Because the settings are system-wide, CI runs these runs with
+ *   (`cmd uimode night`, `settings put system font_scale`) and put back afterwards, so the system bars and the font
+ *   size are as a user would have them. Because the settings are system-wide, CI runs these runs with
  *   `--no-parallel` (no other module's test may run at the same time).
+ * - **The theme follows the variant, not only the system (V0.96 step 5):** on the API 29 emulator the night-mode
+ *   switch didn't take effect (every dark capture of the V0.96 run was light, the status bar too), so the activity is
+ *   given the variant's theme itself: `NetMeterTheme(darkTheme = …)` and `enableEdgeToEdge` with the variant's system
+ *   bar styles (as `MainActivity`'s `enableEdgeToEdge()` picks them for the system's mode). Each capture is then
+ *   checked: a dark capture must be dark and show the dark scheme's background, a light one the light scheme's
+ *   ([assertTheme]), so a wrong theme fails the run instead of passing silently.
+ * - **No system dialog in a capture (V0.96 step 5):** before each capture, [assertNoSystemDialog] looks for an
+ *   "isn't responding" or a crash dialog; an ANR dialog gets "Wait" once, and if a dialog is still there the test
+ *   fails. Through `UiAutomation`'s accessibility windows (framework, no UiAutomator dependency).
  * - **The whole screen** through `UiAutomation.takeScreenshot()` (framework, no dependency): a dialog is a window of
  *   its own, which Compose's `captureToImage` of the activity's content would leave out.
  * - **Fixed data only:** every screen is given its module's test fixtures; no installed app, network, or user data.
@@ -85,18 +100,45 @@ class ScreenshotRule : TestRule {
         check(names.size == names.toSet().size) { "Duplicate screenshot names in $module: $names" }
         val folder = outputFolder()
         Variant.entries.forEach { variant ->
-            shell("cmd uimode night ${variant.night}")
-            shell("settings put system font_scale ${variant.fontScale}")
-            Thread.sleep(SETTLE_MS)
-            shots.forEach { shot -> captureOne(folder, "$module-${shot.name}", variant, shot) }
+            switchTo(variant)
+            shots.forEachIndexed { index, shot ->
+                captureOne(folder, "$module-${shot.name}", variant, shot, firstOfVariant = index == 0)
+            }
         }
     }
 
-    private fun captureOne(folder: File, name: String, variant: Variant, shot: Shot) {
+    /**
+     * Sets the variant's night mode and font size, then waits once: until the screen is idle, and [SWITCH_SETTLE_MS]
+     * more for System UI to redraw. V0.96 step 5: this replaced step 3's status-bar polling (a full screenshot every
+     * 100 ms for up to 5 s before every capture), which starved System UI on the API 33 and 37 emulators ("System UI
+     * isn't responding" / "Process system isn't responding" in every image).
+     */
+    private fun switchTo(variant: Variant) {
+        shell("cmd uimode night ${variant.night}")
+        shell("settings put system font_scale ${variant.fontScale}")
+        val reported = shell("cmd uimode night").trim()
+        if (!reported.endsWith(variant.night)) {
+            // The theme is set by the rule anyway; logged so a system that ignores the switch is visible in logcat.
+            Log.w(TAG, "Night mode not applied on API ${Build.VERSION.SDK_INT}: asked ${variant.night}, got $reported")
+        }
+        waitForIdle()
+        Thread.sleep(SWITCH_SETTLE_MS)
+    }
+
+    private fun captureOne(folder: File, name: String, variant: Variant, shot: Shot, firstOfVariant: Boolean) {
+        var background = 0
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                activity.enableEdgeToEdge()
-                activity.setContent { NetMeterTheme { shot.content() } }
+                activity.enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { variant.dark },
+                    navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { variant.dark },
+                )
+                activity.setContent {
+                    NetMeterTheme(darkTheme = variant.dark) {
+                        background = MaterialTheme.colorScheme.background.toArgb()
+                        shot.content()
+                    }
+                }
             }
             var previous: Bitmap? = null
             settle()
@@ -105,14 +147,16 @@ class ScreenshotRule : TestRule {
                 statusBarHeight = ViewCompat.getRootWindowInsets(activity.window.decorView)
                     ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
             }
-            awaitStatusBar(variant, statusBarHeight, name)
+            if (firstOfVariant) awaitStatusBar(variant, statusBarHeight, name)
             for (page in 1..(if (shot.scroll) MAX_PAGES else 1)) {
                 if (page > 1) swipeUp(requireNotNull(previous))
                 settle()
+                assertNoSystemDialog(name)
                 val bitmap = instrumentation.uiAutomation.takeScreenshot()
                 assertNotNull("No screenshot of $name", bitmap)
                 if (previous != null && bitmap.sameAs(previous)) break
                 val part = if (page == 1) name else "$name-$page"
+                assertTheme(bitmap, variant, background, statusBarHeight, dialog = !shot.scroll, name = part)
                 val file = File(folder, "${Build.VERSION.SDK_INT}-$part-${variant.theme}-${variant.font}.png")
                 FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
                 Log.i(TAG, "Saved ${file.name}")
@@ -124,29 +168,21 @@ class ScreenshotRule : TestRule {
     }
 
     /**
-     * V0.96 UX-04: after the night mode is switched, System UI can take longer than [SETTLE_MS] to redraw the status
-     * bar, so the first capture of a variant showed light icons on the light background (every module's first light
-     * 200 % shot on API 33). Android has no call that reports when the status bar has been redrawn for a new night mode
-     * on API 29–37, so this waits for the result itself: until the status bar strip (its inset height) contains icon
-     * pixels of the colour the variant needs (dark icons on a light theme, light icons on a dark theme), checked every
-     * [STATUS_BAR_POLL_MS], at most [STATUS_BAR_TIMEOUT_MS]. On a timeout it logs a warning and captures anyway, so a
-     * real status-bar bug in the app stays visible in the image instead of failing the run.
+     * V0.96 UX-04, made cheap in step 5: only for the first shot after a switch, at most [STATUS_BAR_CHECKS] checks
+     * [STATUS_BAR_CHECK_MS] apart, until the status bar strip (its inset height) contains icon pixels of the colour the
+     * variant needs (dark icons on a light theme, light icons on a dark theme). If they never appear it logs a warning
+     * and captures anyway, so a real status-bar bug in the app stays visible in the image.
      */
     private fun awaitStatusBar(variant: Variant, statusBarHeight: Int, name: String) {
         if (statusBarHeight <= 0) return
-        val darkIcons = variant.night == "no"
-        val deadline = SystemClock.uptimeMillis() + STATUS_BAR_TIMEOUT_MS
-        while (true) {
+        repeat(STATUS_BAR_CHECKS) { check ->
             val screen = instrumentation.uiAutomation.takeScreenshot() ?: return
-            val ready = iconPixels(screen, statusBarHeight, darkIcons) >= MIN_ICON_PIXELS
+            val ready = iconPixels(screen, statusBarHeight, darkIcons = !variant.dark) >= MIN_ICON_PIXELS
             screen.recycle()
             if (ready) return
-            if (SystemClock.uptimeMillis() > deadline) {
-                Log.w(TAG, "Status bar not redrawn for ${variant.theme} after $STATUS_BAR_TIMEOUT_MS ms: $name")
-                return
-            }
-            Thread.sleep(STATUS_BAR_POLL_MS)
+            if (check < STATUS_BAR_CHECKS - 1) Thread.sleep(STATUS_BAR_CHECK_MS)
         }
+        Log.w(TAG, "Status bar not redrawn for ${variant.theme} after $STATUS_BAR_CHECKS checks: $name")
     }
 
     /** Pixels in the top [height] rows that are dark (for [darkIcons]) or light, by their luminance. */
@@ -160,6 +196,78 @@ class ScreenshotRule : TestRule {
         }
     }
 
+    /**
+     * V0.96 step 5: the capture shows the variant's theme. Below the status bar and above the navigation bar (the
+     * bottom [NAVIGATION_BAR_SHARE]): a dark capture's mean brightness is below [DARK_MAX_BRIGHTNESS] (a dialog's scrim
+     * only darkens it further); a light screen's is above [LIGHT_MIN_BRIGHTNESS]; and a screen (not a dialog, whose
+     * scrim changes every pixel behind it) shows the scheme's [background] colour on at least
+     * [MIN_BACKGROUND_SHARE] of the pixels. The values are in the failure message, for the CI log.
+     */
+    private fun assertTheme(bitmap: Bitmap, variant: Variant, background: Int, top: Int, dialog: Boolean, name: String) {
+        val bottom = (bitmap.height * (1 - NAVIGATION_BAR_SHARE)).toInt()
+        val rows = (bottom - top).coerceAtLeast(1)
+        val pixels = IntArray(bitmap.width * rows)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, top.coerceAtLeast(0), bitmap.width, rows)
+        val sampled = pixels.filterIndexed { index, _ -> index % SAMPLE_STRIDE == 0 }
+        val brightness = sampled.sumOf { (Color.red(it) + Color.green(it) + Color.blue(it)) / (3 * 255.0) } /
+            sampled.size
+        val backgroundShare = sampled.count { it.near(background) }.toDouble() / sampled.size
+        val wrong = when {
+            variant.dark && brightness >= DARK_MAX_BRIGHTNESS -> "a dark capture is light"
+            !variant.dark && !dialog && brightness <= LIGHT_MIN_BRIGHTNESS -> "a light capture is dark"
+            !dialog && backgroundShare < MIN_BACKGROUND_SHARE -> "the ${variant.theme} scheme's background is missing"
+            else -> return
+        }
+        val measured = "mean brightness %.2f, background #%06X on %.1f %% of the pixels"
+            .format(brightness, background and 0xFFFFFF, backgroundShare * 100)
+        fail("$name (${variant.theme}, API ${Build.VERSION.SDK_INT}): $wrong: $measured")
+    }
+
+    private fun Int.near(other: Int): Boolean =
+        abs(Color.red(this) - Color.red(other)) <= COLOR_TOLERANCE &&
+            abs(Color.green(this) - Color.green(other)) <= COLOR_TOLERANCE &&
+            abs(Color.blue(this) - Color.blue(other)) <= COLOR_TOLERANCE
+
+    /**
+     * V0.96 step 5: no system dialog over the screen. An "isn't responding" dialog gets "Wait" once and
+     * [DIALOG_WAIT_MS]; if it, or a crash dialog, is still there, the test fails: a screenshot run never passes with a
+     * dialog in its images.
+     */
+    private fun assertNoSystemDialog(name: String) {
+        val found = systemDialogText() ?: return
+        Log.w(TAG, "System dialog before $name: \"$found\"; pressing Wait")
+        pressWait()
+        Thread.sleep(DIALOG_WAIT_MS)
+        waitForIdle()
+        val still = systemDialogText() ?: return
+        fail("A system dialog is over the screen before capturing $name (API ${Build.VERSION.SDK_INT}): \"$still\"")
+    }
+
+    /** The text of a system "isn't responding" or crash dialog in any window on screen, or null. */
+    private fun systemDialogText(): String? = windowRoots().firstNotNullOfOrNull { root ->
+        DIALOG_TEXTS.firstNotNullOfOrNull { text ->
+            root.findAccessibilityNodeInfosByText(text).firstNotNullOfOrNull { it.text?.toString() }
+        }
+    }
+
+    private fun pressWait() {
+        windowRoots().flatMap { it.findAccessibilityNodeInfosByText(WAIT) }
+            .firstOrNull { it.isClickable && it.text?.toString().equals(WAIT, ignoreCase = true) }
+            ?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
+    /** The root of every window on screen (system dialogs are windows of their own), or the active one. */
+    private fun windowRoots(): List<AccessibilityNodeInfo> {
+        val automation = instrumentation.uiAutomation
+        val info = automation.serviceInfo
+        if (info.flags and AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS == 0) {
+            info.flags = info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            automation.serviceInfo = info
+        }
+        val roots = automation.windows.mapNotNull { it.root }
+        return roots.ifEmpty { listOfNotNull(automation.rootInActiveWindow) }
+    }
+
     /** About half a screen up, in the middle of the screen (a drag, never a tap). */
     private fun swipeUp(screen: Bitmap) {
         val x = screen.width / 2
@@ -170,6 +278,15 @@ class ScreenshotRule : TestRule {
         instrumentation.waitForIdleSync()
         Thread.sleep(SETTLE_MS)
         instrumentation.waitForIdleSync()
+    }
+
+    /** Until no accessibility event for [IDLE_MS] (as UiDevice.waitForIdle), at most [IDLE_TIMEOUT_MS]. */
+    private fun waitForIdle() {
+        try {
+            instrumentation.uiAutomation.waitForIdle(IDLE_MS, IDLE_TIMEOUT_MS)
+        } catch (_: TimeoutException) {
+            Log.w(TAG, "The screen didn't become idle in $IDLE_TIMEOUT_MS ms")
+        }
     }
 
     private fun outputFolder(): File {
@@ -193,22 +310,47 @@ class ScreenshotRule : TestRule {
         DARK_DEFAULT("dark", "yes", "100", "1.0"),
         LIGHT_LARGE("light", "no", "200", "2.0"),
         DARK_LARGE("dark", "yes", "200", "2.0"),
+        ;
+
+        val dark: Boolean get() = night == "yes"
     }
 
     private companion object {
         const val ARGUMENT = "runScreenshots"
         const val TAG = "NetMeterScreenshots"
         const val SETTLE_MS = 700L
+        const val SWITCH_SETTLE_MS = 1_500L
+        const val IDLE_MS = 500L
+        const val IDLE_TIMEOUT_MS = 5_000L
         const val PNG_QUALITY = 100
         const val SWIPE_MS = 400
         const val MAX_PAGES = 6
-        const val STATUS_BAR_POLL_MS = 100L
-        const val STATUS_BAR_TIMEOUT_MS = 5_000L
+        const val STATUS_BAR_CHECKS = 3
+        const val STATUS_BAR_CHECK_MS = 500L
 
         /** Enough pixels for the clock's digits, so a strip with no visible icon at all doesn't count. */
         const val MIN_ICON_PIXELS = 200
         const val DARK_ICON_LUMINANCE = 0.15f
         const val LIGHT_ICON_LUMINANCE = 0.6f
         val NIGHT_MODES = setOf("yes", "no", "auto")
+
+        /** `enableEdgeToEdge()`'s default navigation bar scrims (androidx.activity's `EdgeToEdge.kt`). */
+        val LIGHT_SCRIM = Color.argb(0xE6, 0xFF, 0xFF, 0xFF)
+        val DARK_SCRIM = Color.argb(0x80, 0x1B, 0x1B, 0x1B)
+
+        /**
+         * The theme check: the V0.96 run measured a mean brightness of about 0.92 (235) on the light API 29 "dark"
+         * captures and about 0.22 (55) on the dark API 33 and 37 ones.
+         */
+        const val DARK_MAX_BRIGHTNESS = 0.45
+        const val LIGHT_MIN_BRIGHTNESS = 0.55
+        const val MIN_BACKGROUND_SHARE = 0.05
+        const val COLOR_TOLERANCE = 4
+        const val NAVIGATION_BAR_SHARE = 0.06
+        const val SAMPLE_STRIDE = 7
+
+        const val DIALOG_WAIT_MS = 5_000L
+        const val WAIT = "Wait"
+        val DIALOG_TEXTS = listOf("isn't responding", "keeps stopping", "has stopped")
     }
 }

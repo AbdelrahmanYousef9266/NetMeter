@@ -64,7 +64,9 @@ data class HeaderDetails(
  * - [icon] is decorative (the title says what it is): a feature's app icon, [HeaderAreaIcon], or [BrandMark].
  * - TalkBack reads it in one order: title, the subtitle lines, pills, action. The action is a [PrimaryButton] (the
  *   screen's one filled button, UX-13), 48 dp.
- * - Colours: `onPrimaryContainer` on `primaryContainer` (C06); the pills keep their own (C07–C09).
+ * - Colours (V0.96 step 5, owner's choice): `onSecondaryContainer` on `secondaryContainer` (C32), calmer than the
+ *   bright `primaryContainer` of step 3; the filled action stays `primary` (C05; against the card C33); the pills keep
+ *   their own (C07–C09).
  */
 @Composable
 fun HeaderCard(
@@ -76,8 +78,8 @@ fun HeaderCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

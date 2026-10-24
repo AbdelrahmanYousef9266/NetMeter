@@ -11,7 +11,8 @@ import kotlin.math.pow
  * TC-V095-003, TC-V096-001 (NFR-A11Y-003, WCAG 2.1 AA 1.4.3 and 1.4.11): every text and essential-graphic color pair
  * the screens use, in the NetLucid brand scheme's light and dark variants (ADR-0022: the only scheme, on every Android
  * version, so nothing is left to check by hand), meets 4.5:1 for text and 3:1 for user-interface components and
- * graphics. The pairs are the V0.96 UI Polish Review's §6 table (C01–C31). Computed with WCAG 2.1's relative luminance
+ * graphics. The pairs are the V0.96 UI Polish Review's §6 table (C01–C33; C32 and C33 added in step 5 for the header
+ * card on `secondaryContainer`). Computed with WCAG 2.1's relative luminance
  * and contrast ratio formulas. The text pairs are checked at 4.5:1 even where the text is large.
  */
 class ContrastTest {
@@ -45,6 +46,7 @@ class ContrastTest {
         ColorPair("C20 error container text", { it.onErrorContainer }, { it.errorContainer }),
         ColorPair("C21 snackbar text", { it.inverseOnSurface }, { it.inverseSurface }),
         ColorPair("C22 snackbar action", { it.inversePrimary }, { it.inverseSurface }),
+        ColorPair("C32 header card: name, subtitle lines", { it.onSecondaryContainer }, { it.secondaryContainer }),
     )
 
     private val graphicPairs = listOf(
@@ -57,6 +59,7 @@ class ContrastTest {
         ColorPair("C29 the brand tile on the screen", { BrandTeal }, { it.surface }),
         ColorPair("C30 the white glyph on the brand tile", { GLYPH }, { BrandTeal }),
         ColorPair("C31 the lit node on the brand tile", { LIT_NODE }, { BrandTeal }),
+        ColorPair("C33 the header card's filled button against the card", { it.primary }, { it.secondaryContainer }),
     )
 
     private val schemes = mapOf("light" to NetMeterLightColorScheme, "dark" to NetMeterDarkColorScheme)
@@ -98,7 +101,7 @@ class ContrastTest {
         const val TEXT_MINIMUM = 4.5
         const val GRAPHIC_MINIMUM = 3.0
         const val DELTA = 0.001
-        const val REVIEW_PAIRS = 31
+        const val REVIEW_PAIRS = 33
 
         /** The glyph's colours on [BrandTeal] (the launcher icon, the launch screen, the in-app mark). */
         val GLYPH = Color(0xFFFFFFFF)

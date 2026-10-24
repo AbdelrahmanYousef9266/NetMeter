@@ -56,7 +56,7 @@ class SettingsAccessibilityTest {
 
     @Composable
     private fun About() {
-        AboutPrivacyScreen(versionName = "0.95.0", versionCode = 9500, licenses = OpenSourceLicenses, onNavigateUp = {})
+        AboutPrivacyScreen(versionName = "0.96.0", versionCode = 9600, licenses = OpenSourceLicenses, onNavigateUp = {})
     }
 
     @Test

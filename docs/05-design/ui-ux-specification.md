@@ -1,6 +1,6 @@
 # Initial UI/UX Specification
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-24 (V0.96 step 5: §3h)
 >
 > *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
@@ -543,6 +543,81 @@ Approved scope: [V0.9 Plan](../07-release/v0.9-plan.md) §7, OD-092, OD-096, [AD
 - Delete all text: "Deletes your stored usage history, your reviewed or dismissed findings, what NetLucid learned about your apps, and when findings were first shown, and resets your settings. Only the date of the deletion is kept, so deleted days aren't copied back." *(V0.95 step 9, 2026-10-19, owner-approved: [V0.95 Language Review](v0.95-language-review.md) §7 addendum.)*
 - Dialog body: "This deletes your stored usage history, the findings you marked as reviewed or dismissed, and what NetLucid learned about your apps, and resets your settings. History starts again from now. Android keeps its own usage records, which NetLucid can't delete."
 
+## 3h. V0.96 screens (brand and polish)
+
+Approved scope: [V0.96 Plan](../07-release/v0.96-plan.md), the [V0.96 UI Polish Review](v0.96-ui-polish-review.md) (UX-01 … UX-23; owner decisions D-1 … D-9, OD-109 B, OD-110 A) and its §9 language review (L-01 … L-29, approved 2026-10-23). No new screen, no new permission. Texts are given by their §9 number; the wording is the review's. *Written in step 5 (2026-10-24), with the screenshot review; each screen's note is dated.*
+
+### Shared components (`:core:designsystem`, V0.96 step 3, applied in step 4)
+
+| Component | Use | Specification |
+|---|---|---|
+| Header card (`HeaderCard`) | Finding and alert details, App details, Settings, About & Privacy | The icon (the app's own icon, an area icon, or the app's mark), the full name as a **heading** (wraps, never cut), then subtitle lines (each its own text: the package name and the version on App details; the version on Settings and About), the status pills, and the screen's **one filled button** (the main action). `onSecondaryContainer` on `secondaryContainer` (review §6 C32; step 5, owner's choice; it was `primaryContainer` in step 4); the button stays `primary` (C05, C33). TalkBack: name, subtitle lines, pills, action. |
+| Status pills (`StatusPillRow`) | Finding rows, header cards | Text pills on one wrapping row, 8 dp apart, "New" first; never colour alone (C07–C09). |
+| One-count summary (`OneCountSummaryLine`) | Dashboard | One count as plain text, the most important (L-01 … L-03), only for n > 0 (OD-109 B). |
+| Empty state (`EmptyState`) | Network, Network Security, Dashboard error | The area's icon, a heading line, the explanation, one action (L-21 … L-23). |
+| Navigation row (`NavigationRow`) | Traffic, Privacy Monitor, Settings, the Dashboard's privacy row, About's policy row | A title, an optional supporting line, a chevron; one button, at least 48 dp, with an optional TalkBack action label. |
+| Facts card (`FactsCard`, `LabeledValueRow`) | Network, Traffic, Network Security | Label left, value right; at large font sizes the value wraps under the label. One TalkBack item per row ("label, value"). |
+| Buttons | Every screen | Filled (`PrimaryButton`) for the screen's main action only; outlined (`SecondaryButton`) for the others; text buttons inline and in dialogs; an error-coloured outlined button for "Delete all data" and "Reset what NetLucid learned", error-coloured text for their dialog confirmations (D-9). All at least 48 dp. |
+| Top-bar action (`TopBarAction`) | Check again (L-19), Refresh, Settings, Export usage history (L-20) | An icon button, laid out at 48 dp, with a content description and a plain tooltip of the same text (D-4). |
+| Check status (`CheckStatus`) | The check screens | "Checked {time}" (L-05) once a check has finished, the device's time format, kept across recreation; one polite live region from the first frame. |
+| "What NetLucid checks" card | Security Alerts, App Security, Privacy Monitor, Network Security | Expanded on the screen's first view, then the user's last choice (remembered; reset by Delete all data, UX-06). |
+| Number formats | Every amount | A no-break space between a number and its unit (UX-01), and in the usage rows between each label and its amount (step 5), so a line breaks only between parts. |
+
+### UI-SCR-001 Dashboard (V0.96 change, 2026-10-24)
+
+- **Layout:** top bar "NetLucid" with Settings as a top-bar action; the top count line (L-01 or L-02; only for n > 0; opens Security Alerts); the privacy card, **full on the first launch only**, then a one-line row "All data stays on this device" with the phone icon (L-04; opens About & Privacy); the six area cards.
+- **Cards:** App Security and Security Alerts show one count as plain text (UX-08, OD-109 B); Privacy Monitor shows no summary line (L-28); Privacy Monitor's icon `tune`, Security Alerts' `list_alt` (UX-03, UX-22).
+- **Error:** an empty state with the app's mark, "Couldn't load the dashboard." and "Try again" (L-23).
+- **TalkBack order:** title, Settings, the count line (one button), the privacy card or row (row action "Open About & Privacy"), then each card as one button reading its title, description, and **every** count (the visible line shows one).
+
+### UI-SCR-030 App Security list and UI-SCR-030 App details (V0.96 change, 2026-10-24)
+
+- **List:** top bar "App Security" (L-27) with Check again (L-19); "Checked {time}" (L-05); the "What NetLucid checks" card (remembered); finding rows as before, with the pills on one row.
+- **App details:** top bar "App details" (L-17). A header card: the app's icon, its name (heading), **the package name and the version as two lines** (a look-alike can be told from the real app; step 4 fix), and "Open app info" as the filled button; then the install source, install and update days, the signing certificate line, Findings, and "Access this app has". "Reset what NetLucid learned", where offered, is the error-coloured outlined button; its dialog confirms in error-coloured text.
+- **TalkBack order:** App details: title, the header card (name, package name, version, "Open app info"), the install lines, the certificate line (with "Expanded" / "Collapsed"), each finding row (one button: title, label, summary), then the access list.
+
+### UI-SCR-031 Finding detail and UI-SCR-060 alert detail (V0.96 change, 2026-10-24)
+
+- **Top bar:** "Finding" (L-18) in every state, also when the finding no longer applies.
+- **Header card:** the app's own icon (UX-05; Security Alerts loads it for display only), the full name, the label as a pill, and the main action (the first recommended action that isn't "Reset what NetLucid learned") as the filled button. For a network finding: the Network Security icon, "The Wi-Fi network you're connected to", "For your information", "Open Wi-Fi settings".
+- **Body:** the finding's title (a heading); the summary (with the app's name); "Why you're seeing this" and "What this doesn't show" say **"this app"** (L-06 … L-16); "What NetLucid found" lists each evidence item; "What changed" for escalated findings; "What this doesn't show" stays **visible** (D-2); then **"Details"** (L-29), collapsed when the detail opens, with the evidence level and one "From …, checked …" line per run of items from the same source; "What you can do" with the other actions outlined and "Reset what NetLucid learned" last in the error colour; the safety note for R-01 and R-09; "Mark as reviewed" / "Dismiss" (app findings) or the network finding's unmarkable note.
+- **TalkBack order:** title "Finding"; the header card (name, label, main action); the finding title; the summary; the section headings in order ("Why you're seeing this", "What NetLucid found", "What changed", "What this doesn't show", "Details" with "Expanded" / "Collapsed", "What you can do"); the mark buttons.
+
+### UI-SCR-060 Security Alerts (V0.96 change, 2026-10-24)
+
+- **Layout:** Check again as a top-bar action (L-19); "Checked {time}" (L-05); the remembered "What NetLucid checks" card; the area and type filters on **one wrapping row** with a divider between the groups (UX-15); the sections as before.
+- **Rows:** an app finding row reads **app name, finding title, "New", label, summary** ("New" and the label on one pill row, UX-11); a network row: title, "The Wi-Fi network you're connected to", label, summary.
+- **TalkBack:** each filter chip reads its group and label ("Area, Apps"; the existing texts joined in code); each row is one button.
+
+### UI-SCR-040 Privacy Monitor (V0.96 change, 2026-10-24)
+
+- Check again as a top-bar action (L-19); "Checked {time}" (L-05); the remembered "What NetLucid checks" card; each capability is a navigation row (one button with its count); the capability screen's actions are outlined buttons.
+
+### UI-SCR-050 Network Security (V0.96 change, 2026-10-24)
+
+- **Layout:** the Wi-Fi network's facts in a facts card (label left, value right); "Checked {time}" (L-05); the remembered "What NetLucid checks" card; the finding cards as before, each finding's body as in the finding detail (including the collapsed "Details", L-29); the proxy row's "See it on the Network screen" as an inline text button. **No host, address, or port** anywhere on the screen (unchanged; the test checks it with a host/IP pattern since the step 4 fix).
+- **Not on Wi-Fi:** an empty state with the Network Security icon, "Not connected to Wi-Fi.", the existing explanation, and "Open Wi-Fi settings" (L-22).
+- **TalkBack order:** title, status, the facts (one item per row), the card's heading ("Expanded" / "Collapsed"), "Findings", each finding's heading with its state.
+
+### UI-SCR-010 Network details (V0.96 change, 2026-10-24)
+
+- Each section's rows in a facts card (UX-16); "Try again" (error) is the filled button. **No connection:** an empty state with "No network connection." or "Airplane mode is on." and "Open Wi-Fi settings" (L-21).
+- **TalkBack:** each row is one item, "label, value".
+
+### UI-SCR-020 Traffic, UI-SCR-021 App usage, UI-SCR-011 rationale, UI-SCR-022 Usage history (V0.96 change, 2026-10-24)
+
+- **Traffic:** "Now": the download and upload rates as **large numbers** side by side (wrapping at large font sizes); by network and this session in facts cards; "App usage" and "Usage history" as navigation rows; "Set up" (Usage Access) as the filled button.
+- **Usage Access rationale:** "Continue" filled, "Not now" outlined, the same width (equal weight, §4 "Permission rationale").
+- **App usage:** Refresh as a top-bar action. The whole-device line and each row's lines join each label to its amount with no-break spaces ("Wi-Fi 280 MB · Mobile data 30 MB", "Foreground 290 MB · Background 20 MB"), so a line breaks only at " · " (and after "Whole device:"); TalkBack reads each row as one sentence, unchanged.
+- **Usage history:** Export as a top-bar action "Export usage history" (L-20); while the file is written the action stays, disabled, under its progress indicator. The same no-break spaces in its rows.
+
+### UI-SCR-002 Settings and UI-SCR-003 About & Privacy (V0.96 change, 2026-10-24)
+
+- **Settings:** a header card with the app's mark, "NetLucid" (heading), and "Version {name} ({code})" (UX-19); the rows as navigation rows.
+- **About & Privacy:** the same header card; the statements under the headings "On this phone only", "What NetLucid reads", "What's stored", "Delete your data" (L-24); the baseline statement's new opening (L-26); "Privacy policy" (L-25) as a navigation row, **shown only once the policy's address is published** (OD-110 A; it opens the browser, no `INTERNET` permission); "Open-source licenses" as an expandable list under its heading.
+- **Data management:** "Delete all data" is the error-coloured outlined button; its dialog confirms in error-coloured text.
+- **TalkBack order:** title, the header card (name, version), each heading and its statements, the policy row, the licenses heading ("Expanded" / "Collapsed").
+
 ## 4. Shared patterns (introduced later)
 
 | Pattern | Version | Specification |

@@ -107,8 +107,8 @@ class UsageHistoryScreenTest {
 
         composeRule.onNodeWithText("Usage history").assertIsDisplayed()
         listOf("Day", "Week", "Month").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
-        scrollTo("Whole device: Wi-Fi")
-        composeRule.onNodeWithText("Whole device: Wi-Fi", substring = true).assertIsDisplayed()
+        scrollTo("Whole device:")
+        composeRule.onNodeWithText("Whole device:").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Browser", substring = true).assertExists()
         composeRule.onNodeWithContentDescription("com.example.gone (removed)", substring = true).assertExists()
         composeRule.onNodeWithContentDescription("System component", substring = true).assertExists()

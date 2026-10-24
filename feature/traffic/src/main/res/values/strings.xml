@@ -40,11 +40,17 @@
     <string name="feature_traffic_range_today">Today</string>
     <string name="feature_traffic_range_last_24_hours">Last 24 hours</string>
     <!-- %1$s Wi-Fi usage, %2$s mobile usage, for example "1.28 GB" and "245 MB". -->
-    <string name="feature_traffic_whole_device">Whole device: Wi-Fi\u00A0%1$s · Mobile\u00A0data\u00A0%2$s</string>
+    <!-- V0.96 step 5: the usage lines as segments, laid out in a FlowRow so a segment that doesn't fit moves
+         whole to the next line. %1$s an amount, for example "280 MB". -->
+    <string name="feature_traffic_whole_device_label">Whole device:</string>
+    <string name="feature_traffic_segment_wifi">Wi-Fi %1$s</string>
+    <string name="feature_traffic_segment_mobile">Mobile data %1$s</string>
+    <string name="feature_traffic_segment_foreground">Foreground %1$s</string>
+    <string name="feature_traffic_segment_background">Background %1$s</string>
+    <!-- A segment followed by the separator; the no-break space keeps "·" at the end of its segment. -->
+    <string name="feature_traffic_segment_followed">%1$s\u00A0·</string>
     <string name="feature_traffic_whole_device_spoken">Whole device: Wi-Fi %1$s, mobile data %2$s.</string>
     <string name="feature_traffic_whole_device_supporting">Includes other users and profiles.</string>
-    <string name="feature_traffic_row_networks">Wi-Fi\u00A0%1$s · Mobile\u00A0data\u00A0%2$s</string>
-    <string name="feature_traffic_row_states">Foreground\u00A0%1$s · Background\u00A0%2$s</string>
     <!-- TalkBack reads a row as one item. %1$s name, %2$s total, %3$s Wi-Fi, %4$s mobile, %5$s foreground,
          %6$s background; all values spoken. -->
     <string name="feature_traffic_row_spoken">%1$s, %2$s. Wi-Fi %3$s, mobile data %4$s. Foreground %5$s, background %6$s.</string>

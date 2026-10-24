@@ -1,6 +1,5 @@
 package com.teckflame.netmeter.testing.screenshot
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
@@ -28,7 +27,6 @@ import org.junit.runners.model.Statement
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import java.util.concurrent.TimeoutException
 import kotlin.math.abs
 
 /**
@@ -55,8 +53,11 @@ class Shot(val name: String, val scroll: Boolean = true, val content: @Composabl
  *   checked: a dark capture must be dark and show the dark scheme's background, a light one the light scheme's
  *   ([assertTheme]), so a wrong theme fails the run instead of passing silently.
  * - **No system dialog in a capture (V0.96 step 5):** before each capture, [assertNoSystemDialog] looks for an
- *   "isn't responding" or a crash dialog; an ANR dialog gets "Wait" once, and if a dialog is still there the test
- *   fails. Through `UiAutomation`'s accessibility windows (framework, no UiAutomator dependency).
+ *   "isn't responding" or a crash dialog in the window list (`dumpsys window windows`, one shell command; the second
+ *   re-run showed that walking every window's accessibility tree, with interactive-window retrieval switched on,
+ *   loaded the API 33 emulator's system server); only when one is there is accessibility used, to press "Wait" in the
+ *   active window. If a dialog is still there 5 s later the test fails. The last ANR's reason
+ *   (`dumpsys activity lastanr`) is logged.
  * - **The whole screen** through `UiAutomation.takeScreenshot()` (framework, no dependency): a dialog is a window of
  *   its own, which Compose's `captureToImage` of the activity's content would leave out.
  * - **Fixed data only:** every screen is given its module's test fixtures; no installed app, network, or user data.
@@ -108,10 +109,11 @@ class ScreenshotRule : TestRule {
     }
 
     /**
-     * Sets the variant's night mode and font size, then waits once: until the screen is idle, and [SWITCH_SETTLE_MS]
-     * more for System UI to redraw. V0.96 step 5: this replaced step 3's status-bar polling (a full screenshot every
-     * 100 ms for up to 5 s before every capture), which starved System UI on the API 33 and 37 emulators ("System UI
-     * isn't responding" / "Process system isn't responding" in every image).
+     * Sets the variant's night mode and font size (once per variant, as in V0.95), then waits once: until the main
+     * thread is idle, and [SWITCH_SETTLE_MS] more for System UI to redraw. V0.96 step 5: this replaced step 3's
+     * status-bar polling (a full screenshot every 100 ms for up to 5 s before every capture), which starved System UI on
+     * the API 33 and 37 emulators; the second re-run also dropped the accessibility-event idle wait (nothing that turns
+     * on more accessibility work).
      */
     private fun switchTo(variant: Variant) {
         shell("cmd uimode night ${variant.night}")
@@ -121,7 +123,7 @@ class ScreenshotRule : TestRule {
             // The theme is set by the rule anyway; logged so a system that ignores the switch is visible in logcat.
             Log.w(TAG, "Night mode not applied on API ${Build.VERSION.SDK_INT}: asked ${variant.night}, got $reported")
         }
-        waitForIdle()
+        instrumentation.waitForIdleSync()
         Thread.sleep(SWITCH_SETTLE_MS)
     }
 
@@ -231,41 +233,40 @@ class ScreenshotRule : TestRule {
     /**
      * V0.96 step 5: no system dialog over the screen. An "isn't responding" dialog gets "Wait" once and
      * [DIALOG_WAIT_MS]; if it, or a crash dialog, is still there, the test fails: a screenshot run never passes with a
-     * dialog in its images.
+     * dialog in its images. The last ANR's reason is logged for the CI log.
      */
     private fun assertNoSystemDialog(name: String) {
-        val found = systemDialogText() ?: return
+        val found = systemDialog() ?: return
         Log.w(TAG, "System dialog before $name: \"$found\"; pressing Wait")
-        pressWait()
+        logLastAnr()
+        if (found.startsWith(ANR_TITLE)) pressWait()
         Thread.sleep(DIALOG_WAIT_MS)
-        waitForIdle()
-        val still = systemDialogText() ?: return
+        val still = systemDialog() ?: return
         fail("A system dialog is over the screen before capturing $name (API ${Build.VERSION.SDK_INT}): \"$still\"")
     }
 
-    /** The text of a system "isn't responding" or crash dialog in any window on screen, or null. */
-    private fun systemDialogText(): String? = windowRoots().firstNotNullOfOrNull { root ->
-        DIALOG_TEXTS.firstNotNullOfOrNull { text ->
-            root.findAccessibilityNodeInfosByText(text).firstNotNullOfOrNull { it.text?.toString() }
-        }
-    }
+    /**
+     * The title of a system "isn't responding" or crash dialog window ("Application Not Responding: <process>",
+     * "Application Error: <process>"), from the window list, or null. No accessibility.
+     */
+    private fun systemDialog(): String? = DIALOG_WINDOW.find(shell("dumpsys window windows"))?.groupValues?.get(1)
 
+    /** "Wait" in the active window (the dialog has the focus); accessibility only now, and only in that window. */
     private fun pressWait() {
-        windowRoots().flatMap { it.findAccessibilityNodeInfosByText(WAIT) }
-            .firstOrNull { it.isClickable && it.text?.toString().equals(WAIT, ignoreCase = true) }
+        instrumentation.uiAutomation.rootInActiveWindow
+            ?.findAccessibilityNodeInfosByText(WAIT)
+            ?.firstOrNull { it.isClickable && it.text?.toString().equals(WAIT, ignoreCase = true) }
             ?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            ?: Log.w(TAG, "No \"$WAIT\" button in the active window")
     }
 
-    /** The root of every window on screen (system dialogs are windows of their own), or the active one. */
-    private fun windowRoots(): List<AccessibilityNodeInfo> {
-        val automation = instrumentation.uiAutomation
-        val info = automation.serviceInfo
-        if (info.flags and AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS == 0) {
-            info.flags = info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
-            automation.serviceInfo = info
-        }
-        val roots = automation.windows.mapNotNull { it.root }
-        return roots.ifEmpty { listOfNotNull(automation.rootInActiveWindow) }
+    /** The last ANR's process and reason lines (`dumpsys activity lastanr`), in logcat's main buffer. */
+    private fun logLastAnr() {
+        shell("dumpsys activity lastanr").lineSequence()
+            .map { it.trim() }
+            .filter { line -> ANR_LINES.any { line.startsWith(it) } }
+            .take(MAX_ANR_LINES)
+            .forEach { Log.w(TAG, "Last ANR: $it") }
     }
 
     /** About half a screen up, in the middle of the screen (a drag, never a tap). */
@@ -278,15 +279,6 @@ class ScreenshotRule : TestRule {
         instrumentation.waitForIdleSync()
         Thread.sleep(SETTLE_MS)
         instrumentation.waitForIdleSync()
-    }
-
-    /** Until no accessibility event for [IDLE_MS] (as UiDevice.waitForIdle), at most [IDLE_TIMEOUT_MS]. */
-    private fun waitForIdle() {
-        try {
-            instrumentation.uiAutomation.waitForIdle(IDLE_MS, IDLE_TIMEOUT_MS)
-        } catch (_: TimeoutException) {
-            Log.w(TAG, "The screen didn't become idle in $IDLE_TIMEOUT_MS ms")
-        }
     }
 
     private fun outputFolder(): File {
@@ -320,8 +312,6 @@ class ScreenshotRule : TestRule {
         const val TAG = "NetMeterScreenshots"
         const val SETTLE_MS = 700L
         const val SWITCH_SETTLE_MS = 1_500L
-        const val IDLE_MS = 500L
-        const val IDLE_TIMEOUT_MS = 5_000L
         const val PNG_QUALITY = 100
         const val SWIPE_MS = 400
         const val MAX_PAGES = 6
@@ -351,6 +341,13 @@ class ScreenshotRule : TestRule {
 
         const val DIALOG_WAIT_MS = 5_000L
         const val WAIT = "Wait"
-        val DIALOG_TEXTS = listOf("isn't responding", "keeps stopping", "has stopped")
+        const val ANR_TITLE = "Application Not Responding"
+        const val MAX_ANR_LINES = 12
+
+        /** A system dialog's window in `dumpsys window windows`: `Window{1a2b3c u0 Application Not Responding: …}`. */
+        val DIALOG_WINDOW = Regex("""Window\{\p{XDigit}+ u\d+ ((?:$ANR_TITLE|Application Error): [^}\s]+)\}""")
+
+        /** The lines of `dumpsys activity lastanr` worth logging: the process, the reason, the subject. */
+        val ANR_LINES = listOf("ANR in", "Reason", "Subject", "PID", "Parent", "mLastAnrDump", "Package")
     }
 }

@@ -208,11 +208,11 @@ class BaselineScreensTest {
         listOf(
             "For your information",
             SUMMARY,
-            "NetLucid compares how much data Name of $SYNC sends in the background with its own usual amount over " +
-                "the last 4 weeks.",
+            "NetLucid compares how much data this app sends in the background with its own usual amount over the " +
+                "last 4 weeks.",
             "Data sent in the background, compared with this app's usual amount",
-            "This doesn't show what Name of $SYNC sent or why. Apps can send more than usual after an update, a " +
-                "new account, or a backup. NetLucid can't see the content of any data.",
+            "This doesn't show what this app sent or why. Apps can send more than usual after an update, a new " +
+                "account, or a backup. NetLucid can't see the content of any data.",
             "Open app info",
         ).forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         composeRule.onNodeWithText(RESET).performScrollTo().performClick()

@@ -155,7 +155,15 @@ class TrafficTouchTargetTest {
         }
 
         val labels = assertPlacedClickableSizes()
-        listOf("Export", "Day", "Week", "Month", "Previous period", "Next period", "Set up").forEach { label ->
+        listOf(
+            "Export usage history",
+            "Day",
+            "Week",
+            "Month",
+            "Previous period",
+            "Next period",
+            "Set up",
+        ).forEach { label ->
             assertTrue("$label in $labels", labels.any { it.contains(label) })
         }
     }
@@ -179,7 +187,7 @@ class TrafficTouchTargetTest {
         }
 
         val labels = assertPlacedClickableSizes()
-        assertTrue("Export in $labels", labels.any { it.contains("Export") })
+        assertTrue("Export usage history in $labels", labels.any { it.contains("Export usage history") })
     }
 
     /** OD-035: the export warning's buttons, both at least 48 dp. */
@@ -202,7 +210,8 @@ class TrafficTouchTargetTest {
 
         val labels = assertPlacedClickableSizes()
         assertTrue("Cancel in $labels", "Cancel" in labels)
-        assertTrue("two Export buttons (top bar and dialog) in $labels", labels.count { it == "Export" } == 2)
+        // V0.96 UX-14 (L-20): the top bar's icon is "Export usage history"; the dialog's button is "Export".
+        assertTrue("both Export buttons in $labels", "Export usage history" in labels && "Export" in labels)
     }
 
     private companion object {

@@ -1,25 +1,32 @@
 package com.teckflame.netmeter.feature.alerts
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.CheckPhase
 import com.teckflame.netmeter.core.designsystem.component.CheckStatus
 import com.teckflame.netmeter.core.designsystem.component.CheckTexts
+import com.teckflame.netmeter.core.designsystem.component.HeaderIconSize
+import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.domain.model.alerts.Alert
 import com.teckflame.netmeter.core.findingui.app.AppFindingSummary
 import com.teckflame.netmeter.core.findingui.network.InformationalLabel
@@ -39,7 +46,9 @@ object AlertsTestTags {
     const val CORRELATION_STATUS: String = "alertsCorrelationStatus"
     const val EMPTY: String = "alertsEmpty"
     const val LEARNING_STATUS: String = "alertsLearningStatus"
-    const val NEW_LABEL: String = "alertsNewLabel"
+
+    /** V0.96 UX-15: the one row of filter chips. */
+    const val FILTERS: String = "alertsFilters"
 
     /** One alert row, by finding id. */
     fun row(findingId: String): String = "alertsRow:$findingId"
@@ -75,8 +84,13 @@ internal fun AlertRow(alert: Alert, label: suspend (String) -> String?, isNew: B
             is Alert.AppAlert -> {
                 val name = appName(alert.app.app.packageName, label)
                 Text(text = name, style = MaterialTheme.typography.titleMedium)
-                if (isNew) NewLabel()
-                AppFindingSummary(alert.finding, alert.app, name)
+                // V0.96 UX-11: "New" and the label in one row of pills.
+                AppFindingSummary(
+                    alert.finding,
+                    alert.app,
+                    name,
+                    newLabel = if (isNew) stringResource(R.string.feature_alerts_new_label) else null,
+                )
             }
 
             is Alert.NetworkAlert -> alert.finding.toItem()?.let { item ->
@@ -94,22 +108,20 @@ internal fun AlertRow(alert: Alert, label: suspend (String) -> String?, isNew: B
 }
 
 /**
- * "New" (V0.9 step 8, OD-096): a word, never a dot or a colour alone, so TalkBack reads it with the row; the same
- * shape as the classification label.
+ * V0.96 UX-10: the app's icon in the alert detail's header, or the generic icon while it loads or when there is none
+ * (UX-23). Decorative: the header's title names the app.
  */
 @Composable
-internal fun NewLabel(modifier: Modifier = Modifier) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.small,
-        modifier = modifier.testTag(AlertsTestTags.NEW_LABEL),
-    ) {
-        Text(
-            text = stringResource(R.string.feature_alerts_new_label),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        )
+internal fun AlertAppIcon(packageName: String, icon: suspend (String, Int) -> ImageBitmap?) {
+    val sizePx = with(LocalDensity.current) { HeaderIconSize.roundToPx() }
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, packageName, sizePx) {
+        value = icon(packageName, sizePx)
+    }
+    val loaded = bitmap
+    if (loaded != null) {
+        Image(bitmap = loaded, contentDescription = null, modifier = Modifier.size(HeaderIconSize))
+    } else {
+        Icon(painter = painterResource(NetMeterIcons.App), contentDescription = null)
     }
 }
 
@@ -123,7 +135,7 @@ internal fun checkPhase(hasResult: Boolean, failedWithoutResult: Boolean, progre
 
 /**
  * "Checking your apps and network…" with a progress bar (before the first result, and above the last result while
- * new checks run), "Couldn't check your apps." with "Try again", or "Check finished.": one polite live region for
+ * new checks run), "Couldn't check your apps." with "Try again", or "Checked {time}": one polite live region for
  * TalkBack (V0.95 step 5).
  */
 @Composable

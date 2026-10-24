@@ -25,7 +25,14 @@ class SettingsScreenshotTest {
         screenshots.capture(
             "settings",
             listOf(
-                Shot("settings") { SettingsScreen(onNavigateUp = {}, onOpenAboutPrivacy = {}) },
+                Shot("settings") {
+                    SettingsScreen(
+                        versionName = "0.96.0",
+                        versionCode = 9600,
+                        onNavigateUp = {},
+                        onOpenAboutPrivacy = {},
+                    )
+                },
                 Shot("about") {
                     AboutPrivacyScreen(
                         versionName = "0.95.0",

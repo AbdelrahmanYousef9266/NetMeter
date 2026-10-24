@@ -2,12 +2,12 @@ package com.teckflame.netmeter.feature.alerts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,18 +17,20 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.TopBarAction
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
+import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.findingui.PartialScanNote
 import com.teckflame.netmeter.core.findingui.app.resolve
 import com.teckflame.netmeter.core.designsystem.R as DesignR
@@ -62,9 +64,12 @@ internal fun AlertsScreen(
                 title = stringResource(R.string.feature_alerts_title),
                 onNavigateUp = actions.onNavigateUp,
                 actions = {
-                    TextButton(onClick = actions.onCheckAgain) {
-                        Text(text = stringResource(R.string.feature_alerts_check_again))
-                    }
+                    // V0.96 UX-14: the one top-bar pattern, an icon with its label for TalkBack and as a tooltip.
+                    TopBarAction(
+                        icon = NetMeterIcons.Refresh,
+                        label = stringResource(R.string.feature_alerts_check_again),
+                        onClick = actions.onCheckAgain,
+                    )
                 },
             )
         },
@@ -182,42 +187,54 @@ private fun AlertSection.titleRes(): Int = when (this) {
     AlertSection.DISMISSED -> R.string.feature_alerts_section_dismissed
 }
 
-/** The two filters as chip groups, each with its own heading for TalkBack; chips wrap at large font sizes. */
+/**
+ * V0.96 UX-15 (D-5): both filters in one wrapping row, the area chips, a divider, then the type chips. The visible
+ * group labels are gone; TalkBack reads each chip with its group ("Area, Apps"), from the existing labels, and its
+ * selected state.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Filters(uiState: AlertsUiState, actions: AlertsActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FilterHeading(stringResource(R.string.feature_alerts_filter_area))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AreaFilter.entries.forEach { filter ->
-                FilterChip(
-                    selected = uiState.area == filter,
-                    onClick = { actions.onAreaFilter(filter) },
-                    label = { Text(stringResource(filter.labelRes())) },
-                )
-            }
+    val area = stringResource(R.string.feature_alerts_filter_area)
+    val type = stringResource(R.string.feature_alerts_filter_type)
+    FlowRow(
+        modifier = Modifier.testTag(AlertsTestTags.FILTERS),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        AreaFilter.entries.forEach { filter ->
+            FilterChoice(
+                area,
+                stringResource(filter.labelRes()),
+                uiState.area == filter,
+            ) { actions.onAreaFilter(filter) }
         }
-        FilterHeading(stringResource(R.string.feature_alerts_filter_type))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ClassificationFilter.entries.forEach { filter ->
-                FilterChip(
-                    selected = uiState.classification == filter,
-                    onClick = { actions.onClassificationFilter(filter) },
-                    label = { Text(stringResource(filter.labelRes())) },
-                )
+        VerticalDivider(
+            modifier = Modifier
+                .height(FilterDividerHeight)
+                .align(Alignment.CenterVertically),
+        )
+        ClassificationFilter.entries.forEach { filter ->
+            FilterChoice(type, stringResource(filter.labelRes()), uiState.classification == filter) {
+                actions.onClassificationFilter(filter)
             }
         }
     }
 }
 
+/** One filter chip; TalkBack reads "[group], [label]" (joined the way the Network rows join label and value). */
 @Composable
-private fun FilterHeading(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier.semantics { heading() },
+private fun FilterChoice(group: String, label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        modifier = Modifier.semantics { contentDescription = listOf(group, label).joinToString(", ") },
     )
 }
+
+/** The divider between the two filter groups, about a chip's height. */
+private val FilterDividerHeight = 32.dp
 
 private fun AreaFilter.labelRes(): Int = when (this) {
     AreaFilter.ALL -> R.string.feature_alerts_filter_all_areas

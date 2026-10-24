@@ -98,7 +98,7 @@ class SettingsTouchTargetTest {
     fun settingsClickableElementsAreAtLeast48dp() {
         composeRule.setContent {
             NetMeterTheme {
-                SettingsScreen(onNavigateUp = {}, onOpenAboutPrivacy = {})
+                SettingsScreen(versionName = "0.96.0", versionCode = 9600, onNavigateUp = {}, onOpenAboutPrivacy = {})
             }
         }
 

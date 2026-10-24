@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,23 +13,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.DestructiveTextButton
 import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
+import com.teckflame.netmeter.core.designsystem.component.InlineTextButton
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.TopBarAction
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.findingui.PartialScanNote
@@ -90,12 +88,12 @@ internal fun AppSecurityListScreen(
 /** "Check again" (refresh icon, at least 48 × 48 dp). */
 @Composable
 internal fun CheckAgainButton(onCheckAgain: () -> Unit) {
-    IconButton(onClick = onCheckAgain) {
-        Icon(
-            painter = painterResource(NetMeterIcons.Refresh),
-            contentDescription = stringResource(R.string.feature_appsecurity_check_again),
-        )
-    }
+    // V0.96 UX-14: the one top-bar pattern (icon, label for TalkBack and as a tooltip, 48 dp).
+    TopBarAction(
+        icon = NetMeterIcons.Refresh,
+        label = stringResource(R.string.feature_appsecurity_check_again),
+        onClick = onCheckAgain,
+    )
 }
 
 private fun LazyListScope.listContent(
@@ -145,9 +143,7 @@ private fun LazyListScope.sections(
     findingSection(CollapsibleSection.DISMISSED, sections.dismissed, expanded, actions, display)
     if (sections.hasMarks) {
         item(key = "reset") {
-            TextButton(onClick = actions.onResetRequested) {
-                Text(text = stringResource(R.string.feature_appsecurity_reset))
-            }
+            InlineTextButton(stringResource(R.string.feature_appsecurity_reset), onClick = actions.onResetRequested)
         }
     }
 }
@@ -221,16 +217,11 @@ private fun ResetDialog(onCancel: () -> Unit, onReset: () -> Unit) {
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },
-        // V0.95 step 5: a dialog's Material 3 text buttons are 40 dp high by themselves (as V0.9's Reset dialog fix).
-        dismissButton = {
-            TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-                Text(text = stringResource(R.string.feature_appsecurity_cancel))
-            }
-        },
+        // V0.95 step 5: 48 dp buttons (the design system's buttons); V0.96 D-9: "Reset" removes the marks, so it is in
+        // the error colour.
+        dismissButton = { InlineTextButton(stringResource(R.string.feature_appsecurity_cancel), onClick = onCancel) },
         confirmButton = {
-            TextButton(onClick = onReset, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-                Text(text = stringResource(R.string.feature_appsecurity_reset_confirm))
-            }
+            DestructiveTextButton(stringResource(R.string.feature_appsecurity_reset_confirm), onClick = onReset)
         },
     )
 }

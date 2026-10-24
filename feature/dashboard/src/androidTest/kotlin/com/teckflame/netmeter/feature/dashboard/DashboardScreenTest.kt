@@ -3,18 +3,28 @@ package com.teckflame.netmeter.feature.dashboard
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.Availability
@@ -291,8 +301,9 @@ class DashboardScreenTest {
         scrollTo(ProductAreaId.PRIVACY_MONITOR)
         composeRule.onNodeWithTag(DashboardTestTags.productAreaCard(ProductAreaId.PRIVACY_MONITOR))
             .assertContentDescriptionEquals(
+                // V0.96 UX-02 (L-28): the repeated line is gone.
                 "Privacy Monitor. See which apps can use your microphone, camera, and other sensitive " +
-                    "capabilities. See which apps can use your camera, microphone, and more.",
+                    "capabilities.",
             )
             .performClick()
 
@@ -339,6 +350,68 @@ class DashboardScreenTest {
 
         card.performClick()
         assertEquals(listOf(ProductAreaId.NETWORK_SECURITY), opened)
+    }
+
+    /**
+     * TC-V096-006 (V0.96 UX-07): the top line shows "New since your last visit ({n})", else "Review recommended
+     * ({n})", only when a count is above 0 (never an "all clear", RISK-054), and opens Security Alerts.
+     */
+    @Test
+    fun theTopLineShowsOnlyACountAboveZeroAndOpensSecurityAlerts() {
+        val opened = mutableListOf<ProductAreaId>()
+        var summary by mutableStateOf<SecurityAlertsCardSummary>(SecurityAlertsCardSummary.NotChecked)
+        composeRule.setContent {
+            NetMeterTheme {
+                DashboardScreen(
+                    uiState = DashboardUiState.Content(productAreas, securityAlertsSummary = summary),
+                    onOpenSettings = {},
+                    onRetry = {},
+                    onOpenProductArea = { opened += it },
+                )
+            }
+        }
+        composeRule.onAllNodesWithTag(DashboardTestTags.TOP_SUMMARY).assertCountEquals(0)
+
+        summary = SecurityAlertsCardSummary.Counts(reviewRecommended = 0, forYourInformation = 2, marked = 1)
+        composeRule.onAllNodesWithTag(DashboardTestTags.TOP_SUMMARY).assertCountEquals(0)
+
+        summary = SecurityAlertsCardSummary.Counts(1, 2, 0, newSinceLastVisit = 2)
+        composeRule.onNodeWithTag(DashboardTestTags.TOP_SUMMARY)
+            .assertTextEquals("New since your last visit (2)")
+            .assertHeightIsAtLeast(48.dp)
+        summary = SecurityAlertsCardSummary.Counts(1, 2, 0, newSinceLastVisit = 0)
+        composeRule.onNodeWithTag(
+            DashboardTestTags.TOP_SUMMARY,
+        ).assertTextEquals("Review recommended (1)").performClick()
+        assertEquals(listOf(ProductAreaId.SECURITY_ALERTS), opened)
+    }
+
+    /**
+     * TC-V096-006 (V0.96 UX-07, L-04): after the first launch the privacy card is one row, "All data stays on this
+     * device", a button that TalkBack announces as "Open About & Privacy", opening About & Privacy.
+     */
+    @Test
+    fun afterTheFirstLaunchThePrivacyCardIsARowThatOpensAboutAndPrivacy() {
+        var aboutOpened = 0
+        composeRule.setContent {
+            NetMeterTheme {
+                DashboardScreen(
+                    uiState = DashboardUiState.Content(productAreas, privacyCardFull = false),
+                    onOpenSettings = {},
+                    onRetry = {},
+                    onOpenAboutPrivacy = { aboutOpened++ },
+                )
+            }
+        }
+        composeRule.onAllNodesWithText("NetLucid reads your network details", substring = true).assertCountEquals(0)
+        val row = composeRule.onNode(hasText("All data stays on this device") and hasClickAction())
+        row.assert(
+            SemanticsMatcher("Open About & Privacy") {
+                it.config.getOrNull(SemanticsActions.OnClick)?.label == "Open About & Privacy"
+            },
+        )
+        row.performClick()
+        assertEquals(1, aboutOpened)
     }
 
     /** Before any scan, and with no R-01 finding, the App Security card never says "Review recommended". */
@@ -388,13 +461,11 @@ class DashboardScreenTest {
         card.assertContentDescriptionEquals(
             "$description Review recommended (1). For your information (2). Reviewed or dismissed (3).",
         )
-        composeRule.onNodeWithText(
-            "Review recommended (1) · For your information (2) · Reviewed or dismissed (3)",
-            useUnmergedTree = true,
-        ).assertIsDisplayed()
+        // V0.96 UX-08 (OD-109 B): one count shown, as plain text; TalkBack reads all of them (above).
+        composeRule.onNodeWithText("Review recommended (1)", useUnmergedTree = true).assertIsDisplayed()
         val texts = card.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
         val numbers = texts.joinToString(" ").filter { it.isDigit() }
-        assertEquals("only the three counts", "123", numbers)
+        assertEquals("only the most important count", "1", numbers)
 
         // V0.9 step 8 (OD-096): "New since your last visit (n)" first, only when n > 0 (owner decision).
         summary = SecurityAlertsCardSummary.Counts(1, 2, 0, newSinceLastVisit = 2)

@@ -43,8 +43,9 @@ sealed interface AppSecurityCardSummary {
 
 /**
  * The card's lines: "Review recommended ({n})" **only** when an R-01 finding is active, "For your information
- * ({n})", "Reviewed or dismissed ({n})", or "No findings from NetMeter's checks" when the scan found nothing.
- * Counts only, no colour, no warning words.
+ * ({n})", "Reviewed or dismissed ({n})", or "No findings from NetLucid's checks" when the scan found nothing.
+ * Counts only, no colour, no warning words. V0.96 UX-08 (OD-109 B): the card shows the first line only, as plain
+ * text ([visibleParts]); TalkBack still reads them all.
  */
 internal fun AppSecurityCardSummary.parts(): List<AppSecurityCardSummary.Part> = when (this) {
     AppSecurityCardSummary.NotChecked ->
@@ -62,3 +63,6 @@ internal fun AppSecurityCardSummary.parts(): List<AppSecurityCardSummary.Part> =
         )
     }
 }
+
+/** V0.96 UX-08 (OD-109 B): the one line the card shows, the most important count ([parts]' first line). */
+internal fun AppSecurityCardSummary.visibleParts(): List<AppSecurityCardSummary.Part> = parts().take(1)

@@ -73,3 +73,10 @@ internal fun SecurityAlertsCardSummary.parts(): List<SecurityAlertsCardSummary.P
         )
     }
 }
+
+/**
+ * V0.96 UX-08 (OD-109 B): the one line the card shows: the most important count after "New since your last visit",
+ * which the dashboard's top line shows (UX-07); TalkBack still reads every line ([parts]).
+ */
+internal fun SecurityAlertsCardSummary.visibleParts(): List<SecurityAlertsCardSummary.Part> =
+    parts().filter { it.text != R.string.feature_dashboard_security_alerts_new }.take(1)

@@ -1,8 +1,13 @@
 package com.teckflame.netmeter.feature.settings
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -33,6 +38,53 @@ class AboutPrivacyScreenTest {
                 )
             }
         }
+    }
+
+    /**
+     * TC-V096-010 (V0.96 UX-18, L-24): the statements in short sections, each heading announced as a heading, in this
+     * order; and the app's header (UX-19).
+     */
+    @Test
+    fun theStatementsAreInSectionsWithHeadings() {
+        setAboutContent()
+
+        composeRule.onNode(hasText("NetLucid") and isHeading()).assertIsDisplayed()
+        listOf("On this phone only", "What NetLucid reads", "What's stored", "Delete your data", "Open-source licenses")
+            .forEach { heading ->
+                composeRule.onNodeWithTag(ABOUT_PRIVACY_LIST_TAG).performScrollToNode(hasText(heading) and isHeading())
+                composeRule.onNode(hasText(heading) and isHeading()).assertIsDisplayed()
+            }
+    }
+
+    /** TC-V096-010 (OD-110 A): no "Privacy policy" row while the address is the placeholder. */
+    @Test
+    fun thePolicyRowIsHiddenWhileTheAddressIsThePlaceholder() {
+        setAboutContent()
+
+        composeRule.onAllNodesWithTag(PRIVACY_POLICY_ROW_TAG).assertCountEquals(0)
+        composeRule.onAllNodesWithText("Privacy policy").assertCountEquals(0)
+    }
+
+    /** TC-V096-010 (OD-110 A): with a published address, the row shows and opens it (in the browser, by the route). */
+    @Test
+    fun thePolicyRowOpensAPublishedAddress() {
+        val opened = mutableListOf<String>()
+        composeRule.setContent {
+            NetMeterTheme {
+                AboutPrivacyScreen(
+                    versionName = "0.1.0",
+                    versionCode = 100,
+                    licenses = OpenSourceLicenses,
+                    onNavigateUp = {},
+                    privacyPolicyUrl = PUBLISHED,
+                    onOpenPrivacyPolicy = { opened += it },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(ABOUT_PRIVACY_LIST_TAG).performScrollToNode(hasTestTag(PRIVACY_POLICY_ROW_TAG))
+        composeRule.onNodeWithText("Privacy policy").performClick()
+        assertEquals(listOf(PUBLISHED), opened)
     }
 
     private fun scrollToText(text: String) {
@@ -70,8 +122,10 @@ class AboutPrivacyScreenTest {
                 "the background on each of the last 7 days. The comparison uses the usage history NetLucid already " +
                 "keeps on this phone, runs on this phone while you view these screens, and stores nothing new.",
             // V0.9 step 9 (TC-V09-011): the baseline, the digest's stored times, and what Delete all removes.
-            "With Usage Access, App Security, Privacy Monitor, and Security Alerts also compare how much data each " +
-                "app sent in the background with its own usual amount over the last 4 weeks. NetLucid works this " +
+            // V0.96 UX-18 (L-26): a new opening; the rest unchanged.
+            "Each app is also compared with its own usual amount: with Usage Access, App Security, Privacy " +
+                "Monitor, and Security Alerts compare how much data each app sent in the background with what it " +
+                "usually sent over the last 4 weeks. NetLucid works this " +
                 "out on this phone while you view these screens, from the usage history it already keeps, and " +
                 "doesn't store the result. For each app it compares, it stores the day it started learning and " +
                 "why, with the app's package name and a fingerprint of the app's signing certificate. This is " +
@@ -130,6 +184,8 @@ class AboutPrivacyScreenTest {
     }
 
     private companion object {
+        const val PUBLISHED = "https://netlucid.teckflame.com/privacy"
+
         /**
          * One entry per bundled component group on the release runtime classpath (dependency register,
          * "In-app license list check"), plus the Material Symbols icons copied into :core:designsystem.
@@ -161,7 +217,12 @@ class SettingsScreenTest {
         var opened = 0
         composeRule.setContent {
             NetMeterTheme {
-                SettingsScreen(onNavigateUp = {}, onOpenAboutPrivacy = { opened++ })
+                SettingsScreen(
+                    versionName = "0.96.0",
+                    versionCode = 9600,
+                    onNavigateUp = {},
+                    onOpenAboutPrivacy = { opened++ },
+                )
             }
         }
 

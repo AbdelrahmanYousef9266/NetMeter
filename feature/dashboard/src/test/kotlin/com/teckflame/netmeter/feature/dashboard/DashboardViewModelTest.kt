@@ -34,6 +34,7 @@ import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepositor
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
 import com.teckflame.netmeter.core.testing.repository.FakeTrafficRepository
+import com.teckflame.netmeter.core.testing.repository.FakeUiHintsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeUsageHistoryRepository
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
@@ -62,10 +63,12 @@ class DashboardViewModelTest {
             networkSecuritySession,
             AlertSession(session, networkSecuritySession),
             visits,
+            uiHints,
         )
     }
 
     private val visits = FakeAlertsVisitRepository()
+    private val uiHints = FakeUiHintsRepository()
 
     private val networkSecuritySource = FakeNetworkSecuritySource()
     private val networkSecuritySession =
@@ -94,6 +97,35 @@ class DashboardViewModelTest {
 
     private val productAreas = ProductAreaId.entries.map { id ->
         ProductArea(id, Availability.Planned(ReleaseVersion(0, 2)))
+    }
+
+    /**
+     * TC-V096-006 (V0.96 UX-07): the first dashboard shows the full privacy card and records that it was shown; a later
+     * dashboard (a new ViewModel) shows the one-line row.
+     */
+    @Test
+    fun theFullPrivacyCardOnTheFirstLaunchThenTheRow() = runTest {
+        viewModel.uiState.test {
+            assertEquals(DashboardUiState.Loading, awaitItem())
+            repository.emit(DomainResult.Success(productAreas))
+            assertEquals(true, (awaitItem() as DashboardUiState.Content).privacyCardFull)
+        }
+        assertEquals(true, uiHints.value.privacyCardSeen)
+
+        val later = DashboardViewModel(
+            GetDashboardModulesUseCase(repository),
+            ObserveNetworkStatusUseCase(networkRepository),
+            ObserveLiveTrafficUseCase(trafficRepository),
+            session,
+            networkSecuritySession,
+            AlertSession(session, networkSecuritySession),
+            visits,
+            uiHints,
+        )
+        // The fake repository replays its last result, so the later dashboard goes straight to its content.
+        later.uiState.test {
+            assertEquals(false, (expectMostRecentItem() as DashboardUiState.Content).privacyCardFull)
+        }
     }
 
     /** TC-V01-003: Loading, then Content with the product areas. */

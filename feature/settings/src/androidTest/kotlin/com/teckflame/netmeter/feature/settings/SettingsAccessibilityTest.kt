@@ -61,7 +61,14 @@ class SettingsAccessibilityTest {
 
     @Test
     fun settingsTitleIsAHeading() {
-        setContent { SettingsScreen(onNavigateUp = {}, onOpenAboutPrivacy = {}) }
+        setContent {
+            SettingsScreen(
+                versionName = "0.96.0",
+                versionCode = 9600,
+                onNavigateUp = {},
+                onOpenAboutPrivacy = {},
+            )
+        }
 
         composeRule.onNode(hasText("Settings") and isHeading()).assertIsDisplayed()
     }
@@ -100,7 +107,7 @@ class SettingsAccessibilityTest {
         setContent(fontScale = 2f) { About() }
 
         val list = composeRule.onNodeWithTag(ABOUT_PRIVACY_LIST_TAG)
-        listOf("Privacy", "Open-source licenses").forEach { heading ->
+        listOf("On this phone only", "Open-source licenses").forEach { heading ->
             list.performScrollToNode(hasText(heading) and isHeading())
             assertNoPlacedTextIsCut()
         }

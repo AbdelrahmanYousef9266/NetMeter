@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -40,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.TopBarAction
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
@@ -70,12 +70,12 @@ internal fun AppUsageScreen(
                 title = stringResource(R.string.feature_traffic_app_usage_title),
                 onNavigateUp = onNavigateUp,
                 actions = {
-                    IconButton(onClick = onRefresh) {
-                        Icon(
-                            painter = painterResource(NetMeterIcons.Refresh),
-                            contentDescription = stringResource(R.string.feature_traffic_refresh),
-                        )
-                    }
+                    // V0.96 UX-14: the one top-bar pattern (icon, label for TalkBack and as a tooltip, 48 dp).
+                    TopBarAction(
+                        icon = NetMeterIcons.Refresh,
+                        label = stringResource(R.string.feature_traffic_refresh),
+                        onClick = onRefresh,
+                    )
                 },
             )
         },

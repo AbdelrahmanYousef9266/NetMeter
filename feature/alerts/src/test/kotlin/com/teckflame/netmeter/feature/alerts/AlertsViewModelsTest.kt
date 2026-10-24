@@ -9,6 +9,7 @@ import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.domain.usecase.AlertSession
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
+import com.teckflame.netmeter.core.domain.usecase.ChecksCardUseCase
 import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkSecurityUseCase
 import com.teckflame.netmeter.core.domain.usecase.ResetBaselineUseCase
@@ -27,6 +28,7 @@ import com.teckflame.netmeter.core.testing.repository.FakeBaselineAnchorReposito
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
+import com.teckflame.netmeter.core.testing.repository.FakeUiHintsRepository
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -90,8 +92,9 @@ class AlertsViewModelsTest {
     }
     private var savedState = SavedStateHandle()
     private val visits = FakeAlertsVisitRepository()
+    private val checksCard = ChecksCardUseCase(FakeUiHintsRepository())
     private val list by lazy {
-        AlertsViewModel(savedState, alertSession, appScanSession, networkSession, display, visits, clock)
+        AlertsViewModel(savedState, alertSession, appScanSession, networkSession, display, visits, clock, checksCard)
     }
 
     private val anchors = FakeBaselineAnchorRepository()
@@ -170,6 +173,7 @@ class AlertsViewModelsTest {
             display,
             visits,
             clock,
+            checksCard,
         )
         collect(restored.uiState)
         val state = restored.uiState.value

@@ -1,8 +1,9 @@
 package com.teckflame.netmeter
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -51,13 +52,14 @@ class NavigationTest {
         composeRule.assertDashboardBannerDisplayed()
 
         composeRule.onNodeWithContentDescription("Settings").performClick()
-        composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("Theme follows your system setting."))
 
         composeRule.onNodeWithText("About & Privacy").performClick()
-        composeRule.onNodeWithText("Version 0.96.0 (9600)").assertIsDisplayed()
+        // About's header (V0.96 UX-19); Settings has the same header, so this waits until About is the only screen.
+        composeRule.waitUntilDisplayed(hasText("Version 0.96.0 (9600)"))
 
         pressSystemBack()
-        composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("Theme follows your system setting."))
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()
@@ -74,7 +76,7 @@ class NavigationTest {
         composeRule.onNodeWithTag(networkCardTag).performClick()
 
         // Only the Network screen has an Up button here; the dashboard is the root.
-        composeRule.onNodeWithContentDescription("Navigate up").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasContentDescription("Navigate up"))
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()
@@ -93,7 +95,7 @@ class NavigationTest {
         composeRule.onNodeWithTag(DashboardTestTags.LIST).performScrollToNode(hasTestTag(trafficCardTag))
         composeRule.onNodeWithTag(trafficCardTag).performClick()
 
-        composeRule.onNodeWithText("Now").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("Now"))
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()
@@ -113,8 +115,9 @@ class NavigationTest {
     fun appSecurityCardOpensAppSecurityAndBackReturns() {
         openCard(ProductAreaId.APP_SECURITY)
 
-        composeRule.onNodeWithText("App security").assertIsDisplayed()
-        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("App Security") and isHeading())
+        // The card's title row: since V0.96 UX-06 its lines are collapsed after the screen's first view.
+        composeRule.waitUntilDisplayed(hasText("What NetLucid checks"))
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()
@@ -125,9 +128,9 @@ class NavigationTest {
     fun privacyCardOpensPrivacyMonitorAndBackReturns() {
         openCard(ProductAreaId.PRIVACY_MONITOR)
 
-        composeRule.onNodeWithText(
-            "These apps are allowed to use these features. Being allowed doesn't mean an app is using them.",
-        ).assertIsDisplayed()
+        composeRule.waitUntilDisplayed(
+            hasText("These apps are allowed to use these features. Being allowed doesn't mean an app is using them."),
+        )
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()
@@ -138,10 +141,10 @@ class NavigationTest {
     fun networkSecurityCardOpensNetworkSecurityAndBackReturns() {
         openCard(ProductAreaId.NETWORK_SECURITY)
 
-        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
-        composeRule.onNodeWithText(
-            "Android reports WPA and WPA2 as one type, so NetLucid can't tell which of the two this network uses.",
-        ).assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("Network Security") and isHeading())
+        // The card's title row: since V0.96 UX-06 its lines are collapsed after the screen's first view, so a line
+        // of the card is no longer asserted here (NetworkSecurityScreenTest checks the lines).
+        composeRule.waitUntilDisplayed(hasText("What NetLucid checks"))
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()
@@ -168,10 +171,10 @@ class NavigationTest {
             composeRule.onAllNodesWithText("What NetLucid checks").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag(NetworkSecurityTestTags.LIST).performScrollToNode(hasText("What NetLucid checks"))
-        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("What NetLucid checks"))
 
         composeRule.onNodeWithContentDescription("Navigate up").performClick()
-        composeRule.onNodeWithTag(NetworkTestTags.LIST).assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasTestTag(NetworkTestTags.LIST))
     }
 
     /**
@@ -184,8 +187,8 @@ class NavigationTest {
         composeRule.waitUntil(LOAD_TIMEOUT_MILLIS) {
             composeRule.onAllNodesWithTag(AlertsTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Security Alerts").assertIsDisplayed()
-        composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("Security Alerts") and isHeading())
+        composeRule.waitUntilDisplayed(hasText("What NetLucid checks"))
 
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()

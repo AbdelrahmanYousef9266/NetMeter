@@ -5,7 +5,8 @@
     "turned on", never "running". Checked by gate 14 (banned words, no exceptions) and the manual review TC-V05-006.
 -->
 <resources>
-    <string name="feature_appsecurity_title">App security</string>
+    <!-- V0.96 UX-20 (L-27, approved 2026-10-23): the same case as the dashboard's "App Security". -->
+    <string name="feature_appsecurity_title">App Security</string>
     <string name="feature_appsecurity_check_again">Check again</string>
     <string name="feature_appsecurity_checking">Checking your apps…</string>
     <string name="feature_appsecurity_error">Couldn\'t check your apps.</string>
@@ -63,4 +64,7 @@
     <!-- Evidence items: what was found and where it came from. -->
 
     <!-- What you can do: Android's own settings pages (FR-APPSEC-005). -->
+    <!-- V0.96 UX-12 (L-17, L-18, approved 2026-10-23): short top-bar titles; the full name is in the header card. -->
+    <string name="feature_appsecurity_app_details_title">App details</string>
+    <string name="feature_appsecurity_finding_title">Finding</string>
 </resources>

@@ -214,7 +214,7 @@ class AppSecurityAccessibilityTest {
         composeRule.onNode(hasText("Reset reviewed findings?") and isHeading()).assertIsDisplayed()
         val labels = assertPlacedClickableSizes()
         listOf("Cancel", "Reset").forEach { assertTrue("$it in $labels", it in labels) }
-        composeRule.onNode(hasText("App security") and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText("App Security") and isHeading()).assertIsDisplayed()
     }
 
     /**
@@ -233,7 +233,8 @@ class AppSecurityAccessibilityTest {
         uiState = AppSecurityListUiState(ScanContent.Result(scan(reader).toSections(), ScanProgress()))
         composeRule.waitForIdle()
         assertEquals(first.id, status().id)
-        assertEquals("Check finished.", status().text())
+        // V0.96 UX-09 (L-05): "Checked {time}" in the device's time format.
+        assertTrue(status().text(), status().text().startsWith("Checked "))
 
         uiState = AppSecurityListUiState(ScanContent.Result(scan(reader).toSections(), ScanProgress(checking = true)))
         composeRule.waitForIdle()

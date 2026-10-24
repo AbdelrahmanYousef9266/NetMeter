@@ -3,10 +3,12 @@ package com.teckflame.netmeter.feature.alerts
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.model.alerts.SecurityAlerts
+import com.teckflame.netmeter.core.domain.model.ui.ChecksScreen
 import com.teckflame.netmeter.core.domain.repository.AlertsVisitRepository
 import com.teckflame.netmeter.core.domain.time.Clock
 import com.teckflame.netmeter.core.domain.usecase.AlertSession
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
+import com.teckflame.netmeter.core.domain.usecase.ChecksCardUseCase
 import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +43,7 @@ internal class AlertsViewModel @Inject constructor(
     display: AlertsDisplaySource,
     private val visits: AlertsVisitRepository,
     private val clock: Clock,
+    private val checksCard: ChecksCardUseCase,
 ) : AlertsCheckViewModel(appScanSession, networkSecuritySession, display) {
     /** The previous visit of this visit: not read yet, or read (null: none recorded). */
     private val previousVisit = MutableStateFlow<Visit>(restoredVisit())
@@ -49,7 +52,15 @@ internal class AlertsViewModel @Inject constructor(
     private val area = savedState.getStateFlow(KEY_AREA, AreaFilter.ALL.name)
     private val classification = savedState.getStateFlow(KEY_CLASSIFICATION, ClassificationFilter.ALL.name)
     private val expanded = savedState.getStateFlow(KEY_EXPANDED, ArrayList(DefaultExpandedSections.map { it.name }))
-    private val limitsExpanded = savedState.getStateFlow(KEY_LIMITS_EXPANDED, true)
+
+    /** V0.96 UX-06: restored after recreation; otherwise taken from the remembered state below. */
+    private val limitsRestored = savedState.contains(KEY_LIMITS_EXPANDED)
+    private val limitsExpanded = savedState.getStateFlow(KEY_LIMITS_EXPANDED, false)
+
+    init {
+        // Expanded on this screen's first view, then collapsed unless the user opened it (ChecksCardUseCase).
+        if (!limitsRestored) viewModelScope.launch { savedState[KEY_LIMITS_EXPANDED] = checksCard.open(SCREEN) }
+    }
 
     private val filters = combine(area, classification, expanded, limitsExpanded) { area, classes, open, limits ->
         Filters(
@@ -122,7 +133,9 @@ internal class AlertsViewModel @Inject constructor(
     }
 
     fun onToggleLimits() {
-        savedState[KEY_LIMITS_EXPANDED] = !limitsExpanded.value
+        val next = !limitsExpanded.value
+        savedState[KEY_LIMITS_EXPANDED] = next
+        viewModelScope.launch { checksCard.choose(SCREEN, next) }
     }
 
     private data class Filters(
@@ -144,6 +157,7 @@ internal class AlertsViewModel @Inject constructor(
         const val KEY_CLASSIFICATION = "classificationFilter"
         const val KEY_EXPANDED = "expandedSections"
         const val KEY_LIMITS_EXPANDED = "limitsExpanded"
+        val SCREEN = ChecksScreen.SECURITY_ALERTS
         const val KEY_PREVIOUS_VISIT = "previousVisit"
         const val KEY_VISIT_RECORDED = "visitRecorded"
 

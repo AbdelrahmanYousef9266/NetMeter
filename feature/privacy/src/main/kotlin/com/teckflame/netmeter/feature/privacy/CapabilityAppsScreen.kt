@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.ExpandableHeading
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.SecondaryButton
 
 /**
  * Stateless list of the apps allowed one capability (UI-SCR-040): what the list shows, the button to Android's page
@@ -70,9 +70,11 @@ internal fun CapabilityAppsScreen(
                 }
                 capability.openRes()?.let { label ->
                     item(key = "settings") {
-                        OutlinedButton(onClick = actions.onOpenSettings, modifier = Modifier.fillMaxWidth()) {
-                            Text(text = stringResource(label))
-                        }
+                        SecondaryButton(
+                            stringResource(label),
+                            onClick = actions.onOpenSettings,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
                 // One status item in every state, so TalkBack announces the check's changes (V0.95 step 5).

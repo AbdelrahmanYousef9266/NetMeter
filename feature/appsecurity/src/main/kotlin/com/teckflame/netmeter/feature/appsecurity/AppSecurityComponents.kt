@@ -109,7 +109,7 @@ internal fun ScanContent<*>.checkPhase(): CheckPhase = when (this) {
 
 /**
  * "Checking your apps…" with a progress bar (before the first result, and above the last result while a new scan
- * runs, RISK-050), "Couldn't check your apps." with "Try again", or "Check finished.": one polite live region for
+ * runs, RISK-050), "Couldn't check your apps." with "Try again", or "Checked {time}": one polite live region for
  * TalkBack (V0.95 step 5).
  */
 @Composable

@@ -1,5 +1,7 @@
 package com.teckflame.netmeter
 
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -29,4 +31,21 @@ internal fun ComposeTestRule.assertDashboardBannerDisplayed() {
         runCatching { onNodeWithText(BANNER_TITLE).assertIsDisplayed() }.isSuccess
     }
     onNodeWithText(BANNER_TITLE).assertIsDisplayed()
+}
+
+/** How long a cross-screen test waits for the next screen's node (V0.96 flake hardening). */
+internal const val NAVIGATION_WAIT_MILLIS = 5_000L
+
+/**
+ * V0.96 flake hardening (API 37 CI, `networkSecurityCardOpensNetworkSecurityAndBackReturns` failed twice with "is not
+ * displayed" while the screen was still animating in on a slow emulator): after a navigation, waits until exactly one
+ * node matching [matcher] is displayed (during the transition the two screens can both be composed, so the wait also
+ * covers a second, leaving copy), then asserts it.
+ */
+internal fun ComposeTestRule.waitUntilDisplayed(
+    matcher: SemanticsMatcher,
+    timeoutMillis: Long = NAVIGATION_WAIT_MILLIS,
+): SemanticsNodeInteraction {
+    waitUntil(timeoutMillis) { runCatching { onNode(matcher).assertIsDisplayed() }.isSuccess }
+    return onNode(matcher).assertIsDisplayed()
 }

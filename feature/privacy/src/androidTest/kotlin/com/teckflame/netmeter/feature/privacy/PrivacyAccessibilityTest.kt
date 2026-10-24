@@ -20,6 +20,7 @@ import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.feature.privacy.PrivacyFixtures.view
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,7 +75,8 @@ class PrivacyAccessibilityTest {
         content = ScanContent.Result(view.toOverview(36), ScanProgress())
         composeRule.waitForIdle()
         assertEquals(first.id, status().id)
-        assertEquals("Check finished.", status().text())
+        // V0.96 UX-09 (L-05): "Checked {time}" in the device's time format.
+        assertTrue(status().text(), status().text().startsWith("Checked "))
 
         content = ScanContent.Result(view.toOverview(36), ScanProgress(checking = true))
         composeRule.waitForIdle()

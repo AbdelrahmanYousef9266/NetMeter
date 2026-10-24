@@ -17,8 +17,6 @@ object NetMeterIcons {
     @DrawableRes val Settings: Int = R.drawable.core_designsystem_ic_settings
 
     // Dashboard (UI-SCR-001)
-    @DrawableRes val Lock: Int = R.drawable.core_designsystem_ic_lock
-
     @DrawableRes val Schedule: Int = R.drawable.core_designsystem_ic_schedule
 
     @DrawableRes val Network: Int = R.drawable.core_designsystem_ic_wifi
@@ -37,6 +35,9 @@ object NetMeterIcons {
 
     /** V0.96 (UX-03, D-3): `smartphone`, "on this device", for the privacy card and its one-line row (step 4). */
     @DrawableRes val ThisDevice: Int = R.drawable.core_designsystem_ic_smartphone
+
+    /** V0.96 UX-17: the app's own "Graph N" glyph for the dashboard's error state (NetLucid's artwork). */
+    @DrawableRes val AppMark: Int = R.drawable.core_designsystem_brand_glyph
 
     // About & Privacy license list (UI-SCR-003)
     @DrawableRes val ExpandMore: Int = R.drawable.core_designsystem_ic_expand_more

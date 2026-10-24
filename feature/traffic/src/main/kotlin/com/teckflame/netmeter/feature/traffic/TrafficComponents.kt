@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +17,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.LabeledValueRow
+import com.teckflame.netmeter.core.designsystem.component.PrimaryButton
 import com.teckflame.netmeter.core.designsystem.format.DataFormat
 import com.teckflame.netmeter.core.designsystem.format.spokenText
 import com.teckflame.netmeter.core.designsystem.format.text
@@ -52,13 +52,20 @@ internal fun SectionHeading(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** One labelled value. TalkBack reads it as one item: "label, value". */
+/** One labelled value in a card (V0.96 UX-16). TalkBack reads it as one item: "label, value" with units in words. */
 @Composable
 internal fun LabelValueRow(label: String, value: Spoken, modifier: Modifier = Modifier) {
+    LabeledValueRow(label = label, values = listOf(value.text), spokenValue = value.spoken, modifier = modifier)
+}
+
+/**
+ * V0.96 UX-16: one of the "Now" rates (download, upload) as a large number under its label. TalkBack reads it as one
+ * item: "label, value" with units in words.
+ */
+@Composable
+internal fun LargeRate(label: String, value: Spoken, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = "$label, ${value.spoken}" },
+        modifier = modifier.clearAndSetSemantics { contentDescription = "$label, ${value.spoken}" },
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
@@ -66,7 +73,7 @@ internal fun LabelValueRow(label: String, value: Spoken, modifier: Modifier = Mo
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(text = value.text, style = MaterialTheme.typography.bodyLarge)
+        Text(text = value.text, style = MaterialTheme.typography.headlineMedium)
     }
 }
 
@@ -83,9 +90,7 @@ internal fun LoadingContent() {
 internal fun ErrorWithRetry(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(text = message, style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = onRetry) {
-            Text(text = stringResource(R.string.feature_traffic_try_again))
-        }
+        PrimaryButton(stringResource(R.string.feature_traffic_try_again), onClick = onRetry)
     }
 }
 

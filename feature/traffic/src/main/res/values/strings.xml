@@ -76,7 +76,9 @@
     <!-- %1$s package name of an app that is no longer installed. -->
     <string name="feature_traffic_history_removed_package">%1$s (removed)</string>
     <!-- UI-SCR-022 Export (OD-035, UI/UX spec §3c). -->
-    <string name="feature_traffic_history_export">Export</string>
+    <!-- V0.96 UX-14 (L-20, approved 2026-10-23): the Export action's label for TalkBack and its tooltip (was the
+         visible "Export"). -->
+    <string name="feature_traffic_history_export">Export usage history</string>
     <string name="feature_traffic_history_export_title">Export usage history?</string>
     <string name="feature_traffic_history_export_body">The file lists the apps you use and how much data each one used on each day. Once saved, it is outside NetLucid\'s control: anyone or any app that can open the file can read it, and saving it to a cloud folder uploads it.</string>
     <string name="feature_traffic_history_export_cancel">Cancel</string>

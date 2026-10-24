@@ -84,5 +84,6 @@ internal fun AlertDetailRoute(
         label = viewModel::label,
         modifier = modifier,
         confirmingBaselineReset = confirmingReset,
+        icon = viewModel::icon,
     )
 }

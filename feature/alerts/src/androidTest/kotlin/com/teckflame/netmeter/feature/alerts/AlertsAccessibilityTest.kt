@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -109,7 +110,7 @@ class AlertsAccessibilityTest {
 
         val labels = checkListAt(
             "What NetLucid checks",
-            "Type",
+            "All types",
             "Try again",
             "Review recommended (1)",
             "For your information (1)",
@@ -124,7 +125,7 @@ class AlertsAccessibilityTest {
     fun listAtTwiceTheFontSizeInTheDarkTheme() {
         setContent(fontScale = 2f, darkTheme = true) { AlertsScreen(expanded, AlertsActions(), label = names) }
 
-        checkListAt("What NetLucid checks", "Type", "Review recommended (1)", "Dismissed (1)")
+        checkListAt("What NetLucid checks", "All types", "Review recommended (1)", "Dismissed (1)")
         val row = AlertsTestTags.row(withMarks.app("com.example.debug").finding.id)
         composeRule.onNodeWithTag(AlertsTestTags.LIST).performScrollToNode(hasTestTag(row))
         composeRule.onNodeWithTag(row).assertIsDisplayed()
@@ -135,7 +136,10 @@ class AlertsAccessibilityTest {
         setContent { AlertsScreen(state(withMarks), AlertsActions(), label = names) }
         val list = composeRule.onNodeWithTag(AlertsTestTags.LIST)
 
-        listOf("Area", "Type").forEach { composeRule.onNode(hasText(it) and isHeading()).assertIsDisplayed() }
+        // V0.96 UX-15: one row of chips; TalkBack reads each chip with its group.
+        listOf("Area, Apps", "Type, For your information").forEach {
+            composeRule.onNode(hasContentDescription(it) and hasClickAction()).assertIsDisplayed()
+        }
         list.performScrollToNode(hasText("Review recommended (1)"))
         val review = composeRule.onNode(hasText("Review recommended (1)") and isHeading()).fetchSemanticsNode()
         assertEquals("Expanded", review.config.getOrNull(SemanticsProperties.StateDescription))
@@ -232,7 +236,8 @@ class AlertsAccessibilityTest {
         uiState = state(withMarks)
         composeRule.waitForIdle()
         assertEquals(first.id, status().id)
-        assertEquals("Check finished.", status().text())
+        // V0.96 UX-09 (L-05): "Checked {time}" in the device's time format.
+        assertTrue(status().text(), status().text().startsWith("Checked "))
 
         uiState = state(withMarks, progress = CheckProgress(checking = true))
         composeRule.waitForIdle()

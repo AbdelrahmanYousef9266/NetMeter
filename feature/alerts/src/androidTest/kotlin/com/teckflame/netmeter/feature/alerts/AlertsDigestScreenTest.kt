@@ -152,11 +152,11 @@ class AlertsDigestScreenTest {
 
     /**
      * The "New" labels in the **unmerged** tree: a row is one clickable button that merges its children's semantics
-     * (TalkBack reads it as one), so in the merged tree the label's own node and its test tag don't exist; only its
-     * text is part of the row (V0.9 step 8 CI, API 36).
+     * (TalkBack reads it as one), so in the merged tree the label's own node doesn't exist; only its text is part of
+     * the row (V0.9 step 8 CI, API 36). V0.96 UX-11: the label is a pill in the row of pills, found by its text.
      */
     private fun newLabels(): Int =
-        composeRule.onAllNodes(hasTestTag(AlertsTestTags.NEW_LABEL), useUnmergedTree = true).fetchSemanticsNodes().size
+        composeRule.onAllNodes(hasText(NEW), useUnmergedTree = true).fetchSemanticsNodes().size
 
     @Test
     fun theNewLabelAt200PercentInTheDarkTheme() {
@@ -164,7 +164,7 @@ class AlertsDigestScreenTest {
             AlertsScreen(list(setOf(b01.id)), AlertsActions(), label = names)
         }
         composeRule.onNodeWithTag(AlertsTestTags.LIST).performScrollToNode(hasTestTag(AlertsTestTags.row(b01.id)))
-        composeRule.onNodeWithTag(AlertsTestTags.NEW_LABEL, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNode(hasText(NEW), useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag(AlertsTestTags.row(b01.id)).assertHeightIsAtLeast(48.dp)
     }
 
@@ -213,6 +213,7 @@ class AlertsDigestScreenTest {
     private companion object {
         val UTC: ZoneId = ZoneId.of("UTC")
         const val SYNC = "com.example.sync"
+        const val NEW = "New"
         const val LOW = 2_000_000L
         const val HIGH = 60_000_000L
         const val RESET = "Reset what NetLucid learned"

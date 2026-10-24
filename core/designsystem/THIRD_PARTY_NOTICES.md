@@ -11,7 +11,6 @@
 |---|---|---|
 | `core_designsystem_ic_arrow_back` | `arrow_back` | Up navigation |
 | `core_designsystem_ic_settings` | `settings` | Dashboard Settings action |
-| `core_designsystem_ic_lock` | `lock` | Dashboard privacy banner |
 | `core_designsystem_ic_schedule` | `schedule` | "Planned for V0.x" chip |
 | `core_designsystem_ic_wifi` | `wifi` | Network card |
 | `core_designsystem_ic_swap_vert` | `swap_vert` | Traffic card |

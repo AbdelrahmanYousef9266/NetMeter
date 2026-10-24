@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -39,7 +41,8 @@ import org.junit.runner.RunWith
 
 /**
  * TC-V07-012 (UI-SCR-060 detail; FR-ALERT-002, -003; OD-059): an app alert's detail with every section of the shared
- * finding detail (one source line per run of evidence items), "Mark as reviewed" / "Dismiss" and "Undo"; a network
+ * finding detail (V0.96 UX-10: the evidence level and one source line per run of evidence items in "Details", collapsed
+ * until opened), "Mark as reviewed" / "Dismiss" and "Undo"; a network
  * alert's detail that says why it can't be marked and offers no mark; a finding that no longer applies. Exact or
  * indexed finders only.
  */
@@ -76,10 +79,10 @@ class AlertDetailScreenTest {
         listOf("Why you're seeing this", "What NetLucid found", "What this doesn't show", "What you can do").forEach {
             composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed()
         }
-        composeRule.onNodeWithText(
-            "Based on what this app is allowed to do. NetLucid didn't observe what the app does.",
-            substring = true,
-        ).performScrollTo().assertIsDisplayed()
+        val level = "Based on what this app is allowed to do. NetLucid didn't observe what the app does."
+        composeRule.onAllNodesWithText(level).assertCountEquals(0)
+        openDetails()
+        composeRule.onNodeWithText(level).performScrollTo().assertIsDisplayed()
 
         // R-01's evidence comes from three sources; each run of items has exactly one "From …, checked …" line.
         val sources = detailTexts().filter { it.startsWith("From ") }
@@ -89,6 +92,19 @@ class AlertDetailScreenTest {
         composeRule.onNodeWithText("Open Accessibility settings").performScrollTo().performClick()
         assertEquals(listOf(UserAction.ACCESSIBILITY_SETTINGS), taken)
         detailTexts().forEach { assertTrue("Banned word in \"$it\"", !BANNED.containsMatchIn(it)) }
+    }
+
+    /**
+     * V0.96 UX-10 (L-29): "Details" is collapsed (no source line shown), a heading announced "Collapsed", then
+     * "Expanded" once opened.
+     */
+    private fun openDetails() {
+        assertTrue("no source line while collapsed", detailTexts().none { it.startsWith("From ") })
+        composeRule.onNodeWithText("Details").performScrollTo()
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
+            .performClick()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Expanded"))
     }
 
     @Test
@@ -150,8 +166,13 @@ class AlertDetailScreenTest {
             composeRule.onAllNodesWithText(text).assertCountEquals(0)
         }
 
+        val level = "Based on the network's settings. NetLucid doesn't look at your traffic."
+        composeRule.onAllNodesWithText(level).assertCountEquals(0)
+        openDetails()
+        composeRule.onNodeWithText(level).performScrollTo().assertIsDisplayed()
         val sources = detailTexts().filter { it.startsWith("From ") }
         assertEquals(sources.distinct(), sources)
+        assertTrue("at least one source line", sources.isNotEmpty())
 
         composeRule.onNodeWithText("Open Wi-Fi settings").performScrollTo().performClick()
         assertEquals(listOf(UserAction.WIFI_SETTINGS), taken)

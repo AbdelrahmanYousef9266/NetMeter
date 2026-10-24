@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -24,7 +22,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -32,7 +29,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -49,7 +45,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.InlineTextButton
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.PrimaryButton
+import com.teckflame.netmeter.core.designsystem.component.TopBarAction
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.history.HistoryCopyStatus
@@ -136,17 +135,19 @@ internal fun UsageHistoryScreen(
 }
 
 /**
- * The top bar's "Export" (OD-035). While the file is written (about 2 s for a year of history on the reference
- * phone), it is disabled and shows a small progress indicator described as "Exporting usage history", so an export
- * cannot be started twice.
+ * The top bar's Export (OD-035; V0.96 UX-14, L-20: the icon with "Export usage history" for TalkBack and as a
+ * tooltip). While the file is written (about 2 s for a year of history on the reference phone), it is disabled and a
+ * small progress indicator described as "Exporting usage history" shows over it, so an export cannot be started twice.
  */
 @Composable
 private fun ExportAction(enabled: Boolean, inProgress: Boolean, onExport: () -> Unit) {
-    TextButton(
-        onClick = onExport,
-        enabled = enabled && !inProgress,
-        modifier = Modifier.heightIn(min = MinTouchTarget).widthIn(min = MinTouchTarget),
-    ) {
+    Box(contentAlignment = Alignment.Center) {
+        TopBarAction(
+            icon = NetMeterIcons.Export,
+            label = stringResource(R.string.feature_traffic_history_export),
+            onClick = onExport,
+            enabled = enabled && !inProgress,
+        )
         if (inProgress) {
             val description = stringResource(R.string.feature_traffic_history_exporting)
             CircularProgressIndicator(
@@ -155,9 +156,7 @@ private fun ExportAction(enabled: Boolean, inProgress: Boolean, onExport: () -> 
                     .semantics { contentDescription = description },
                 strokeWidth = 2.dp,
             )
-            Spacer(modifier = Modifier.width(8.dp))
         }
-        Text(stringResource(R.string.feature_traffic_history_export))
     }
 }
 
@@ -181,14 +180,10 @@ private fun ExportWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-                Text(stringResource(R.string.feature_traffic_history_export_cancel))
-            }
+            InlineTextButton(stringResource(R.string.feature_traffic_history_export_cancel), onClick = onDismiss)
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-                Text(stringResource(R.string.feature_traffic_history_export_confirm))
-            }
+            InlineTextButton(stringResource(R.string.feature_traffic_history_export_confirm), onClick = onConfirm)
         },
     )
 }
@@ -279,9 +274,7 @@ private fun CopyStopped(stopped: HistoryCopyStatus.Stopped, onSetUp: () -> Unit)
             text = stringResource(R.string.feature_traffic_history_stopped, date),
             style = MaterialTheme.typography.bodyLarge,
         )
-        OutlinedButton(onClick = onSetUp, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-            Text(text = stringResource(R.string.feature_traffic_set_up))
-        }
+        PrimaryButton(stringResource(R.string.feature_traffic_set_up), onClick = onSetUp)
     }
 }
 

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
@@ -30,8 +31,11 @@ private val MinTouchTarget = 48.dp
  * Monitor's capabilities, Settings' rows, the dashboard's privacy row, About's rows): an optional [leadingIcon]
  * (decorative), the [title], an optional [supportingText], and a trailing chevron (decorative, mirrored in
  * right-to-left layouts by its drawable). 16 dp from the screen's edge, at least 48 dp tall; one TalkBack item with
- * the role Button that reads the title and the supporting text.
+ * the role Button that reads the title and the supporting text. In a list that already pads its content by 16 dp,
+ * [horizontalPadding] is 0 dp, so the row's text lines up with the rest of the screen at the same 16 dp.
+ * [onClickLabel] is what TalkBack says the row does ("Open About & Privacy"), when the title alone doesn't say it.
  */
+@Suppress("LongParameterList") // Optional parts of one row; named at the call site.
 @Composable
 fun NavigationRow(
     title: String,
@@ -39,13 +43,15 @@ fun NavigationRow(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     @DrawableRes leadingIcon: Int? = null,
+    horizontalPadding: Dp = 16.dp,
+    onClickLabel: String? = null,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = MinTouchTarget)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+            .padding(horizontal = horizontalPadding, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

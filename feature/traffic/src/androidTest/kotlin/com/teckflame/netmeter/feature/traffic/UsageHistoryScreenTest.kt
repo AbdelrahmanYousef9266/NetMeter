@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -199,7 +200,7 @@ class UsageHistoryScreenTest {
         var exports = 0
         history(UsageHistoryUiState(content = report()), exportActions = HistoryExportActions(onExport = { exports++ }))
 
-        composeRule.onNodeWithText("Export").assertIsEnabled().performClick()
+        composeRule.onNodeWithContentDescription("Export usage history").assertIsEnabled().performClick()
 
         assertEquals(1, exports)
     }
@@ -230,7 +231,7 @@ class UsageHistoryScreenTest {
     fun exportIsDisabledWithoutHistory() {
         history(UsageHistoryUiState(content = UsageHistoryContent.NoHistoryYet))
 
-        composeRule.onNodeWithText("Export").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Export usage history").assertIsNotEnabled()
     }
 
     @Test
@@ -257,7 +258,9 @@ class UsageHistoryScreenTest {
         )
 
         composeRule.onNodeWithContentDescription("Exporting usage history", useUnmergedTree = true).assertExists()
-        composeRule.onNode(hasText("Export") and hasClickAction()).assertIsNotEnabled().performClick()
+        composeRule.onNode(hasContentDescription("Export usage history") and hasClickAction())
+            .assertIsNotEnabled()
+            .performClick()
         assertEquals(0, exports)
     }
 

@@ -318,6 +318,13 @@ jobs:
           # other module's tests may run at the same time on this emulator: the weekly and manual runs run the first
           # command's modules one at a time. Pull requests and pushes keep org.gradle.parallel (RISK-033 unchanged).
           SERIAL_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--no-parallel' || '' }}
+          # V0.96 step 5 (third re-run): the weekly and manual runs (the screenshot runs) hide system error dialogs on
+          # this emulator, which is discarded after the job. On the API 33 emulator "System UI isn't responding" was
+          # already on screen before the first capture of every screenshot class, while Play services downloaded
+          # modules, and covered the captures. Our own processes are still checked: ScreenshotRule fails a test when
+          # one of them is in an error state, has an "isn't responding" or crash window, or logged "FATAL EXCEPTION"
+          # or "ANR in". Never in pull requests or pushes, never on a real device, never in the app.
+          HIDE_ERROR_DIALOGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'true' || '' }}
           # API 37 only (see the script below); empty for every other level.
           READINESS_ARGS: ${{ matrix.api-level == 37 && '--user-storage' || '' }}
           AVD_TARGET: ${{ matrix.api-level == 37 && 'android-37.0' || '' }}
@@ -383,6 +390,7 @@ jobs:
           # of a restart can be read (the emulator stops with this step, before "Emulator diagnostics" runs).
           script: |
             bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }} $READINESS_ARGS
+            if [ -n "$HIDE_ERROR_DIALOGS" ]; then "$ANDROID_HOME/platform-tools/adb" shell settings put global hide_error_dialogs 1 && echo "hide_error_dialogs=$("$ANDROID_HOME/platform-tools/adb" shell settings get global hide_error_dialogs) (screenshot run)" || echo "::warning title=hide_error_dialogs not set::system error dialogs may cover the screenshots"; fi
             if [ -n "$DEVICE_LOG" ]; then "$ANDROID_HOME/platform-tools/adb" logcat -G 16M || true; fi
             ./gradlew connectedDebugAndroidTest -x :core:data:connectedDebugAndroidTest --continue --stacktrace $SERIAL_ARGS $EMULATOR_ONLY_ARGS; others=$?; if [ -n "$READINESS_ARGS" ]; then bash .github/scripts/wait-for-emulator.sh ${{ matrix.api-level }} $READINESS_ARGS; fi; ./gradlew :core:data:connectedDebugAndroidTest --stacktrace $EMULATOR_ONLY_ARGS; coredata=$?; if [ -n "$DEVICE_LOG" ]; then mkdir -p "$(dirname "$DEVICE_LOG")"; { "$ANDROID_HOME/platform-tools/adb" shell getprop | grep -E 'boot|sys\.user|system_server'; "$ANDROID_HOME/platform-tools/adb" logcat -d -b all -v threadtime; } > "$DEVICE_LOG" 2>&1 || true; fi; echo "Exit codes - other modules - $others, core:data - $coredata"; [ "$others" -eq 0 ] && [ "$coredata" -eq 0 ]
 

@@ -1,5 +1,7 @@
 package com.teckflame.netmeter.testing.screenshot
 
+import android.app.ActivityManager
+import android.app.ActivityManager.ProcessErrorStateInfo
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
@@ -52,12 +54,17 @@ class Shot(val name: String, val scroll: Boolean = true, val content: @Composabl
  *   bar styles (as `MainActivity`'s `enableEdgeToEdge()` picks them for the system's mode). Each capture is then
  *   checked: a dark capture must be dark and show the dark scheme's background, a light one the light scheme's
  *   ([assertTheme]), so a wrong theme fails the run instead of passing silently.
- * - **No system dialog in a capture (V0.96 step 5):** before each capture, [assertNoSystemDialog] looks for an
- *   "isn't responding" or a crash dialog in the window list (`dumpsys window windows`, one shell command; the second
- *   re-run showed that walking every window's accessibility tree, with interactive-window retrieval switched on,
- *   loaded the API 33 emulator's system server); only when one is there is accessibility used, to press "Wait" in the
- *   active window. If a dialog is still there 5 s later the test fails. The last ANR's reason
- *   (`dumpsys activity lastanr`) is logged.
+ * - **Our process never ANRs or crashes (V0.96 step 5):** before each capture, [assertOwnProcessesHealthy] fails the
+ *   test if one of our processes (the test APK's, where the screens run, or NetLucid's) is in an error state
+ *   (`ActivityManager.getProcessesInErrorState`) or has an "isn't responding" / crash dialog window
+ *   (`dumpsys window windows`, one shell command; no accessibility tree: the second re-run showed that walking every
+ *   window's tree loaded the API 33 emulator's system server). After each test, the crash and system logs since its
+ *   start must have no "FATAL EXCEPTION" and no "ANR in" for our processes ([assertNoOwnCrashOrAnr]).
+ * - **Another process's dialog** (System UI's ANR on the API 33 emulator, present before the first capture while Play
+ *   services download modules: the third re-run) is logged as a warning with the API level and `lastanr`, "Wait" is
+ *   pressed, and the test goes on. The CI screenshot runs hide system error dialogs on the emulator
+ *   (`hide_error_dialogs`, `ci.yml`); nothing is hidden anywhere else. A capture still dimmed by a dialog fails the
+ *   theme check.
  * - **The whole screen** through `UiAutomation.takeScreenshot()` (framework, no dependency): a dialog is a window of
  *   its own, which Compose's `captureToImage` of the activity's content would leave out.
  * - **Fixed data only:** every screen is given its module's test fixtures; no installed app, network, or user data.
@@ -77,10 +84,12 @@ class ScreenshotRule : TestRule {
             assumeTrue("Runs only with -e $ARGUMENT true (weekly and manual CI runs)", requested == "true")
             val fontScale = shell("settings get system font_scale").trim()
             val nightMode = shell("cmd uimode night").trim().substringAfterLast(' ').lowercase()
+            val started = System.currentTimeMillis()
             // Both settings are put back however the test ends (a failed capture, an exception), each even if the
             // other's restore fails.
             try {
                 base.evaluate()
+                assertNoOwnCrashOrAnr(started, description.methodName)
             } finally {
                 try {
                     if (fontScale.isEmpty() || fontScale == "null") {
@@ -153,7 +162,7 @@ class ScreenshotRule : TestRule {
             for (page in 1..(if (shot.scroll) MAX_PAGES else 1)) {
                 if (page > 1) swipeUp(requireNotNull(previous))
                 settle()
-                assertNoSystemDialog(name)
+                assertOwnProcessesHealthy(name)
                 val bitmap = instrumentation.uiAutomation.takeScreenshot()
                 assertNotNull("No screenshot of $name", bitmap)
                 if (previous != null && bitmap.sameAs(previous)) break
@@ -231,25 +240,73 @@ class ScreenshotRule : TestRule {
             abs(Color.blue(this) - Color.blue(other)) <= COLOR_TOLERANCE
 
     /**
-     * V0.96 step 5: no system dialog over the screen. An "isn't responding" dialog gets "Wait" once and
-     * [DIALOG_WAIT_MS]; if it, or a crash dialog, is still there, the test fails: a screenshot run never passes with a
-     * dialog in its images. The last ANR's reason is logged for the CI log.
+     * V0.96 step 5: our processes are healthy before each capture. One of them in an error state, or with an "isn't
+     * responding" or crash dialog, fails the test. Another process's dialog (System UI's on the API 33 emulator) is
+     * logged once per test as a warning with the API level and the last ANR, and gets "Wait"; the theme check still
+     * fails a capture it dims.
      */
-    private fun assertNoSystemDialog(name: String) {
-        val found = systemDialog() ?: return
-        Log.w(TAG, "System dialog before $name: \"$found\"; pressing Wait")
-        logLastAnr()
-        if (found.startsWith(ANR_TITLE)) pressWait()
-        Thread.sleep(DIALOG_WAIT_MS)
-        val still = systemDialog() ?: return
-        fail("A system dialog is over the screen before capturing $name (API ${Build.VERSION.SDK_INT}): \"$still\"")
+    private fun assertOwnProcessesHealthy(name: String) {
+        val api = "API ${Build.VERSION.SDK_INT}"
+        val activityManager = instrumentation.targetContext.getSystemService(ActivityManager::class.java)
+        activityManager.processesInErrorState.orEmpty().firstOrNull { isOwn(it.processName) }?.let { error ->
+            val condition = when (error.condition) {
+                ProcessErrorStateInfo.NOT_RESPONDING -> "isn't responding"
+                else -> "crashed"
+            }
+            fail("${error.processName} $condition before capturing $name ($api): ${error.shortMsg}")
+        }
+        val dialogs = systemDialogs()
+        dialogs.firstOrNull { (_, process) -> isOwn(process) }?.let { (title, _) ->
+            fail("A dialog of our process is over the screen before capturing $name ($api): \"$title\"")
+        }
+        val other = dialogs.firstOrNull() ?: return
+        if (warned.add(other.first)) {
+            Log.w(TAG, "$api: another process's dialog before $name: \"${other.first}\" (not ours)")
+            logLastAnr()
+        }
+        if (other.first.startsWith(ANR_TITLE)) {
+            pressWait()
+            Thread.sleep(SETTLE_MS)
+        }
     }
 
+    /** The titles of a system "isn't responding" or crash dialog window and their processes, from the window list. */
+    private fun systemDialogs(): List<Pair<String, String>> = DIALOG_WINDOW.findAll(shell("dumpsys window windows"))
+        .map { it.groupValues[1] to it.groupValues[2] }
+        .toList()
+
+    /** Dialog titles already logged in this test. */
+    private val warned = mutableSetOf<String>()
+
+    /** Our processes: the test APK's (the screens run in it) and NetLucid's (any variant, any process of it). */
+    private fun isOwn(process: String): Boolean = ownPackages().any { own ->
+        process == own || process.startsWith("$own:") || process.startsWith("$own.")
+    }
+
+    private fun ownPackages(): Set<String> =
+        setOf(instrumentation.targetContext.packageName, instrumentation.context.packageName, APP_PACKAGE)
+
     /**
-     * The title of a system "isn't responding" or crash dialog window ("Application Not Responding: <process>",
-     * "Application Error: <process>"), from the window list, or null. No accessibility.
+     * V0.96 step 5: after a test, the crash and system logs since [started] have no "FATAL EXCEPTION" in one of our
+     * processes (the crash buffer names it on the next line, "Process: …") and no "ANR in" one of them.
      */
-    private fun systemDialog(): String? = DIALOG_WINDOW.find(shell("dumpsys window windows"))?.groupValues?.get(1)
+    private fun assertNoOwnCrashOrAnr(started: Long, test: String) {
+        val since = "%d.%03d".format(started / MILLIS_PER_SECOND, started % MILLIS_PER_SECOND)
+        val lines = shell("logcat -d -b crash,system -v brief -T $since").lines()
+        Log.i(TAG, "$test: ${lines.size} crash and system log lines since $since checked for our processes")
+        val problems = lines.mapIndexedNotNull { index, line ->
+            when {
+                FATAL in line -> lines.drop(index + 1).take(2)
+                    .firstNotNullOfOrNull { PROCESS_LINE.find(it)?.groupValues?.get(1) }
+                    ?.takeIf(::isOwn)?.let { "FATAL EXCEPTION in $it" }
+
+                else -> ANR_IN.find(line)?.groupValues?.get(1)?.takeIf(::isOwn)?.let { "ANR in $it" }
+            }
+        }
+        if (problems.isNotEmpty()) {
+            fail("$test (API ${Build.VERSION.SDK_INT}): ${problems.distinct().joinToString()}")
+        }
+    }
 
     /** "Wait" in the active window (the dialog has the focus); accessibility only now, and only in that window. */
     private fun pressWait() {
@@ -260,11 +317,15 @@ class ScreenshotRule : TestRule {
             ?: Log.w(TAG, "No \"$WAIT\" button in the active window")
     }
 
-    /** The last ANR's process and reason lines (`dumpsys activity lastanr`), in logcat's main buffer. */
+    /**
+     * The first lines of `dumpsys activity lastanr`, as they are, in logcat's main buffer. The third re-run logged
+     * nothing: the lines were filtered by expected prefixes ("ANR in", "Reason", …) that this output doesn't use (it
+     * prints "<no ANR has occurred since boot>" or the window manager's own fields), so they are no longer filtered.
+     */
     private fun logLastAnr() {
         shell("dumpsys activity lastanr").lineSequence()
             .map { it.trim() }
-            .filter { line -> ANR_LINES.any { line.startsWith(it) } }
+            .filter { it.isNotEmpty() }
             .take(MAX_ANR_LINES)
             .forEach { Log.w(TAG, "Last ANR: $it") }
     }
@@ -339,15 +400,20 @@ class ScreenshotRule : TestRule {
         const val NAVIGATION_BAR_SHARE = 0.06
         const val SAMPLE_STRIDE = 7
 
-        const val DIALOG_WAIT_MS = 5_000L
         const val WAIT = "Wait"
         const val ANR_TITLE = "Application Not Responding"
-        const val MAX_ANR_LINES = 12
+        const val MAX_ANR_LINES = 20
+        const val MILLIS_PER_SECOND = 1_000L
 
-        /** A system dialog's window in `dumpsys window windows`: `Window{1a2b3c u0 Application Not Responding: …}`. */
-        val DIALOG_WINDOW = Regex("""Window\{\p{XDigit}+ u\d+ ((?:$ANR_TITLE|Application Error): [^}\s]+)\}""")
+        /** NetLucid's application ID (the app itself; its variants add a suffix). */
+        const val APP_PACKAGE = "com.teckflame.netlucid"
 
-        /** The lines of `dumpsys activity lastanr` worth logging: the process, the reason, the subject. */
-        val ANR_LINES = listOf("ANR in", "Reason", "Subject", "PID", "Parent", "mLastAnrDump", "Package")
+        /** A system dialog's window in `dumpsys window windows`: `Window{1a2b3c u0 Application Not Responding: x}`. */
+        val DIALOG_WINDOW = Regex("""Window\{\p{XDigit}+ u\d+ ((?:$ANR_TITLE|Application Error): ([^}\s]+))\}""")
+
+        /** The crash buffer's "FATAL EXCEPTION: <thread>", then "Process: <name>, PID: …"; the "ANR in" line. */
+        const val FATAL = "FATAL EXCEPTION"
+        val PROCESS_LINE = Regex("""Process: ([^,\s]+)""")
+        val ANR_IN = Regex("""ANR in ([^\s(]+)""")
     }
 }

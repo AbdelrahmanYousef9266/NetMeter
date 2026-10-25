@@ -53,7 +53,7 @@ class Shot(val name: String, val scroll: Boolean = true, val content: @Composabl
  *   given the variant's theme itself: `NetMeterTheme(darkTheme = …)` and `enableEdgeToEdge` with the variant's system
  *   bar styles (as `MainActivity`'s `enableEdgeToEdge()` picks them for the system's mode). Each capture is then
  *   checked: a dark capture must be dark and show the dark scheme's background, a light one the light scheme's
- *   ([assertTheme]), so a wrong theme fails the run instead of passing silently.
+ *   ([themeProblem]), so a wrong theme fails the run instead of passing silently.
  * - **Our process never ANRs or crashes (V0.96 step 5):** before each capture, [assertOwnProcessesHealthy] fails the
  *   test if one of our processes (the test APK's, where the screens run, or NetLucid's) is in an error state
  *   (`ActivityManager.getProcessesInErrorState`) or has an "isn't responding" / crash dialog window
@@ -65,6 +65,11 @@ class Shot(val name: String, val scroll: Boolean = true, val content: @Composabl
  *   pressed, and the test goes on. The CI screenshot runs hide system error dialogs on the emulator
  *   (`hide_error_dialogs`, `ci.yml`); nothing is hidden anywhere else. A capture still dimmed by a dialog fails the
  *   theme check.
+ * - **A System UI restart is retried, nothing else (V0.96 step 5, fourth re-run):** with dialogs hidden, the system
+ *   kills and restarts an unresponsive System UI, and a capture can land on the black screen in between. A capture
+ *   that fails the theme check is taken again only if System UI restarted during it (its pid changed, or it isn't
+ *   running) or the capture is near-black; at most [MAX_RETRIES] times, each logged; then the test fails as before,
+ *   listing the retries. A theme failure with System UI unchanged, or a problem of our own processes, fails at once.
  * - **The whole screen** through `UiAutomation.takeScreenshot()` (framework, no dependency): a dialog is a window of
  *   its own, which Compose's `captureToImage` of the activity's content would leave out.
  * - **Fixed data only:** every screen is given its module's test fixtures; no installed app, network, or user data.
@@ -140,10 +145,7 @@ class ScreenshotRule : TestRule {
         var background = 0
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                activity.enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { variant.dark },
-                    navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { variant.dark },
-                )
+                activity.applySystemBars(variant)
                 activity.setContent {
                     NetMeterTheme(darkTheme = variant.dark) {
                         background = MaterialTheme.colorScheme.background.toArgb()
@@ -159,23 +161,90 @@ class ScreenshotRule : TestRule {
                     ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
             }
             if (firstOfVariant) awaitStatusBar(variant, statusBarHeight, name)
-            for (page in 1..(if (shot.scroll) MAX_PAGES else 1)) {
+            pages@ for (page in 1..(if (shot.scroll) MAX_PAGES else 1)) {
                 if (page > 1) swipeUp(requireNotNull(previous))
                 settle()
-                assertOwnProcessesHealthy(name)
-                val bitmap = instrumentation.uiAutomation.takeScreenshot()
-                assertNotNull("No screenshot of $name", bitmap)
-                if (previous != null && bitmap.sameAs(previous)) break
                 val part = if (page == 1) name else "$name-$page"
-                assertTheme(bitmap, variant, background, statusBarHeight, dialog = !shot.scroll, name = part)
-                val file = File(folder, "${Build.VERSION.SDK_INT}-$part-${variant.theme}-${variant.font}.png")
-                FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
-                Log.i(TAG, "Saved ${file.name}")
-                previous?.recycle()
-                previous = bitmap
+                val retries = mutableListOf<String>()
+                while (true) {
+                    assertOwnProcessesHealthy(name)
+                    val pidBefore = systemUiPid()
+                    val bitmap = instrumentation.uiAutomation.takeScreenshot()
+                    assertNotNull("No screenshot of $name", bitmap)
+                    if (previous != null && bitmap.sameAs(previous)) {
+                        bitmap.recycle()
+                        break@pages
+                    }
+                    val problem = themeProblem(bitmap, variant, background, statusBarHeight, dialog = !shot.scroll)
+                    if (problem == null) {
+                        val file = File(folder, "${Build.VERSION.SDK_INT}-$part-${variant.theme}-${variant.font}.png")
+                        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
+                        Log.i(TAG, "Saved ${file.name}")
+                        previous?.recycle()
+                        previous = bitmap
+                        break
+                    }
+                    bitmap.recycle()
+                    val pidAfter = systemUiPid()
+                    val restart = systemUiRestart(pidBefore, pidAfter, problem.brightness)
+                    val failure = "$part (${variant.theme}, API ${Build.VERSION.SDK_INT}): ${problem.message}"
+                    if (restart == null || retries.size == MAX_RETRIES) {
+                        fail(if (retries.isEmpty()) failure else "$failure; after ${retries.joinToString("; ")}")
+                    }
+                    retries += "retry ${retries.size + 1} (System UI pid $pidBefore -> $pidAfter, $restart)"
+                    Log.w(TAG, "$failure: ${retries.last()}")
+                    awaitSystemUi()
+                    scenario.onActivity { activity -> activity.applySystemBars(variant) }
+                    settle()
+                    awaitStatusBar(variant, statusBarHeight, part)
+                }
             }
             previous?.recycle()
         }
+    }
+
+    /** The variant's system bar styles, as `MainActivity`'s `enableEdgeToEdge()` picks them for the system's mode. */
+    private fun ComponentActivity.applySystemBars(variant: Variant) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { variant.dark },
+            navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { variant.dark },
+        )
+    }
+
+    /** System UI's pid (`pidof com.android.systemui`), or null if it isn't running. */
+    private fun systemUiPid(): Int? = shell("pidof $SYSTEM_UI").trim().split(' ').firstOrNull()?.toIntOrNull()
+
+    /**
+     * Why a failed capture counts as a System UI restart (the only reason to take it again), or null: System UI isn't
+     * running, its pid changed during the capture, or the capture is near-black (the screen between a kill and the
+     * restart, also when the pid changed just before the capture).
+     */
+    private fun systemUiRestart(pidBefore: Int?, pidAfter: Int?, brightness: Double): String? = when {
+        pidAfter == null -> "System UI isn't running"
+        pidBefore != pidAfter -> "System UI restarted"
+        brightness < NEAR_BLACK_BRIGHTNESS -> "the capture is near-black (%.2f)".format(brightness)
+        else -> null
+    }
+
+    /**
+     * Until System UI runs with the same pid on [SYSTEM_UI_STABLE_CHECKS] checks [SYSTEM_UI_CHECK_MS] apart (at most
+     * [SYSTEM_UI_TIMEOUT_MS]), then the main thread's idle wait and the switch's settle time.
+     */
+    private fun awaitSystemUi() {
+        val deadline = System.currentTimeMillis() + SYSTEM_UI_TIMEOUT_MS
+        var last: Int? = null
+        var stable = 0
+        while (stable < SYSTEM_UI_STABLE_CHECKS && System.currentTimeMillis() < deadline) {
+            Thread.sleep(SYSTEM_UI_CHECK_MS)
+            val pid = systemUiPid()
+            stable = if (pid != null && pid == last) stable + 1 else 0
+            last = pid
+        }
+        if (stable < SYSTEM_UI_STABLE_CHECKS) {
+            Log.w(TAG, "System UI not stable after $SYSTEM_UI_TIMEOUT_MS ms (pid $last)")
+        }
+        instrumentation.waitForIdleSync()
+        Thread.sleep(SWITCH_SETTLE_MS)
     }
 
     /**
@@ -207,14 +276,24 @@ class ScreenshotRule : TestRule {
         }
     }
 
+    /** A capture that doesn't show its variant's theme: what is wrong, with the values, and its mean brightness. */
+    private class ThemeProblem(val message: String, val brightness: Double)
+
     /**
-     * V0.96 step 5: the capture shows the variant's theme. Below the status bar and above the navigation bar (the
-     * bottom [NAVIGATION_BAR_SHARE]): a dark capture's mean brightness is below [DARK_MAX_BRIGHTNESS] (a dialog's scrim
-     * only darkens it further); a light screen's is above [LIGHT_MIN_BRIGHTNESS]; and a screen (not a dialog, whose
-     * scrim changes every pixel behind it) shows the scheme's [background] colour on at least
-     * [MIN_BACKGROUND_SHARE] of the pixels. The values are in the failure message, for the CI log.
+     * V0.96 step 5: the capture shows the variant's theme, or the problem. Below the status bar and above the
+     * navigation bar (the bottom [NAVIGATION_BAR_SHARE]): a dark capture's mean brightness is below
+     * [DARK_MAX_BRIGHTNESS] (a dialog's scrim only darkens it further); a light screen's is above
+     * [LIGHT_MIN_BRIGHTNESS]; and a screen (not a dialog, whose scrim changes every pixel behind it) shows the scheme's
+     * [background] colour on at least [MIN_BACKGROUND_SHARE] of the pixels. The values are in the message, for the CI
+     * log.
      */
-    private fun assertTheme(bitmap: Bitmap, variant: Variant, background: Int, top: Int, dialog: Boolean, name: String) {
+    private fun themeProblem(
+        bitmap: Bitmap,
+        variant: Variant,
+        background: Int,
+        top: Int,
+        dialog: Boolean,
+    ): ThemeProblem? {
         val bottom = (bitmap.height * (1 - NAVIGATION_BAR_SHARE)).toInt()
         val rows = (bottom - top).coerceAtLeast(1)
         val pixels = IntArray(bitmap.width * rows)
@@ -227,11 +306,11 @@ class ScreenshotRule : TestRule {
             variant.dark && brightness >= DARK_MAX_BRIGHTNESS -> "a dark capture is light"
             !variant.dark && !dialog && brightness <= LIGHT_MIN_BRIGHTNESS -> "a light capture is dark"
             !dialog && backgroundShare < MIN_BACKGROUND_SHARE -> "the ${variant.theme} scheme's background is missing"
-            else -> return
+            else -> return null
         }
         val measured = "mean brightness %.2f, background #%06X on %.1f %% of the pixels"
             .format(brightness, background and 0xFFFFFF, backgroundShare * 100)
-        fail("$name (${variant.theme}, API ${Build.VERSION.SDK_INT}): $wrong: $measured")
+        return ThemeProblem("$wrong: $measured", brightness)
     }
 
     private fun Int.near(other: Int): Boolean =
@@ -399,6 +478,14 @@ class ScreenshotRule : TestRule {
         const val COLOR_TOLERANCE = 4
         const val NAVIGATION_BAR_SHARE = 0.06
         const val SAMPLE_STRIDE = 7
+
+        /** A System UI restart: the retries per capture, the near-black brightness, the wait for a stable pid. */
+        const val MAX_RETRIES = 2
+        const val NEAR_BLACK_BRIGHTNESS = 0.02
+        const val SYSTEM_UI = "com.android.systemui"
+        const val SYSTEM_UI_STABLE_CHECKS = 2
+        const val SYSTEM_UI_CHECK_MS = 1_000L
+        const val SYSTEM_UI_TIMEOUT_MS = 30_000L
 
         const val WAIT = "Wait"
         const val ANR_TITLE = "Application Not Responding"

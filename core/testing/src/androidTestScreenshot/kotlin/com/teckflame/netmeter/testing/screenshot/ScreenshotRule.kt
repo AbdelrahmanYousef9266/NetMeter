@@ -32,10 +32,16 @@ import java.io.FileOutputStream
 import kotlin.math.abs
 
 /**
- * One screen or dialog to capture: its file-name part (`list`), its content with fixed data, and whether it is
- * scrolled page by page ([scroll]; not for a dialog, whose message would scroll instead of the screen).
+ * One screen or dialog to capture: its file-name part (`list`), its content with fixed data, whether it is scrolled
+ * page by page ([scroll]; not for a dialog, whose message would scroll instead of the screen), and whether it is a
+ * dialog ([dialog]; its scrim changes every pixel behind it, so the theme check skips the background colour).
  */
-class Shot(val name: String, val scroll: Boolean = true, val content: @Composable () -> Unit)
+class Shot(
+    val name: String,
+    val scroll: Boolean = true,
+    val dialog: Boolean = !scroll,
+    val content: @Composable () -> Unit,
+)
 
 /**
  * V0.95 step 7 (TC-V095-009, plan §10 option A, OD-107): screenshots of every screen and dialog of the eight waivers,
@@ -123,6 +129,24 @@ class ScreenshotRule : TestRule {
     }
 
     /**
+     * V0.96 step 7: the Play store screenshots, on API [STORE_API] only (the newest emulator of the screenshot runs),
+     * light at 100 %, one capture per shot (the first screen, not scrolled), saved as `<name>.png` (`store-01-…`).
+     * The same checks as [capture]: the theme, our processes, the status bar, a System UI restart retried. The shots
+     * use invented data only ([StoreFixtures]).
+     */
+    fun captureStore(shots: List<Shot>) {
+        assumeTrue("Store screenshots run on API $STORE_API only", Build.VERSION.SDK_INT == STORE_API)
+        val names = shots.map { it.name }
+        check(names.size == names.toSet().size) { "Duplicate store screenshot names: $names" }
+        val folder = outputFolder()
+        val variant = Variant.LIGHT_DEFAULT
+        switchTo(variant)
+        shots.forEachIndexed { index, shot ->
+            captureOne(folder, shot.name, variant, shot, firstOfVariant = index == 0, pages = 1) { "$it.png" }
+        }
+    }
+
+    /**
      * Sets the variant's night mode and font size (once per variant, as in V0.95), then waits once: until the main
      * thread is idle, and [SWITCH_SETTLE_MS] more for System UI to redraw. V0.96 step 5: this replaced step 3's
      * status-bar polling (a full screenshot every 100 ms for up to 5 s before every capture), which starved System UI on
@@ -141,7 +165,16 @@ class ScreenshotRule : TestRule {
         Thread.sleep(SWITCH_SETTLE_MS)
     }
 
-    private fun captureOne(folder: File, name: String, variant: Variant, shot: Shot, firstOfVariant: Boolean) {
+    @Suppress("LongParameterList") // The store capture differs only in its page count and file name.
+    private fun captureOne(
+        folder: File,
+        name: String,
+        variant: Variant,
+        shot: Shot,
+        firstOfVariant: Boolean,
+        pages: Int = if (shot.scroll) MAX_PAGES else 1,
+        fileName: (part: String) -> String = { "${Build.VERSION.SDK_INT}-$it-${variant.theme}-${variant.font}.png" },
+    ) {
         var background = 0
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
@@ -161,7 +194,7 @@ class ScreenshotRule : TestRule {
                     ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
             }
             if (firstOfVariant) awaitStatusBar(variant, statusBarHeight, name)
-            pages@ for (page in 1..(if (shot.scroll) MAX_PAGES else 1)) {
+            pages@ for (page in 1..pages) {
                 if (page > 1) swipeUp(requireNotNull(previous))
                 settle()
                 val part = if (page == 1) name else "$name-$page"
@@ -175,9 +208,9 @@ class ScreenshotRule : TestRule {
                         bitmap.recycle()
                         break@pages
                     }
-                    val problem = themeProblem(bitmap, variant, background, statusBarHeight, dialog = !shot.scroll)
+                    val problem = themeProblem(bitmap, variant, background, statusBarHeight, dialog = shot.dialog)
                     if (problem == null) {
-                        val file = File(folder, "${Build.VERSION.SDK_INT}-$part-${variant.theme}-${variant.font}.png")
+                        val file = File(folder, fileName(part))
                         FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
                         Log.i(TAG, "Saved ${file.name}")
                         previous?.recycle()
@@ -449,6 +482,9 @@ class ScreenshotRule : TestRule {
 
     private companion object {
         const val ARGUMENT = "runScreenshots"
+
+        /** The API level of the store screenshots. */
+        const val STORE_API = 37
         const val TAG = "NetMeterScreenshots"
         const val SETTLE_MS = 700L
         const val SWITCH_SETTLE_MS = 1_500L

@@ -1,6 +1,6 @@
 # Functional Requirements
 
-> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-22
+> **Status:** Draft · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-26
 >
 > *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).*
 
@@ -22,7 +22,7 @@ Conventions (ID format, priority, verification codes) are defined in the [SRS](s
 | ID | Requirement | Rationale | Ver. | Pri. | Verif. |
 |---|---|---|---|---|---|
 | FR-APP-001 | The app shall provide navigation from the Dashboard to Settings and from Settings to About & Privacy, and system back shall return to the previous screen. | Proves navigation architecture. | V0.1 | M | T |
-| FR-APP-002 | The app theme shall follow the system light/dark setting and use the NetLucid color scheme (Material 3, seed `#0B6E79`) on every supported Android version. *Amended 2026-10-22 (V0.96 step 2, [ADR-0022](../08-decisions/0022-v0.96-brand-color-scheme.md), Proposed until V0.96 is merged; [V0.96 Plan](../07-release/v0.96-plan.md) decision 1): dynamic color removed. Until 0.95.1: "… use dynamic color on Android 12+ with a defined fallback palette below Android 12."* | Material 3 foundation. | V0.1 | M | D |
+| FR-APP-002 | The app theme shall follow the system light/dark setting and use the NetLucid color scheme (Material 3, seed `#0B6E79`) on every supported Android version. *Amended 2026-10-22 (V0.96 step 2, [ADR-0022](../08-decisions/0022-v0.96-brand-color-scheme.md), Accepted 2026-10-26; [V0.96 Plan](../07-release/v0.96-plan.md) decision 1): dynamic color removed. Until 0.95.1: "… use dynamic color on Android 12+ with a defined fallback palette below Android 12."* | Material 3 foundation. | V0.1 | M | D |
 | FR-APP-003 | The About & Privacy screen shall show the app version, a local-first statement, a data-handling statement accurate for the installed version, and a list of open-source licenses for bundled libraries. | Transparency and license compliance without a Play services dependency. | V0.1 | M | T, I |
 | FR-APP-004 | Settings shall be persisted locally and survive app restart. | First persisted preferences arrive with the first real user setting. *Moved from V0.2 to V0.4 on 2026-10-05 (OD-020): V0.2 has no user setting, so DataStore is deferred.* | V0.4 | M | T |
 | FR-APP-005 | The user shall be able to delete all NetLucid data stored on the device from Settings, with confirmation. Delete all removes every stored history row and every setting, then records a "history starts" time, so that NetLucid never copies the deleted days back from Android's records. The confirmation says that Android keeps its own usage records, which NetLucid can't delete. *Refined 2026-10-07 (V0.4 Plan, ADR-0014).* | User control over local data. | V0.4 | M | T |

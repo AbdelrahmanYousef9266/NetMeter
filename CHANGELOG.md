@@ -4,6 +4,50 @@ All notable changes to NetLucid (named NetMeter until 0.95.0) are recorded here.
 
 ## [Unreleased]
 
+## [0.96.0] - 2026-10-26
+
+0.96.0 gives NetLucid its own look before it goes on Google Play: a new icon, the app's own teal colors on every phone, and a launch screen. Every screen was also reworked after a review of screenshots of each one, so the most important information comes first and long screens are easier to read. Nothing about what NetLucid reads, keeps, or shows you changes: it still has no internet access, does no work in the background, and asks for no new permission.
+
+Verified on CI emulators for API 29, 33, 36, and 37 (with screenshots of every screen in light and dark, at the default and twice the font size) and on a Samsung Galaxy S22 Ultra (Android 16). Evidence: [V0.96 Plan](docs/07-release/v0.96-plan.md), [V0.96 UI Polish Review](docs/05-design/v0.96-ui-polish-review.md), and [V0.96 Release Readiness](docs/07-release/v0.96-release-readiness.md).
+
+### Added
+
+- Version 0.96.0 (version code 9600).
+- **A new app icon, "Graph N":** four connected points forming an N, in Lucid Teal. It has a themed (one-color) version for Android's themed icons.
+- **A launch screen** on Android 12 and later: the icon on Lucid Teal while the app starts.
+- About & Privacy and Settings start with NetLucid's mark, its name, and its version.
+- A finding's detail has a **"Details"** section, closed at first, with how strong the evidence is and where each piece came from and when.
+- About & Privacy has a "Privacy policy" row, shown once the policy is published.
+
+### Changed
+
+- **NetLucid's own colors on every phone:** the app uses its Lucid Teal color scheme, in light and dark, on every Android version, instead of colors taken from your wallpaper ([ADR-0022](docs/08-decisions/0022-v0.96-brand-color-scheme.md)). It still follows your phone's dark theme setting.
+- **Dashboard:** each card shows its one most important count as plain text (TalkBack still reads every count); a line at the top says what is new since your last visit, or what is worth a review, only when there is something; the privacy card is shown in full the first time, then as one line that opens About & Privacy; Privacy Monitor and Security Alerts have new icons.
+- **Finding and alert details:** a card at the top shows the app's own icon, its full name, its label, and the main thing you can do; the screen titles are short ("Finding", "App details"); the explanations say "this app" instead of repeating the name; "What this doesn't show" stays in view; "Reset what NetLucid learned" comes last, in red.
+- **App Security, Privacy Monitor, Security Alerts, and Network Security:** the "What NetLucid checks" card is open on your first visit and then stays as you left it (Delete all data resets it); when a check ends they say "Checked" with the time instead of "Check finished."; "Check again" is a button in the top bar; Security Alerts' filters fit in one row. The App Security title is written "App Security".
+- **Network, Traffic, and Network Security:** values are shown in tidy label and value rows; Traffic's current download and upload rates are shown large; with no connection, or not on Wi-Fi, the screen says so plainly and offers "Open Wi-Fi settings".
+- **App usage and Usage history:** each line keeps "Wi-Fi 280 MB", "Mobile data 30 MB", "Foreground 290 MB", and "Background 20 MB" whole, moving a part to the next line instead of splitting it.
+- **About & Privacy** is arranged under headings: "On this phone only", "What NetLucid reads", "What's stored", and "Delete your data".
+- **Buttons:** each screen has one filled button for its main action; "Delete all data" and "Reset what NetLucid learned", and their confirmations, are in red; Export in Usage history is a top-bar button, "Export usage history".
+- A number and its unit, such as "280 MB", always stay on the same line.
+
+### Fixed
+
+- Accessibility: every top-bar button is at least 48 dp; Security Alerts' filters are read with their group ("Area, Apps"); the "Details" section is read as a heading that says whether it is open; the package name and the version on App details are read as two lines; every color pair of the new colors meets the WCAG contrast minimum in light and dark.
+- The app detail shows the app's package name again, on its own line under the name.
+
+### Tests and CI
+
+- Screenshots of every screen are now checked automatically: each one must show the right light or dark colors; a test fails if NetLucid's own process stops responding or crashes; a screenshot is taken again only when Android's System UI restarted during it, at most twice. On the emulators of these screenshot runs only, Android's own error dialogs are hidden, because an emulator's System UI kept showing one; nothing is hidden on phones or in the app.
+- Store screenshots of eight screens, made with invented app names and example addresses only.
+
+No permission, dependency, or background-work change.
+
+### Known limitations
+
+- Not on Google Play yet: the Play account, a signed release build, the published privacy policy, and the Data safety form are still to come. This release has no APK (the release build is unsigned). The "Privacy policy" row stays hidden until the policy is published.
+- An app name written as one long word without spaces can break across lines in a detail's header at the largest font sizes.
+
 ## [0.95.1] - 2026-10-21
 
 0.95.1 renames the app: **NetMeter is now NetLucid**, because another app on Google Play is already called NetMeter. Nothing else about what the app does, reads, or keeps changes: NetLucid still has no internet access, does no work in the background, and asks for no new permission.

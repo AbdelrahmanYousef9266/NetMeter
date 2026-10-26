@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-22
+> **Status:** Baseline · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-26
 >
 > *Named NetMeter until 0.95.0 (renamed NetLucid in 0.95.1, OD-013, 2026-10-21).* Earlier versions' sections keep the name they had.
 
@@ -18,7 +18,7 @@ Each version lists its objective, features (by requirement group), dependencies,
 | V0.8 | Spike: VpnService monitoring (closed 2026-10-14, verdict D: not in V1.0) | None (probe test APK only, never merged) |
 | V0.9 | Behavioral baseline (notifications after V1.0, not committed: OD-089) | None |
 | V0.95 | Release candidate and production hardening | None |
-| V0.96 | Brand and polish (plan approved 2026-10-22) | None |
+| V0.96 | Brand and polish (0.96.0, released 2026-10-26) | None |
 | V1.0 | Google Play production release | None |
 
 ## Privacy Monitor placement
@@ -170,12 +170,13 @@ The dashboard card shows "Planned for V0.5", the version in which the Privacy Mo
 ### V0.96 — Brand and polish
 
 - **Objective:** Give NetLucid its brand and fix the UI/UX findings of the CI screenshot review before the first Play upload (P4).
-- **Features:** The NetLucid color scheme (seed `#0B6E79`) on every Android version, dynamic color removed (FR-APP-002 amended by [ADR-0022](../08-decisions/0022-v0.96-brand-color-scheme.md), Proposed); the app icon "Graph N" with a themed (monochrome) layer; a launch screen on Android 12+ from platform attributes (no new dependency); the [V0.96 UI Polish Review](../05-design/v0.96-ui-polish-review.md)'s findings UX-01 … UX-23 (number and unit kept together, the dashboard's hierarchy, finding details with a header card, collapsible explanations, one button rule, About in sections, a Settings header); the Play graphics. Version 0.96.0 (9600).
+- **Features:** The NetLucid color scheme (seed `#0B6E79`) on every Android version, dynamic color removed (FR-APP-002 amended by [ADR-0022](../08-decisions/0022-v0.96-brand-color-scheme.md), Accepted 2026-10-26); the app icon "Graph N" with a themed (monochrome) layer; a launch screen on Android 12+ from platform attributes (no new dependency); the [V0.96 UI Polish Review](../05-design/v0.96-ui-polish-review.md)'s findings UX-01 … UX-23 (number and unit kept together, the dashboard's hierarchy, finding details with a header card, collapsible explanations, one button rule, About in sections, a Settings header); the Play graphics. Version 0.96.0 (9600).
 - **Dependencies:** V0.95.1 released. No new permission, component, dependency, or background work.
 - **Risks:** RISK-011; RISK-085 … RISK-090 (golden-text churn, accessibility regressions, brand contrast, icon legibility, scope creep delaying P4, remembered UI state and Delete all data).
 - **Testing:** TC-V096-001 … -016: CI (the required checks, the manual run on API 29, 33, 37 with screenshots in light, dark, and 200 %), the screenshot review, the phone check on the S22.
 - **Exit criteria:** [V0.96 Plan](v0.96-plan.md) §6.
 - **Plan:** [V0.96 Plan](v0.96-plan.md), step 1 done (the owner's review 2026-10-22). *Approved (owner, 2026-10-22; decision 5, OD-099):* the first Play upload (P4) carries 0.96.0 or later instead of 0.95.x.
+- **V0.96 (0.96.0, released 2026-10-26):** the NetLucid brand (the "Graph N" icon with its themed layer, the launch screen, the Lucid Teal scheme on every Android version) and the UI Polish Review's findings UX-01 … UX-23; CI green on API 29, 33, 37 with the screenshot review passed, the phone check on the S22 passed, the Play graphics approved (2026-10-25). Pull request #72 squash-merged as `c223f0a` "plan: start V0.96 (brand and polish) (#72)"; the docs-final pull request next; **tag `v0.96.0` pending** (made by the tagging guard on the docs-final merge) ([V0.96 Release Readiness](v0.96-release-readiness.md)).
 
 ### V1.0 — Google Play production release
 

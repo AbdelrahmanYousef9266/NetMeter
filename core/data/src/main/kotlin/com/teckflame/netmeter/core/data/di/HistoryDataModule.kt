@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.teckflame.netmeter.core.data.repository.DefaultHistorySettingsRepository
+import com.teckflame.netmeter.core.data.repository.DefaultUiHintsRepository
 import com.teckflame.netmeter.core.data.repository.DefaultUsageHistoryRepository
 import com.teckflame.netmeter.core.data.repository.SettingsDataStoreHolder
 import com.teckflame.netmeter.core.data.repository.WalTruncation
@@ -16,6 +17,7 @@ import com.teckflame.netmeter.core.database.HistoryDao
 import com.teckflame.netmeter.core.database.NetMeterDatabase
 import com.teckflame.netmeter.core.domain.dispatcher.IoDispatcher
 import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
+import com.teckflame.netmeter.core.domain.repository.UiHintsRepository
 import com.teckflame.netmeter.core.domain.repository.UsageHistoryRepository
 import com.teckflame.netmeter.core.domain.time.Clock
 import dagger.Binds
@@ -43,6 +45,11 @@ internal abstract class HistoryDataModule {
     @Binds
     @Singleton
     abstract fun bindHistorySettingsRepository(repository: DefaultHistorySettingsRepository): HistorySettingsRepository
+
+    /** V0.96 (UX-06, UX-07): UI-only values in the same settings DataStore. */
+    @Binds
+    @Singleton
+    abstract fun bindUiHintsRepository(repository: DefaultUiHintsRepository): UiHintsRepository
 
     companion object {
         @Provides

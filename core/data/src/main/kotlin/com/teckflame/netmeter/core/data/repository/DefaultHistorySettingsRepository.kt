@@ -6,6 +6,7 @@ import androidx.datastore.core.okio.OkioStorage
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesSerializer
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
@@ -13,6 +14,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.teckflame.netmeter.core.domain.model.history.CopiedRange
 import com.teckflame.netmeter.core.domain.model.history.HistorySettings
 import com.teckflame.netmeter.core.domain.model.history.RetentionPeriod
+import com.teckflame.netmeter.core.domain.model.ui.ChecksCardChoice
+import com.teckflame.netmeter.core.domain.model.ui.ChecksScreen
+import com.teckflame.netmeter.core.domain.model.ui.UiHints
 import com.teckflame.netmeter.core.domain.repository.HistorySettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +56,8 @@ internal class DefaultHistorySettingsRepository @Inject constructor(private val 
                 preferences[COPIED_THROUGH] = it.through.toEpochDay()
             }
             next.alertsLastVisit?.let { preferences[ALERTS_LAST_VISIT] = it.toEpochMilli() }
+            next.ui.checksCards.forEach { (screen, choice) -> preferences[checksCardKey(screen)] = choice.name }
+            if (next.ui.privacyCardSeen) preferences[PRIVACY_CARD_SEEN] = true
         }
     }
 
@@ -69,6 +75,15 @@ internal class DefaultHistorySettingsRepository @Inject constructor(private val 
 
         /** V0.9 (OD-096): the last visit of the Security Alerts list after a completed scan. */
         private val ALERTS_LAST_VISIT = longPreferencesKey("alerts_last_visit_epoch_millis")
+
+        /**
+         * V0.96 (UX-06): each screen's "What NetLucid checks" card, `ui_checks_card_<screen>` = a
+         * [ChecksCardChoice] name. UI-only; reset by Delete all data with every other setting.
+         */
+        internal fun checksCardKey(screen: ChecksScreen) = stringPreferencesKey("ui_checks_card_${screen.key}")
+
+        /** V0.96 (UX-07): the dashboard's full privacy card has been shown once. UI-only, as above. */
+        private val PRIVACY_CARD_SEEN = booleanPreferencesKey("ui_privacy_card_seen")
 
         /**
          * What replaces a corrupt file (OD-037, fail-safe): default settings plus a copy-only floor of [now]. The lost
@@ -92,6 +107,13 @@ internal class DefaultHistorySettingsRepository @Inject constructor(private val 
                     null
                 },
                 alertsLastVisit = preferences[ALERTS_LAST_VISIT]?.let(Instant::ofEpochMilli),
+                ui = UiHints(
+                    checksCards = ChecksScreen.entries.mapNotNull { screen ->
+                        ChecksCardChoice.entries.firstOrNull { it.name == preferences[checksCardKey(screen)] }
+                            ?.let { screen to it }
+                    }.toMap(),
+                    privacyCardSeen = preferences[PRIVACY_CARD_SEEN] == true,
+                ),
             )
         }
     }

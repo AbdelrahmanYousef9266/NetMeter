@@ -35,7 +35,7 @@ class NetworkTouchTargetTest {
 
     private fun setContent(uiState: NetworkUiState) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 NetworkScreen(uiState = uiState, onNavigateUp = {}, onRetry = {}, onOpenWifiSettings = {})
             }
         }
@@ -88,11 +88,12 @@ class NetworkTouchTargetTest {
         assertEquals(listOf("Navigate up", "Try again").sorted(), assertPlacedClickableSizes().sorted())
     }
 
+    /** V0.96 UX-17 (L-21): the empty state offers "Open Wi-Fi settings" besides Up; both at least 48 dp. */
     @Test
-    fun disconnectedStateHasOnlyNavigateUp() {
+    fun disconnectedStateHasNavigateUpAndOpenWifiSettings() {
         setContent(NetworkUiState.Disconnected(airplaneModeOn = true))
 
-        assertEquals(listOf("Navigate up"), assertPlacedClickableSizes())
+        assertEquals(listOf("Navigate up", "Open Wi-Fi settings").sorted(), assertPlacedClickableSizes().sorted())
     }
 
     private companion object {

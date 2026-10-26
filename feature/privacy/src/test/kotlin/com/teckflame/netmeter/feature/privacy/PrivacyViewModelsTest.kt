@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import com.teckflame.netmeter.core.domain.model.appsecurity.SpecialAccess
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
+import com.teckflame.netmeter.core.domain.usecase.ChecksCardUseCase
 import com.teckflame.netmeter.core.domain.usecase.GetCapabilityViewUseCase
 import com.teckflame.netmeter.core.domain.usecase.ScanAppsUseCase
 import com.teckflame.netmeter.core.domain.usecase.UpdateFindingMarksUseCase
@@ -14,6 +15,7 @@ import com.teckflame.netmeter.core.testing.appsecurity.AppSecurityTestData.app
 import com.teckflame.netmeter.core.testing.repository.FakeBackgroundHistorySource
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
 import com.teckflame.netmeter.core.testing.repository.FakeInstalledAppsRepository
+import com.teckflame.netmeter.core.testing.repository.FakeUiHintsRepository
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import com.teckflame.netmeter.feature.privacy.navigation.CapabilityAppsDestination
@@ -76,8 +78,9 @@ class PrivacyViewModelsTest {
         override suspend fun icon(packageName: String, sizePx: Int): ImageBitmap? = null
     }
     private var savedState = SavedStateHandle()
+    private val checksCard = ChecksCardUseCase(FakeUiHintsRepository())
     private val privacy by lazy {
-        PrivacyViewModel(savedState, session, GetCapabilityViewUseCase(), { 36 }, display)
+        PrivacyViewModel(savedState, session, GetCapabilityViewUseCase(), { 36 }, display, checksCard)
     }
     private val accessibilityKey = Capability.Special(SpecialAccess.ACCESSIBILITY).key
     private var appsState = SavedStateHandle(mapOf(CapabilityAppsDestination.CAPABILITY to accessibilityKey))

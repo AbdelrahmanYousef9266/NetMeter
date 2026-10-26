@@ -31,7 +31,7 @@ class AboutPrivacyStateRestorationTest {
     fun expandedLicenseSurvivesStateRestoration() {
         val restorationTester = StateRestorationTester(composeRule)
         restorationTester.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AboutPrivacyScreen(
                     versionName = "0.1.0",
                     versionCode = 100,

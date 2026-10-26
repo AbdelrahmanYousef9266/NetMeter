@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.NavigationRow
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
@@ -42,13 +43,19 @@ import com.teckflame.netmeter.core.designsystem.R as DesignR
 /** Test tag of the About & Privacy list. */
 internal const val ABOUT_PRIVACY_LIST_TAG = "aboutPrivacyList"
 
+/** Test tag of the "Privacy policy" row (V0.96 UX-18). */
+internal const val PRIVACY_POLICY_ROW_TAG = "aboutPrivacyPolicyRow"
+
 private val MaxContentWidth = 840.dp
 
 /**
- * Stateless About & Privacy screen (UI-SCR-003).
+ * Stateless About & Privacy screen (UI-SCR-003). V0.96 UX-18: the header card (the app's mark, "NetLucid", the
+ * version); the privacy statements in short sections with headings (L-24); the "Privacy policy" row when
+ * [privacyPolicyUrl] is a published address (OD-110 A: hidden while it is the placeholder); the open-source licenses.
  *
  * @param versionName and [versionCode] come from `:app`'s BuildConfig.
  */
+@Suppress("LongParameterList") // The screen's inputs and events; named at the call site.
 @Composable
 fun AboutPrivacyScreen(
     versionName: String,
@@ -56,6 +63,8 @@ fun AboutPrivacyScreen(
     licenses: List<OpenSourceLicense>,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
+    privacyPolicyUrl: String? = PrivacyPolicy.publishedUrl(),
+    onOpenPrivacyPolicy: (url: String) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -80,7 +89,18 @@ fun AboutPrivacyScreen(
                 contentPadding = PaddingValues(vertical = 16.dp),
             ) {
                 item(key = "app") { AppSection(versionName = versionName, versionCode = versionCode) }
-                item(key = "privacy") { PrivacySection() }
+                PrivacySections.forEach { (heading, statements) ->
+                    item(key = "section:$heading") { PrivacySection(heading, statements) }
+                }
+                privacyPolicyUrl?.let { url ->
+                    item(key = "privacyPolicy") {
+                        NavigationRow(
+                            title = stringResource(R.string.feature_settings_privacy_policy),
+                            onClick = { onOpenPrivacyPolicy(url) },
+                            modifier = Modifier.testTag(PRIVACY_POLICY_ROW_TAG),
+                        )
+                    }
+                }
                 item(key = "licensesHeader") {
                     SectionHeader(text = stringResource(R.string.feature_settings_licenses_header))
                 }
@@ -92,45 +112,44 @@ fun AboutPrivacyScreen(
     }
 }
 
+/** V0.96 UX-19: the app's mark, "NetLucid" (a heading), and the version, in the header card (as Settings). */
 @Composable
 private fun AppSection(versionName: String, versionCode: Long) {
-    Column(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.feature_settings_app_name),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            text = stringResource(R.string.feature_settings_version, versionName, versionCode),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    AppHeader(versionName, versionCode, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
 }
 
+/**
+ * V0.96 UX-18 (L-24): the privacy statements in short sections; every statement unchanged except the baseline's
+ * opening (L-26). Each must stay accurate for the installed version (PRIV-CTRL-008).
+ */
+private val PrivacySections: List<Pair<Int, List<Int>>> = listOf(
+    R.string.feature_settings_section_this_phone to listOf(
+        R.string.feature_settings_privacy_local_first,
+        R.string.feature_settings_privacy_backup,
+    ),
+    R.string.feature_settings_section_reads to listOf(
+        R.string.feature_settings_privacy_this_version,
+        R.string.feature_settings_privacy_app_security,
+        R.string.feature_settings_privacy_correlation,
+        R.string.feature_settings_privacy_baseline,
+        R.string.feature_settings_privacy_security_alerts,
+        R.string.feature_settings_privacy_network_security,
+    ),
+    R.string.feature_settings_section_stored to listOf(
+        R.string.feature_settings_privacy_stored,
+        R.string.feature_settings_privacy_marks_kept,
+    ),
+    R.string.feature_settings_section_delete to listOf(R.string.feature_settings_privacy_delete_all),
+)
+
 @Composable
-private fun PrivacySection() {
+private fun PrivacySection(heading: Int, statements: List<Int>) {
     Column(
         modifier = Modifier.padding(bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SectionHeader(text = stringResource(R.string.feature_settings_privacy_header))
-        listOf(
-            R.string.feature_settings_privacy_local_first,
-            R.string.feature_settings_privacy_this_version,
-            R.string.feature_settings_privacy_app_security,
-            R.string.feature_settings_privacy_correlation,
-            R.string.feature_settings_privacy_baseline,
-            R.string.feature_settings_privacy_security_alerts,
-            R.string.feature_settings_privacy_network_security,
-            R.string.feature_settings_privacy_stored,
-            R.string.feature_settings_privacy_marks_kept,
-            R.string.feature_settings_privacy_delete_all,
-            R.string.feature_settings_privacy_backup,
-        ).forEach { statement ->
+        SectionHeader(text = stringResource(heading))
+        statements.forEach { statement ->
             Text(
                 text = stringResource(statement),
                 style = MaterialTheme.typography.bodyMedium,
@@ -199,7 +218,7 @@ private fun LicenseItem(license: OpenSourceLicense) {
 @Preview
 @Composable
 private fun AboutPrivacyScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         AboutPrivacyScreen(versionName = "0.1.0", versionCode = 100, licenses = OpenSourceLicenses, onNavigateUp = {})
     }
 }

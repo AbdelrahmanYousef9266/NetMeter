@@ -40,11 +40,17 @@
     <string name="feature_traffic_range_today">Today</string>
     <string name="feature_traffic_range_last_24_hours">Last 24 hours</string>
     <!-- %1$s Wi-Fi usage, %2$s mobile usage, for example "1.28 GB" and "245 MB". -->
-    <string name="feature_traffic_whole_device">Whole device: Wi-Fi %1$s · Mobile data %2$s</string>
+    <!-- V0.96 step 5: the usage lines as segments, laid out in a FlowRow so a segment that doesn't fit moves
+         whole to the next line. %1$s an amount, for example "280 MB". -->
+    <string name="feature_traffic_whole_device_label">Whole device:</string>
+    <string name="feature_traffic_segment_wifi">Wi-Fi %1$s</string>
+    <string name="feature_traffic_segment_mobile">Mobile data %1$s</string>
+    <string name="feature_traffic_segment_foreground">Foreground %1$s</string>
+    <string name="feature_traffic_segment_background">Background %1$s</string>
+    <!-- A segment followed by the separator; the no-break space keeps "·" at the end of its segment. -->
+    <string name="feature_traffic_segment_followed">%1$s\u00A0·</string>
     <string name="feature_traffic_whole_device_spoken">Whole device: Wi-Fi %1$s, mobile data %2$s.</string>
     <string name="feature_traffic_whole_device_supporting">Includes other users and profiles.</string>
-    <string name="feature_traffic_row_networks">Wi-Fi %1$s · Mobile data %2$s</string>
-    <string name="feature_traffic_row_states">Foreground %1$s · Background %2$s</string>
     <!-- TalkBack reads a row as one item. %1$s name, %2$s total, %3$s Wi-Fi, %4$s mobile, %5$s foreground,
          %6$s background; all values spoken. -->
     <string name="feature_traffic_row_spoken">%1$s, %2$s. Wi-Fi %3$s, mobile data %4$s. Foreground %5$s, background %6$s.</string>
@@ -76,7 +82,9 @@
     <!-- %1$s package name of an app that is no longer installed. -->
     <string name="feature_traffic_history_removed_package">%1$s (removed)</string>
     <!-- UI-SCR-022 Export (OD-035, UI/UX spec §3c). -->
-    <string name="feature_traffic_history_export">Export</string>
+    <!-- V0.96 UX-14 (L-20, approved 2026-10-23): the Export action's label for TalkBack and its tooltip (was the
+         visible "Export"). -->
+    <string name="feature_traffic_history_export">Export usage history</string>
     <string name="feature_traffic_history_export_title">Export usage history?</string>
     <string name="feature_traffic_history_export_body">The file lists the apps you use and how much data each one used on each day. Once saved, it is outside NetLucid\'s control: anyone or any app that can open the file can read it, and saving it to a cloud folder uploads it.</string>
     <string name="feature_traffic_history_export_cancel">Cancel</string>

@@ -42,8 +42,12 @@ object VisibleLimits {
 
 /**
  * "What NetMeter checks" (RISK-043): shown above the lists of App Security and Privacy Monitor ([VisibleLimits.lines])
- * and on Network Security with its own [lines] (V0.6). The title row expands and collapses the lines; the screens
- * start it expanded and keep the choice in their saved state.
+ * and on Network Security with its own [lines] (V0.6). The title row expands and collapses the lines.
+ *
+ * V0.96 UX-06: the screen owns [expanded]. From step 4 each screen starts it from its remembered state in
+ * `:core:domain`'s `UiHints` (`checksCard(screen).expandedOnOpen`: expanded on the screen's first view, then collapsed
+ * by default, or the user's last choice), records the first view (`afterOpening`) and every [onToggle]
+ * (`withChoice`) through `UiHintsRepository`; Delete all data resets them.
  */
 @Composable
 fun VisibleLimitsCard(
@@ -112,7 +116,7 @@ fun ExpandableHeading(text: String, expanded: Boolean, onToggle: () -> Unit, mod
 @Preview
 @Composable
 private fun VisibleLimitsCardPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         VisibleLimitsCard(expanded = true, onToggle = {})
     }
 }

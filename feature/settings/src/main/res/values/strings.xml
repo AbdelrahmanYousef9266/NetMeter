@@ -39,7 +39,15 @@
     <!-- %1$s versionName, %2$d versionCode. -->
     <string name="feature_settings_version">Version %1$s (%2$d)</string>
 
-    <string name="feature_settings_privacy_header">Privacy</string>
+    <!-- V0.96 UX-18 (L-24, approved 2026-10-23): About & Privacy in short sections; "Open-source licenses" is
+         feature_settings_licenses_header. Replaces the one heading "Privacy". -->
+    <string name="feature_settings_section_this_phone">On this phone only</string>
+    <string name="feature_settings_section_reads">What NetLucid reads</string>
+    <string name="feature_settings_section_stored">What\'s stored</string>
+    <string name="feature_settings_section_delete">Delete your data</string>
+    <!-- V0.96 UX-18 (L-25, OD-110 A, approved 2026-10-23): the row that opens the published privacy policy in the
+         browser; hidden while the URL is the placeholder (PrivacyPolicy.URL). -->
+    <string name="feature_settings_privacy_policy">Privacy policy</string>
     <string name="feature_settings_privacy_local_first">NetLucid is designed to work on your device. Information it reads about your network and apps is processed on this device and is not sent to us or anyone else.</string>
     <!-- Must stay accurate for the installed version (PRIV-CTRL-008). -->
     <string name="feature_settings_privacy_this_version">This version: NetLucid reads network details and data usage only while you view them. With Usage Access, it also reads how much data each app used, as recorded by Android, and keeps a daily total per app on this phone for as long as you choose (90 days by default). It does not read which apps you open or when, and has no internet access.</string>
@@ -48,9 +56,10 @@
     <!-- V0.7 step 12b (owner-approved P1, P2): correlation and Security Alerts. -->
     <string name="feature_settings_privacy_correlation">With Usage Access, App Security, Privacy Monitor, and Security Alerts compare what each app is allowed to do, such as accessibility, the microphone, or the camera, with how much data it sent in the background on each of the last 7 days. The comparison uses the usage history NetLucid already keeps on this phone, runs on this phone while you view these screens, and stores nothing new.</string>
     <string name="feature_settings_privacy_security_alerts">Security Alerts shows the findings of App Security and Network Security in one list. It is built from the checks NetLucid runs while you view it: NetLucid keeps no list of alerts and sends no notifications. It stores the marks you set, when you last viewed it, and when each app finding was first shown, so it can show what\'s new.</string>
-    <!-- V0.9 step 9 (approved 2026-10-15, docs/05-design/v0.9-language-review.md): the baseline (FR-BASELINE-001..004) and what
+    <!-- V0.96 UX-18 (L-26, approved 2026-10-23): a new opening; the rest unchanged.
+         V0.9 step 9 (approved 2026-10-15, docs/05-design/v0.9-language-review.md): the baseline (FR-BASELINE-001..004) and what
          it stores (baseline_anchor, OD-093); anchors exist only for the apps B-01 checks (not pre-installed). -->
-    <string name="feature_settings_privacy_baseline">With Usage Access, App Security, Privacy Monitor, and Security Alerts also compare how much data each app sent in the background with its own usual amount over the last 4 weeks. NetLucid works this out on this phone while you view these screens, from the usage history it already keeps, and doesn\'t store the result. For each app it compares, it stores the day it started learning and why, with the app\'s package name and a fingerprint of the app\'s signing certificate. This is removed after the app is uninstalled, or when you delete all data.</string>
+    <string name="feature_settings_privacy_baseline">Each app is also compared with its own usual amount: with Usage Access, App Security, Privacy Monitor, and Security Alerts compare how much data each app sent in the background with what it usually sent over the last 4 weeks. NetLucid works this out on this phone while you view these screens, from the usage history it already keeps, and doesn\'t store the result. For each app it compares, it stores the day it started learning and why, with the app\'s package name and a fingerprint of the app\'s signing certificate. This is removed after the app is uninstalled, or when you delete all data.</string>
     <!-- V0.6 (build step 8, TC-V06-011): what Network Security reads; nothing stored, no internet access. -->
     <string name="feature_settings_privacy_network_security">Network Security reads the security type of the Wi-Fi network you\'re connected to, whether Android verified its internet access, whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set. It reads this on this phone only, while you view it, and stores nothing. It doesn\'t read the network\'s name, any address, or the proxy\'s host, and doesn\'t look for other devices on the network. NetLucid still has no internet access.</string>
     <string name="feature_settings_privacy_stored">Stored on this phone: your daily usage history, your settings, the findings you marked as reviewed or dismissed, when each app finding was first shown, and the day NetLucid started learning each app\'s usual background data. A mark is saved with a code made from the app\'s package name, a fingerprint of the app\'s signing certificate, the classification you marked, and the kinds of evidence the finding had (not the evidence itself), so the finding shows again if the app changes. A first-shown time is saved with the same code. Together they identify the app.</string>

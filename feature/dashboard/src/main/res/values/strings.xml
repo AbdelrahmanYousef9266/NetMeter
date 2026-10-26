@@ -79,6 +79,7 @@
     <string name="feature_dashboard_security_alerts_marked">Reviewed or dismissed (%1$d)</string>
     <!-- V0.9 step 8 (OD-096): shown only when at least one finding is new (owner decision). DRAFT (V0.9 Plan section 7). -->
     <string name="feature_dashboard_security_alerts_new">New since your last visit (%1$d)</string>
-    <!-- V0.5 Privacy Monitor card. -->
-    <string name="feature_dashboard_privacy_summary">See which apps can use your camera, microphone, and more</string>
+    <!-- V0.96 UX-07 (L-04, approved 2026-10-23): what TalkBack says the one-line privacy row does. The row's text is
+         feature_dashboard_privacy_banner_title. -->
+    <string name="feature_dashboard_privacy_row_action">Open About &amp; Privacy</string>
 </resources>

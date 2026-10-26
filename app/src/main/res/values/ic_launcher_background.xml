@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Launcher icon background: NetMeter fallback primary (core/designsystem Color.kt). -->
-    <color name="ic_launcher_background">#FF415F91</color>
+    <!-- Launcher icon background and the launch screen (values-v31): the NetLucid brand colour Lucid Teal, the seed
+         of the app's color scheme (ADR-0022). -->
+    <color name="ic_launcher_background">#FF0B6E79</color>
 </resources>

@@ -74,10 +74,10 @@
     <string name="feature_appsecurity_r09_parental">a parental control</string>
     <string name="feature_appsecurity_r09_employee">an employee management</string>
     <string name="feature_appsecurity_r09_monitoring">a monitoring</string>
-    <string name="feature_appsecurity_why_capability">NetLucid shows this for your information: it describes what %1$s can do or how it was built. Many apps have this for good reasons.</string>
-    <string name="feature_appsecurity_why_combination">%1$s was installed from a file or by another app, not from an app store, and has this combination of access. Some legitimate tools use this access, but it\'s also the access that monitoring apps rely on. This doesn\'t mean %1$s is misusing it. If you don\'t recognise %1$s or don\'t remember allowing this, review its access.</string>
+    <string name="feature_appsecurity_why_capability">NetLucid shows this for your information: it describes what this app can do or how it was built. Many apps have this for good reasons.</string>
+    <string name="feature_appsecurity_why_combination">This app was installed from a file or by another app, not from an app store, and has this combination of access. Some legitimate tools use this access, but it\'s also the access that monitoring apps rely on. This doesn\'t mean the app is misusing it. If you don\'t recognise this app or don\'t remember allowing this, review its access.</string>
     <string name="feature_appsecurity_evidence_level_capability">Based on what this app is allowed to do. NetLucid didn\'t observe what the app does.</string>
-    <string name="feature_appsecurity_does_not_prove">Having this access doesn\'t show that %1$s misuses it. NetLucid can\'t see what %1$s does with it.</string>
+    <string name="feature_appsecurity_does_not_prove">Having this access doesn\'t show that this app misuses it. NetLucid can\'t see what the app does with it.</string>
     <string name="feature_appsecurity_safety_note">If you think someone else installed this app to monitor you, think about your safety before removing it: removing it or turning off its access may alert the person who installed it. You can get advice from a support service first.</string>
     <string name="feature_appsecurity_evidence_target_sdk">Built for API level %1$s</string>
     <string name="feature_appsecurity_evidence_debuggable">Test (debuggable) version</string>
@@ -155,17 +155,17 @@
         shows (data sent in the background on some days) and what it doesn't show. %2$s is T in MB ("5"), %3$s the
         number of days that counted.
     -->
-    <string name="core_findingui_c01_summary">%1$s can see what\'s on your screen and act for you, and sent %2$s MB or more in the background on %3$s of the last 7 days. It was installed from a file or by another app.</string>
-    <string name="core_findingui_c01_why">NetLucid recommends a review because both are true for %1$s: it can see what\'s on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
-    <string name="core_findingui_c01_does_not_prove">This doesn\'t show what %1$s sent or why. Many apps sync in the background. NetLucid can\'t see the content of any data.</string>
-    <string name="core_findingui_c01_what_changed">Now also: %1$s sent %2$s MB or more in the background on %3$s of the last 7 days.</string>
-    <string name="core_findingui_c02_summary_microphone">%1$s is allowed to use the microphone and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone.</string>
-    <string name="core_findingui_c02_summary_camera">%1$s is allowed to use the camera and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the camera.</string>
-    <string name="core_findingui_c02_summary_both">%1$s is allowed to use the microphone and the camera, and sent %2$s MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone or the camera.</string>
-    <string name="core_findingui_c02_why_microphone">Android allows %1$s to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
-    <string name="core_findingui_c02_why_camera">Android allows %1$s to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
-    <string name="core_findingui_c02_why_both">Android allows %1$s to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
-    <string name="core_findingui_c02_does_not_prove">This doesn\'t show what %1$s sent, or that it used the microphone or the camera. Many apps sync in the background. NetLucid can\'t see the content of any data.</string>
+    <string name="core_findingui_c01_summary">%1$s can see what\'s on your screen and act for you, and sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days. It was installed from a file or by another app.</string>
+    <string name="core_findingui_c01_why">NetLucid recommends a review because both are true for this app: it can see what\'s on your screen and act for you, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c01_does_not_prove">This doesn\'t show what this app sent or why. Many apps sync in the background. NetLucid can\'t see the content of any data.</string>
+    <string name="core_findingui_c01_what_changed">Now also: %1$s sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days.</string>
+    <string name="core_findingui_c02_summary_microphone">%1$s is allowed to use the microphone and sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone.</string>
+    <string name="core_findingui_c02_summary_camera">%1$s is allowed to use the camera and sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the camera.</string>
+    <string name="core_findingui_c02_summary_both">%1$s is allowed to use the microphone and the camera, and sent %2$s\u00A0MB or more in the background on %3$s of the last 7 days. This doesn\'t mean it used the microphone or the camera.</string>
+    <string name="core_findingui_c02_why_microphone">Android allows this app to use the microphone, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_why_camera">Android allows this app to use the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_why_both">Android allows this app to use the microphone and the camera, and it sent data in the background on 3 or more of the last 7 days. NetLucid compares what Android allows an app to do with how much data it sent.</string>
+    <string name="core_findingui_c02_does_not_prove">This doesn\'t show what this app sent, or that it used the microphone or the camera. Many apps sync in the background. NetLucid can\'t see the content of any data.</string>
     <string name="core_findingui_evidence_background_data">Data sent in the background on 3 or more of the last 7 days</string>
     <string name="core_findingui_evidence_correlation">%1$s, plus data sent in the background</string>
     <string name="core_findingui_capability_both">Microphone and camera</string>
@@ -186,8 +186,8 @@
          (docs/05-design/v0.9-language-review.md, approved by the owner on 2026-10-15). Never "suspicious behaviour",
          "anomaly", or "attack"; no intent implied. B-01 fires on at least 2 of the last 3 days (OD-090). -->
     <string name="core_findingui_b01_summary">%1$s sent much more data in the background than it usually does, on at least 2 of the last 3 days.</string>
-    <string name="core_findingui_b01_why">NetLucid compares how much data %1$s sends in the background with its own usual amount over the last 4 weeks.</string>
-    <string name="core_findingui_b01_does_not_prove">This doesn\'t show what %1$s sent or why. Apps can send more than usual after an update, a new account, or a backup. NetLucid can\'t see the content of any data.</string>
+    <string name="core_findingui_b01_why">NetLucid compares how much data this app sends in the background with its own usual amount over the last 4 weeks.</string>
+    <string name="core_findingui_b01_does_not_prove">This doesn\'t show what this app sent or why. Apps can send more than usual after an update, a new account, or a backup. NetLucid can\'t see the content of any data.</string>
     <string name="core_findingui_evidence_baseline">Data sent in the background, compared with this app\'s usual amount</string>
     <string name="core_findingui_status_learning">NetLucid is still learning how much data %1$s usually sends in the background (needs 14 days of history).</string>
     <!-- V0.9 step 9 (owner, 2026-10-15): under the learning line in the app detail, only for an app that is learning

@@ -44,4 +44,6 @@
     <string name="feature_alerts_limits_network">NetLucid also checks how the Wi-Fi network you\'re connected to is set up.</string>
     <string name="feature_alerts_limits_correlation">With Usage Access, it also compares what apps can do with how much data they sent in the background.</string>
     <string name="feature_alerts_limits_mic">NetLucid doesn\'t check when the microphone or the camera is used.</string>
+    <!-- V0.96 UX-12 (L-18, approved 2026-10-23): the alert detail's top bar; the full name is in the header card. -->
+    <string name="feature_alerts_finding_title">Finding</string>
 </resources>

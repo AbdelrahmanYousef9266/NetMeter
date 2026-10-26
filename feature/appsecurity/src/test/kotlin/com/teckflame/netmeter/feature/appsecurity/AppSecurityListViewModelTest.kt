@@ -3,9 +3,11 @@ package com.teckflame.netmeter.feature.appsecurity
 import androidx.lifecycle.SavedStateHandle
 import com.teckflame.netmeter.core.domain.model.appsecurity.MarkStatus
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
+import com.teckflame.netmeter.core.domain.usecase.ChecksCardUseCase
 import com.teckflame.netmeter.core.domain.usecase.MarkChange
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.repository.FakeFindingMarkRepository
+import com.teckflame.netmeter.core.testing.repository.FakeUiHintsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -34,7 +36,10 @@ class AppSecurityListViewModelTest {
     private val marks = FakeFindingMarkRepository()
     private var savedState = SavedStateHandle()
     private val session by lazy { testSession(installed, marks, mainDispatcherRule.testDispatcher) }
-    private val viewModel by lazy { AppSecurityListViewModel(savedState, session, FakeAppDisplaySource()) }
+    private val uiHints = FakeUiHintsRepository()
+    private val viewModel by lazy {
+        AppSecurityListViewModel(savedState, session, FakeAppDisplaySource(), ChecksCardUseCase(uiHints))
+    }
 
     private fun TestScope.collect() = backgroundScope.launch { viewModel.uiState.collect {} }.also { runCurrent() }
 

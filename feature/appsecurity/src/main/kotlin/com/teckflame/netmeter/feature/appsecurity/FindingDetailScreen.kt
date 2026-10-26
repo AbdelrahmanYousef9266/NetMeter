@@ -42,8 +42,9 @@ internal fun FindingDetailScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
+            // V0.96 UX-12 (L-18): a short title; the full name is in the header card.
             NetMeterTopAppBar(
-                title = name,
+                title = stringResource(R.string.feature_appsecurity_finding_title),
                 onNavigateUp = actions.onNavigateUp,
                 actions = { CheckAgainButton(actions.onCheckAgain) },
             )
@@ -108,5 +109,6 @@ private fun FindingSections(
             onMark = actions.onMark,
             onUndo = actions.onUndo,
         ),
+        appIcon = { AppIcon(detail.app.app.packageName, display) },
     )
 }

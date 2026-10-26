@@ -15,17 +15,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.HeaderAction
+import com.teckflame.netmeter.core.designsystem.component.HeaderAreaIcon
+import com.teckflame.netmeter.core.designsystem.component.HeaderCard
+import com.teckflame.netmeter.core.designsystem.component.HeaderDetails
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.PillTone
+import com.teckflame.netmeter.core.designsystem.component.StatusPill
+import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.domain.model.alerts.Alert
 import com.teckflame.netmeter.core.findingui.app.AppFindingDetail
 import com.teckflame.netmeter.core.findingui.app.AppFindingDetailActions
 import com.teckflame.netmeter.core.findingui.app.ResetBaselineDialog
-import com.teckflame.netmeter.core.findingui.network.InformationalLabel
 import com.teckflame.netmeter.core.findingui.network.NetworkFindingDetail
 import com.teckflame.netmeter.core.findingui.network.toItem
+import com.teckflame.netmeter.core.findingui.network.labelRes as networkLabelRes
 
 /**
  * One alert (FR-ALERT-002, UI-SCR-060 detail): the shared finding detail of `:core:findingui` (the same sections and
@@ -41,16 +51,23 @@ internal fun AlertDetailScreen(
     label: suspend (String) -> String?,
     modifier: Modifier = Modifier,
     confirmingBaselineReset: Boolean = false,
+    icon: suspend (String, Int) -> ImageBitmap? = { _, _ -> null },
 ) {
     val alert = (content as? AlertDetailContent.Result)?.alert
-    val title = when (alert) {
+    val name = when (alert) {
         is Alert.AppAlert -> appName(alert.app.app.packageName, label)
         is Alert.NetworkAlert -> stringResource(R.string.feature_alerts_network_subject)
         null -> stringResource(R.string.feature_alerts_title)
     }
     Scaffold(
         modifier = modifier,
-        topBar = { NetMeterTopAppBar(title = title, onNavigateUp = actions.onNavigateUp) },
+        // V0.96 UX-12 (L-18): a short title; the full name is in the header card.
+        topBar = {
+            NetMeterTopAppBar(
+                title = stringResource(R.string.feature_alerts_finding_title),
+                onNavigateUp = actions.onNavigateUp,
+            )
+        },
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -85,7 +102,7 @@ internal fun AlertDetailScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                             )
 
-                            is Alert.AppAlert -> AppAlertDetail(alert, title, label, actions)
+                            is Alert.AppAlert -> AppAlertDetail(alert, name, label, icon, actions)
 
                             is Alert.NetworkAlert -> NetworkAlertDetail(alert, actions)
                         }
@@ -96,7 +113,7 @@ internal fun AlertDetailScreen(
     }
     // V0.9 step 8: B-01's action "Reset what NetMeter learned" asks first (FR-BASELINE-004).
     if (confirmingBaselineReset && alert is Alert.AppAlert) {
-        ResetBaselineDialog(title, actions.onBaselineResetCancelled, actions.onBaselineResetConfirmed)
+        ResetBaselineDialog(name, actions.onBaselineResetCancelled, actions.onBaselineResetConfirmed)
     }
 }
 
@@ -105,6 +122,7 @@ private fun AppAlertDetail(
     alert: Alert.AppAlert,
     name: String,
     label: suspend (String) -> String?,
+    icon: suspend (String, Int) -> ImageBitmap?,
     actions: AlertDetailActions,
 ) {
     val installerName = alert.app.installSource.installerPackage?.let { appName(it, label) }
@@ -119,16 +137,33 @@ private fun AppAlertDetail(
             onMark = actions.onMark,
             onUndo = actions.onUndo,
         ),
+        appIcon = { AlertAppIcon(alert.app.app.packageName, icon) },
     )
 }
 
 @Composable
 private fun NetworkAlertDetail(alert: Alert.NetworkAlert, actions: AlertDetailActions) {
     val item = alert.finding.toItem() ?: return
-    Text(text = stringResource(item.title), style = MaterialTheme.typography.titleMedium)
-    InformationalLabel(item.label)
+    // V0.96 UX-10: the header card: the area's icon, "The Wi-Fi network you're connected to", the label, and the
+    // main action ("Open Wi-Fi settings") as the screen's one filled button.
+    val main = item.actions.firstOrNull { it.networkLabelRes() != null }
+    HeaderCard(
+        title = stringResource(R.string.feature_alerts_network_subject),
+        details = HeaderDetails(
+            pills = listOf(StatusPill(stringResource(item.label), PillTone.FOR_YOUR_INFORMATION)),
+            action = main?.let { action ->
+                HeaderAction(stringResource(requireNotNull(action.networkLabelRes()))) { actions.onAction(action) }
+            },
+        ),
+        icon = { HeaderAreaIcon(NetMeterIcons.NetworkSecurity) },
+    )
+    Text(
+        text = stringResource(item.title),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.semantics { heading() },
+    )
     Text(text = stringResource(item.summary), style = MaterialTheme.typography.bodyLarge)
-    NetworkFindingDetail(item, actions.onAction)
+    NetworkFindingDetail(item, actions.onAction, actionsExcept = setOfNotNull(main))
     Text(
         text = stringResource(R.string.feature_alerts_network_unmarkable),
         style = MaterialTheme.typography.bodyMedium,

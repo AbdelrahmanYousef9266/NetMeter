@@ -105,7 +105,7 @@ class AlertsDigestScreenTest {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                NetMeterTheme(darkTheme = darkTheme, dynamicColor = false) { content() }
+                NetMeterTheme(darkTheme = darkTheme) { content() }
             }
         }
     }
@@ -130,10 +130,11 @@ class AlertsDigestScreenTest {
         composeRule.onNodeWithText(LEARNING_LINE).assertIsDisplayed()
         list.performScrollToNode(hasTestTag(AlertsTestTags.row(b01.id)))
         composeRule.onNode(hasTestTag(AlertsTestTags.row(b01.id)) and hasText("New")).assertIsDisplayed()
-        // V0.95 step 8: the row is one TalkBack item, read as app name, "New", title, label, summary.
+        // V0.95 step 8: the row is one TalkBack item. V0.96 UX-11: "New" and the label are one row of pills under the
+        // title, so it reads app name, title, "New", label, summary (the same order as every app finding row).
         val row = composeRule.onNodeWithTag(AlertsTestTags.row(b01.id)).fetchSemanticsNode()
         assertEquals(
-            listOf("Name of $SYNC", "New", "Unusual background data", "For your information", SUMMARY),
+            listOf("Name of $SYNC", "Unusual background data", "New", "For your information", SUMMARY),
             row.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text },
         )
         list.performScrollToNode(hasTestTag(AlertsTestTags.row(debugId)))
@@ -152,11 +153,11 @@ class AlertsDigestScreenTest {
 
     /**
      * The "New" labels in the **unmerged** tree: a row is one clickable button that merges its children's semantics
-     * (TalkBack reads it as one), so in the merged tree the label's own node and its test tag don't exist; only its
-     * text is part of the row (V0.9 step 8 CI, API 36).
+     * (TalkBack reads it as one), so in the merged tree the label's own node doesn't exist; only its text is part of
+     * the row (V0.9 step 8 CI, API 36). V0.96 UX-11: the label is a pill in the row of pills, found by its text.
      */
     private fun newLabels(): Int =
-        composeRule.onAllNodes(hasTestTag(AlertsTestTags.NEW_LABEL), useUnmergedTree = true).fetchSemanticsNodes().size
+        composeRule.onAllNodes(hasText(NEW), useUnmergedTree = true).fetchSemanticsNodes().size
 
     @Test
     fun theNewLabelAt200PercentInTheDarkTheme() {
@@ -164,7 +165,7 @@ class AlertsDigestScreenTest {
             AlertsScreen(list(setOf(b01.id)), AlertsActions(), label = names)
         }
         composeRule.onNodeWithTag(AlertsTestTags.LIST).performScrollToNode(hasTestTag(AlertsTestTags.row(b01.id)))
-        composeRule.onNodeWithTag(AlertsTestTags.NEW_LABEL, useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNode(hasText(NEW), useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithTag(AlertsTestTags.row(b01.id)).assertHeightIsAtLeast(48.dp)
     }
 
@@ -213,6 +214,7 @@ class AlertsDigestScreenTest {
     private companion object {
         val UTC: ZoneId = ZoneId.of("UTC")
         const val SYNC = "com.example.sync"
+        const val NEW = "New"
         const val LOW = 2_000_000L
         const val HIGH = 60_000_000L
         const val RESET = "Reset what NetLucid learned"

@@ -49,7 +49,7 @@ class NetworkSecurityAccessibilityTest {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                NetMeterTheme(darkTheme = darkTheme, dynamicColor = false) {
+                NetMeterTheme(darkTheme = darkTheme) {
                     NetworkSecurityScreen(uiState, NetworkSecurityActions())
                 }
             }
@@ -172,7 +172,7 @@ class NetworkSecurityAccessibilityTest {
     fun theTitleIsAHeadingAndTheStatusIsOnePoliteLiveRegion() {
         var uiState by mutableStateOf(NetworkSecurityUiState(content = NetworkSecurityContent.Loading))
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) { NetworkSecurityScreen(uiState, NetworkSecurityActions()) }
+            NetMeterTheme { NetworkSecurityScreen(uiState, NetworkSecurityActions()) }
         }
 
         composeRule.onNode(hasText("Network Security") and isHeading()).assertIsDisplayed()
@@ -183,7 +183,8 @@ class NetworkSecurityAccessibilityTest {
         uiState = state(NetworkSecurityFixtures.home)
         composeRule.waitForIdle()
         assertEquals(first.id, status().id)
-        assertEquals("Check finished.", status().text())
+        // V0.96 UX-09 (L-05): "Checked {time}" in the device's time format.
+        assertTrue(status().text(), status().text().startsWith("Checked "))
 
         uiState = NetworkSecurityUiState(content = NetworkSecurityContent.Error)
         composeRule.waitForIdle()

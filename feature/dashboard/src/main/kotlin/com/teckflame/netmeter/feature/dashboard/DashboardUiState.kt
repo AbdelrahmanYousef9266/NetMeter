@@ -13,7 +13,8 @@ sealed interface DashboardUiState {
      * [appSecuritySummary] is the App Security card's summary from the last scan of this process (V0.5, OD-047).
      * [networkSecuritySummary] is the Network Security card's summary from the screen's last check in this process
      * (V0.6). [securityAlertsSummary] is the Security Alerts card's counts from the last checks of this process
-     * (V0.7).
+     * (V0.7). [privacyCardFull] (V0.96 UX-07): the full privacy card (the first launch, and after Delete all data),
+     * otherwise the one-line row.
      */
     data class Content(
         val productAreas: List<ProductArea>,
@@ -22,6 +23,7 @@ sealed interface DashboardUiState {
         val appSecuritySummary: AppSecurityCardSummary = AppSecurityCardSummary.NotChecked,
         val networkSecuritySummary: NetworkSecurityCardSummary = NetworkSecurityCardSummary.NotChecked,
         val securityAlertsSummary: SecurityAlertsCardSummary = SecurityAlertsCardSummary.NotChecked,
+        val privacyCardFull: Boolean = true,
     ) : DashboardUiState
 
     data object Error : DashboardUiState

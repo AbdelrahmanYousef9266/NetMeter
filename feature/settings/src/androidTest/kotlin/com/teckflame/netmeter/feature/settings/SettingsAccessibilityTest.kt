@@ -49,19 +49,26 @@ class SettingsAccessibilityTest {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                NetMeterTheme(dynamicColor = false) { content() }
+                NetMeterTheme { content() }
             }
         }
     }
 
     @Composable
     private fun About() {
-        AboutPrivacyScreen(versionName = "0.95.0", versionCode = 9500, licenses = OpenSourceLicenses, onNavigateUp = {})
+        AboutPrivacyScreen(versionName = "0.96.0", versionCode = 9600, licenses = OpenSourceLicenses, onNavigateUp = {})
     }
 
     @Test
     fun settingsTitleIsAHeading() {
-        setContent { SettingsScreen(onNavigateUp = {}, onOpenAboutPrivacy = {}) }
+        setContent {
+            SettingsScreen(
+                versionName = "0.96.0",
+                versionCode = 9600,
+                onNavigateUp = {},
+                onOpenAboutPrivacy = {},
+            )
+        }
 
         composeRule.onNode(hasText("Settings") and isHeading()).assertIsDisplayed()
     }
@@ -100,7 +107,7 @@ class SettingsAccessibilityTest {
         setContent(fontScale = 2f) { About() }
 
         val list = composeRule.onNodeWithTag(ABOUT_PRIVACY_LIST_TAG)
-        listOf("Privacy", "Open-source licenses").forEach { heading ->
+        listOf("On this phone only", "Open-source licenses").forEach { heading ->
             list.performScrollToNode(hasText(heading) and isHeading())
             assertNoPlacedTextIsCut()
         }
@@ -113,7 +120,7 @@ class SettingsAccessibilityTest {
     @Test
     fun theCutCheckCatchesRealCutsOnly() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 Column(modifier = Modifier.width(200.dp)) {
                     Text(text = "Short")
                     Text(text = "$LONG_TEXT (line limit)", maxLines = 1)

@@ -66,7 +66,8 @@ class CorrelationTextsTest {
     fun theThresholdShowsAsMegabytesNeverAsBytes() {
         correlated.forEach { (scanned, finding) ->
             val summary = requireNotNull(finding.summaryText(scanned)).render()
-            assertTrue(summary, "5 MB or more" in summary)
+            // V0.96 UX-01: a no-break space keeps "5" and "MB" on one line.
+            assertTrue(summary, "5 MB or more" in summary)
             assertFalse(summary, "5000000" in summary || "5,000,000" in summary)
         }
     }

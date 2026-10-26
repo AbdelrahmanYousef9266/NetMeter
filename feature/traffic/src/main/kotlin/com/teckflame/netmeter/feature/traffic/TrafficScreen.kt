@@ -1,9 +1,10 @@
 package com.teckflame.netmeter.feature.traffic
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,9 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,10 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.FactsCard
+import com.teckflame.netmeter.core.designsystem.component.NavigationRow
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.PrimaryButton
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.network.Fact
 import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
@@ -103,31 +104,39 @@ private fun LazyListScope.nowSection(live: LiveSection, vpnActive: Boolean, onRe
     }
 }
 
-/** Download, upload, mobile data, and other networks; "Measuring…" while [rates] is null. */
+/**
+ * Download and upload as large numbers (V0.96 UX-16), side by side and wrapping at a large font; then mobile data and
+ * other networks in a card; "Measuring…" while [rates] is null.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 private fun LazyListScope.rateRows(rates: TrafficRates?) {
-    item(key = "download") {
-        LabelValueRow(
-            stringResource(R.string.feature_traffic_label_download),
-            rates?.let { rateText(it.total.downloadBytesPerSecond) } ?: measuring(),
-        )
+    item(key = "rates") {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            LargeRate(
+                stringResource(R.string.feature_traffic_label_download),
+                rates?.let { rateText(it.total.downloadBytesPerSecond) } ?: measuring(),
+            )
+            LargeRate(
+                stringResource(R.string.feature_traffic_label_upload),
+                rates?.let { rateText(it.total.uploadBytesPerSecond) } ?: measuring(),
+            )
+        }
     }
-    item(key = "upload") {
-        LabelValueRow(
-            stringResource(R.string.feature_traffic_label_upload),
-            rates?.let { rateText(it.total.uploadBytesPerSecond) } ?: measuring(),
-        )
-    }
-    item(key = "mobile") {
-        LabelValueRow(
-            stringResource(R.string.feature_traffic_label_mobile),
-            rates?.let { factPair(it.mobile) } ?: measuring(),
-        )
-    }
-    item(key = "otherNetworks") {
-        LabelValueRow(
-            stringResource(R.string.feature_traffic_label_other_networks),
-            rates?.let { factPair(it.otherNetworks) } ?: measuring(),
-        )
+    item(key = "byNetwork") {
+        FactsCard {
+            LabelValueRow(
+                stringResource(R.string.feature_traffic_label_mobile),
+                rates?.let { factPair(it.mobile) } ?: measuring(),
+            )
+            LabelValueRow(
+                stringResource(R.string.feature_traffic_label_other_networks),
+                rates?.let { factPair(it.otherNetworks) } ?: measuring(),
+            )
+        }
     }
 }
 
@@ -138,11 +147,11 @@ private fun LazyListScope.sessionSection(live: LiveSection) {
         else -> return
     }
     item(key = "sessionHeading") { SectionHeading(stringResource(R.string.feature_traffic_section_session)) }
-    item(key = "downloaded") {
-        LabelValueRow(stringResource(R.string.feature_traffic_label_downloaded), usageText(session.downloadBytes))
-    }
-    item(key = "uploaded") {
-        LabelValueRow(stringResource(R.string.feature_traffic_label_uploaded), usageText(session.uploadBytes))
+    item(key = "session") {
+        FactsCard {
+            LabelValueRow(stringResource(R.string.feature_traffic_label_downloaded), usageText(session.downloadBytes))
+            LabelValueRow(stringResource(R.string.feature_traffic_label_uploaded), usageText(session.uploadBytes))
+        }
     }
 }
 
@@ -156,10 +165,12 @@ private fun LazyListScope.perAppSection(
     item(key = "perAppHeading") { SectionHeading(stringResource(R.string.feature_traffic_section_per_app)) }
     item(key = "perApp") {
         when (usageAccess) {
-            UsageAccess.GRANTED -> ListItem(
-                headlineContent = { Text(stringResource(R.string.feature_traffic_app_usage)) },
-                supportingContent = { Text(stringResource(R.string.feature_traffic_app_usage_supporting)) },
-                modifier = Modifier.clickable(role = Role.Button, onClick = onOpenAppUsage),
+            // V0.96 UX-21: the design system's navigation row.
+            UsageAccess.GRANTED -> NavigationRow(
+                title = stringResource(R.string.feature_traffic_app_usage),
+                onClick = onOpenAppUsage,
+                supportingText = stringResource(R.string.feature_traffic_app_usage_supporting),
+                horizontalPadding = 0.dp,
             )
 
             UsageAccess.NOT_GRANTED -> NeedsUsageAccess(onSetUpUsageAccess)
@@ -167,15 +178,19 @@ private fun LazyListScope.perAppSection(
     }
     // Always shown: stored days stay viewable when Usage Access is off (OD-039).
     item(key = "usageHistory") {
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.feature_traffic_usage_history)) },
-            supportingContent = { Text(stringResource(R.string.feature_traffic_usage_history_supporting)) },
-            modifier = Modifier.clickable(role = Role.Button, onClick = onOpenUsageHistory),
+        NavigationRow(
+            title = stringResource(R.string.feature_traffic_usage_history),
+            onClick = onOpenUsageHistory,
+            supportingText = stringResource(R.string.feature_traffic_usage_history_supporting),
+            horizontalPadding = 0.dp,
         )
     }
 }
 
-/** "Per-app data usage needs Usage Access." and "Set up". No dialog, no repeated prompt. */
+/**
+ * "Per-app data usage needs Usage Access." and "Set up". No dialog, no repeated prompt. V0.96 UX-13: "Set up" is the
+ * screen's main step, filled.
+ */
 @Composable
 internal fun NeedsUsageAccess(onSetUp: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -183,9 +198,7 @@ internal fun NeedsUsageAccess(onSetUp: () -> Unit, modifier: Modifier = Modifier
             text = stringResource(R.string.feature_traffic_needs_usage_access),
             style = MaterialTheme.typography.bodyLarge,
         )
-        OutlinedButton(onClick = onSetUp) {
-            Text(text = stringResource(R.string.feature_traffic_set_up))
-        }
+        PrimaryButton(stringResource(R.string.feature_traffic_set_up), onClick = onSetUp)
     }
 }
 
@@ -201,7 +214,7 @@ private fun factPair(rate: Fact<ByteRate>): Spoken = when (rate) {
 @Preview
 @Composable
 private fun TrafficScreenLivePreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         TrafficScreen(
             uiState = TrafficUiState(
                 live = LiveSection.Live(

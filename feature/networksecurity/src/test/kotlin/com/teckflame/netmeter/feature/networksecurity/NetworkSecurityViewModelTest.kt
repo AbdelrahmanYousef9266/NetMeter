@@ -3,11 +3,13 @@ package com.teckflame.netmeter.feature.networksecurity
 import androidx.lifecycle.SavedStateHandle
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecuritySnapshot
 import com.teckflame.netmeter.core.domain.repository.NetworkSecuritySource
+import com.teckflame.netmeter.core.domain.usecase.ChecksCardUseCase
 import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
 import com.teckflame.netmeter.core.domain.usecase.ObserveNetworkSecurityUseCase
 import com.teckflame.netmeter.core.testing.MainDispatcherRule
 import com.teckflame.netmeter.core.testing.networksecurity.NetworkSecurityTestData
 import com.teckflame.netmeter.core.testing.repository.FakeNetworkSecuritySource
+import com.teckflame.netmeter.core.testing.repository.FakeUiHintsRepository
 import com.teckflame.netmeter.core.testing.rules.TestFindingRules
 import com.teckflame.netmeter.core.testing.time.FakeClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,13 +38,14 @@ class NetworkSecurityViewModelTest {
     val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 
     private val source = FakeNetworkSecuritySource()
+    private val uiHints = FakeUiHintsRepository()
     private val session =
         NetworkSecuritySession(ObserveNetworkSecurityUseCase(source, FakeClock(), TestFindingRules.network))
 
     private fun viewModel(
         savedState: SavedStateHandle = SavedStateHandle(),
         session: NetworkSecuritySession = this.session,
-    ) = NetworkSecurityViewModel(savedState, session)
+    ) = NetworkSecurityViewModel(savedState, session, ChecksCardUseCase(uiHints))
 
     @Test
     fun loadingThenFollowsTheNetworkLive() = runTest(mainDispatcherRule.testDispatcher) {
@@ -118,6 +121,33 @@ class NetworkSecurityViewModelTest {
         runCurrent()
         assertTrue(viewModel.uiState.value.content is NetworkSecurityContent.Wifi)
         collector.cancel()
+    }
+
+    /**
+     * TC-V096-008 (V0.96 UX-06): expanded on the screen's first view only; a later visit (a new ViewModel, no saved
+     * state) starts collapsed; once the user opens it, later visits start expanded.
+     */
+    @Test
+    fun theCardIsExpandedOnTheFirstVisitOnlyThenRemembered() = runTest(mainDispatcherRule.testDispatcher) {
+        val first = viewModel()
+        val one = launch { first.uiState.collect {} }
+        runCurrent()
+        assertTrue(first.uiState.value.limitsExpanded)
+        one.cancel()
+
+        val second = viewModel()
+        val two = launch { second.uiState.collect {} }
+        runCurrent()
+        assertFalse("collapsed after the first view", second.uiState.value.limitsExpanded)
+        second.onToggleLimits()
+        runCurrent()
+        two.cancel()
+
+        val third = viewModel()
+        val three = launch { third.uiState.collect {} }
+        runCurrent()
+        assertTrue("the user's choice is kept", third.uiState.value.limitsExpanded)
+        three.cancel()
     }
 
     @Test

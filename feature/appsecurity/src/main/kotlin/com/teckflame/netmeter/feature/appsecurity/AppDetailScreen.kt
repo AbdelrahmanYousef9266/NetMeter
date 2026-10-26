@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +27,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.DestructiveOutlinedButton
+import com.teckflame.netmeter.core.designsystem.component.HeaderAction
+import com.teckflame.netmeter.core.designsystem.component.HeaderCard
+import com.teckflame.netmeter.core.designsystem.component.HeaderDetails
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.domain.model.appsecurity.InstalledApp
 import com.teckflame.netmeter.core.findingui.app.ResetBaselineDialog
@@ -70,8 +72,9 @@ internal fun AppDetailScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
+            // V0.96 UX-12 (L-17): a short title; the full name is in the header card.
             NetMeterTopAppBar(
-                title = name,
+                title = stringResource(R.string.feature_appsecurity_app_details_title),
                 onNavigateUp = onNavigateUp,
                 actions = { CheckAgainButton(onCheckAgain) },
             )
@@ -104,10 +107,10 @@ internal fun AppDetailScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                         } else {
-                            Detail(detail, name, uiState.signerExpanded, onToggleSigner, display)
+                            Detail(detail, name, uiState.signerExpanded, onToggleSigner, display, onOpenAppInfo)
                             Findings(detail, name) { onOpenFinding(packageName, it) }
                             AccessLines(detail.access)
-                            DetailButtons(detail.hasBaseline, onOpenAppInfo, baselineReset.onRequested)
+                            if (detail.hasBaseline) ResetBaselineButton(baselineReset.onRequested)
                         }
                     }
                 }
@@ -119,17 +122,17 @@ internal fun AppDetailScreen(
     }
 }
 
-/** "Open app info", and "Reset what NetMeter learned" for an app with a baseline (V0.9 step 8, FR-BASELINE-004). */
+/**
+ * "Reset what NetLucid learned" for an app with a baseline (V0.9 step 8, FR-BASELINE-004), at the end; V0.96 D-9: in
+ * the error colour, as it deletes what was learned ("Open app info" is in the header card).
+ */
 @Composable
-private fun DetailButtons(hasBaseline: Boolean, onOpenAppInfo: () -> Unit, onResetBaseline: () -> Unit) {
-    OutlinedButton(onClick = onOpenAppInfo, modifier = Modifier.padding(top = 8.dp)) {
-        Text(text = stringResource(FindingR.string.feature_appsecurity_action_app_info))
-    }
-    if (hasBaseline) {
-        OutlinedButton(onClick = onResetBaseline) {
-            Text(text = stringResource(FindingR.string.feature_appsecurity_reset_baseline))
-        }
-    }
+private fun ResetBaselineButton(onResetBaseline: () -> Unit) {
+    DestructiveOutlinedButton(
+        stringResource(FindingR.string.feature_appsecurity_reset_baseline),
+        onClick = onResetBaseline,
+        modifier = Modifier.padding(top = 8.dp),
+    )
 }
 
 @Composable
@@ -139,6 +142,7 @@ private fun Detail(
     signerExpanded: Boolean,
     onToggleSigner: () -> Unit,
     display: DisplayLookups,
+    onOpenAppInfo: () -> Unit,
 ) {
     val app = detail.app.app
     val version by produceState<String?>(initialValue = null, app.packageName) {
@@ -146,14 +150,20 @@ private fun Detail(
     }
     val installer = detail.app.installSource.installerPackage
     val installerName = installer?.let { appName(it, display) }
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        AppIcon(app.packageName, display)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = name, style = MaterialTheme.typography.titleLarge)
-            Text(text = app.packageName, style = MaterialTheme.typography.bodyMedium)
-            version?.let { Text(stringResource(R.string.feature_appsecurity_version, it)) }
-        }
-    }
+    // V0.96 UX-10, UX-12: the header card: the app's icon, its full name, the package name and the version (each its
+    // own line, as before step 4: the package name tells a look-alike from the real app), and "Open app info" as the
+    // screen's one filled button (UX-13).
+    HeaderCard(
+        title = name,
+        details = HeaderDetails(
+            subtitle = listOfNotNull(
+                app.packageName,
+                version?.let { stringResource(R.string.feature_appsecurity_version, it) },
+            ),
+            action = HeaderAction(stringResource(FindingR.string.feature_appsecurity_action_app_info), onOpenAppInfo),
+        ),
+        icon = { AppIcon(app.packageName, display) },
+    )
     Text(text = detail.app.installSourceText().resolve(name, installerName), style = MaterialTheme.typography.bodyLarge)
     InstallDays(app)
     app.signerDigests.forEach { digest -> SignerLine(digest, signerExpanded, onToggleSigner) }

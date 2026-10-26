@@ -1,11 +1,9 @@
 package com.teckflame.netmeter.feature.privacy
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,15 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.NavigationRow
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
-import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.findingui.app.resolve
 
 /**
@@ -121,48 +116,39 @@ private fun LazyListScope.group(
 }
 
 /**
- * One capability: its name and "{n} apps"; one button for TalkBack ("Camera, 3 apps"). A capability Android does
- * not let NetMeter read is not a button and says why.
+ * One capability: its name and "{n} apps", the design system's navigation row (V0.96 UX-21); one button for TalkBack
+ * ("Camera, 3 apps"). A capability Android does not let NetLucid read is not a button and says why.
  */
 @Composable
 private fun CapabilityRowItem(row: CapabilityRow, onOpen: () -> Unit) {
-    // V0.95 step 5 (WCAG 1.3.1): a row Android doesn't let NetMeter read is no button, but TalkBack still reads it as
-    // one item ("Camera, Not available on this device, …").
-    val clickable = if (row.readable) {
-        Modifier.clickable(role = Role.Button, onClick = onOpen)
-    } else {
-        Modifier.semantics(mergeDescendants = true) {}
+    if (row.readable) {
+        NavigationRow(
+            title = stringResource(row.capability.nameRes()),
+            onClick = onOpen,
+            supportingText = pluralStringResource(R.plurals.feature_privacy_app_count, row.count, row.count),
+            modifier = Modifier.testTag(PrivacyTestTags.row(row.capability.key)),
+            horizontalPadding = 0.dp,
+        )
+        return
     }
-    Row(
+    // V0.95 step 5 (WCAG 1.3.1): a row Android doesn't let NetLucid read is no button, but TalkBack still reads it as
+    // one item ("Camera, Not available on this device, …").
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = MinTouchTarget)
             .testTag(PrivacyTestTags.row(row.capability.key))
-            .then(clickable)
+            .semantics(mergeDescendants = true) {}
             .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = stringResource(row.capability.nameRes()), style = MaterialTheme.typography.titleMedium)
-            if (row.readable) {
-                Text(
-                    text = pluralStringResource(R.plurals.feature_privacy_app_count, row.count, row.count),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.feature_privacy_not_available),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    text = stringResource(R.string.feature_privacy_not_available_why),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (row.readable) Icon(painter = painterResource(NetMeterIcons.ChevronRight), contentDescription = null)
+        Text(text = stringResource(row.capability.nameRes()), style = MaterialTheme.typography.titleMedium)
+        Text(text = stringResource(R.string.feature_privacy_not_available), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = stringResource(R.string.feature_privacy_not_available_why),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

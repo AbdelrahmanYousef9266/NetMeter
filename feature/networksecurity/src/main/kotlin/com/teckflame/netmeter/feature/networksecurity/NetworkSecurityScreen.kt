@@ -12,14 +12,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,8 +24,14 @@ import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.CheckPhase
 import com.teckflame.netmeter.core.designsystem.component.CheckStatus
 import com.teckflame.netmeter.core.designsystem.component.CheckTexts
+import com.teckflame.netmeter.core.designsystem.component.EmptyState
+import com.teckflame.netmeter.core.designsystem.component.EmptyStateAction
+import com.teckflame.netmeter.core.designsystem.component.FactsCard
+import com.teckflame.netmeter.core.designsystem.component.InlineTextButton
+import com.teckflame.netmeter.core.designsystem.component.LabeledValueRow
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.component.VisibleLimitsCard
+import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.finding.UserAction
 import com.teckflame.netmeter.core.findingui.R as FindingR
@@ -108,7 +111,7 @@ internal fun NetworkSecurityScreen(
 
                     is NetworkSecurityContent.NotOnWifi -> {
                         Limits(uiState, actions)
-                        NotOnWifi(content)
+                        NotOnWifi(content) { actions.onAction(UserAction.WIFI_SETTINGS) }
                     }
 
                     is NetworkSecurityContent.Wifi -> {
@@ -131,62 +134,44 @@ private fun Limits(uiState: NetworkSecurityUiState, actions: NetworkSecurityActi
     )
 }
 
-/** No Wi-Fi network: neutral wording, no warning icon or colour (as UI-SCR-010). */
+/**
+ * No Wi-Fi network: neutral wording, no warning icon or colour (as UI-SCR-010). V0.96 UX-17 (L-22): the empty state
+ * with the area's own icon and "Open Wi-Fi settings".
+ */
 @Composable
-private fun NotOnWifi(content: NetworkSecurityContent.NotOnWifi) {
-    Text(
-        text = stringResource(
+private fun NotOnWifi(content: NetworkSecurityContent.NotOnWifi, onOpenWifiSettings: () -> Unit) {
+    EmptyState(
+        icon = NetMeterIcons.NetworkSecurity,
+        title = stringResource(
             if (content.noNetwork) {
                 R.string.feature_networksecurity_no_network
             } else {
                 R.string.feature_networksecurity_not_on_wifi
             },
         ),
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    Text(
-        text = stringResource(R.string.feature_networksecurity_checks_wifi_only),
-        style = MaterialTheme.typography.bodyLarge,
+        body = stringResource(R.string.feature_networksecurity_checks_wifi_only),
+        action = EmptyStateAction(
+            stringResource(R.string.feature_networksecurity_open_wifi_settings),
+            onOpenWifiSettings,
+        ),
     )
 }
 
+/** V0.96 UX-16: the facts in one card, label left, value right; the proxy's link below the card. */
 @Composable
 private fun Facts(facts: List<FactRow>, onOpenNetwork: () -> Unit) {
     SectionHeading(stringResource(R.string.feature_networksecurity_facts_heading))
-    facts.forEach { row -> FactItem(row, onOpenNetwork) }
-}
-
-/** One labelled value. TalkBack reads it as one item: "label, value[, note]" (as UI-SCR-010). */
-@Composable
-private fun FactItem(row: FactRow, onOpenNetwork: () -> Unit) {
-    val label = stringResource(row.label)
-    val value = stringResource(row.value)
-    val note = row.note?.let { stringResource(it) }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = listOfNotNull(label, value, note).joinToString(", ") },
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(text = value, style = MaterialTheme.typography.bodyLarge)
-        note?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    FactsCard {
+        facts.forEach { row ->
+            LabeledValueRow(
+                label = stringResource(row.label),
+                values = listOf(stringResource(row.value)),
+                note = row.note?.let { stringResource(it) },
             )
         }
     }
-    if (row.opensNetwork) {
-        TextButton(onClick = onOpenNetwork) {
-            Text(text = stringResource(R.string.feature_networksecurity_proxy_see_network))
-        }
+    if (facts.any { it.opensNetwork }) {
+        InlineTextButton(stringResource(R.string.feature_networksecurity_proxy_see_network), onClick = onOpenNetwork)
     }
 }
 
@@ -205,7 +190,7 @@ internal fun SectionHeading(text: String) {
 @Preview
 @Composable
 private fun NetworkSecurityScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         NetworkSecurityScreen(
             uiState = NetworkSecurityUiState(
                 content = NetworkSecurityContent.Wifi(

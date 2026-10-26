@@ -1,14 +1,13 @@
 package com.teckflame.netmeter.core.findingui.app
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.Pill
+import com.teckflame.netmeter.core.designsystem.component.PillTone
+import com.teckflame.netmeter.core.designsystem.component.StatusPill
 import com.teckflame.netmeter.core.domain.model.finding.Classification
 
 /*
@@ -40,18 +39,16 @@ fun UiPlural.resolve(): String = pluralStringResource(id, count, count)
  */
 @Composable
 fun ClassificationLabel(classification: Classification, modifier: Modifier = Modifier) {
-    val label = classification.labelRes() ?: return
-    val colors = MaterialTheme.colorScheme
-    val (container, content) = if (classification == Classification.SUSPICIOUS) {
-        colors.tertiaryContainer to colors.onTertiaryContainer
-    } else {
-        colors.surfaceVariant to colors.onSurfaceVariant
-    }
-    Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.small, modifier = modifier) {
-        Text(
-            text = stringResource(label),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        )
-    }
+    classification.pill()?.let { Pill(it, modifier) }
+}
+
+/**
+ * V0.96 UX-11: a classification as a [StatusPill] for a [com.teckflame.netmeter.core.designsystem.component.StatusPillRow]
+ * (the same text and tones as [ClassificationLabel]), or null for a classification without text.
+ */
+@Composable
+fun Classification.pill(): StatusPill? {
+    val label = labelRes() ?: return null
+    val tone = if (this == Classification.SUSPICIOUS) PillTone.REVIEW_RECOMMENDED else PillTone.FOR_YOUR_INFORMATION
+    return StatusPill(stringResource(label), tone)
 }

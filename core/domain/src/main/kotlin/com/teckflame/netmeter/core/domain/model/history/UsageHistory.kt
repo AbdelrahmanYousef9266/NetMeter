@@ -4,6 +4,7 @@ import com.teckflame.netmeter.core.domain.model.traffic.AppIdentity
 import com.teckflame.netmeter.core.domain.model.traffic.ByteCounts
 import com.teckflame.netmeter.core.domain.model.traffic.UsageNetwork
 import com.teckflame.netmeter.core.domain.model.traffic.UsageSplit
+import com.teckflame.netmeter.core.domain.model.ui.UiHints
 import java.time.Instant
 import java.time.LocalDate
 
@@ -87,6 +88,8 @@ data class HistorySettings(
     val copied: CopiedRange? = null,
     val copyFloor: Instant? = null,
     val alertsLastVisit: Instant? = null,
+    /** V0.96 (UX-06, UX-07): UI-only values; a fresh [HistorySettings] (Delete all data) resets them. */
+    val ui: UiHints = UiHints(),
 )
 
 /** The periods the history screen shows (FR-TRAFFIC-006). */

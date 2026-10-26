@@ -53,7 +53,7 @@ class NetworkAccessibilityTest {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                NetMeterTheme(dynamicColor = false) {
+                NetMeterTheme {
                     NetworkScreen(uiState = wifi, onNavigateUp = {}, onRetry = {}, onOpenWifiSettings = {})
                 }
             }
@@ -89,7 +89,7 @@ class NetworkAccessibilityTest {
     @Test
     fun theCutCheckCatchesRealCutsOnly() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 Column(modifier = Modifier.width(200.dp)) {
                     Text(text = "Short")
                     Text(text = "$LONG_TEXT (line limit)", maxLines = 1)

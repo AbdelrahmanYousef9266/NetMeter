@@ -1,5 +1,6 @@
 package com.teckflame.netmeter.feature.alerts
 
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.teckflame.netmeter.core.domain.result.DomainResult
@@ -59,6 +60,9 @@ internal abstract class AlertsCheckViewModel(
     fun onCheckAgain() = onVisible()
 
     suspend fun label(packageName: String): String? = display.label(packageName)
+
+    /** V0.96 UX-10: the app's icon for the detail's header, display only. */
+    suspend fun icon(packageName: String, sizePx: Int): ImageBitmap? = display.icon(packageName, sizePx)
 
     internal companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

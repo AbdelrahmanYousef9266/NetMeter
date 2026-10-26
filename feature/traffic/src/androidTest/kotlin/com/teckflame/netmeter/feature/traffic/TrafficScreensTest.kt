@@ -47,7 +47,7 @@ class TrafficScreensTest {
         onOpenUsageHistory: () -> Unit = {},
     ) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 TrafficScreen(
                     state,
                     onNavigateUp = {},
@@ -156,7 +156,7 @@ class TrafficScreensTest {
         onSetUp: () -> Unit = {},
     ) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppUsageScreen(
                     uiState = AppUsageUiState(UsageRange.TODAY, content),
                     onNavigateUp = {},
@@ -239,7 +239,10 @@ class TrafficScreensTest {
             "App usage",
             "Today",
             "Last 24 hours",
-            "Whole device: Wi-Fi 1.28 GB · Mobile data 245 MB",
+            // V0.96 step 5: the whole-device line as segments (UsageSegments), the separator ending its segment.
+            "Whole device:",
+            "Wi-Fi 1.28\u00A0GB\u00A0·",
+            "Mobile data 245\u00A0MB",
             "Includes other users and profiles.",
             "Android records per-app usage in 2-hour periods, so recent values are estimates. Apps in a work " +
                 "profile or Secure Folder aren't included. NetLucid names apps that have an icon in your app list; " +
@@ -272,7 +275,7 @@ class TrafficScreensTest {
             AppUsageContent.Content(null, emptyList()),
         )
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppUsageScreen(
                     uiState = AppUsageUiState(UsageRange.TODAY, content.value),
                     onNavigateUp = {},
@@ -311,7 +314,7 @@ class TrafficScreensTest {
 
     private fun rationale(showRestrictedHelp: Boolean, events: MutableList<String> = mutableListOf()) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 UsageAccessRationaleScreen(
                     showRestrictedHelp = showRestrictedHelp,
                     onNavigateUp = { events += "up" },

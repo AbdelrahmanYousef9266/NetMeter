@@ -1,17 +1,16 @@
 package com.teckflame.netmeter.core.findingui.app
 
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.DestructiveTextButton
+import com.teckflame.netmeter.core.designsystem.component.InlineTextButton
 import com.teckflame.netmeter.core.findingui.R
 
 /*
@@ -29,9 +28,6 @@ fun learningText(): UiText = res(R.string.core_findingui_status_learning, TextAr
  */
 fun learningStatus(count: Int): UiPlural? =
     if (count > 0) UiPlural(R.plurals.core_findingui_status_learning_count, count) else null
-
-/** Minimum touch target (NFR-A11Y-004): a dialog's Material 3 text buttons are 40 dp high by themselves. */
-private val MinTouchTarget = 48.dp
 
 /**
  * The confirmation before "Reset what NetMeter learned" for [appName] (FR-BASELINE-004): the title "Reset what
@@ -56,15 +52,10 @@ fun ResetBaselineDialog(appName: String, onCancel: () -> Unit, onConfirm: () -> 
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },
-        dismissButton = {
-            TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-                Text(text = stringResource(R.string.core_findingui_cancel))
-            }
-        },
+        dismissButton = { InlineTextButton(stringResource(R.string.core_findingui_cancel), onClick = onCancel) },
+        // V0.96 UX-13, D-9: the confirm deletes what NetLucid learned, so it is in the error colour.
         confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-                Text(text = stringResource(R.string.feature_appsecurity_reset_baseline))
-            }
+            DestructiveTextButton(stringResource(R.string.feature_appsecurity_reset_baseline), onClick = onConfirm)
         },
     )
 }

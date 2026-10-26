@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Android 12+ (API 31): the same window theme as values/themes.xml, plus the platform launch screen (ADR-0022,
+      V0.96 decision 3): the brand colour behind the "Graph N" glyph. Platform attributes only: no AndroidX Core
+      SplashScreen, no code. Android 10–11 keep the window background of values/themes.xml.
+    -->
+    <style name="Theme.NetMeter" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

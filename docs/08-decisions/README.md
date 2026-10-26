@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-14
+> **Status:** Living · **Owner:** Abdelrahman (sole developer) · **Last updated:** 2026-10-22
 
 An ADR records one decision that has actually been made. Undecided questions belong in the [Open Decisions log](../07-release/open-decisions.md), not here. New ADRs copy the [template](adr-template.md), take the next number, and are never deleted. A reversed decision is marked *Superseded* by the new ADR.
 
@@ -27,3 +27,4 @@ An ADR records one decision that has actually been made. Undecided questions bel
 | [ADR-0019](0019-v0.9-baseline-without-notifications.md) | V0.9 behavioral baseline computed on demand, deviation findings Informational, no notifications before V1.0 | Accepted | 2026-10-14 |
 | [ADR-0020](0020-v0.95-target-37-play-signing-no-internet.md) | V0.95: target SDK 37, Play distribution with Play App Signing, no `INTERNET` in V1.0 | Accepted | 2026-10-16 |
 | [ADR-0021](0021-v0.95.1-netlucid-application-id.md) | V0.95.1: the product name NetLucid and the application ID `com.teckflame.netlucid` (amends ADR-0011's application ID) | Accepted | 2026-10-21 |
+| [ADR-0022](0022-v0.96-brand-color-scheme.md) | V0.96: brand color scheme instead of dynamic color (amends FR-APP-002) | Proposed | 2026-10-22 |

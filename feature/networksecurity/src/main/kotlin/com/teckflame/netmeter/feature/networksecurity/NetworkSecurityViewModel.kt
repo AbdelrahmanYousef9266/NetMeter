@@ -3,6 +3,8 @@ package com.teckflame.netmeter.feature.networksecurity
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.teckflame.netmeter.core.domain.model.ui.ChecksScreen
+import com.teckflame.netmeter.core.domain.usecase.ChecksCardUseCase
 import com.teckflame.netmeter.core.domain.usecase.NetworkSecuritySession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -31,10 +34,19 @@ import javax.inject.Inject
 internal class NetworkSecurityViewModel @Inject constructor(
     private val savedState: SavedStateHandle,
     private val session: NetworkSecuritySession,
+    private val checksCard: ChecksCardUseCase,
 ) : ViewModel() {
     /** Incremented on every retry; each value restarts observation. */
     private val loadRequests = MutableStateFlow(0)
-    private val limitsExpanded = savedState.getStateFlow(KEY_LIMITS_EXPANDED, true)
+
+    /** V0.96 UX-06: restored after recreation; otherwise taken from the remembered state below. */
+    private val limitsRestored = savedState.contains(KEY_LIMITS_EXPANDED)
+    private val limitsExpanded = savedState.getStateFlow(KEY_LIMITS_EXPANDED, false)
+
+    init {
+        // Expanded on this screen's first view, then collapsed unless the user opened it (ChecksCardUseCase).
+        if (!limitsRestored) viewModelScope.launch { savedState[KEY_LIMITS_EXPANDED] = checksCard.open(SCREEN) }
+    }
     private val expanded = savedState.getStateFlow(KEY_EXPANDED, arrayListOf<String>())
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -59,7 +71,9 @@ internal class NetworkSecurityViewModel @Inject constructor(
     }
 
     fun onToggleLimits() {
-        savedState[KEY_LIMITS_EXPANDED] = !limitsExpanded.value
+        val next = !limitsExpanded.value
+        savedState[KEY_LIMITS_EXPANDED] = next
+        viewModelScope.launch { checksCard.choose(SCREEN, next) }
     }
 
     /** Expands or collapses the finding of rule [ruleId]. */
@@ -72,6 +86,7 @@ internal class NetworkSecurityViewModel @Inject constructor(
         /** Keeps observing across short interruptions such as configuration changes. */
         const val STOP_TIMEOUT_MILLIS = 5_000L
         const val KEY_LIMITS_EXPANDED = "limitsExpanded"
+        val SCREEN = ChecksScreen.NETWORK_SECURITY
         const val KEY_EXPANDED = "expandedFindings"
     }
 }

@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,7 +23,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.InlineTextButton
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.PrimaryButton
+import com.teckflame.netmeter.core.designsystem.component.SecondaryButton
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 
 /** Font scale from which the two buttons are stacked full width instead of side by side (UI-SCR-011). */
@@ -89,9 +90,7 @@ internal fun UsageAccessRationaleScreen(
 private fun RestrictedHelp(onOpenAppInfo: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Part(R.string.feature_traffic_rationale_restricted_heading, R.string.feature_traffic_rationale_restricted)
-        TextButton(onClick = onOpenAppInfo, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(text = stringResource(R.string.feature_traffic_rationale_open_app_info))
-        }
+        InlineTextButton(stringResource(R.string.feature_traffic_rationale_open_app_info), onClick = onOpenAppInfo)
     }
 }
 
@@ -103,19 +102,27 @@ private fun Part(@StringRes heading: Int, @StringRes body: Int) {
     }
 }
 
-/** "Continue" and "Not now": the same component and the same width; stacked at large font scale. */
+/**
+ * "Continue" and "Not now": the same width and height, side by side or stacked at a large font scale. V0.96 UX-13:
+ * "Continue" is the screen's main step (filled), "Not now" outlined; declining stays a first-class choice (Design
+ * Principles 5 and 10, NFR-PERM-003): the same size, always visible.
+ */
 @Composable
 private fun Choice(onContinue: () -> Unit, onNotNow: () -> Unit) {
     val stacked = LocalDensity.current.fontScale >= STACK_BUTTONS_FONT_SCALE
     val continueButton: @Composable (Modifier) -> Unit = { buttonModifier ->
-        OutlinedButton(onClick = onContinue, modifier = buttonModifier.testTag(TrafficTestTags.CONTINUE)) {
-            Text(text = stringResource(R.string.feature_traffic_rationale_continue))
-        }
+        PrimaryButton(
+            stringResource(R.string.feature_traffic_rationale_continue),
+            onClick = onContinue,
+            modifier = buttonModifier.testTag(TrafficTestTags.CONTINUE),
+        )
     }
     val notNowButton: @Composable (Modifier) -> Unit = { buttonModifier ->
-        OutlinedButton(onClick = onNotNow, modifier = buttonModifier.testTag(TrafficTestTags.NOT_NOW)) {
-            Text(text = stringResource(R.string.feature_traffic_rationale_not_now))
-        }
+        SecondaryButton(
+            stringResource(R.string.feature_traffic_rationale_not_now),
+            onClick = onNotNow,
+            modifier = buttonModifier.testTag(TrafficTestTags.NOT_NOW),
+        )
     }
     if (stacked) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,7 +140,7 @@ private fun Choice(onContinue: () -> Unit, onNotNow: () -> Unit) {
 @Preview
 @Composable
 private fun UsageAccessRationaleScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         UsageAccessRationaleScreen(
             showRestrictedHelp = false,
             onNavigateUp = {},

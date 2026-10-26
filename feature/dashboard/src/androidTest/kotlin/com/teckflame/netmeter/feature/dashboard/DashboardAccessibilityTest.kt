@@ -60,7 +60,7 @@ class DashboardAccessibilityTest {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                NetMeterTheme(dynamicColor = false) {
+                NetMeterTheme {
                     DashboardScreen(uiState = content, onOpenSettings = {}, onRetry = {})
                 }
             }
@@ -108,7 +108,7 @@ class DashboardAccessibilityTest {
     @Test
     fun theCutCheckCatchesRealCutsOnly() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 Column(modifier = Modifier.width(200.dp)) {
                     Text(text = "Short")
                     Text(text = "$LONG_TEXT (line limit)", maxLines = 1)

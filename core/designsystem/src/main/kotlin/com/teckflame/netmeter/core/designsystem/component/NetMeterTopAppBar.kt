@@ -53,7 +53,7 @@ fun NetMeterTopAppBar(
 @Preview(name = "Root screen with action")
 @Composable
 private fun NetMeterTopAppBarRootPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         NetMeterTopAppBar(
             title = "NetLucid",
             actions = {
@@ -68,7 +68,7 @@ private fun NetMeterTopAppBarRootPreview() {
 @Preview(name = "Child screen, dark")
 @Composable
 private fun NetMeterTopAppBarChildPreview() {
-    NetMeterTheme(darkTheme = true, dynamicColor = false) {
+    NetMeterTheme(darkTheme = true) {
         NetMeterTopAppBar(title = "Settings", onNavigateUp = {})
     }
 }

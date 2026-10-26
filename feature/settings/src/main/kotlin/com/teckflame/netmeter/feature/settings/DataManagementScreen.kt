@@ -13,13 +13,11 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -32,6 +30,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.DestructiveOutlinedButton
+import com.teckflame.netmeter.core.designsystem.component.DestructiveTextButton
+import com.teckflame.netmeter.core.designsystem.component.InlineTextButton
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.history.RetentionPeriod
@@ -162,13 +163,13 @@ private fun RetentionRow(
 private fun DeleteAllSection(enabled: Boolean, onDeleteAll: () -> Unit) {
     SectionHeading(stringResource(R.string.feature_settings_delete_all_heading))
     BodyText(stringResource(R.string.feature_settings_delete_all_text))
-    OutlinedButton(
+    // V0.96 UX-13, D-9: it deletes stored data, so it is outlined in the error colour.
+    DestructiveOutlinedButton(
+        stringResource(R.string.feature_settings_delete_all_button),
         onClick = onDeleteAll,
         enabled = enabled,
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .heightIn(min = MinTouchTarget),
-    ) { Text(stringResource(R.string.feature_settings_delete_all_button)) }
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
 }
 
 @Composable
@@ -201,16 +202,8 @@ private fun ConfirmDialog(title: String, body: String, confirm: String, onConfir
         title = { Text(title, modifier = Modifier.semantics { heading() }) },
         // V0.95 step 5 (NFR-A11Y-002): the message scrolls when it doesn't fit (200 % font, largest display size).
         text = { Text(body, modifier = Modifier.verticalScroll(rememberScrollState())) },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-                Text(stringResource(R.string.feature_settings_cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = MinTouchTarget)) {
-                Text(confirm, color = MaterialTheme.colorScheme.error)
-            }
-        },
+        dismissButton = { InlineTextButton(stringResource(R.string.feature_settings_cancel), onClick = onDismiss) },
+        confirmButton = { DestructiveTextButton(confirm, onClick = onConfirm) },
     )
 }
 
@@ -243,7 +236,7 @@ private fun RetentionPeriod.label(): Int = when (this) {
 @Preview
 @Composable
 private fun DataManagementScreenPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         DataManagementScreen(
             uiState = DataManagementUiState(retention = RetentionPeriod.DAYS_90),
             actions = DataManagementActions(),

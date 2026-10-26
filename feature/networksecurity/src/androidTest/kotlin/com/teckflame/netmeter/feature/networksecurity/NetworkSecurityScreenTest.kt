@@ -47,7 +47,7 @@ class NetworkSecurityScreenTest {
 
     private fun setContent() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 NetworkSecurityScreen(
                     uiState = uiState,
                     actions = NetworkSecurityActions(
@@ -128,8 +128,23 @@ class NetworkSecurityScreenTest {
         composeRule.onNodeWithText("See it on the Network screen").performClick()
         assertEquals(1, networkOpened)
 
-        // No host, address, or port on this screen (step 6 review decision): no text has one.
-        val hostLike = Regex("""\d{1,3}(\.\d{1,3}){3}|:\d{2,5}\b|\b[a-z0-9-]+(\.[a-z0-9-]+)+\.[a-z]{2,}\b""")
+        // No host, address, or port on this screen (step 6 review decision): no text has one. A port counts only after
+        // a host (V0.96 step 4 fix: a bare ":50" also matched the time in "Checked 3:50 AM").
+        val hostLike = Regex(
+            listOf(
+                """\b\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?\b""", // IPv4, optionally with a port
+                """\b[a-z][a-z0-9-]*(\.[a-z0-9-]+)*:\d{1,5}\b""", // a host name with a port ("localhost:8080")
+                """\b[a-z0-9-]+(\.[a-z0-9-]+)+\.[a-z]{2,}\b""", // a dotted host name
+                """[0-9a-f]*::[0-9a-f:]*[0-9a-f]|\b([0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b""", // IPv6
+            ).joinToString("|"),
+            RegexOption.IGNORE_CASE,
+        )
+        listOf("192.0.2.1", "192.0.2.1:8080", "localhost:3128", "proxy.example.com", "2001:db8::1").forEach {
+            assertTrue("the pattern finds \"$it\"", hostLike.containsMatchIn("Proxy $it"))
+        }
+        listOf("Checked 3:50 AM", "Checked 15:50", "Checked 3:50:12 PM").forEach {
+            assertTrue("the pattern skips \"$it\"", !hostLike.containsMatchIn(it))
+        }
         val texts = composeRule.onAllNodes(SemanticsMatcher("any node") { true }, useUnmergedTree = true)
             .fetchSemanticsNodes()
             .flatMap { node ->

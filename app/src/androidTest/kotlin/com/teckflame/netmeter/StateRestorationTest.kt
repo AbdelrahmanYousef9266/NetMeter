@@ -1,8 +1,9 @@
 package com.teckflame.netmeter
 
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -50,15 +51,18 @@ class StateRestorationTest {
     @Test
     fun navigationBackStackSurvivesRecreation() {
         composeRule.onNodeWithContentDescription("Settings").performClick()
+        composeRule.waitUntilDisplayed(hasText("About & Privacy"))
         composeRule.onNodeWithText("About & Privacy").performClick()
-        composeRule.onNodeWithText("Version 0.95.1 (9501)").assertIsDisplayed()
+        // About's header (V0.96 UX-19); Settings has the same header, so this waits until About is the only screen.
+        composeRule.waitUntilDisplayed(hasText("Version 0.96.0 (9600)"))
 
         recreateActivity()
 
         // Still on About & Privacy, and the back stack (Dashboard → Settings → About) is intact.
-        composeRule.onNodeWithText("Version 0.95.1 (9501)").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("Version 0.96.0 (9600)"))
+        composeRule.waitUntilDisplayed(hasText("About & Privacy") and isHeading())
         pressSystemBack()
-        composeRule.onNodeWithText("Theme follows your system setting.").assertIsDisplayed()
+        composeRule.waitUntilDisplayed(hasText("Theme follows your system setting."))
         pressSystemBack()
         composeRule.assertDashboardBannerDisplayed()
     }
@@ -74,6 +78,7 @@ class StateRestorationTest {
         composeRule.waitUntil(WAIT_MILLIS) {
             composeRule.onAllNodesWithTag(AlertsTestTags.LIST).fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.waitUntilDisplayed(hasText("Apps"))
         composeRule.onNodeWithText("Apps").performClick()
         composeRule.onNodeWithText("Apps").assertIsSelected()
 

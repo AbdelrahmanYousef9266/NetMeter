@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -72,7 +73,7 @@ class AlertsScreenTest {
 
     private fun setContent(uiState: AlertsUiState) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) { AlertsScreen(uiState, actions, label = names) }
+            NetMeterTheme { AlertsScreen(uiState, actions, label = names) }
         }
     }
 
@@ -115,7 +116,7 @@ class AlertsScreenTest {
 
         composeRule.onNodeWithText("Couldn't check your apps.").assertIsDisplayed()
         composeRule.onNodeWithText("Try again").performClick()
-        composeRule.onNodeWithText("Check again").performClick()
+        composeRule.onNodeWithContentDescription("Check again").performClick()
         assertEquals(2, checkAgain)
     }
 

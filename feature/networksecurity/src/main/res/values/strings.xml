@@ -51,4 +51,7 @@
     <string name="feature_networksecurity_limits_checks">NetLucid checks only the Wi-Fi network you\'re connected to now: its security type (Android 12 and later), whether it asks you to sign in, whether Private DNS is in use, and whether a proxy is set.</string>
     <string name="feature_networksecurity_limits_wpa">Android reports WPA and WPA2 as one type, so NetLucid can\'t tell which of the two this network uses.</string>
     <string name="feature_networksecurity_limits_no_devices">NetLucid doesn\'t look for other devices on the network and doesn\'t test your router.</string>
+    <!-- V0.96 UX-17 (L-22, approved 2026-10-23): the not-on-Wi-Fi state's action; the wording of the Network screen's
+         feature_network_open_wifi_settings (features don't share resources). -->
+    <string name="feature_networksecurity_open_wifi_settings">Open Wi-Fi settings</string>
 </resources>

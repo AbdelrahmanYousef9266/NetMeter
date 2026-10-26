@@ -33,7 +33,8 @@ import com.teckflame.netmeter.feature.traffic.navigation.trafficScreens
 /**
  * App navigation graph (UI/UX Specification, navigation graph):
  * Dashboard → Network (V0.2), Dashboard → Traffic → App usage / Usage Access rationale (V0.3),
- * Dashboard → Settings → About & Privacy, Dashboard → App Security → app detail → finding (V0.5), and
+ * Dashboard → Settings → About & Privacy (and, V0.96 UX-07, Dashboard → About & Privacy from the privacy row),
+ * Dashboard → App Security → app detail → finding (V0.5), and
  * Dashboard → Privacy Monitor → capability list → App Security's app detail (V0.5), and Dashboard → Network
  * Security, with links between Network and Network Security both ways (V0.6), and Dashboard → Security Alerts → an
  * alert (V0.7). System and predictive back return
@@ -56,6 +57,7 @@ fun NetMeterNavHost(versionName: String, versionCode: Long, modifier: Modifier =
             onOpenPrivacy = navController::navigateToPrivacy,
             onOpenNetworkSecurity = navController::navigateToNetworkSecurity,
             onOpenSecurityAlerts = navController::navigateToSecurityAlerts,
+            onOpenAboutPrivacy = navController::navigateToAboutPrivacy,
         )
         networkScreen(
             onNavigateUp = navController::navigateUp,
@@ -72,6 +74,8 @@ fun NetMeterNavHost(versionName: String, versionCode: Long, modifier: Modifier =
         alertsScreens(navController)
         privacyScreens(navController, onOpenApp = navController::navigateToAppDetail)
         settingsScreen(
+            versionName = versionName,
+            versionCode = versionCode,
             onNavigateUp = navController::navigateUp,
             onOpenAboutPrivacy = navController::navigateToAboutPrivacy,
             onOpenDataManagement = navController::navigateToDataManagement,

@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -57,7 +59,7 @@ class AppSecurityScreensTest {
 
     private fun list(state: AppSecurityListUiState, actions: AppSecurityListActions = listActions()) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) { AppSecurityListScreen(state, actions, display = names) }
+            NetMeterTheme { AppSecurityListScreen(state, actions, display = names) }
         }
     }
 
@@ -88,7 +90,7 @@ class AppSecurityScreensTest {
     fun loadingShowsCheckingYourApps() {
         list(AppSecurityListUiState(content = ScanContent.Loading))
 
-        composeRule.onNodeWithText("App security").assertIsDisplayed()
+        composeRule.onNodeWithText("App Security").assertIsDisplayed()
         composeRule.onNodeWithText("Checking your apps…").assertIsDisplayed()
         composeRule.onNodeWithText("What NetLucid checks").assertIsDisplayed()
         assertNoBannedWords()
@@ -217,7 +219,7 @@ class AppSecurityScreensTest {
     fun appDetail() {
         var appInfo = 0
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppDetailScreen(
                     uiState = AppDetailUiState(
                         ScanContent.Result(scan(reader).detailOf(reader.app.packageName), ScanProgress()),
@@ -258,7 +260,7 @@ class AppSecurityScreensTest {
     @Test
     fun appDetailOfAnAppNoLongerSeen() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AppDetailScreen(
                     uiState = AppDetailUiState(ScanContent.Result(null, ScanProgress())),
                     packageName = "com.example.gone",
@@ -277,7 +279,7 @@ class AppSecurityScreensTest {
 
     private fun findingDetail(detail: FindingDetail?, actions: FindingDetailActions = FindingDetailActions()) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 FindingDetailScreen(
                     uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
                     packageName = detail?.app?.app?.packageName ?: "x",
@@ -297,19 +299,28 @@ class AppSecurityScreensTest {
             FindingDetailActions(onAction = { actionsTaken += it }, onMark = { mark = it }),
         )
 
+        // V0.96 UX-10: the header card first (the label as a pill, the main action), then the title (V0.95 step 8).
+        // "Details" (L-29) is collapsed: the evidence level and the source line show only after it is opened.
+        val level = "Based on what this app is allowed to do. NetLucid didn't observe what the app does."
+        val source = "From Android accessibility settings, checked"
+        listOf(level, source).forEach { composeRule.onAllNodesWithText(it, substring = true).assertCountEquals(0) }
+        composeRule.onNodeWithText("Details").performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
+            .performClick()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Expanded"))
         val ordered = listOf(
-            "Accessibility with more access", // V0.95 step 8: the title first
             "Review recommended",
+            "Open Accessibility settings",
+            "Accessibility with more access",
             "Why you're seeing this",
-            "Based on what this app is allowed to do. NetLucid didn't observe what the app does.",
             "What NetLucid found",
             "Accessibility: turned on",
-            "From Android accessibility settings, checked",
             "What this doesn't show",
-            "Having this access doesn't show that Name of com.example.reader misuses it. NetLucid can't see what " +
-                "Name of com.example.reader does with it.",
+            "Having this access doesn't show that this app misuses it. NetLucid can't see what the app does with it.",
+            "Details",
+            level,
+            source,
             "What you can do",
-            "Open Accessibility settings",
             "Open Notification access settings",
             "Open app info",
             "If you think someone else installed this app to monitor you",
@@ -335,7 +346,7 @@ class AppSecurityScreensTest {
     fun everyFindingShowsAtLeastOneActionAndTheSafetyNoteOnlyForR01AndR09() {
         var detail by mutableStateOf<FindingDetail?>(null)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 FindingDetailScreen(
                     uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
                     packageName = detail?.app?.app?.packageName ?: "x",
@@ -365,7 +376,7 @@ class AppSecurityScreensTest {
     fun reviewedSummariesForR02AndR09() {
         var detail by mutableStateOf<FindingDetail?>(null)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 FindingDetailScreen(
                     uiState = FindingDetailUiState(ScanContent.Result(detail, ScanProgress())),
                     packageName = detail?.app?.app?.packageName ?: "x",

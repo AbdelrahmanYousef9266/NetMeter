@@ -7,6 +7,7 @@ import com.teckflame.netmeter.core.domain.model.alerts.SecurityAlerts
 import com.teckflame.netmeter.core.domain.model.appsecurity.AppScan
 import com.teckflame.netmeter.core.domain.model.networksecurity.NetworkSecurityCheck
 import com.teckflame.netmeter.core.domain.repository.AlertsVisitRepository
+import com.teckflame.netmeter.core.domain.repository.UiHintsRepository
 import com.teckflame.netmeter.core.domain.result.DomainResult
 import com.teckflame.netmeter.core.domain.usecase.AlertSession
 import com.teckflame.netmeter.core.domain.usecase.AppScanSession
@@ -21,11 +22,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.Instant
 import javax.inject.Inject
 
@@ -47,6 +51,9 @@ import javax.inject.Inject
  *
  * V0.7: the Security Alerts card's counts come from [AlertSession.latest] (the same two last results combined); the
  * dashboard never starts a check for it either (OD-072). Counts only, no badge.
+ *
+ * V0.96 UX-07: the privacy card is shown in full when the dashboard opens for the first time (and after Delete all
+ * data), then as a one-line row; decided once per dashboard, so it never changes while it is shown.
  */
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
@@ -57,9 +64,21 @@ class DashboardViewModel @Inject constructor(
     private val networkSecuritySession: NetworkSecuritySession,
     private val alertSession: AlertSession,
     private val visits: AlertsVisitRepository,
+    private val uiHints: UiHintsRepository,
 ) : ViewModel() {
     /** Incremented on every retry; each value restarts loading. */
     private val loadRequests = MutableStateFlow(0)
+
+    /** Whether this dashboard shows the full privacy card; null until read. */
+    private val privacyCardFull = MutableStateFlow<Boolean?>(null)
+
+    init {
+        viewModelScope.launch {
+            val seen = uiHints.hints().first().privacyCardSeen
+            privacyCardFull.value = !seen
+            if (!seen) uiHints.update { it.afterPrivacyCardShown() }
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<DashboardUiState> = loadRequests
@@ -75,14 +94,17 @@ class DashboardViewModel @Inject constructor(
                     visits.lastVisits(),
                     ::Last,
                 ),
-            ) { result, network, traffic, last ->
+                privacyCardFull.filterNotNull(),
+            ) { result, network, traffic, last, fullPrivacyCard ->
                 result.toUiState(
                     networkSummary = network,
                     trafficSummary = traffic,
                     appSecuritySummary = AppSecurityCardSummary.of(last.scan),
                     networkSecuritySummary = NetworkSecurityCardSummary.of(last.networkSecurity),
                     securityAlertsSummary = SecurityAlertsCardSummary.of(last.alerts, last.lastVisit),
-                )
+                ).let { state ->
+                    (state as? DashboardUiState.Content)?.copy(privacyCardFull = fullPrivacyCard) ?: state
+                }
             }
                 .onStart { emit(DashboardUiState.Loading) }
         }

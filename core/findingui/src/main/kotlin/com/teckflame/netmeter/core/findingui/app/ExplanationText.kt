@@ -123,20 +123,20 @@ fun monitoringKind(value: String?): Int = when (value) {
 
 /** Why the finding has its classification, or null for an unknown key. */
 fun Finding.whyText(): UiText? = when (explanation.whyClassified.key) {
-    "appsec_why_capability" -> res(R.string.feature_appsecurity_why_capability, TextArg.AppName)
-    "appsec_why_capability_combination" -> res(R.string.feature_appsecurity_why_combination, TextArg.AppName)
-    "corr_c01_why" -> res(R.string.core_findingui_c01_why, TextArg.AppName)
-    "corr_c02_why" -> C02_WHYS[explanation.summary.key]?.let { res(it, TextArg.AppName) }
-    "base_b01_why" -> res(R.string.core_findingui_b01_why, TextArg.AppName)
+    "appsec_why_capability" -> res(R.string.feature_appsecurity_why_capability)
+    "appsec_why_capability_combination" -> res(R.string.feature_appsecurity_why_combination)
+    "corr_c01_why" -> res(R.string.core_findingui_c01_why)
+    "corr_c02_why" -> C02_WHYS[explanation.summary.key]?.let { res(it) }
+    "base_b01_why" -> res(R.string.core_findingui_b01_why)
     else -> null
 }
 
 /** What the evidence does not show (required below Confirmed Threat, invariant 5), or null for an unknown key. */
 fun Finding.doesNotProveText(): UiText? = when (explanation.whatThisDoesNotProve?.key) {
-    "appsec_does_not_prove" -> res(R.string.feature_appsecurity_does_not_prove, TextArg.AppName)
-    "corr_c01_does_not_prove" -> res(R.string.core_findingui_c01_does_not_prove, TextArg.AppName)
-    "corr_c02_does_not_prove" -> res(R.string.core_findingui_c02_does_not_prove, TextArg.AppName)
-    "base_b01_does_not_prove" -> res(R.string.core_findingui_b01_does_not_prove, TextArg.AppName)
+    "appsec_does_not_prove" -> res(R.string.feature_appsecurity_does_not_prove)
+    "corr_c01_does_not_prove" -> res(R.string.core_findingui_c01_does_not_prove)
+    "corr_c02_does_not_prove" -> res(R.string.core_findingui_c02_does_not_prove)
+    "base_b01_does_not_prove" -> res(R.string.core_findingui_b01_does_not_prove)
     else -> null
 }
 

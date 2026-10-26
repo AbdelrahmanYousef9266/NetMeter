@@ -7,10 +7,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -21,11 +24,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.teckflame.netmeter.core.designsystem.component.CHECK_STATUS_TAG
+import com.teckflame.netmeter.core.designsystem.component.HEADER_CARD_TITLE_TAG
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 import com.teckflame.netmeter.core.domain.model.finding.FindingStatus
 import com.teckflame.netmeter.feature.appsecurity.AppSecurityFixtures.debug
@@ -65,7 +70,7 @@ class AppSecurityAccessibilityTest {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                NetMeterTheme(darkTheme = darkTheme, dynamicColor = false) { content() }
+                NetMeterTheme(darkTheme = darkTheme) { content() }
             }
         }
     }
@@ -214,7 +219,7 @@ class AppSecurityAccessibilityTest {
         composeRule.onNode(hasText("Reset reviewed findings?") and isHeading()).assertIsDisplayed()
         val labels = assertPlacedClickableSizes()
         listOf("Cancel", "Reset").forEach { assertTrue("$it in $labels", it in labels) }
-        composeRule.onNode(hasText("App security") and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText("App Security") and isHeading()).assertIsDisplayed()
     }
 
     /**
@@ -233,7 +238,8 @@ class AppSecurityAccessibilityTest {
         uiState = AppSecurityListUiState(ScanContent.Result(scan(reader).toSections(), ScanProgress()))
         composeRule.waitForIdle()
         assertEquals(first.id, status().id)
-        assertEquals("Check finished.", status().text())
+        // V0.96 UX-09 (L-05): "Checked {time}" in the device's time format.
+        assertTrue(status().text(), status().text().startsWith("Checked "))
 
         uiState = AppSecurityListUiState(ScanContent.Result(scan(reader).toSections(), ScanProgress(checking = true)))
         composeRule.waitForIdle()
@@ -270,6 +276,47 @@ class AppSecurityAccessibilityTest {
         assertEquals("Collapsed", signer.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
         signer.performScrollTo().performClick()
         assertEquals("Expanded", signer.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
+    }
+
+    /**
+     * V0.96 step 4 fix (UX-10): the package name (how a user tells a look-alike from the real app) and the version stay
+     * visible on the app detail, each its own line in the header card under the app's name, not inside anything
+     * collapsed; at 200 % a long package name wraps and neither line is cut.
+     */
+    @Test
+    fun theAppDetailHeaderShowsThePackageNameAndVersionWrappedAtTwiceTheFontSize() {
+        val longName = "com.example.averyveryverylongpackagename.reader.withseveralmoreparts"
+        val app = AppSecurityFixtures.scanned(AppSecurityFixtures.app(packageName = longName))
+        setContent(fontScale = 2f) {
+            AppDetailScreen(
+                uiState = AppDetailUiState(ScanContent.Result(scan(app).detailOf(longName), ScanProgress())),
+                packageName = longName,
+                onNavigateUp = {},
+                onCheckAgain = {},
+                onToggleSigner = {},
+                onOpenFinding = { _, _ -> },
+                onOpenAppInfo = {},
+                display = names,
+            )
+        }
+
+        val title = composeRule.onNodeWithTag(HEADER_CARD_TITLE_TAG, useUnmergedTree = true)
+        title.assertTextEquals("Name of $longName")
+        val titleBottom = title.fetchSemanticsNode().boundsInRoot.bottom
+        listOf(longName, "Version 2.4.1").forEach { line ->
+            val node = composeRule.onNodeWithText(line, useUnmergedTree = true)
+            node.assertIsDisplayed()
+            assertTrue("\"$line\" under the name", node.fetchSemanticsNode().boundsInRoot.top >= titleBottom)
+            val layout = node.layoutResult()
+            assertTrue("\"$line\" is cut", !layout.didOverflowHeight)
+            if (line == longName) assertTrue("the package name wraps", layout.lineCount > 1)
+        }
+    }
+
+    private fun SemanticsNodeInteraction.layoutResult(): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        return results.single()
     }
 
     private fun status(): SemanticsNode = composeRule.onNodeWithTag(CHECK_STATUS_TAG, useUnmergedTree = true)

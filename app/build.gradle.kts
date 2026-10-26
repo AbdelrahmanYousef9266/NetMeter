@@ -47,8 +47,8 @@ android {
     defaultConfig {
         // V0.95.1 (OD-013, ADR-0021): the application ID follows the name NetLucid; the namespace stays.
         applicationId = "com.teckflame.netlucid"
-        versionCode = 9501
-        versionName = "0.95.1"
+        versionCode = 9600
+        versionName = "0.96.0"
 
         testInstrumentationRunner = "com.teckflame.netmeter.HiltTestRunner"
     }

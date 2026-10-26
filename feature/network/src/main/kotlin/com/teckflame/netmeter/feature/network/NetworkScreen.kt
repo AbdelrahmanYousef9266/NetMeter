@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,13 +20,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.teckflame.netmeter.core.designsystem.component.EmptyState
+import com.teckflame.netmeter.core.designsystem.component.EmptyStateAction
+import com.teckflame.netmeter.core.designsystem.component.FactsCard
+import com.teckflame.netmeter.core.designsystem.component.LabeledValueRow
 import com.teckflame.netmeter.core.designsystem.component.NetMeterTopAppBar
+import com.teckflame.netmeter.core.designsystem.component.PrimaryButton
+import com.teckflame.netmeter.core.designsystem.component.SecondaryButton
+import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 import com.teckflame.netmeter.core.designsystem.theme.NetMeterTheme
 
 /** Maximum content width on large screens (UI/UX Specification, window sizes). */
@@ -67,7 +71,7 @@ internal fun NetworkScreen(
 
                 NetworkUiState.Error -> ErrorContent(onRetry)
 
-                is NetworkUiState.Disconnected -> DisconnectedContent(uiState.airplaneModeOn)
+                is NetworkUiState.Disconnected -> DisconnectedContent(uiState.airplaneModeOn, onOpenWifiSettings)
 
                 is NetworkUiState.Connected ->
                     ConnectedContent(uiState.sections, onOpenWifiSettings, onOpenNetworkSecurity)
@@ -94,30 +98,24 @@ private fun ErrorContent(onRetry: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(text = stringResource(R.string.feature_network_error_message), style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = onRetry) {
-            Text(text = stringResource(R.string.feature_network_error_retry))
-        }
+        PrimaryButton(stringResource(R.string.feature_network_error_retry), onClick = onRetry)
     }
 }
 
-/** No default network. Neutral wording, no warning icon or colour (UI-SCR-010). */
+/**
+ * No default network (UI-SCR-010). V0.96 UX-17 (L-21): the empty state: the area's own icon (never a status icon),
+ * "No network connection.", "Airplane mode is on." when it is, and "Open Wi-Fi settings". Neutral wording, no warning
+ * icon or colour.
+ */
 @Composable
-private fun DisconnectedContent(airplaneModeOn: Boolean) {
-    Column(
-        modifier = Modifier
-            .widthIn(max = MaxContentWidth)
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(text = stringResource(R.string.feature_network_no_connection), style = MaterialTheme.typography.bodyLarge)
-        if (airplaneModeOn) {
-            Text(
-                text = stringResource(R.string.feature_network_airplane_mode_on),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-    }
+private fun DisconnectedContent(airplaneModeOn: Boolean, onOpenWifiSettings: () -> Unit) {
+    EmptyState(
+        icon = NetMeterIcons.Network,
+        title = stringResource(R.string.feature_network_no_connection),
+        body = if (airplaneModeOn) stringResource(R.string.feature_network_airplane_mode_on) else null,
+        action = EmptyStateAction(stringResource(R.string.feature_network_open_wifi_settings), onOpenWifiSettings),
+        modifier = Modifier.widthIn(max = MaxContentWidth),
+    )
 }
 
 @Composable
@@ -158,40 +156,30 @@ private fun LazyListScope.section(
             Text(text = note.resolve(LocalResources.current), style = MaterialTheme.typography.bodyMedium)
         }
     }
-    section.rows.forEachIndexed { index, row ->
-        item(key = "row:${section.title}:$index") { NetworkRowItem(row) }
+    // V0.96 UX-16: the section's rows in one card, label left, value right.
+    if (section.rows.isNotEmpty()) {
+        item(key = "rows:${section.title}") {
+            FactsCard { section.rows.forEach { row -> NetworkRowItem(row) } }
+        }
     }
     if (section.showNetworkNameExplanation) {
         item(key = "networkName:${section.title}") { NetworkNameExplanation(onOpenWifiSettings) }
     }
     if (section.showNetworkSecurityLink) {
         item(key = "networkSecurity:${section.title}") {
-            OutlinedButton(onClick = onOpenNetworkSecurity) {
-                Text(text = stringResource(R.string.feature_network_open_network_security))
-            }
+            SecondaryButton(
+                stringResource(R.string.feature_network_open_network_security),
+                onClick = onOpenNetworkSecurity,
+            )
         }
     }
 }
 
-/** One labelled value. TalkBack reads it as one item: "label, value" (UI-SCR-010). */
+/** One labelled value. TalkBack reads it as one item: "label, value" (UI-SCR-010; V0.96 UX-16 layout). */
 @Composable
 private fun NetworkRowItem(row: NetworkRow) {
     val resources = LocalResources.current
-    val label = stringResource(row.label)
-    val values = row.values.map { it.resolve(resources) }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics { contentDescription = (listOf(label) + values).joinToString(", ") },
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        values.forEach { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
-    }
+    LabeledValueRow(label = stringResource(row.label), values = row.values.map { it.resolve(resources) })
 }
 
 /** OD-019 option A: why the network name is not shown, and where the user can see it. */
@@ -203,16 +191,14 @@ private fun NetworkNameExplanation(onOpenWifiSettings: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        OutlinedButton(onClick = onOpenWifiSettings) {
-            Text(text = stringResource(R.string.feature_network_open_wifi_settings))
-        }
+        SecondaryButton(stringResource(R.string.feature_network_open_wifi_settings), onClick = onOpenWifiSettings)
     }
 }
 
 @Preview
 @Composable
 private fun NetworkScreenWifiPreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         NetworkScreen(
             uiState = NetworkUiState.Connected(
                 listOf(
@@ -251,7 +237,7 @@ private fun NetworkScreenWifiPreview() {
 @Preview
 @Composable
 private fun NetworkScreenAirplanePreview() {
-    NetMeterTheme(dynamicColor = false) {
+    NetMeterTheme {
         NetworkScreen(
             uiState = NetworkUiState.Disconnected(airplaneModeOn = true),
             onNavigateUp = {},

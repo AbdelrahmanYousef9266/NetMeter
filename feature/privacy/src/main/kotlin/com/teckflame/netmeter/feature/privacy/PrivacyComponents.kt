@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.teckflame.netmeter.core.designsystem.component.CheckPhase
 import com.teckflame.netmeter.core.designsystem.component.CheckStatus
 import com.teckflame.netmeter.core.designsystem.component.CheckTexts
+import com.teckflame.netmeter.core.designsystem.component.TopBarAction
 import com.teckflame.netmeter.core.designsystem.icon.NetMeterIcons
 
 /** Maximum content width on large screens (UI/UX Specification, window sizes). */
@@ -96,12 +96,12 @@ internal fun SectionHeading(text: String, modifier: Modifier = Modifier) {
 /** "Check again" (refresh icon, at least 48 × 48 dp). */
 @Composable
 internal fun CheckAgainButton(onCheckAgain: () -> Unit) {
-    IconButton(onClick = onCheckAgain) {
-        Icon(
-            painter = painterResource(NetMeterIcons.Refresh),
-            contentDescription = stringResource(R.string.feature_privacy_check_again),
-        )
-    }
+    // V0.96 UX-14: the one top-bar pattern (icon, label for TalkBack and as a tooltip, 48 dp).
+    TopBarAction(
+        icon = NetMeterIcons.Refresh,
+        label = stringResource(R.string.feature_privacy_check_again),
+        onClick = onCheckAgain,
+    )
 }
 
 /** The check's phase: running (no result yet, or a new scan above the last result), failed, or finished. */
@@ -119,7 +119,7 @@ internal fun ScanContent<*>.checkPhase(): CheckPhase = when (this) {
 
 /**
  * "Checking your apps…" with a progress bar (before the first result, and above the last result while a new scan
- * runs, RISK-050), "Couldn't check your apps." with "Try again", or "Check finished.": one polite live region for
+ * runs, RISK-050), "Couldn't check your apps." with "Try again", or "Checked {time}": one polite live region for
  * TalkBack (V0.95 step 5).
  */
 @Composable

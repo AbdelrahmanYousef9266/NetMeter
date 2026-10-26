@@ -40,7 +40,7 @@ class NetworkScreenTest {
 
     private fun setContent(uiState: NetworkUiState) {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 NetworkScreen(
                     uiState = uiState,
                     onNavigateUp = {},
@@ -76,9 +76,9 @@ class NetworkScreenTest {
         assertRow("Internet access, Verified by Android")
         assertRow("Metered, No")
         assertRow("VPN, Not active")
-        assertRow("Signal, Good (−58 dBm)")
-        assertRow("Frequency, 5 GHz (5180 MHz)")
-        assertRow("Link speed, Send 866 Mbps, receive 780 Mbps")
+        assertRow("Signal, Good (−58\u00A0dBm)")
+        assertRow("Frequency, 5\u00A0GHz (5180\u00A0MHz)")
+        assertRow("Link speed, Send 866\u00A0Mbps, receive 780\u00A0Mbps")
         assertRow("Wi-Fi standard, Wi-Fi 6 (802.11ax)")
         assertRow("Security, WPA3-Personal")
         assertRow("Network name, Not shown")
@@ -170,7 +170,7 @@ class NetworkScreenTest {
     fun loadingAndErrorStates() {
         var state: NetworkUiState by mutableStateOf(NetworkUiState.Loading)
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 NetworkScreen(uiState = state, onNavigateUp = {}, onRetry = { retries++ }, onOpenWifiSettings = {})
             }
         }

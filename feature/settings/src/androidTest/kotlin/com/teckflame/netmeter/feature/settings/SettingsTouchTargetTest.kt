@@ -97,8 +97,8 @@ class SettingsTouchTargetTest {
     @Test
     fun settingsClickableElementsAreAtLeast48dp() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
-                SettingsScreen(onNavigateUp = {}, onOpenAboutPrivacy = {})
+            NetMeterTheme {
+                SettingsScreen(versionName = "0.96.0", versionCode = 9600, onNavigateUp = {}, onOpenAboutPrivacy = {})
             }
         }
 
@@ -111,7 +111,7 @@ class SettingsTouchTargetTest {
     fun dataManagementClickableElementsAreAtLeast48dp() {
         var state by mutableStateOf(DataManagementUiState(retention = RetentionPeriod.DAYS_90))
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 DataManagementScreen(uiState = state, actions = DataManagementActions())
             }
         }
@@ -141,7 +141,7 @@ class SettingsTouchTargetTest {
     @Test
     fun aboutPrivacyClickableElementsAreAtLeast48dp() {
         composeRule.setContent {
-            NetMeterTheme(dynamicColor = false) {
+            NetMeterTheme {
                 AboutPrivacyScreen(
                     versionName = "0.1.0",
                     versionCode = 100,
